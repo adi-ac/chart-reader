@@ -2,6 +2,11 @@
 
 ChartReader is a web app that reads charts you didn't make. It checks the numbers with you, then explains what the chart shows and what it can't. The app is not scaffolded yet.
 
+## Product
+
+- Read `PRODUCT.md` before any product, scope or design decision. It defines who ChartReader is for (a hypothesis, unvalidated), the core job, what v1 reads, what's out of scope, and how link 1 is tested.
+- Out of scope: dashboards, multi-chart reports, chat. Don't build toward them.
+
 ## Typography
 
 - No serif fonts, anywhere.
