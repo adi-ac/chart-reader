@@ -59,7 +59,7 @@ Four steps. Two of them, the user just watches. Well under a minute.
 
 | Trap | What v1 does |
 | --- | --- |
-| Truncated y-axis | Detected from the tick labels, stated in the reading, axis start marked on the chart. Ambiguous ticks become a question. |
+| Truncated y-axis | Detected from the tick labels, stated in the reading, axis start marked on the chart. Ambiguous ticks become a question. Marks that run past the end of the axis (bars or points clipped at the edge, with their value printed instead) also count as a truncated axis: the reading states that those marks aren't drawn to scale and reads the printed value. |
 | Log scale | Detected from the tick spacing and labels, stated in the reading. Growth claims are described as rates, not visual heights. Ambiguous ticks become a question. |
 | Dual axes | Detected. A dual-axis chart is a line or bar chart with two y-scales, not a seventh type. The reading never compares the two series by height or by where the lines cross, and What it can't tell you explains why. If it can't tell which series belongs to which axis, that becomes a question. |
 | Stacked areas | Detected. Values are read as each band's thickness, not its top edge, and the reading says so. If it can't tell stacked from overlapping, that becomes a question. |
