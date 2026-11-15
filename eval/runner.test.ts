@@ -53,7 +53,7 @@ function message(body: unknown, outputTokens: number): BetaMessage {
   } as unknown as BetaMessage;
 }
 
-const JUDGE_OK = { traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" } };
+const JUDGE_OK = { traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" }, defectsAsserted: [] };
 
 const isCall2 = (params: MessageCreateParamsBase) => JSON.stringify(params.messages).includes("Step 2 of 2");
 

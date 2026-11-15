@@ -42,7 +42,7 @@ function fakeApi() {
     async send(params) {
       sends++;
       if (params.system !== READ_SYSTEM_PROMPT) {
-        return message({ traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" } });
+        return message({ traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" }, defectsAsserted: [] });
       }
       return message(isCall2(params) ? wire.details : wire.structure);
     },

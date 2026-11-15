@@ -112,6 +112,17 @@ Made with the question rules added to PRODUCT.md ("When it asks") after the 2026
 
 **Runs it changes:** none of the stored runs. No question in any of them settles no trap, since the contract didn't allow it.
 
+## 6. Reporting: defects asserted without asking, and the questions asked
+
+**No pass-bar change.** The link-1 bar stays zero silent misses, and it isn't moved now that the link-1 run has passed. Nothing below changes pass or fail.
+
+- **Asserted a chart defect without asking (judge, advisory):** the judge now lists every place a reading says the chart's own labels, marks or axes are wrong, inconsistent or don't match, where none of its questions covers it, with a quote. Limits that only say something isn't printed don't count. Every report type (link-1, holdout, development check) shows the number of runs with one as its own row, and lists the quotes.
+- **Questions asked:** every report lists each question a reading asked, by chart: its text, its choices and its best guess, and which trap it settles (or "no trap"). That's the real questions for the spotlight design.
+
+**Why:** across the 51 runs on 2026-11-15 the read asked no questions, yet in the link-1 runs blurry-photo #2 and #3 said the drawn lines end five or six points below their printed labels. The structured score can't see that, and the judge only caught it as contradictions. PRODUCT.md now says to ask instead (When it asks, case a), and this row measures whether it does.
+
+**Runs it changes:** none. Stored runs have no defect list; they report an empty one.
+
 ## Net effect on the official runs
 
 | | Official | Re-score 1 | Re-score 2 |
