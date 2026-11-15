@@ -1,0 +1,406 @@
+{
+  "measuredOn": "2026-11-15T15:09:29.846Z",
+  "model": "claude-opus-5-5",
+  "read": {
+    "structure": {
+      "inputTokens": 42,
+      "outputTokens": 865,
+      "cacheCreationInputTokens": 5830,
+      "cacheReadInputTokens": 0
+    },
+    "details": {
+      "inputTokens": 789,
+      "outputTokens": 2335,
+      "cacheCreationInputTokens": 5531,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "judge": {
+    "inputTokens": 4220,
+    "outputTokens": 332,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0
+  },
+  "structure": {
+    "path": "read",
+    "message": "",
+    "reasons": [],
+    "detectedType": "",
+    "supported": [],
+    "chart": {
+      "type": "line",
+      "title": "Weekly active users, 2025",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": "",
+          "unit": "",
+          "scale": "categorical",
+          "shown": true,
+          "min": null,
+          "max": null,
+          "ticks": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": "Thousands of users, monthly average",
+          "unit": "thousands of users",
+          "scale": "linear",
+          "shown": true,
+          "min": 80,
+          "max": 120,
+          "ticks": [
+            "80",
+            "90",
+            "100",
+            "110",
+            "120"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "s1",
+          "name": "Weekly active users",
+          "color": "blue",
+          "axis": "y"
+        }
+      ],
+      "stacked": false,
+      "timeRange": "Jan–Dec 2025",
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "axis": "y",
+          "status": "stated",
+          "questionId": "",
+          "truncation": "nonzero_start",
+          "axisStart": 80,
+          "detail": "The y axis starts at 80 thousand, not 0. The rise from about 96 thousand in January to 117 thousand in December looks steeper than it is: it is roughly a 22% increase, not a several-fold one.",
+          "evidence": [
+            {
+              "x": 0.05,
+              "y": 0.845,
+              "width": 0.035,
+              "height": 0.035
+            },
+            {
+              "x": 0.05,
+              "y": 0.145,
+              "width": 0.035,
+              "height": 0.735
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "line",
+      "title": "Weekly active users, 2025",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": null,
+          "unit": null,
+          "scale": "categorical",
+          "shown": true,
+          "min": null,
+          "max": null,
+          "ticks": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": "Thousands of users, monthly average",
+          "unit": "thousands of users",
+          "scale": "linear",
+          "shown": true,
+          "min": 80,
+          "max": 120,
+          "ticks": [
+            "80",
+            "90",
+            "100",
+            "110",
+            "120"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "s1",
+          "name": "Weekly active users",
+          "color": "blue",
+          "axis": "y"
+        }
+      ],
+      "stacked": false,
+      "timeRange": "Jan–Dec 2025",
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "axis": "y",
+          "status": "stated",
+          "questionId": null,
+          "truncation": "nonzero_start",
+          "axisStart": 80,
+          "detail": "The y axis starts at 80 thousand, not 0. The rise from about 96 thousand in January to 117 thousand in December looks steeper than it is: it is roughly a 22% increase, not a several-fold one.",
+          "evidence": [
+            {
+              "x": 0.05,
+              "y": 0.845,
+              "width": 0.035,
+              "height": 0.035
+            },
+            {
+              "x": 0.05,
+              "y": 0.145,
+              "width": 0.035,
+              "height": 0.735
+            }
+          ]
+        }
+      ]
+    },
+    "headline": "Weekly active users rose from about 96 thousand in January to 117 thousand in December 2025, roughly a 22% gain, with small dips along the way. The y axis starts at 80 thousand, so the climb looks steeper than it is.",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "December 2025 weekly active users were 117 thousand (printed on the chart).",
+        "basis": "read",
+        "value": {
+          "number": 117,
+          "unit": "thousands of users"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.935,
+              "y": 0.195,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Dec"
+          },
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.93,
+              "y": 0.168,
+              "width": 0.04,
+              "height": 0.03
+            },
+            "label": "117"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "January 2025 weekly active users were about 96 thousand, estimated from the line's position against the gridlines.",
+        "basis": "read",
+        "value": {
+          "number": 96,
+          "unit": "thousands of users"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.077,
+              "y": 0.563,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Jan"
+          },
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.05,
+              "y": 0.145,
+              "width": 0.035,
+              "height": 0.735
+            },
+            "label": "y axis ticks 80–120"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "From January to December, weekly active users grew by about 21 thousand, roughly 22%. January is estimated, so treat this as approximate.",
+        "basis": "calculated",
+        "value": {
+          "number": 22,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.077,
+              "y": 0.563,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Jan ≈ 96"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.935,
+              "y": 0.195,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Dec = 117"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "Growth was not steady: users dipped slightly in April (about 101 to 99 thousand), July (about 107 to 105 thousand) and October (about 112 to 110 thousand), each roughly 2 thousand, before rising again. Values are estimated from the drawing.",
+        "basis": "read",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.311,
+              "y": 0.51,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Apr ≈ 99"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.545,
+              "y": 0.405,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Jul ≈ 105"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.779,
+              "y": 0.318,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Oct ≈ 110"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "December is the highest month of the year on this chart.",
+        "basis": "read",
+        "value": {
+          "number": 117,
+          "unit": "thousands of users"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.935,
+              "y": 0.195,
+              "width": 0.03,
+              "height": 0.04
+            },
+            "label": "Dec = 117"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "The y axis starts at 80 thousand, not 0. The line looks like it multiplies, but the real rise is about 22%. Quote the numbers, not the slope.",
+        "kind": "trap",
+        "trap": "truncated_axis",
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "Only December's value is printed. All other monthly values are estimated from the line and may be off by about 1 thousand.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "The footnote says the data is an example drawn for ChartReader's cost baseline, not real data. Don't present these figures as actual product results.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "Each point is a monthly average of weekly active users, so it hides week-to-week swings within a month.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "The chart doesn't say why users grew or why they dipped in April, July and October. It shows no causes.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  }
+}

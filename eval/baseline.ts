@@ -1,11 +1,12 @@
 // npm run eval:baseline
-// One read and one judge call on eval/baseline-chart/, a chart drawn for this
-// purpose and kept out of the test set. Their token usage is saved to
-// eval/cost-baseline.json, which the eval uses to project its cost.
+// One read (both calls) and one judge call on eval/baseline-chart/, a chart
+// drawn for this purpose and kept out of the test set. Their token usage is
+// saved to eval/cost-baseline.json, which the eval uses to project its cost.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { MODEL, messagesApi } from "../src/lib/read/api";
+import { splitWire, toWire } from "../src/lib/reading/schema";
+import { MODEL, messagesApi, type TokenUsage } from "../src/lib/read/api";
 import { createAnthropicClient } from "../src/lib/read/client";
 import { mediaTypeFor, readChart } from "../src/lib/read/readChart";
 import { BASELINE_FILE, costOf, saveBaseline } from "./cost";
@@ -14,6 +15,11 @@ import type { KeyChart } from "./keys";
 import { describeError } from "./runner";
 
 const DIR = path.resolve(process.cwd(), "eval/baseline-chart");
+
+const show = (label: string, u: TokenUsage) =>
+  console.log(
+    `  ${label}: input ${u.inputTokens}, cache write ${u.cacheCreationInputTokens}, cache read ${u.cacheReadInputTokens}, output ${u.outputTokens}, $${costOf(u).toFixed(4)}`,
+  );
 
 async function main(): Promise<number> {
   const imagePath = path.join(DIR, "chart.png");
@@ -24,29 +30,38 @@ async function main(): Promise<number> {
     data: readFileSync(imagePath),
     mediaType: mediaTypeFor(imagePath),
   });
-  console.log(`Read: ${read.ok ? "ok" : `${read.failure.kind}: ${read.failure.detail}`}`);
-  console.log(`  ${JSON.stringify(read.meta.usage)}, $${costOf(read.meta.usage).toFixed(4)}, served by ${read.meta.servedModel}`);
+  console.log(`Read: ${read.ok ? "ok" : `${read.failure.kind}: ${read.failure.detail}`}, served by ${read.meta.servedModel}`);
+  show("call 1", read.meta.calls.structure);
+  if (read.meta.calls.details) show("call 2", read.meta.calls.details);
 
   const reading = read.ok
     ? read.reading
     : read.failure.kind === "contract_violation"
       ? read.failure.reading
       : null;
-  if (!reading) {
-    console.error("No reading to judge, so no baseline was saved.");
+  const details = read.meta.calls.details;
+  if (!reading || !details) {
+    console.error(
+      reading
+        ? `The baseline chart took the ${reading.path} path, so call 2 wasn't made and can't be measured. No baseline was saved.`
+        : "No reading to judge, so no baseline was saved.",
+    );
     return 1;
   }
 
   const judge = await judgeRun(api, key, reading);
   console.log(`Judge: ${judge.ok ? "ok" : judge.detail}`);
   if (!judge.usage) return 1;
-  console.log(`  ${JSON.stringify(judge.usage)}, $${costOf(judge.usage).toFixed(4)}`);
+  show("judge", judge.usage);
+  const total = costOf(read.meta.usage) + costOf(judge.usage);
+  console.log(`Total: $${total.toFixed(4)}`);
 
   saveBaseline({
     measuredOn: new Date().toISOString(),
     model: MODEL,
-    read: read.meta.usage,
+    read: { structure: read.meta.calls.structure, details },
     judge: judge.usage,
+    structure: splitWire(toWire(reading)).structure,
     reading,
   });
   console.log(`Saved ${path.relative(process.cwd(), BASELINE_FILE)}.`);

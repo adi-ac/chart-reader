@@ -14,7 +14,7 @@ The app is a bare page for now. The work so far is the reading contract (`src/li
 
 The read and the eval call Claude with the key in `CHARTREADER_ANTHROPIC_KEY`.
 
-1. Measure the cost of one read and one judge call on a chart drawn for this purpose, outside the test set. This writes `eval/cost-baseline.json`.
+1. Measure the cost of one read and one judge call on a chart drawn for this purpose, outside the test set. A read is two calls: the path, chart and traps first, then the headline, questions, claims and limits, with the system prompt and image cached between them. This writes `eval/cost-baseline.json`.
 
    ```bash
    npm run eval:baseline

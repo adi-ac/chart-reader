@@ -3,10 +3,19 @@ import type { BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/mess
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Reading } from "../src/lib/reading/contract";
-import { WireEnvelopeSchema, fromWire } from "../src/lib/reading/schema";
+import {
+  WireDetailsSchema,
+  WireStructureSchema,
+  combineWire,
+  fromWire,
+  needsDetails,
+  splitWire,
+  toWire,
+  type WireReading,
+} from "../src/lib/reading/schema";
 import type { MessagesApi } from "../src/lib/read/api";
 import { readChart } from "../src/lib/read/readChart";
-import { REGION, axis, chartReading, question, toWire, trap } from "./fixtures";
+import { REGION, axis, chartReading, question, trap } from "./fixtures";
 
 const full: Reading = chartReading(
   {
@@ -58,10 +67,14 @@ const others: Reading[] = [
   { path: "not_supported", detectedType: "map", message: "Not supported yet.", supported: ["line", "bar", "area", "donut", "histogram", "scatter"] },
 ];
 
-test("every path survives the round trip through the wire shape", () => {
+test("every path survives the round trip through both calls' wire shapes", () => {
   for (const reading of [full, ...others]) {
-    const wire = WireEnvelopeSchema.parse({ reading: toWire(reading) }).reading;
-    assert.deepEqual(fromWire(wire), { reading, problems: [] });
+    const { structure, details } = splitWire(toWire(reading));
+    const parsed = combineWire(
+      WireStructureSchema.parse(structure),
+      needsDetails(structure.path) ? WireDetailsSchema.parse(details) : null,
+    );
+    assert.deepEqual(fromWire(parsed), { reading, problems: [] });
   }
 });
 
@@ -83,15 +96,7 @@ test("content the chosen path can't carry is reported, not dropped silently", ()
   assert.deepEqual(fromWire(cantRead).problems, ["cant_read_reliably can't carry questions (1 given)"]);
 });
 
-test("the wire schema stays inside the structured-output complexity limits", () => {
-  const json = JSON.stringify(betaZodOutputFormat(WireEnvelopeSchema).schema);
-  assert.doesNotMatch(json, /"(minimum|maximum|exclusiveMinimum|exclusiveMaximum|minItems|maxItems|oneOf)"/);
-  // The API allows at most 16 union-typed parameters (anyOf or a type array such
-  // as ["number", "null"]). Only the chart and four numbers are nullable.
-  const unions = (json.match(/"anyOf"/g)?.length ?? 0) + (json.match(/"type":\[/g)?.length ?? 0);
-  assert.equal(unions, 5);
-  // Every property is required: optional parameters count toward a limit of 24.
-  const schema = betaZodOutputFormat(WireEnvelopeSchema).schema;
+function optionalProperties(schema: unknown): string[] {
   const optional: string[] = [];
   const walk = (node: unknown, where: string): void => {
     if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${where}[${i}]`));
@@ -105,26 +110,135 @@ test("the wire schema stays inside the structured-output complexity limits", () 
     for (const [k, v] of Object.entries(node)) walk(v, `${where}.${k}`);
   };
   walk(schema, "$");
-  assert.deepEqual(optional, []);
-});
+  return optional;
+}
 
-function fakeRead(body: unknown): MessagesApi {
-  const message = {
-    model: "claude-opus-5-5",
-    stop_reason: "end_turn",
-    stop_details: null,
-    usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, iterations: null },
-    content: [{ type: "text", text: JSON.stringify(body) }],
-  } as unknown as BetaMessage;
-  return { send: async () => message, countTokens: async () => 0 };
+for (const [name, wireSchema, expectedUnions] of [
+  // The chart is nullable, and so are an axis's min and max and a trap's axisStart.
+  ["call 1", WireStructureSchema, 4],
+  // A claim's valueNumber.
+  ["call 2", WireDetailsSchema, 1],
+] as const) {
+  test(`the ${name} schema stays inside the structured-output complexity limits`, () => {
+    const schema = betaZodOutputFormat(wireSchema).schema;
+    const json = JSON.stringify(schema);
+    assert.doesNotMatch(json, /"(minimum|maximum|exclusiveMinimum|exclusiveMaximum|minItems|maxItems|oneOf)"/);
+    // At most 16 union-typed parameters per request: anyOf, or a type array such as ["number", "null"].
+    const unions = (json.match(/"anyOf"/g)?.length ?? 0) + (json.match(/"type":\[/g)?.length ?? 0);
+    assert.equal(unions, expectedUnions);
+    // Every property is required: optional parameters count toward a limit of 24.
+    assert.deepEqual(optionalProperties(schema), []);
+  });
+}
+
+/** Answers call 1 and call 2 from one wire reading, and records which calls were made. */
+function fakeRead(wire: WireReading) {
+  const { structure, details } = splitWire(wire);
+  const calls: string[] = [];
+  const message = (body: unknown) =>
+    ({
+      model: "claude-opus-5-5",
+      stop_reason: "end_turn",
+      stop_details: null,
+      usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, iterations: null },
+      content: [{ type: "text", text: JSON.stringify(body) }],
+    }) as unknown as BetaMessage;
+  const api: MessagesApi = {
+    send: async (params) => {
+      const call2 = JSON.stringify(params.messages).includes("Step 2 of 2");
+      calls.push(call2 ? "call 2" : "call 1");
+      return message(call2 ? details : structure);
+    },
+    countTokens: async () => 0,
+  };
+  return { api, calls };
 }
 
 const image = { data: Buffer.from(""), mediaType: "image/png" as const };
 
-test("readChart maps a wire response to a contract reading", async () => {
-  const outcome = await readChart(fakeRead({ reading: toWire(full) }), image);
+test("readChart combines both calls into a contract reading", async () => {
+  const fake = fakeRead(toWire(full));
+  const outcome = await readChart(fake.api, image);
   assert.ok(outcome.ok);
   assert.deepEqual(outcome.reading, full);
+  assert.deepEqual(fake.calls, ["call 1", "call 2"]);
+});
+
+test("call 2 gets the image again, call 1's output, and the same cached prefix", async () => {
+  const sent: Parameters<MessagesApi["send"]>[0][] = [];
+  const { structure, details } = splitWire(toWire(full));
+  const api: MessagesApi = {
+    send: async (params) => {
+      sent.push(params);
+      const body = sent.length === 1 ? structure : details;
+      return {
+        model: "claude-opus-5-5",
+        stop_reason: "end_turn",
+        stop_details: null,
+        usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, iterations: null },
+        content: [{ type: "text", text: JSON.stringify(body) }],
+      } as unknown as BetaMessage;
+    },
+    countTokens: async () => 0,
+  };
+  await readChart(api, { data: Buffer.from("png bytes"), mediaType: "image/png" });
+
+  const [first, second] = sent;
+  assert.equal(first.system, second.system);
+  const [image1, text1] = first.messages[0].content as { type: string; text?: string }[];
+  const [image2, text2] = second.messages[0].content as { type: string; text?: string }[];
+  assert.deepEqual(image1, image2);
+  assert.deepEqual((image1 as { cache_control?: unknown }).cache_control, { type: "ephemeral" });
+  assert.match(text1.text ?? "", /Step 1 of 2/);
+  const step1 = /<step_1>\n([\s\S]*)\n<\/step_1>/.exec(text2.text ?? "")?.[1];
+  assert.deepEqual(JSON.parse(step1 ?? "null"), structure);
+  assert.notDeepEqual(first.output_config, second.output_config);
+});
+
+test("crop and not-supported readings skip call 2", async () => {
+  for (const reading of others.filter((r) => r.path !== "cant_read_reliably")) {
+    const fake = fakeRead(toWire(reading));
+    const outcome = await readChart(fake.api, image);
+    assert.ok(outcome.ok);
+    assert.deepEqual(fake.calls, ["call 1"]);
+    assert.equal(outcome.meta.calls.details, null);
+  }
+});
+
+test("can't-read-reliably makes call 2, for what it could still read", async () => {
+  const fake = fakeRead(toWire(others[0]));
+  const outcome = await readChart(fake.api, image);
+  assert.ok(outcome.ok);
+  assert.deepEqual(fake.calls, ["call 1", "call 2"]);
+});
+
+test("a read whose call 1 has no chart fails without making call 2", async () => {
+  const fake = fakeRead({ ...toWire(full), chart: null });
+  const outcome = await readChart(fake.api, image);
+  assert.ok(!outcome.ok && outcome.failure.kind === "parse_failed");
+  assert.deepEqual(fake.calls, ["call 1"]);
+});
+
+test("a refusal in call 2 fails the read and keeps both calls' usage", async () => {
+  const { structure } = splitWire(toWire(full));
+  let n = 0;
+  const api: MessagesApi = {
+    send: async () =>
+      ({
+        model: "claude-opus-5-5",
+        stop_reason: ++n === 1 ? "end_turn" : "refusal",
+        stop_details: n === 1 ? null : { type: "refusal", category: "cyber", explanation: "" },
+        usage: { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, iterations: null },
+        content: [{ type: "text", text: n === 1 ? JSON.stringify(structure) : "" }],
+      }) as unknown as BetaMessage,
+    countTokens: async () => 0,
+  };
+  const seen: number[] = [];
+  const outcome = await readChart(api, image, { onUsage: (u) => seen.push(u.inputTokens) });
+  assert.ok(!outcome.ok && outcome.failure.kind === "refusal");
+  assert.match(outcome.failure.detail, /^call 2: refused/);
+  assert.equal(outcome.meta.usage.inputTokens, 20);
+  assert.deepEqual(seen, [10, 10]);
 });
 
 test("readChart reports ranges and counts the wire schema no longer enforces", async () => {
@@ -140,7 +254,7 @@ test("readChart reports ranges and counts the wire schema no longer enforces", a
   wire.claims = wire.claims.map((c) => ({ ...c, dependsOnQuestionIds: [] }));
   wire.limits = wire.limits.map((l) => ({ ...l, questionId: "" }));
   wire.chart!.traps = wire.chart!.traps.map((t) => ({ ...t, status: "stated" as const, questionId: "" }));
-  const outcome = await readChart(fakeRead({ reading: wire }), image);
+  const outcome = await readChart(fakeRead(wire).api, image);
   assert.ok(!outcome.ok && outcome.failure.kind === "contract_violation");
   const detail = outcome.failure.detail;
   assert.match(detail, /4 questions; the cap is 3/);
@@ -150,7 +264,8 @@ test("readChart reports ranges and counts the wire schema no longer enforces", a
 
 test("readChart reports stray content as a contract violation and keeps the reading", async () => {
   const wire = { ...toWire(full), path: "crop_to_single_chart" as const, message: "Crop to one chart." };
-  const outcome = await readChart(fakeRead({ reading: wire }), image);
+  const outcome = await readChart(fakeRead(wire).api, image);
   assert.ok(!outcome.ok && outcome.failure.kind === "contract_violation");
+  assert.match(outcome.failure.detail, /crop_to_single_chart can't carry a chart/);
   assert.deepEqual(outcome.failure.reading, { path: "crop_to_single_chart", message: "Crop to one chart." });
 });
