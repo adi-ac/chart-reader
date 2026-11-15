@@ -46,8 +46,20 @@ Four steps. Two of them, the user just watches. Well under a minute.
 
 1. **Get the image in.** Paste (Cmd+V) or drop it on the first screen. No account, no upload dialog, no chart-type picker. The app detects the type.
 2. **It reads the chart.** A one-line stepper under the image for a few seconds. No input.
-3. **Questions.** At most three, usually one or two, one at a time. Each is a spotlight on the exact spot, with a popover offering one-tap choices and Skip. They're ordered by how many claims each answer changes. The headline appears as soon as the first answer lands, so time to value doesn't depend on finishing the questions.
+3. **Questions.** Zero to three, one at a time. A clean chart with everything printed gets none and goes straight to the reading. Each is a spotlight on the exact spot, with a popover offering one-tap choices and Skip. They're ordered by how many claims each answer changes. The headline appears as soon as the first answer lands, so time to value doesn't depend on finishing the questions.
 4. **The reading.** A headline, the chart with numbered marks, What it shows, and What it can't tell you.
+
+## When it asks
+
+Decided after the link-1 and holdout runs of 2026-11-15. Across 51 runs the read asked no questions, yet on a blurry photo it said the drawn lines end five or six points below their printed labels, as if the chart were wrong.
+
+**The rule:** it asks only when a claim would otherwise rest on an assumption the chart doesn't settle, and the person can settle it by looking. Everything else is stated, or listed under What it can't tell you. Three cases:
+
+- **(a) Printed labels and drawn marks disagree** beyond what the image lets it read precisely (blur, a low-res photo, distortion). It never says the chart is wrong. It asks which to trust, with the spotlight on both the label and the mark. The best guess is the printed label.
+- **(b) Values sit beyond the last printed tick**, for example a line drawn below an axis's lowest label, and a claim depends on reading them.
+- **(c) Something a trap depends on isn't settled:** which series goes with which axis, or whether a trap applies at all (for example a log scale the tick spacing doesn't make clear).
+
+Missing units and time ranges are still never asked about. They're stated as a limit, as before.
 
 **Skipping never blocks the reading.** A skipped question means the app goes ahead with its best guess and says so. Claims that depend on it are marked, for example "Unconfirmed: assumed the axis starts at 0", and the assumption is also listed under What it can't tell you.
 
