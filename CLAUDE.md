@@ -9,10 +9,12 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 
 ## Typography
 
-- No serif fonts, anywhere.
-- Headings: a grotesk or display face.
-- Body text: sans.
-- Overlines and numbers: mono.
+- Headings: Special Gothic (variable) at weight 475. Use `font-heading` with the `text-display`, `text-title` or `text-heading` role; `h1`–`h3` get it by default.
+- Everything else, including body, labels, overlines and numbers: Schibsted Grotesk (variable), the default `font-body`.
+- No mono fonts and no serif fonts, anywhere. Numbers don't use mono.
+- Sizes come only from the role scale in `src/app/globals.css`: `display`, `title`, `heading`, `body-lg`, `body`, `ui`, `caption`, `overline`.
+- Numbers go through `<Num>` (`src/components/ui/Num.tsx`): `align="prose"` inside sentences, `align="column"` wherever numbers line up. Never put `tabular-nums` on a whole number string: Schibsted's tabular figures widen "." and "," to a full digit.
+- `/type` is the live type specimen.
 
 ## Design system
 
