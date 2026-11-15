@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import type { Reading } from "../src/lib/reading/contract";
+import { SUPPORTED_CHART_TYPES, type Reading } from "../src/lib/reading/contract";
 import { splitWire, toWire } from "../src/lib/reading/schema";
 import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
 import { READ_SYSTEM_PROMPT } from "../src/lib/read/prompt";
@@ -74,11 +74,13 @@ function fakeApi(opts: { reading?: Reading; failOnRead?: number; error?: () => E
 test("the holdout is the key's holdout charts minus the retired donut, plus its frozen replacement", () => {
   assert.deepEqual(
     holdout.map((c) => c.file).sort(),
-    ["holdout/holdout-combo_0319.jpg", "holdout/holdout-donut_35973.jpg", "holdout/holdout-scatter_0341.jpg"],
+    ["holdout/holdout-combo_0319.jpg", "holdout/holdout-donut_35973.jpg", "holdout/holdout-rose_34852.jpg", "holdout/holdout-scatter_0341.jpg"],
   );
   assert.deepEqual(retiredHoldout().map((r) => r.file), ["holdout/holdout-donut_0270.jpg"]);
   assert.ok(retiredHoldout().every((r) => r.date && r.reason));
-  assert.ok(holdout.every((c) => c.group === "holdout" && c.key.slot === "holdout" && c.key.expected_path === "read"));
+  assert.ok(holdout.every((c) => c.group === "holdout" && c.key.slot === "holdout"));
+  assert.deepEqual(holdout.filter((c) => c.key.expected_path !== "read").map((c) => c.file), ["holdout/holdout-rose_34852.jpg"]);
+  assert.equal(holdout.find((c) => c.file.includes("rose"))!.key.expected_path, "not_supported");
   assert.ok(holdout.every((c) => c.key.traps.length === 0));
 });
 
@@ -136,11 +138,11 @@ test("the holdout takes no per-chart filter", async () => {
   assert.equal(await runSuite("holdout", ["holdout/holdout-donut_0270.jpg"], tmp("chartreader-x-")), 1);
 });
 
-test("a holdout run is 9 runs with 0270 retired and 35973 in its place, reported as its own suite, naming what it skipped", async () => {
+test("the read charts of the holdout are 9 runs with 0270 retired and 35973 in its place, reported as its own suite, naming what it skipped", async () => {
   const { api, counts } = fakeApi();
   const dir = tmp("chartreader-holdout-");
   const result = await runEval({
-    api, charts: holdout, loadImage, baseline: baseline(), outDir: dir, concurrency: 1,
+    api, charts: holdout.filter((c) => c.key.expected_path === "read"), loadImage, baseline: baseline(), outDir: dir, concurrency: 1,
     suite: "holdout", follows: "2026-11-15T15-19-13-862Z",
     skipped: [{ file: "holdout/holdout-donut_0270.jpg", reason: "retired" }],
   });
@@ -202,10 +204,10 @@ const replacementKey = (file = "holdout/new-chart.png") => ({
   charts: [{ file, slot: "x", expected_path: "read", chart_type: "line", traps: [], must_state: "Something." }],
 });
 
-test("the replacement slot holds the 35973 donut, read only through its matching checksum", () => {
+test("the replacement slot holds the 35973 donut and the 34852 rose guard, read only through its matching checksum", () => {
   const replacements = loadHoldoutReplacements();
-  assert.deepEqual(replacements.map((k) => k.file), ["holdout/holdout-donut_35973.jpg"]);
-  assert.ok(replacements.every((k) => k.slot === "holdout" && k.expected_path === "read" && k.traps.length === 0 && k.must_state));
+  assert.deepEqual(replacements.map((k) => k.file), ["holdout/holdout-donut_35973.jpg", "holdout/holdout-rose_34852.jpg"]);
+  assert.ok(replacements.every((k) => k.slot === "holdout" && k.traps.length === 0 && k.must_state));
   assert.deepEqual(loadHoldoutReplacements(replacementDir({})), []);
 });
 
@@ -230,4 +232,11 @@ test("a filled slot joins the holdout; a retired chart can't come back through i
   writeFileSync(path.join(retiredBack, "holdout", "holdout-donut_0270.jpg"), "jpg");
   assert.throws(() => loadHoldoutCharts(retiredBack), /is retired/);
   assert.throws(() => loadHoldoutReplacements(replacementDir({ key: replacementKey("holdout/missing.png") })), /Missing holdout image/);
+});
+
+test("the rose guard passes only on the not-supported path", () => {
+  const rose = holdout.find((c) => c.file.includes("rose"))!.key;
+  const run = (reading: Reading) => scoreRun(rose, { ok: true, reading, meta: null as never });
+  assert.equal(run({ path: "not_supported", detectedType: "rose chart", message: "Not supported yet.", supported: [...SUPPORTED_CHART_TYPES] }).pass, true);
+  assert.equal(run(READ).pass, false);
 });

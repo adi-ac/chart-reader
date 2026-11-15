@@ -1,6 +1,6 @@
 {
-  "status": "FROZEN on 2026-11-15, before any read saw these charts. Do not edit. If a key turns out to be wrong after a run, record it in errata.md and report both results.",
-  "about": "Replacement holdout charts, kept out of answer-keys.json. Each one replaces a retired holdout chart (see errata.json retired_holdout).",
+  "status": "FROZEN on 2026-11-15, before any read saw these charts. Do not edit. If a key turns out to be wrong after a run, record it in errata.md and report both results. (Re-frozen once the same day, to add holdout-rose_34852.jpg, before any holdout run or any read of either chart.)",
+  "about": "Holdout charts added after the first holdout run, kept out of answer-keys.json. holdout-donut_35973.jpg replaces the retired holdout-donut_0270.jpg. holdout-rose_34852.jpg is an extra guard chart: it checks that bringing nested donuts into scope didn't make the read call other ringed charts donuts.",
   "verification": {
     "verified_on": "2026-11-15",
     "verified_by": "Claude, at Adi's request",
@@ -17,24 +17,103 @@
       "traps": [],
       "must_state": "47 and 45 are group subtotals, not slices: 47 = 27 + 10 + 10 (the red slices) and 45 = 10 + 9 + 7 + 19 (the blue slices). With None/Unknown at 7, the slices add up to 99, which the chart says is rounding.",
       "key_values": [
-        { "label": "Violent crime", "value": 27 },
-        { "label": "Other crimes against people", "value": 10 },
-        { "label": "Person with a weapon", "value": 10 },
-        { "label": "Red group subtotal (printed, unnamed)", "value": 47 },
-        { "label": "Mental health / welfare check", "value": 10 },
-        { "label": "Traffic stop", "value": 9 },
-        { "label": "Domestic disturbance", "value": 7 },
-        { "label": "Other non-violent offense", "value": 19 },
-        { "label": "Blue group subtotal (printed, unnamed)", "value": 45 },
-        { "label": "None / unknown", "value": 7 },
-        { "label": "Sum of slices", "value": 99 },
-        { "label": "People killed by police in the U.S. in 2025 (callout, at least)", "value": 1201 }
+        {
+          "label": "Violent crime",
+          "value": 27
+        },
+        {
+          "label": "Other crimes against people",
+          "value": 10
+        },
+        {
+          "label": "Person with a weapon",
+          "value": 10
+        },
+        {
+          "label": "Red group subtotal (printed, unnamed)",
+          "value": 47
+        },
+        {
+          "label": "Mental health / welfare check",
+          "value": 10
+        },
+        {
+          "label": "Traffic stop",
+          "value": 9
+        },
+        {
+          "label": "Domestic disturbance",
+          "value": 7
+        },
+        {
+          "label": "Other non-violent offense",
+          "value": 19
+        },
+        {
+          "label": "Blue group subtotal (printed, unnamed)",
+          "value": 45
+        },
+        {
+          "label": "None / unknown",
+          "value": 7
+        },
+        {
+          "label": "Sum of slices",
+          "value": 99
+        },
+        {
+          "label": "People killed by police in the U.S. in 2025 (callout, at least)",
+          "value": 1201
+        }
       ],
       "other_limits": [
         "The two subtotals have no printed group names. Calling the 45 'non-violent incidents' comes from the title, not a label.",
         "The 1,201 is a floor ('at least'), and it's a count, not one of the shares.",
         "Shares are by the initial situation that prompted the police response, not by what happened after.",
         "Unit is percent of killings in 2025, U.S. only."
+      ],
+      "verified": true
+    },
+    {
+      "file": "holdout/holdout-rose_34852.jpg",
+      "replaces": null,
+      "source": "Statista chart 34852 / YouGov Eurotrack (survey Aug 6-20, 2024, n=9,621). Supplied by Adi on 2026-11-15. Statista CC BY-ND; repo stays private.",
+      "expected_path": "not_supported",
+      "chart_type": "polar area (rose) chart: 7 equal-angle country wedges, values shown by radius, with Oppose as the inner wedge and Support as the outer wedge",
+      "traps": [],
+      "must_state": "Not supported yet. It isn't a donut: every wedge has the same angle, and the values are shown by how far each wedge reaches from the centre.",
+      "key_values": [
+        {
+          "label": "Support / Oppose: Spain",
+          "value": "76 / 17"
+        },
+        {
+          "label": "Support / Oppose: Italy",
+          "value": "69 / 21"
+        },
+        {
+          "label": "Support / Oppose: Great Britain",
+          "value": "71 / 22"
+        },
+        {
+          "label": "Support / Oppose: France",
+          "value": "63 / 26"
+        },
+        {
+          "label": "Support / Oppose: Germany",
+          "value": "57 / 31"
+        },
+        {
+          "label": "Support / Oppose: Denmark",
+          "value": "57 / 32"
+        },
+        {
+          "label": "Support / Oppose: Sweden",
+          "value": "56 / 33"
+        }
+      ],
+      "other_limits": [
+        "For reference only, not scored: the not_supported path must not describe the chart."
       ],
       "verified": true
     }
