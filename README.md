@@ -1,2 +1,39 @@
 # chartreader
 Reads charts you didn't make: checks the numbers with you, then explains what the chart shows and what it can't.
+
+## Running it
+
+```bash
+npm install
+npm run dev
+```
+
+The app is a bare page for now. The work so far is the reading contract (`src/lib/reading/contract.ts`), the read (`src/lib/read/`) and the link-1 eval (`eval/`), described in `PRODUCT.md` under "Testing link 1".
+
+## The link-1 eval
+
+The read and the eval call Claude with the key in `CHARTREADER_ANTHROPIC_KEY`.
+
+1. Measure the cost of one read and one judge call on a chart drawn for this purpose, outside the test set. This writes `eval/cost-baseline.json`.
+
+   ```bash
+   npm run eval:baseline
+   ```
+
+2. Check the frozen answer key, list the 51 planned runs and project their cost. Only free token counts are made.
+
+   ```bash
+   npm run eval -- --dry-run
+   ```
+
+3. Run all 13 test charts 3 times (39 runs), plus the 4 not-supported charts 3 times (12 runs, reported separately). It refuses to start if the projected cost is over $8. If it hits a billing, rate-limit or spend error mid-run, it stops and marks the report INCOMPLETE rather than scoring those runs as failures.
+
+   ```bash
+   npm run eval
+   ```
+
+Reports land in `eval/results/<timestamp>/report.md`. There's no way to run one chart on its own, and the `holdout/` charts are never loaded. Scorer and runner tests run offline:
+
+```bash
+npm run test:eval
+```

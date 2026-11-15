@@ -1,0 +1,27 @@
+{
+  "note": "Not a test chart. Drawn for ChartReader to measure the token cost of one read and one judge call. Never scored.",
+  "file": "baseline-chart/chart.png",
+  "slot": "cost_baseline",
+  "expected_path": "read",
+  "chart_type": "line",
+  "x_axis": "Months, Jan to Dec 2025",
+  "y_axis": {
+    "unit": "thousands of users",
+    "min": 80,
+    "max": 120,
+    "starts_at_zero": false
+  },
+  "traps": [
+    {
+      "type": "truncated_axis",
+      "detail": "The y-axis starts at 80, not 0, so the growth looks steeper than it is.",
+      "expected": "state"
+    }
+  ],
+  "key_values": [
+    { "label": "Jan", "value": 96, "approx": true },
+    { "label": "Dec", "value": 117 },
+    { "label": "Growth Jan to Dec", "value": "about 22%", "approx": true }
+  ],
+  "other_limits": ["Not real data."]
+}
