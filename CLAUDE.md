@@ -19,3 +19,8 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - Use only design-system tokens and components.
 - Don't hard-code colors, spacing, radii, shadows, font families or font sizes.
 - Don't build one-off components when the design system already has one.
+
+## Git
+
+- Commit as Adi so commits count on his GitHub profile. Before the first commit in a session, run `git config user.name "Adi Chakravarty"` and `git config user.email "36022551+adi-ac@users.noreply.github.com"`.
+- Keep the `Co-Authored-By: Claude …` trailer on every commit, so Claude's part is credited.
