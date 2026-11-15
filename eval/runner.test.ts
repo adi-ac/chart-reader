@@ -258,3 +258,24 @@ test("the eval never plans a holdout chart or a source original", () => {
   assert.equal(charts.length, 17);
   assert.ok(charts.every((c) => !c.file.includes("holdout") && !c.file.includes("-source_")));
 });
+
+test("a retried read counts both attempts toward spend and is listed under Retried runs", async () => {
+  const outside = chartReading({}, { traps: [{ type: "stacked", axis: null, status: "stated", questionId: null, truncation: null, axisStart: null, detail: "", evidence: [{ x: 0.9, y: 0.2, width: 0.3, height: 0.1 }] }] });
+  const { api, counts } = fakeApi({ reading: outside });
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+
+  assert.equal(result.status.complete, true);
+  assert.equal(counts().reads, 51 * 4);
+  assert.ok(result.records.every((r) => r.outcome.meta?.retry?.firstFailure === "chart.traps[0]: region is outside the image (0 to 1)"));
+  const perRun = 4 * costOf(usage(2000)) + costOf(usage(500));
+  assert.ok(Math.abs(result.spentUsd - 51 * perRun) < 1e-9);
+  const md = readFileSync(result.reportPath, "utf8");
+  assert.match(md, /\| Retried runs \| 51 \|/);
+  assert.match(md, /## Retried runs\n[\s\S]*- blurry-photo_0330_simulated\.jpg #1: first attempt: chart\.traps\[0\]: region is outside the image \(0 to 1\); the retry failed too \(contract_violation\)\./);
+});
+
+test("a run that wasn't retried shows Retried runs: 0", async () => {
+  const { api } = fakeApi();
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+  assert.match(readFileSync(result.reportPath, "utf8"), /\| Retried runs \| 0 \|[\s\S]*## Retried runs\n\n[^\n]*\n\nNone\./);
+});

@@ -77,6 +77,12 @@ function summarize(input: ReportInput) {
       .map((f) => ({ file: r.file, run: r.run, failure: f })),
   );
   const fallbackRuns = sorted.filter((r) => r.outcome.meta?.fallbackServed);
+  const retriedRuns = sorted.flatMap((r) => {
+    const retry = r.outcome.meta?.retry;
+    if (!retry) return [];
+    const after = r.outcome.ok ? "the retry gave a valid reading" : `the retry failed too (${r.outcome.failure.kind})`;
+    return [{ file: r.file, run: r.run, firstFailure: retry.firstFailure, after }];
+  });
   const disagreements = sorted.flatMap(findDisagreements);
 
   const verdict = status.complete
@@ -111,6 +117,7 @@ function summarize(input: ReportInput) {
       failures: r.score.failures,
     })),
     fallbackRuns: fallbackRuns.map((r) => ({ file: r.file, run: r.run, model: r.outcome.meta?.servedModel })),
+    retriedRuns,
     judgeDisagreements: disagreements,
     cost: { projectedUsd: projection.totalUsd, spentUsd, budgetUsd: BUDGET_USD },
   };
@@ -207,6 +214,7 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
     `| Unlisted traps (for review, not failures) | ${s.unlistedTraps.length} |`,
     `| Other failures | ${s.otherFailures.length} |`,
     `| Fallback-model runs | ${j.fallbackRuns.length} |`,
+    `| Retried runs | ${j.retriedRuns.length} |`,
     `| Judge disagreements | ${j.judgeDisagreements.length} |`,
     `| Spent | ${usd(j.cost.spentUsd)} (projected ${usd(j.cost.projectedUsd)}, budget ${usd(j.cost.budgetUsd)}) |`,
     "",
@@ -246,6 +254,16 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
   lines.push("", "## Other failures (wrong path, errors, contract violations)", "");
   if (s.otherFailures.length === 0) lines.push("None.");
   for (const f of s.otherFailures) lines.push(`- ${f.file} #${f.run}: ${f.failure}`);
+
+  lines.push(
+    "",
+    "## Retried runs",
+    "",
+    "A read whose first attempt broke the contract is made again once; both attempts count toward spend. The run is scored on the retry.",
+    "",
+  );
+  if (j.retriedRuns.length === 0) lines.push("None.");
+  for (const r of j.retriedRuns) lines.push(`- ${r.file} #${r.run}: first attempt: ${r.firstFailure}; ${r.after}.`);
 
   lines.push("", "## Runs a fallback model answered", "");
   if (j.fallbackRuns.length === 0) lines.push("None.");

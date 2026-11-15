@@ -269,3 +269,93 @@ test("readChart reports stray content as a contract violation and keeps the read
   assert.match(outcome.failure.detail, /crop_to_single_chart can't carry a chart/);
   assert.deepEqual(outcome.failure.reading, { path: "crop_to_single_chart", message: "Crop to one chart." });
 });
+
+// Retry on a contract violation: the whole read, once.
+
+/** Answers each attempt (call 1, then call 2 when needed) from the next reading in the list. */
+function attempts(...wires: WireReading[]) {
+  let attempt = -1;
+  let calls = 0;
+  const api: MessagesApi = {
+    send: async (params) => {
+      calls++;
+      const call2 = JSON.stringify(params.messages).includes("Step 2 of 2");
+      if (!call2) attempt++;
+      const { structure, details } = splitWire(wires[Math.min(attempt, wires.length - 1)]);
+      return {
+        model: "claude-opus-5-5",
+        stop_reason: "end_turn",
+        stop_details: null,
+        usage: { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, iterations: null },
+        content: [{ type: "text", text: JSON.stringify(call2 ? details : structure) }],
+      } as unknown as BetaMessage;
+    },
+    countTokens: async () => 0,
+  };
+  return { api, calls: () => calls };
+}
+
+/** The holdout combo failure: a trap's evidence region outside the image. */
+function outsideImage(): WireReading {
+  const wire = toWire(full);
+  wire.chart!.traps = wire.chart!.traps.map((t, i) =>
+    i === 0 ? { ...t, evidence: [{ x: 0.9, y: 0.2, width: 0.3, height: 0.1 }] } : t,
+  );
+  return wire;
+}
+
+test("a contract violation retries the whole read once; a valid retry is the outcome", async () => {
+  const fake = attempts(outsideImage(), toWire(full));
+  const seen: number[] = [];
+  const outcome = await readChart(fake.api, image, { onUsage: (u) => seen.push(u.inputTokens) });
+  assert.ok(outcome.ok);
+  assert.deepEqual(outcome.reading, full);
+  assert.equal(fake.calls(), 4);
+  assert.deepEqual(seen, [10, 10, 10, 10]);
+  assert.equal(outcome.meta.usage.inputTokens, 40);
+  assert.deepEqual(outcome.meta.retry, {
+    firstFailure: "chart.traps[0]: region is outside the image (0 to 1)",
+    firstAttemptUsage: { inputTokens: 20, outputTokens: 10, cacheCreationInputTokens: 0, cacheReadInputTokens: 0 },
+  });
+});
+
+test("two contract violations fail exactly as a single one does today, with the retry recorded", async () => {
+  const single = await readChart(attempts(outsideImage()).api, image, {});
+  const fake = attempts(outsideImage(), outsideImage());
+  const twice = await readChart(fake.api, image, {});
+  assert.equal(fake.calls(), 4);
+  assert.ok(!single.ok && !twice.ok);
+  assert.deepEqual(twice.failure, single.failure);
+  assert.equal(twice.failure.kind, "contract_violation");
+  assert.equal(twice.failure.detail, "chart.traps[0]: region is outside the image (0 to 1)");
+  assert.equal(twice.meta.retry?.firstFailure, "chart.traps[0]: region is outside the image (0 to 1)");
+  assert.equal(twice.meta.usage.inputTokens, 40);
+});
+
+test("the retry never clamps or repairs a region", async () => {
+  const outcome = await readChart(attempts(outsideImage(), outsideImage()).api, image, {});
+  assert.ok(!outcome.ok && outcome.failure.kind === "contract_violation");
+  const region = outcome.failure.reading.path === "read" ? outcome.failure.reading.chart.traps[0].evidence[0] : null;
+  assert.deepEqual(region, { x: 0.9, y: 0.2, width: 0.3, height: 0.1 });
+});
+
+test("refusals and parse failures aren't retried", async () => {
+  let calls = 0;
+  const api: MessagesApi = {
+    send: async () => {
+      calls++;
+      return {
+        model: "claude-opus-5-5",
+        stop_reason: "end_turn",
+        stop_details: null,
+        usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, iterations: null },
+        content: [{ type: "text", text: "not json" }],
+      } as unknown as BetaMessage;
+    },
+    countTokens: async () => 0,
+  };
+  const outcome = await readChart(api, image, {});
+  assert.ok(!outcome.ok && outcome.failure.kind === "parse_failed");
+  assert.equal(calls, 1);
+  assert.equal(outcome.meta.retry, null);
+});

@@ -20,6 +20,7 @@ export const META = {
   fallbackServed: false,
   usage: USAGE,
   calls: { structure: USAGE, details: null },
+  retry: null,
 };
 
 export function ok(reading: Reading): ReadOutcome {

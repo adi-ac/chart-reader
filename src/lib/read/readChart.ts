@@ -56,10 +56,12 @@ export interface ReadMeta {
   /** The model that served each call, joined when they differ. */
   servedModel: string;
   fallbackServed: boolean;
-  /** Both calls together. */
+  /** Every call made for this read, both attempts when it was retried. */
   usage: TokenUsage;
-  /** Per call. details is null when call 2 wasn't made. */
+  /** Per call, for the attempt whose outcome this is. details is null when call 2 wasn't made. */
   calls: { structure: TokenUsage; details: TokenUsage | null };
+  /** Set when the first attempt broke the contract and the whole read was made again. */
+  retry: { firstFailure: string; firstAttemptUsage: TokenUsage } | null;
 }
 
 /** Why a response that came back still isn't a usable reading. */
@@ -174,6 +176,7 @@ function metaFor(first: BetaMessage, second: BetaMessage | null): ReadMeta {
     fallbackServed: fallbackServed(first) || (second !== null && fallbackServed(second)),
     usage: addUsage(structure, details),
     calls: { structure, details },
+    retry: null,
   };
 }
 
@@ -184,16 +187,41 @@ export interface ReadOptions {
 }
 
 /**
- * One read of one chart: call 1 for the path, chart and traps, then call 2 for
- * the headline, questions, claims and limits when the path needs them. A
- * failure in either call fails the read. API errors (rate limits, billing,
- * outages) are thrown for the caller to classify; everything else comes back
- * as a ReadOutcome.
+ * One read of one chart. When the reading breaks the contract (validateReading,
+ * or content its path can't carry), the whole read is made again, once. If the
+ * retry fails too, the read fails exactly as a single attempt would, with the
+ * retry's failure. Regions are never clamped or repaired. Both attempts' usage
+ * goes to onUsage and into meta.usage, and meta.retry records the first failure.
+ * Refusals, max_tokens and parse failures aren't retried. API errors (rate
+ * limits, billing, outages) are thrown for the caller to classify.
  */
 export async function readChart(
   api: MessagesApi,
   image: ChartImage,
   options: ReadOptions = {},
+): Promise<ReadOutcome> {
+  const first = await readOnce(api, image, options);
+  if (first.ok || first.failure.kind !== "contract_violation") return first;
+  const second = await readOnce(api, image, options);
+  return {
+    ...second,
+    meta: {
+      ...second.meta,
+      usage: addUsage(first.meta.usage, second.meta.usage),
+      retry: { firstFailure: first.failure.detail, firstAttemptUsage: first.meta.usage },
+    },
+  };
+}
+
+/**
+ * A single attempt: call 1 for the path, chart and traps, then call 2 for the
+ * headline, questions, claims and limits when the path needs them. A failure
+ * in either call fails the attempt.
+ */
+async function readOnce(
+  api: MessagesApi,
+  image: ChartImage,
+  options: ReadOptions,
 ): Promise<ReadOutcome> {
   const { signal, onUsage } = options;
 
