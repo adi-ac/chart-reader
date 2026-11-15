@@ -4,7 +4,7 @@ import type {
   MessageCreateParamsBase,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { Reading } from "../reading/contract";
-import { ReadingEnvelopeSchema } from "../reading/schema";
+import { WireEnvelopeSchema, fromWire } from "../reading/schema";
 import { validateReading } from "../reading/validate";
 import {
   FALLBACK_PARAMS,
@@ -63,7 +63,7 @@ export type ReadOutcome =
 // SDK would throw on a bad response and the run's token usage would be lost.
 const READING_FORMAT = {
   type: "json_schema" as const,
-  schema: betaZodOutputFormat(ReadingEnvelopeSchema).schema,
+  schema: betaZodOutputFormat(WireEnvelopeSchema).schema,
 };
 
 export function readRequest(image: ChartImage): MessageCreateParamsBase {
@@ -123,13 +123,17 @@ export async function readChart(
   } catch {
     return { ok: false, meta, failure: { kind: "parse_failed", detail: "response isn't valid JSON" } };
   }
-  const parsed = ReadingEnvelopeSchema.safeParse(json);
+  const parsed = WireEnvelopeSchema.safeParse(json);
   if (!parsed.success) {
     return { ok: false, meta, failure: { kind: "parse_failed", detail: parsed.error.message } };
   }
 
-  const reading = parsed.data.reading;
-  const violations = validateReading(reading);
+  const mapped = fromWire(parsed.data.reading);
+  if (mapped.reading === null) {
+    return { ok: false, meta, failure: { kind: "parse_failed", detail: mapped.problems.join("; ") } };
+  }
+  const reading = mapped.reading;
+  const violations = [...mapped.problems, ...validateReading(reading)];
   if (violations.length > 0) {
     return {
       ok: false,

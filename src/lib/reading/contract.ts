@@ -3,7 +3,8 @@
  *
  * The UI draws from these fields and the link-1 eval scores them, so a field
  * that's wrong here is a wrong reading, whatever the prose says.
- * `schema.ts` mirrors these types in Zod; `tsc` fails if the two drift apart.
+ * `schema.ts` holds the flatter wire schema the model fills in and maps it back
+ * to these types; `tsc` fails if the mapping drifts from them.
  */
 
 export const SUPPORTED_CHART_TYPES = [
@@ -76,7 +77,6 @@ export interface Axis {
   max: number | null;
   /** Tick labels exactly as printed, bottom-to-top or left-to-right. */
   ticks: string[];
-  region: Region | null;
 }
 
 export interface Series {
