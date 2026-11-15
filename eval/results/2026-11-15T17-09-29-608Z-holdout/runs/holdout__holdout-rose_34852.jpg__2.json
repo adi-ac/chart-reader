@@ -1,0 +1,73 @@
+{
+  "file": "holdout/holdout-rose_34852.jpg",
+  "group": "holdout",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "polar area chart",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 283,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6960
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 283,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6960
+        },
+        "details": null
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": false,
+        "why": "The reading says only 'Not supported yet.' and identifies a polar area chart. It doesn't explain that this isn't a donut, that every wedge has the same angle, or that values are shown by how far each wedge reaches from the centre."
+      }
+    },
+    "usage": {
+      "inputTokens": 1837,
+      "outputTokens": 115,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "file": "holdout/holdout-scatter_0341.jpg",
+  "group": "holdout",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "scatter",
+        "title": "Corruption Tends To Thrive Where Democracy Is Weak",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": "CPI (Corruption Perceptions Index): Most corrupt to Less corrupt",
+            "unit": null,
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 100,
+            "ticks": [
+              "0",
+              "20",
+              "40",
+              "60",
+              "80",
+              "100"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "DI (Democracy Index): Authoritarian, Hybrid, Democracy",
+            "unit": null,
+            "scale": "linear",
+            "shown": true,
+            "min": 2,
+            "max": 10,
+            "ticks": [
+              "2",
+              "4",
+              "6",
+              "8",
+              "10"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Countries",
+            "color": null,
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2025 CPI and 2024 Democracy Index",
+        "traps": []
+      },
+      "headline": "Across 166 countries, less perceived corruption (higher CPI) generally goes with stronger democracy (higher DI). There are clear exceptions such as Singapore and Hong Kong.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Countries rise from bottom-left to top-right: those with higher CPI scores (less corrupt) tend to have higher Democracy Index scores.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.093,
+                "y": 0.236,
+                "width": 0.853,
+                "height": 0.555
+              },
+              "label": "All country points"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "Denmark has the highest CPI on the chart, about 89 (estimated from its position), with a DI of about 9.3.",
+          "basis": "read",
+          "value": {
+            "number": 89,
+            "unit": "CPI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.835,
+                "y": 0.265,
+                "width": 0.06,
+                "height": 0.022
+              },
+              "label": "DK"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Norway has the highest Democracy Index score, about 9.8 (estimated), with a CPI of about 81.",
+          "basis": "read",
+          "value": {
+            "number": 9.8,
+            "unit": "DI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.77,
+                "y": 0.237,
+                "width": 0.07,
+                "height": 0.025
+              },
+              "label": "NO"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Afghanistan has the lowest Democracy Index score, about 0.3 (estimated), with a CPI of about 16. Values below 2 on the DI axis are read from the even grid spacing, because no tick below 2 is labelled.",
+          "basis": "read",
+          "value": {
+            "number": 0.3,
+            "unit": "DI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.21,
+                "y": 0.755,
+                "width": 0.04,
+                "height": 0.035
+              },
+              "label": "AF"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Singapore breaks the pattern. Its CPI is about 84 (estimated), among the least corrupt, but its DI is only about 6.2.",
+          "basis": "read",
+          "value": {
+            "number": 84,
+            "unit": "CPI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.795,
+                "y": 0.435,
+                "width": 0.05,
+                "height": 0.02
+              },
+              "label": "SG"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Hong Kong is in the Hybrid band with a DI of about 5.1, despite a CPI of about 76 (both estimated).",
+          "basis": "read",
+          "value": {
+            "number": 76,
+            "unit": "CPI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.73,
+                "y": 0.495,
+                "width": 0.06,
+                "height": 0.025
+              },
+              "label": "HK"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "Several authoritarian states sit well right of most authoritarian countries. Qatar is at about CPI 58 and the unlabelled point near CPI 69 is at about DI 3.1 (estimated).",
+          "basis": "read",
+          "value": {
+            "number": 58,
+            "unit": "CPI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.57,
+                "y": 0.6,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "QA"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.67,
+                "y": 0.612,
+                "width": 0.025,
+                "height": 0.015
+              },
+              "label": "Unlabelled point near CPI 69"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "China sits at about CPI 43 with a DI of about 2.1 (estimated), on the edge of the darkest Authoritarian band.",
+          "basis": "read",
+          "value": {
+            "number": 43,
+            "unit": "CPI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.445,
+                "y": 0.665,
+                "width": 0.06,
+                "height": 0.018
+              },
+              "label": "CN"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "The US sits at about CPI 64 with a DI of about 7.9 (estimated), just below the top band.",
+          "basis": "read",
+          "value": {
+            "number": 64,
+            "unit": "CPI score"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.62,
+                "y": 0.33,
+                "width": 0.04,
+                "height": 0.025
+              },
+              "label": "US"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The chart shows an association only. It can't show that weak democracy causes corruption or the reverse, despite what the title suggests.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The two indices come from different years: CPI 2025 and Democracy Index 2024.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Values are estimated from flag positions. Neither index prints its units or exact scores.",
+          "kind": "missing_units",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Only a few of the 166 countries are labelled. Other countries can only be identified by their flags.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "CPI measures perceived public-sector corruption, not measured corruption.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 587,
+        "outputTokens": 4872,
+        "cacheCreationInputTokens": 14911,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1201,
+          "cacheCreationInputTokens": 7605,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 545,
+          "outputTokens": 3671,
+          "cacheCreationInputTokens": 7306,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The answer key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 4682,
+      "outputTokens": 543,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

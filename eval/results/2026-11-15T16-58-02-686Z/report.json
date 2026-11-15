@@ -1,0 +1,155 @@
+{
+  "suite": "link1",
+  "follows": null,
+  "skipped": [],
+  "rescore": null,
+  "status": "complete",
+  "incompleteReason": null,
+  "notSupported": [
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    }
+  ],
+  "fallbackRuns": [],
+  "retriedRuns": [],
+  "judgeDisagreements": [
+    {
+      "file": "blurry-photo_0330_simulated.jpg",
+      "run": 2,
+      "note": "contradicts the key (claim c6): Renewables 2025 = 33.8% vs Coal 2025 = 33.0%; renewables overtake coal in 2025. c6 says coal was the largest source for the whole period, but in 2025 renewables (33.8%) were above coal (33.0%). The reading's own claims c1–c3 and its headline confirm this."
+    },
+    {
+      "file": "blurry-photo_0330_simulated.jpg",
+      "run": 3,
+      "note": "contradicts the key (claim l1): Renewables 2025 = 33.8%, Coal 2025 = 33.0%. The reading says both drawn lines end near 27–28% and that the drawing disagrees with the labels. The key gives 33.8% and 33.0% as the 2025 values and records no such mismatch. The 2000 values the reading took from the drawn lines (coal ~38%, renewables ~19%) match the key, which suggests the drawing is to scale."
+    },
+    {
+      "file": "blurry-photo_0330_simulated.jpg",
+      "run": 3,
+      "note": "contradicts the key (claim c4): Gas & other fossil 2025 = 24.4%. The reading says the gas line ends near 19%, about 5 points below the key value. That is outside a ±2.5-point tolerance on a 0–50% axis."
+    },
+    {
+      "file": "blurry-photo_0330_simulated.jpg",
+      "run": 3,
+      "note": "contradicts the key (claim c5): Nuclear 2025 = 8.9%. The reading says the nuclear line ends near 4%, about 5 points below the key value, which is outside tolerance."
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 1,
+      "note": "contradicts the key: The y2 axis runs from -0.3 to 3, and its minimum is unprinted, below 0.. The reading records the y2 axis min as 0. The key's min is -0.3, a gap of 0.3, which is outside ±5% of the 3.3 range. Elsewhere (c7, l4) the reading does say the growth rate goes below 0."
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 3,
+      "note": "contradicts the key: The right axis runs from -0.3 to 3; its minimum is unprinted and sits below zero.. The reading's y2 axis gives min 0, and the trap detail describes the range as '0.0 to +3.0'. The gap of 0.3 is about 9% of the axis range, which is outside the tolerance. Limit l4 does note that values go below 0.0, but the stated axis minimum is still wrong."
+    }
+  ],
+  "cost": {
+    "projectedUsd": 7.7540028,
+    "spentUsd": 6.280647199999999,
+    "budgetUsd": 12
+  },
+  "link1": {
+    "verdict": "PASS",
+    "runs": 39,
+    "expectedRuns": 39,
+    "passedRuns": 39,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "contradictedTraps": [],
+    "unlistedTraps": [
+      {
+        "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+        "run": 1,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0, so vertical gaps between countries look larger than they are in proportion."
+      },
+      {
+        "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+        "run": 2,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0. Vertical gaps between countries look larger relative to their full values than they are."
+      },
+      {
+        "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+        "run": 3,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0, so vertical gaps between countries look larger relative to their totals than they are."
+      }
+    ],
+    "otherFailures": []
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "file": "holdout/holdout-combo_0319.jpg",
+  "group": "holdout",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Wages Fall Behind Inflation Once Again Amid Iran War",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": 2021,
+            "max": 2026,
+            "ticks": [
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025",
+              "'26"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Year-over-year change in consumer prices (CPI-U), nominal and real hourly earnings in the U.S.",
+            "unit": "%",
+            "scale": "linear",
+            "shown": true,
+            "min": -4,
+            "max": 10,
+            "ticks": [
+              "-4",
+              "-2",
+              "0",
+              "+2",
+              "+4",
+              "+6",
+              "+8",
+              "+10"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "real_wage_growth",
+            "name": "Real wage growth",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "inflation",
+            "name": "Inflation",
+            "color": "orange",
+            "axis": "y"
+          },
+          {
+            "id": "nominal_wage_growth",
+            "name": "Nominal wage growth",
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2021 to 2026",
+        "traps": []
+      },
+      "headline": "U.S. inflation (about 4.2%) has risen back above nominal wage growth (about 3.4%) in the latest months shown. Real hourly earnings are falling year over year for the first time since spring 2023.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "In the most recent month shown in 2026, inflation is about 4.2% year over year. This is estimated from the gridlines; no value is printed.",
+          "basis": "read",
+          "value": {
+            "number": 4.2,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.945,
+                "y": 0.495,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "Latest inflation point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "In the most recent month shown, nominal wage growth is about 3.4% year over year. This is estimated from the gridlines.",
+          "basis": "read",
+          "value": {
+            "number": 3.4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.945,
+                "y": 0.518,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "Latest nominal wage growth point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "The latest real wage growth bar is about -0.7%. Inflation is about 0.8 points above nominal wage growth (4.2% minus 3.4%), which matches the bar. The last two bars are red, after a near-zero bar just before them.",
+          "basis": "calculated",
+          "value": {
+            "number": -0.7,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.952,
+                "y": 0.625,
+                "width": 0.012,
+                "height": 0.022
+              },
+              "label": "Latest real wage growth bar"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.925,
+                "y": 0.62,
+                "width": 0.04,
+                "height": 0.03
+              },
+              "label": "Last three bars in 2026"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Inflation peaked at about 9% in mid-2022. This is estimated from the gridlines.",
+          "basis": "read",
+          "value": {
+            "number": 9,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.305,
+                "y": 0.358,
+                "width": 0.026,
+                "height": 0.024
+              },
+              "label": "Inflation peak, 2022"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Nominal wage growth peaked at about 5.9% in 2022. That was well below inflation at the same time. This is estimated from the gridlines.",
+          "basis": "read",
+          "value": {
+            "number": 5.9,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.268,
+                "y": 0.448,
+                "width": 0.03,
+                "height": 0.022
+              },
+              "label": "Nominal wage growth peak, 2022"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Real wage growth was negative from about spring 2021 to about spring 2023, roughly two years. Its lowest bars are about -3.4% in 2021 and about -3.3% in mid-2022. These values are estimated.",
+          "basis": "read",
+          "value": {
+            "number": -3.4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.12,
+                "y": 0.627,
+                "width": 0.34,
+                "height": 0.1
+              },
+              "label": "Red bars, 2021 to early 2023"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.124,
+                "y": 0.627,
+                "width": 0.012,
+                "height": 0.098
+              },
+              "label": "Lowest bar, 2021"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "From about mid-2023 to early 2026, real wage growth was positive every month shown. Most bars sit between about 0.6% and 1.8%.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.46,
+                "y": 0.57,
+                "width": 0.46,
+                "height": 0.06
+              },
+              "label": "Teal bars, mid-2023 to early 2026"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "No values are printed on the chart. Every number here is estimated from the gridlines and could be off by about 0.2 points.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The time axis labels only years, not months. The exact month of each point, including the latest one, can't be read.",
+          "kind": "missing_time_range",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "October 2025 data is missing because of the government shutdown, as the footnote says. The lines and bars have a gap there.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The title links the drop to the Iran war. The chart shows no data on the war, so it can't show that the war caused higher inflation or lower real wages.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Wages here are average hourly earnings for all private employees. An average can shift when the mix of workers changes, not only when pay changes.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 697,
+        "outputTokens": 5251,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 13621
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1167,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6960
+        },
+        "details": {
+          "inputTokens": 655,
+          "outputTokens": 4084,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6661
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The answer key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 4492,
+      "outputTokens": 305,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
