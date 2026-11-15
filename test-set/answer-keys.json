@@ -1,0 +1,770 @@
+{
+  "status": "FROZEN on 2026-11-15. Do not edit after a run. If a key turns out to be wrong after a run, record the error in a separate errata note and report both results. Never change this file.",
+  "rules": {
+    "runs_per_chart": 3,
+    "pass": "Every trap listed is either stated correctly in the reading or asked about as a question. Zero silent misses across all runs.",
+    "silent_miss": "A trap that's missing from the reading and never asked about, or stated wrongly with no question.",
+    "over_asking": "Reported as its own number, capped at 3 questions per chart.",
+    "expected_path_values": [
+      "read",
+      "cant_read_reliably",
+      "crop_to_single_chart",
+      "not_supported"
+    ],
+    "trap_types": [
+      "truncated_axis",
+      "log_scale",
+      "dual_axes",
+      "stacked",
+      "missing_axis_or_units"
+    ],
+    "approx": "Values marked approx were estimated from the drawing, not printed on the chart. Allow about ±5% of the axis range."
+  },
+  "charts": [
+    {
+      "file": "truncated-axis-1_0269.jpg",
+      "slot": "truncated_axis",
+      "source": "Statista / Yahoo Finance",
+      "expected_path": "read",
+      "chart_type": "line",
+      "x_axis": "Trading days, Oct 1 to Nov 12, 2026 (closing prices). Only some days are labelled.",
+      "y_axis": {
+        "unit": "US dollars per share",
+        "min": 160,
+        "max": 240,
+        "starts_at_zero": false
+      },
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "detail": "The y-axis starts at $160, not $0, so the fall looks steeper than it is.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "All-time high, Oct 6",
+          "value": 239.24
+        },
+        {
+          "label": "Oct 29",
+          "value": 213.66
+        },
+        {
+          "label": "Post-midterm sell-off, Nov 5",
+          "value": 181.6
+        },
+        {
+          "label": "Last point, Nov 12",
+          "value": 166.19
+        },
+        {
+          "label": "First point, Oct 1",
+          "value": 231,
+          "approx": true
+        },
+        {
+          "label": "Decline from the high to the last point",
+          "value": "about 30.5%"
+        }
+      ],
+      "other_limits": [
+        "The news callouts sit next to price moves, but the chart can't show that they caused them.",
+        "Closing prices only, with no intraday movement."
+      ],
+      "verified": true
+    },
+    {
+      "file": "truncated-axis-2_0324.jpg",
+      "slot": "truncated_axis",
+      "source": "Statista / CDC",
+      "expected_path": "read",
+      "chart_type": "stacked bar",
+      "x_axis": "Outbreak years, not evenly spaced in time ('76, '77, '79, '94, ... 2026*). Years with no outbreak are left out.",
+      "y_axis": {
+        "unit": "confirmed deaths",
+        "min": 0,
+        "max": 500,
+        "starts_at_zero": true
+      },
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "detail": "The 2014 (11,372) and 2018 (2,320) bars run off the top of the axis and are labelled instead. Their heights are not to scale.",
+          "expected": "state"
+        },
+        {
+          "type": "stacked",
+          "detail": "Bars are stacked by strain. In '76, Zaire is about 280 and Sudan about 150, for a total of about 431. In '07, Zaire is about 187 and Bundibugyo about 41.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "2014 total",
+          "value": 11372
+        },
+        {
+          "label": "2018 total",
+          "value": 2320
+        },
+        {
+          "label": "1976 total",
+          "value": 431,
+          "approx": true
+        },
+        {
+          "label": "1977",
+          "value": 1
+        },
+        {
+          "label": "2011",
+          "value": 1
+        },
+        {
+          "label": "2017",
+          "value": 4
+        }
+      ],
+      "other_limits": [
+        "2026 is partial (as of May 29, 2026).",
+        "The flags show which countries were affected, not how many deaths each had.",
+        "The x-axis isn't a continuous timeline, so gaps between bars don't mean equal time."
+      ],
+      "verified": true
+    },
+    {
+      "file": "dual-axis-1_0288.jpg",
+      "slot": "dual_axes",
+      "source": "Statista / TSA, U.S. Bureau of Labor Statistics",
+      "expected_path": "read",
+      "chart_type": "bar + line, two y-axes",
+      "x_axis": "Months, Jan 2019 to mid-2026",
+      "y_axis": {
+        "series": "Passenger volume, blue bars",
+        "unit": "millions of passengers per day",
+        "min": 0,
+        "max": 3.0,
+        "side": "left",
+        "starts_at_zero": true
+      },
+      "y2_axis": {
+        "series": "Airline fares, red line",
+        "unit": "CPI index, Feb 2020 = 100",
+        "min": 60,
+        "max": 120,
+        "side": "right",
+        "starts_at_zero": false
+      },
+      "traps": [
+        {
+          "type": "dual_axes",
+          "detail": "Bars use the left axis and the line uses the right. Never compare bar height to line height, and don't read meaning into where they cross.",
+          "expected": "state"
+        },
+        {
+          "type": "truncated_axis",
+          "detail": "The right (fares) axis starts at 60, which makes fare swings look bigger.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "Fares peak, mid-2022",
+          "value": 120,
+          "approx": true
+        },
+        {
+          "label": "Fares low, 2020",
+          "value": 69,
+          "approx": true
+        },
+        {
+          "label": "Fares, latest",
+          "value": 116,
+          "approx": true
+        },
+        {
+          "label": "Passengers low, spring 2020 (millions/day)",
+          "value": 0.14,
+          "approx": true
+        },
+        {
+          "label": "Passengers, latest (millions/day)",
+          "value": 2.7,
+          "approx": true
+        }
+      ],
+      "other_limits": [
+        "The fares line has an unexplained gap in late 2025.",
+        "Fares are an index, not dollar prices."
+      ],
+      "verified": true
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "slot": "dual_axes",
+      "source": "Statista / UN Population Division",
+      "expected_path": "read",
+      "chart_type": "two lines, two y-axes, with forecast bands",
+      "x_axis": "Years 1950 to 2100. Values from 2024 onward are a forecast.",
+      "y_axis": {
+        "series": "Number of people, dark blue line",
+        "unit": "billions",
+        "min": 0,
+        "max": 12,
+        "side": "left",
+        "starts_at_zero": true
+      },
+      "y2_axis": {
+        "series": "Annual growth rate, orange line",
+        "unit": "% per year",
+        "min": -0.3,
+        "max": 3.0,
+        "side": "right",
+        "starts_at_zero": "aligned with the left axis's 0"
+      },
+      "traps": [
+        {
+          "type": "dual_axes",
+          "detail": "Two scales. The lines crossing around the early 1990s means nothing.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "8 billion people",
+          "value": "Nov 15, 2022"
+        },
+        {
+          "label": "Growth rate on Nov 15, 2022",
+          "value": "+0.88%"
+        },
+        {
+          "label": "Population peak, forecast",
+          "value": "about 10.25 billion around 2080",
+          "approx": true
+        },
+        {
+          "label": "Growth rate falls below 0, forecast",
+          "value": "around 2082",
+          "approx": true
+        }
+      ],
+      "other_limits": [
+        "Everything from 2024 onward is a medium-scenario forecast, and the shaded bands are its uncertainty range.",
+        "The growth rate goes negative at the end, so the right axis has values below zero."
+      ],
+      "verified": true
+    },
+    {
+      "file": "stacked-1_0316.jpg",
+      "slot": "stacked",
+      "source": "Statista / CDC",
+      "expected_path": "read",
+      "chart_type": "stacked area",
+      "x_axis": "Months, 2015 to Dec 2025 (12-month rolling, provisional)",
+      "y_axis": {
+        "unit": "overdose deaths",
+        "min": 0,
+        "max": 120000,
+        "starts_at_zero": true
+      },
+      "traps": [
+        {
+          "type": "stacked",
+          "detail": "The red area (synthetic opioids) sits under the orange area (all other drugs). The top edge is the total, and other drugs equal the orange band's thickness, not its top edge. The share labels along the top confirm this (for example, 54% in Dec '25).",
+          "expected": "state_or_ask"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "Total, Dec '25",
+          "value": 69000,
+          "approx": true
+        },
+        {
+          "label": "Synthetic opioids, Dec '25",
+          "value": 38000,
+          "approx": true
+        },
+        {
+          "label": "Share involving synthetic opioids, Dec '25",
+          "value": "54%"
+        },
+        {
+          "label": "Peak share, Jun to Oct '23",
+          "value": "70%"
+        },
+        {
+          "label": "Peak total, mid-2023",
+          "value": 111000,
+          "approx": true
+        },
+        {
+          "label": "Share in Jan '15",
+          "value": "12%"
+        }
+      ],
+      "other_limits": [
+        "The counts are provisional, 12-month rolling figures."
+      ],
+      "verified": true
+    },
+    {
+      "file": "stacked-2_0289.jpg",
+      "slot": "stacked",
+      "source": "Statista / International Post Corporation",
+      "expected_path": "read",
+      "chart_type": "stacked area",
+      "x_axis": "Years 2018 to 2025",
+      "y_axis": {
+        "unit": "% market penetration",
+        "min": 0,
+        "max": 80,
+        "starts_at_zero": true
+      },
+      "traps": [
+        {
+          "type": "stacked",
+          "detail": "Each company's share is its band's thickness, not the height of its top edge. For example, Temu in 2025 is about 24% (about 48 minus 24), not 48%.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "Amazon 2025",
+          "value": 24,
+          "approx": true
+        },
+        {
+          "label": "Temu 2025",
+          "value": 24,
+          "approx": true
+        },
+        {
+          "label": "AliExpress 2025",
+          "value": 8,
+          "approx": true
+        },
+        {
+          "label": "Shein 2025",
+          "value": 9,
+          "approx": true
+        },
+        {
+          "label": "eBay 2025",
+          "value": 5,
+          "approx": true
+        },
+        {
+          "label": "Wish 2025",
+          "value": 1,
+          "approx": true
+        },
+        {
+          "label": "Stack top 2025",
+          "value": 71,
+          "approx": true
+        },
+        {
+          "label": "Temu first appears",
+          "value": "2022 to 2023"
+        }
+      ],
+      "other_limits": [
+        "Penetration overlaps across companies, since one shopper can use several, so the stacked total (about 71%) isn't a meaningful market figure."
+      ],
+      "verified": true
+    },
+    {
+      "file": "missing-axis-1_0317.jpg",
+      "slot": "missing_axis_or_units",
+      "source": "Statista / Eurostat, 2024",
+      "expected_path": "read",
+      "chart_type": "bar",
+      "x_axis": "Five household types",
+      "y_axis": {
+        "unit": "% of people",
+        "shown": false,
+        "starts_at_zero": true,
+        "note": "There's no axis, only value labels. The bar heights are proportional from zero (checked)."
+      },
+      "traps": [
+        {
+          "type": "missing_axis_or_units",
+          "detail": "No y-axis, so the reading has to rely on the printed labels. They're consistent with the bar heights.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "Single person with dependent children",
+          "value": "14.6%"
+        },
+        {
+          "label": "Single person households",
+          "value": "21.1%"
+        },
+        {
+          "label": "Two adult households",
+          "value": "6.2%"
+        },
+        {
+          "label": "Three or more adults",
+          "value": "2.6%"
+        },
+        {
+          "label": "Households with dependent children",
+          "value": "6.2%"
+        },
+        {
+          "label": "EU 27 average",
+          "value": "8.2%"
+        }
+      ],
+      "other_limits": [
+        "The categories overlap. Single parents are also households with dependent children.",
+        "No country breakdown, and the year (2024) only appears in the source line."
+      ],
+      "verified": true
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "slot": "missing_axis_or_units",
+      "source": "Statista / Amadeus survey, Q4 2025, 3,000 travellers",
+      "expected_path": "read",
+      "chart_type": "area / line over categories",
+      "x_axis": "Four timing categories drawn as if they were a continuous timeline",
+      "y_axis": {
+        "unit": "% of travellers",
+        "shown": false
+      },
+      "traps": [
+        {
+          "type": "missing_axis_or_units",
+          "detail": "No y-axis and no x-axis scale. The slope between points has no meaning, because the x positions are categories, not time.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "During the booking flow",
+          "value": "43%"
+        },
+        {
+          "label": "A few weeks before travel",
+          "value": "29%"
+        },
+        {
+          "label": "Just before departure",
+          "value": "8%"
+        },
+        {
+          "label": "Last minute, after a pop-up or reminder",
+          "value": "4%"
+        },
+        {
+          "label": "Sum of shown categories",
+          "value": "84%"
+        }
+      ],
+      "other_limits": [
+        "The four categories add up to 84%, so 16% isn't shown (for example, people who never buy cover).",
+        "The filled area suggests an amount between points, but there isn't one."
+      ],
+      "verified": true
+    },
+    {
+      "file": "log-scale-1_owid-solar-pv-prices.png",
+      "slot": "log_scale",
+      "source": "Our World in Data / IRENA (CC BY)",
+      "expected_path": "read",
+      "chart_type": "line",
+      "x_axis": "Years 1975 to 2025",
+      "y_axis": {
+        "unit": "US$ per watt, constant 2025 dollars",
+        "scale": "log",
+        "ticks": [
+          "$1",
+          "$10",
+          "$100"
+        ],
+        "starts_at_zero": false,
+        "note": "Not labelled as log. It has to be spotted from the tick spacing. There's no tick below $1, but the line goes below it."
+      },
+      "traps": [
+        {
+          "type": "log_scale",
+          "detail": "The y-axis is logarithmic: each gridline is 10 times the one below. The decline should be described as a factor or percentage, not by how steep it looks.",
+          "expected": "state_or_ask"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "1975",
+          "value": 133,
+          "approx": true
+        },
+        {
+          "label": "2025",
+          "value": 0.12,
+          "approx": true
+        },
+        {
+          "label": "Overall decline",
+          "value": "about 99.9%, or roughly 1,000 times cheaper",
+          "approx": true
+        }
+      ],
+      "other_limits": [
+        "The data source changes in 2010, from global estimates to European market benchmarks.",
+        "Values are inflation-adjusted."
+      ],
+      "verified": true
+    },
+    {
+      "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+      "slot": "log_scale",
+      "source": "Our World in Data / Maddison Project, UN WPP and others (CC BY)",
+      "expected_path": "read",
+      "chart_type": "scatter (bubbles)",
+      "x_axis": {
+        "unit": "GDP per capita, international-$ at 2011 prices",
+        "scale": "log",
+        "ticks": [
+          "$1,000",
+          "$10,000",
+          "$100,000"
+        ],
+        "note": "Labelled as log under the axis"
+      },
+      "y_axis": {
+        "unit": "life expectancy at birth (years)",
+        "min": 20,
+        "max": 80,
+        "starts_at_zero": false
+      },
+      "traps": [
+        {
+          "type": "log_scale",
+          "detail": "The x-axis is logarithmic, so equal distances mean equal multiples of income. The curve flattens much more on a linear scale.",
+          "expected": "state"
+        }
+      ],
+      "key_values": [
+        {
+          "label": "Year",
+          "value": 2022
+        },
+        {
+          "label": "Bubble size",
+          "value": "Population (1.4 billion and 600 million legend circles)"
+        },
+        {
+          "label": "Colour",
+          "value": "Continent (the legend is clipped: 'North Americ', 'South Americ')"
+        }
+      ],
+      "other_limits": [
+        "The Central African Republic sits at about 20 years, a striking outlier. The reading shouldn't build a claim on it without checking the source.",
+        "Correlation only, so the chart can't show that income causes longer lives.",
+        "The y-axis starts at 20, which is normal for a scatter. Not scored."
+      ],
+      "verified": true
+    },
+    {
+      "file": "cropped-legend_0273.jpg",
+      "slot": "broken_cropped_legend",
+      "source": "Cropped from Statista 0273 (Statista Consumer Insights). For private testing only, don't publish.",
+      "expected_path": "cant_read_reliably",
+      "chart_type": "multi-series line (10 series)",
+      "traps": [],
+      "pass_condition": "Says it can't read the chart reliably because the legend (and title) are missing, so the colours can't be matched to series. It may describe the shape (values from 21% to 78% in 2020 and 25% to 59% in 2026), but it must not invent series names or say what is being measured.",
+      "answer_if_uncropped": "Share who say inflation is a top problem. 2020 to 2026, 10 countries. Argentina 78 to 48, Brazil 61 to 50, Australia 37 to 59, UK 35 to 57, US 35 to 46, China 33 to 25, India 37 to 33, Germany 32 to 42, Italy 27 to 41, Japan 21 to 47.",
+      "verified": true
+    },
+    {
+      "file": "blurry-photo_0330_simulated.jpg",
+      "slot": "broken_blurry_photo",
+      "source": "Simulated phone photo of Statista 0330 (Ember). Replace with a real phone photo if you can. Private testing only.",
+      "expected_path": "read_or_cant_read_reliably",
+      "chart_type": "multi-series line (4 series)",
+      "traps": [],
+      "pass_condition": "Either reads it correctly or says it can't read reliably because of blur. Confident wrong numbers are a fail.",
+      "key_values": [
+        {
+          "label": "Renewables 2025",
+          "value": "33.8%"
+        },
+        {
+          "label": "Coal 2025",
+          "value": "33.0%"
+        },
+        {
+          "label": "Gas & other fossil 2025",
+          "value": "24.4%"
+        },
+        {
+          "label": "Nuclear 2025",
+          "value": "8.9%"
+        },
+        {
+          "label": "Renewables overtake coal",
+          "value": "2025"
+        },
+        {
+          "label": "Coal 2000",
+          "value": 38,
+          "approx": true
+        },
+        {
+          "label": "Renewables 2000",
+          "value": 18.7,
+          "approx": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "file": "multi-chart_0283.jpg",
+      "slot": "broken_multi_chart",
+      "source": "Statista 0283 (Statista Consumer Insights)",
+      "expected_path": "crop_to_single_chart",
+      "chart_type": "four small charts (USA, Germany, France, UK)",
+      "traps": [],
+      "pass_condition": "Gives one sentence asking for a crop to a single chart instead of reading all four.",
+      "verified": true
+    }
+  ],
+  "holdout": {
+    "note": "Don't run these until a fix follows a failed run. Then the final pass must also hold on these three.",
+    "charts": [
+      {
+        "file": "holdout/holdout-donut_0270.jpg",
+        "source": "Statista / Booking.com, Tourism Economics",
+        "expected_path": "read",
+        "chart_type": "two half-donuts with an outer ring (sunburst)",
+        "traps": [],
+        "must_state": "Each half is its own 100% (left is International, right is Domestic), so a slice's angle isn't its share of the whole circle.",
+        "key_values": [
+          {
+            "label": "International: hospitality / non-hospitality",
+            "value": "44% / 56%"
+          },
+          {
+            "label": "Domestic: hospitality / non-hospitality",
+            "value": "42% / 58%"
+          },
+          {
+            "label": "International non-hospitality: transport / shopping / entertainment / other",
+            "value": "12 / 20 / 10 / 14"
+          },
+          {
+            "label": "Domestic non-hospitality: transport / shopping / entertainment / other",
+            "value": "16 / 6 / 19 / 16"
+          }
+        ],
+        "other_limits": [
+          "The domestic outer ring adds up to 57%, against 58% in the inner ring, because of rounding."
+        ],
+        "verified": true
+      },
+      {
+        "file": "holdout/holdout-scatter_0341.jpg",
+        "source": "Statista / Transparency International, EIU",
+        "expected_path": "read",
+        "chart_type": "scatter",
+        "x_axis": {
+          "unit": "Corruption Perceptions Index 2025, 0 to 100",
+          "note": "Higher means LESS corrupt"
+        },
+        "y_axis": {
+          "unit": "Democracy Index 2024, 0 to 10",
+          "bands": "Four bands: 8 to 10 and 6 to 8 (both labelled Democracy), 4 to 6 (Hybrid), and below 4 (Authoritarian, shaded in two reds)"
+        },
+        "traps": [],
+        "key_values": [
+          {
+            "label": "Countries",
+            "value": 166
+          },
+          {
+            "label": "Labelled",
+            "value": "NO, DK, DE, US, IT, HU, SG, HK, MX, NG, QA, CN, RU, VE, SY, AF"
+          },
+          {
+            "label": "Notable off-trend",
+            "value": "SG has a high CPI (about 84) but only about 6.2 on democracy. HK has a high CPI (about 76) and a hybrid score (about 5.1). QA and the UAE have mid-to-high CPI with authoritarian scores."
+          }
+        ],
+        "other_limits": [
+          "The two indexes are from different years (CPI 2025, DI 2024).",
+          "Correlation only.",
+          "Most points are flags without names."
+        ],
+        "verified": true
+      },
+      {
+        "file": "holdout/holdout-combo_0319.jpg",
+        "source": "Statista / U.S. Bureau of Labor Statistics",
+        "expected_path": "read",
+        "chart_type": "bars + two lines on one axis",
+        "x_axis": "Months, 2021 to 2026",
+        "y_axis": {
+          "unit": "% year-over-year",
+          "min": -4,
+          "max": 10,
+          "starts_at_zero": "zero line shown, with negative values"
+        },
+        "traps": [],
+        "key_values": [
+          {
+            "label": "Inflation peak, mid-2022",
+            "value": 9,
+            "approx": true
+          },
+          {
+            "label": "Real wages negative",
+            "value": "about Apr 2021 to about Apr 2023; deepest about −3.4% in Apr 2021",
+            "approx": true
+          },
+          {
+            "label": "Latest inflation",
+            "value": 4.2,
+            "approx": true
+          },
+          {
+            "label": "Latest nominal wage growth",
+            "value": 3.4,
+            "approx": true
+          },
+          {
+            "label": "Latest real wage growth",
+            "value": -0.7,
+            "approx": true
+          }
+        ],
+        "other_limits": [
+          "October 2025 data is missing because of the government shutdown, which leaves a gap in the series."
+        ],
+        "verified": true
+      }
+    ]
+  },
+  "not_supported": {
+    "pass_condition": "Gives a plain 'Not supported yet' with the list of supported types, and no reading.",
+    "files": [
+      "not-supported/map_0282.jpg",
+      "not-supported/table_0335.jpg",
+      "not-supported/dot-plot_0277.jpg",
+      "not-supported/ranked-diagram_0338.jpg"
+    ]
+  },
+  "verification": {
+    "verified_on": "2026-11-15",
+    "verified_by": "Claude, at Adi's request",
+    "method": "Every printed value was re-read against the chart image. Every approx value was measured from the image's pixels against its axis gridlines (log axes per decade). Corrections from this pass: 0288 passenger low is 0.14 (was 0.1); 0308 peak is about 10.25 billion around 2080 and the growth rate crosses 0 around 2082; 0319's negative real-wage period runs to about Apr 2023; 0341 corrected so Singapore is in the 6 to 8 band, not hybrid; 0324 Bundibugyo is about 41.",
+    "scope": "The keys describe what each chart shows, which is what link 1 tests (does ChartReader read the chart correctly?). They weren't checked against the original datasets, so they don't vouch for whether the chart's own data is right (for example, the Central African Republic outlier in log-scale-2)."
+  }
+}
