@@ -10,5 +10,17 @@
       "lowest_printed_tick": "0.0",
       "note": "Estimated from where the plot area ends below the 0.0 gridline. Not printed, and not marked approx."
     }
-  ]
+  ],
+  "retired_holdout": [
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "date": "2026-11-15",
+      "reason": "Nested donuts were brought into scope after the holdout run, in which this chart was refused as unsupported. The decision was made after seeing this chart, so it's no longer a blind holdout chart. It's kept, with its frozen key, as a development check (npm run eval:dev)."
+    }
+  ],
+  "holdout_replacements": {
+    "note": "Empty slot. A replacement holdout chart arrives with its own key file, test-set/holdout-replacements.json, frozen with its own checksum, test-set/holdout-replacements.sha256, before any read sees it. eval:holdout picks it up from there.",
+    "key_file": "holdout-replacements.json",
+    "checksum_file": "holdout-replacements.sha256"
+  }
 }

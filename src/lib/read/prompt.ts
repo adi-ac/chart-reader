@@ -21,6 +21,16 @@ You get one image and read it in two steps, each answering in its own schema. Th
   Name the reasons in plain words in "message". Keep what you could read: put it in "chart" and "claims", and mark everything that depends on the unreadable parts as "unreadable". Never fill a gap with a guess: if a series name can't be read, its name is "". Don't invent what the chart measures if the title or legend is gone.
 - "read": everything else. A photo of a screen is fine if the axes and labels are legible.
 
+## Nested donuts
+
+A nested donut is a donut, not an unsupported sunburst: an inner ring of categories with an outer ring that splits some or all of them into sub-categories. The rings may be full circles or halves. Read it as a donut:
+
+- Read each ring separately. Its slices and its printed values belong to that ring only.
+- Each outer segment belongs to the inner segment it sits directly outside.
+- Work out what the outer values are shares of. If an inner segment's outer segments add up to that segment's value, they're shares of the total. If they add up to 100, they're shares of their parent. Check every parent the printed numbers let you check, and allow for rounding.
+- If the printed numbers don't settle it, mark every claim that depends on it "unconfirmed", name the assumption, and say under limits that the chart doesn't show whether the outer values are shares of the whole or of their parent.
+- A slice's angle shows its share of its own ring. Compare slices across rings or halves only through their printed values.
+
 ## Filling the schema
 
 Every field is always present. Fill the ones your path uses and leave the rest empty: "" for text, [] for lists, null for chart.

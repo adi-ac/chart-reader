@@ -9,7 +9,15 @@ import { messagesApi } from "../src/lib/read/api";
 import { createAnthropicClient } from "../src/lib/read/client";
 import { mediaTypeFor } from "../src/lib/read/readChart";
 import { BUDGET_USD, RUNS_PER_CHART, loadBaseline, projectCost } from "./cost";
-import { TEST_SET_DIR, loadEvalCharts, loadHoldoutCharts, unkeyedImages, type EvalChart } from "./keys";
+import {
+  TEST_SET_DIR,
+  loadDevCharts,
+  loadEvalCharts,
+  loadHoldoutCharts,
+  retiredHoldout,
+  unkeyedImages,
+  type EvalChart,
+} from "./keys";
 import type { Suite } from "./report";
 import { RefusedToStart, runEval } from "./runner";
 
@@ -39,6 +47,15 @@ function plan(suite: Suite): EvalChart[] {
     console.log("answer-keys.json matches its frozen hash.");
     console.log(`${charts.length * RUNS_PER_CHART} planned runs: ${charts.length} holdout charts × ${RUNS_PER_CHART}.`);
     for (const c of charts) console.log(`  holdout  ${c.file}`);
+    for (const r of retiredHoldout()) console.log(`  skipped, retired ${r.date}: ${r.file}`);
+    return charts;
+  }
+  if (suite === "dev") {
+    const charts = loadDevCharts();
+    console.log("answer-keys.json matches its frozen hash.");
+    console.log("Development check on retired holdout charts. Not a holdout result.");
+    console.log(`${charts.length * RUNS_PER_CHART} planned runs: ${charts.length} retired charts × ${RUNS_PER_CHART}.`);
+    for (const c of charts) console.log(`  retired  ${c.file}`);
     return charts;
   }
   const charts = loadEvalCharts();
@@ -111,7 +128,7 @@ export async function runSuite(suite: Suite, args: string[], resultsDir = RESULT
   }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const outDir = path.join(resultsDir, suite === "holdout" ? `${stamp}-holdout` : stamp);
+  const outDir = path.join(resultsDir, suite === "link1" ? stamp : `${stamp}-${suite}`);
   try {
     const result = await runEval({
       api,
@@ -121,6 +138,7 @@ export async function runSuite(suite: Suite, args: string[], resultsDir = RESULT
       outDir,
       suite,
       follows,
+      skipped: suite === "holdout" ? retiredHoldout().map(({ file, reason }) => ({ file, reason })) : undefined,
       log: (line) => console.log(line),
     });
     console.log(`\nReport: ${path.relative(process.cwd(), result.reportPath)}`);
@@ -129,7 +147,8 @@ export async function runSuite(suite: Suite, args: string[], resultsDir = RESULT
       return 2;
     }
     const passed = result.records.filter((r) => r.group === suite).every((r) => r.score.pass);
-    console.log(`${suite === "holdout" ? "Holdout" : "Link 1"}: ${passed ? "PASS" : "FAIL"}. Spent $${result.spentUsd.toFixed(2)}.`);
+    const label = { link1: "Link 1", holdout: "Holdout", dev: "Development check (not a holdout result)" }[suite];
+    console.log(`${label}: ${passed ? "PASS" : "FAIL"}. Spent $${result.spentUsd.toFixed(2)}.`);
     return passed ? 0 : 1;
   } catch (err) {
     if (err instanceof RefusedToStart) {

@@ -32,20 +32,26 @@ The read and the eval call Claude with the key in `CHARTREADER_ANTHROPIC_KEY`.
    npm run eval
    ```
 
-4. After a fix follows a failed run, check the 3 holdout charts too, 3 runs each (9 runs). It refuses to run until an official link-1 report exists, and has the same budget guards and INCOMPLETE handling. Holdout keys list no traps, so a run passes on the right path, a valid reading and no contradicted traps; a key's must-state note goes to the judge as advisory.
+4. After a fix follows a failed run, check the holdout charts too, 3 runs each. It refuses to run until an official link-1 report exists, and has the same budget guards and INCOMPLETE handling. Holdout keys list no traps, so a run passes on the right path, a valid reading and no contradicted traps; a key's must-state note goes to the judge as advisory. Retired holdout charts (`test-set/errata.json`) are skipped and named in the report. A replacement chart's key goes in `test-set/holdout-replacements.json`, frozen with `test-set/holdout-replacements.sha256` before any read sees the chart; the slot is empty for now.
 
    ```bash
    npm run eval:holdout -- --dry-run
    npm run eval:holdout
    ```
 
-Reports land in `eval/results/<timestamp>/report.md`, and holdout reports in `eval/results/<timestamp>-holdout/report.md`. To score a finished run's stored readings again after a scorer change, offline and without API calls:
+5. Retired holdout charts can still be run as a development check, 3 runs each, with the same budget guard. Only retired charts run, and the report says "Development check, not a holdout result".
+
+   ```bash
+   npm run eval:dev
+   ```
+
+Reports land in `eval/results/<timestamp>/report.md`, holdout reports in `eval/results/<timestamp>-holdout/report.md`, and development checks in `eval/results/<timestamp>-dev/report.md`. To score a finished run's stored readings again after a scorer change, offline and without API calls:
 
 ```bash
 npm run eval:rescore -- eval/results/<timestamp>
 ```
 
-That writes `rescore/report.md` next to the official report, labelled as a re-score, never a new result. Scorer changes made after the official run are listed in `eval/SCORER-CHANGES.md`, and key errata in `test-set/errata.md`. There's no way to run one chart on its own, and the `holdout/` charts are never loaded. Scorer and runner tests run offline:
+That writes `rescore/report.md` next to the official report, labelled as a re-score, never a new result. Scorer changes made after the official run are listed in `eval/SCORER-CHANGES.md`, and key errata in `test-set/errata.md`. There's no way to run one chart on its own, and the `holdout/` charts are never loaded by `npm run eval`. Scorer and runner tests run offline:
 
 ```bash
 npm run test:eval

@@ -39,6 +39,8 @@ export interface EvalOptions {
   suite?: Suite;
   /** Holdout runs: the official link-1 report they follow. */
   follows?: string;
+  /** Holdout runs: retired holdout charts that were skipped, with why. */
+  skipped?: { file: string; reason: string }[];
 }
 
 export interface EvalResult {
@@ -74,7 +76,7 @@ export function describeError(err: unknown): string {
 }
 
 export async function runEval(options: EvalOptions): Promise<EvalResult> {
-  const { api, charts, loadImage, baseline, outDir, concurrency = 3, suite = "link1", follows } = options;
+  const { api, charts, loadImage, baseline, outDir, concurrency = 3, suite = "link1", follows, skipped } = options;
   const log = options.log ?? (() => {});
 
   if (!baseline) {
@@ -175,6 +177,7 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     expectedRuns: charts.filter((c) => c.group === suite).length * RUNS_PER_CHART,
     suite,
     follows,
+    skipped,
   });
   writeFileSync(path.join(outDir, "report.json"), `${JSON.stringify(report.json, null, 2)}\n`);
   const reportPath = path.join(outDir, "report.md");

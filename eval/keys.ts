@@ -68,15 +68,23 @@ export interface UnprintedEnd {
   end: "min" | "max";
 }
 
-interface Errata {
+/** A holdout chart taken out of the holdout because a decision was made after seeing it. */
+export interface RetiredHoldout {
+  file: string;
+  date: string;
+  reason: string;
+}
+
+export interface Errata {
   unprinted_axis_ends: (UnprintedEnd & { file: string })[];
+  retired_holdout?: RetiredHoldout[];
 }
 
 /** errata.json, which records key mistakes without editing the frozen key. */
 export function loadErrata(): Errata {
   return existsSync(ERRATA_FILE)
     ? (JSON.parse(readFileSync(ERRATA_FILE, "utf8")) as Errata)
-    : { unprinted_axis_ends: [] };
+    : { unprinted_axis_ends: [], retired_holdout: [] };
 }
 
 /** The key with its errata merged in. The frozen key object isn't changed. */
@@ -92,9 +100,10 @@ export interface EvalChart {
   file: string;
   /**
    * Link-1 charts count toward the 39-run bar; not-supported charts are reported
-   * apart. Holdout charts run only through `npm run eval:holdout`.
+   * apart. Holdout charts run only through `npm run eval:holdout`, and retired
+   * holdout charts only through `npm run eval:dev`.
    */
-  group: "link1" | "not_supported" | "holdout";
+  group: "link1" | "not_supported" | "holdout" | "dev";
   key: KeyChart;
 }
 
@@ -152,25 +161,84 @@ export function loadEvalCharts(): EvalChart[] {
   return charts;
 }
 
-/**
- * The 3 holdout charts, for `npm run eval:holdout` only. They're scored like
- * link-1 charts: right path, valid contract, no contradicted traps (their keys
- * list none). A key's must_state goes to the judge as its pass condition, so it's
- * advisory, like everything else the judge says.
- */
-export function loadHoldoutCharts(): EvalChart[] {
+const REPLACEMENT_KEY = "holdout-replacements.json";
+const REPLACEMENT_HASH = "holdout-replacements.sha256";
+
+/** Holdout keys are scored like link-1 keys; a must_state goes to the judge as its pass condition. */
+function asHoldoutKey(k: KeyChart, testSetDir: string): KeyChart {
+  if (!k.file.startsWith("holdout/")) throw new Error(`Not a holdout chart: ${k.file}`);
+  if (!existsSync(path.join(testSetDir, k.file))) throw new Error(`Missing holdout image: ${k.file}`);
+  return {
+    ...k,
+    slot: "holdout",
+    ...(k.must_state ? { pass_condition: `The reading states this: ${k.must_state}` } : {}),
+  };
+}
+
+/** The holdout section of the frozen key, every chart in it, retired or not. */
+function frozenHoldoutKeys(): KeyChart[] {
   verifyKeyHash();
   const json = JSON.parse(readFileSync(KEY_FILE, "utf8")) as { holdout: { charts: KeyChart[] } };
+  return json.holdout.charts.map((k) => asHoldoutKey(k, TEST_SET_DIR));
+}
+
+export function retiredHoldout(errata = loadErrata()): RetiredHoldout[] {
+  return errata.retired_holdout ?? [];
+}
+
+/**
+ * The replacement slot: keys for new holdout charts, kept out of the frozen
+ * answer key in their own file with their own checksum. None until one is added.
+ * A key file without a matching checksum file is refused.
+ */
+export function loadHoldoutReplacements(testSetDir = TEST_SET_DIR): KeyChart[] {
+  const keyFile = path.join(testSetDir, REPLACEMENT_KEY);
+  if (!existsSync(keyFile)) return [];
+  const hashFile = path.join(testSetDir, REPLACEMENT_HASH);
+  if (!existsSync(hashFile)) {
+    throw new Error(`${REPLACEMENT_KEY} has no ${REPLACEMENT_HASH}. A replacement key must be frozen with its checksum before any read sees it.`);
+  }
+  const expected = readFileSync(hashFile, "utf8").trim().split(/\s+/)[0];
+  const actual = createHash("sha256").update(readFileSync(keyFile)).digest("hex");
+  if (actual !== expected) throw new Error(`${REPLACEMENT_KEY} doesn't match ${REPLACEMENT_HASH}. It's frozen.`);
+  const json = JSON.parse(readFileSync(keyFile, "utf8")) as { charts: KeyChart[] };
+  return json.charts.map((k) => asHoldoutKey(k, testSetDir));
+}
+
+/**
+ * The holdout charts for `npm run eval:holdout`: the frozen key's holdout
+ * charts minus retired ones, plus any replacements. Scored like link-1 charts:
+ * right path, valid contract, no contradicted traps.
+ */
+export function loadHoldoutCharts(testSetDir = TEST_SET_DIR): EvalChart[] {
   const errata = loadErrata();
-  return json.holdout.charts.map((k) => {
-    if (!k.file.startsWith("holdout/")) throw new Error(`Not a holdout chart: ${k.file}`);
-    if (!existsSync(path.join(TEST_SET_DIR, k.file))) throw new Error(`Missing holdout image: ${k.file}`);
-    const key: KeyChart = {
-      ...k,
-      slot: "holdout",
-      ...(k.must_state ? { pass_condition: `The reading states this: ${k.must_state}` } : {}),
-    };
-    return { file: k.file, group: "holdout" as const, key: withErrata(key, errata) };
+  const retired = new Set(retiredHoldout(errata).map((r) => r.file));
+  const frozen = frozenHoldoutKeys();
+  const replacements = loadHoldoutReplacements(testSetDir);
+  for (const k of replacements) {
+    if (retired.has(k.file)) throw new Error(`${k.file} is retired; it can't come back as a replacement.`);
+    if (frozen.some((f) => f.file === k.file)) throw new Error(`${k.file} is already in the holdout.`);
+  }
+  return [...frozen.filter((k) => !retired.has(k.file)), ...replacements].map((key) => ({
+    file: key.file,
+    group: "holdout" as const,
+    key: withErrata(key, errata),
+  }));
+}
+
+/**
+ * The retired holdout charts, for `npm run eval:dev` only, scored against
+ * their frozen keys. Only charts errata.json lists as retired are returned;
+ * anything else is refused.
+ */
+export function loadDevCharts(errata: Errata = loadErrata()): EvalChart[] {
+  const retired = retiredHoldout(errata);
+  if (retired.length === 0) throw new Error("No retired holdout charts. eval:dev runs only retired charts.");
+  const frozen = new Map(frozenHoldoutKeys().map((k) => [k.file, k]));
+  return retired.map((r) => {
+    const key = frozen.get(r.file);
+    if (!key) throw new Error(`${r.file} is listed as retired but isn't a holdout chart in the frozen key.`);
+    return { file: r.file, group: "dev" as const, key: withErrata(key, errata) };
   });
 }
 

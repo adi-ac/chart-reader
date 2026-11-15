@@ -4,8 +4,11 @@ import type { RunRecord } from "./runner";
 
 export type EvalStatus = { complete: true } | { complete: false; reason: string };
 
-/** link1: the 39 link-1 runs plus the not-supported runs. holdout: the 3 holdout charts. */
-export type Suite = "link1" | "holdout";
+/**
+ * link1: the 39 link-1 runs plus the not-supported runs. holdout: the holdout
+ * charts. dev: retired holdout charts, a development check, never a holdout result.
+ */
+export type Suite = "link1" | "holdout" | "dev";
 
 export interface Disagreement {
   file: string;
@@ -24,11 +27,13 @@ interface ReportInput {
   suite?: Suite;
   /** Holdout runs: the official link-1 report they follow. */
   follows?: string;
+  /** Holdout runs: retired holdout charts that were skipped, with why. */
+  skipped?: { file: string; reason: string }[];
   /** Set when stored runs are scored again offline. The report then says it isn't a new result. */
   rescore?: { of: string; officialVerdict: string; note: string };
 }
 
-const TITLE: Record<Suite, string> = { link1: "Link 1", holdout: "Holdout" };
+const TITLE: Record<Suite, string> = { link1: "Link 1", holdout: "Holdout", dev: "Development check" };
 
 export function buildReport(input: ReportInput) {
   const summary = summarize(input);
@@ -47,7 +52,7 @@ function scoredRecords({ records, suite = "link1" }: ReportInput): RunRecord[] {
 }
 
 function summarize(input: ReportInput) {
-  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, rescore } = input;
+  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore } = input;
   const sorted = [...records].sort(byFileAndRun);
   const scored = scoredRecords(input);
   const notSupported = sorted.filter((r) => r.group === "not_supported");
@@ -83,6 +88,7 @@ function summarize(input: ReportInput) {
   return {
     suite,
     follows: follows ?? null,
+    skipped: skipped ?? [],
     rescore: rescore ?? null,
     status: status.complete ? "complete" : "INCOMPLETE",
     incompleteReason: status.complete ? null : status.reason,
@@ -112,7 +118,7 @@ function summarize(input: ReportInput) {
 
 type Summary = ReturnType<typeof summarize>;
 export type ScoredGroup = Summary["scored"];
-export type ReportJson = Omit<Summary, "scored"> & { link1?: ScoredGroup; holdout?: ScoredGroup };
+export type ReportJson = Omit<Summary, "scored"> & { link1?: ScoredGroup; holdout?: ScoredGroup; dev?: ScoredGroup };
 
 function findDisagreements(r: RunRecord): Disagreement[] {
   if (!r.judge) return [];
@@ -146,9 +152,9 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
   const s = j.scored;
   const title = TITLE[j.suite];
   const passBar =
-    j.suite === "holdout"
-      ? `Pass bar: every holdout run takes the right path with a valid reading and no contradicted traps (the holdout keys list no traps). ${s.passedRuns} of ${s.runs} runs passed.`
-      : `Pass bar: zero silent misses across all ${s.expectedRuns} runs. ${s.passedRuns} of ${s.runs} runs passed, with ${s.silentMisses.length} silent misses.`;
+    j.suite === "link1"
+      ? `Pass bar: zero silent misses across all ${s.expectedRuns} runs. ${s.passedRuns} of ${s.runs} runs passed, with ${s.silentMisses.length} silent misses.`
+      : `Pass bar: every run takes the right path with a valid reading and no contradicted traps. ${s.passedRuns} of ${s.runs} runs passed.`;
 
   if (j.rescore) {
     lines.push(
@@ -166,8 +172,25 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
       `The run stopped early: ${j.incompleteReason}. Runs that finished are listed below for diagnosis only. Nothing here counts toward the bar. Fix the cause and rerun all ${s.expectedRuns}.`,
       "",
     );
+  } else if (j.suite === "dev") {
+    lines.push(
+      `# Development check, not a holdout result: ${s.verdict}`,
+      "",
+      "Retired holdout charts only, scored against their frozen keys. These charts shaped a decision after they were seen, so this says nothing about how the read does on unseen charts.",
+      "",
+      passBar,
+      "",
+    );
   } else {
     lines.push(`# ${title} eval: ${s.verdict}`, "", passBar, "");
+  }
+  if (j.suite === "holdout") {
+    lines.push(
+      j.skipped.length === 0
+        ? "Retired holdout charts: none skipped."
+        : `Retired holdout charts, skipped and not part of this result: ${j.skipped.map((r) => `${r.file} (${r.reason})`).join("; ")}`,
+      "",
+    );
   }
   if (j.follows) {
     lines.push(`Run after the official link-1 report ${j.follows}. Must-state notes in the holdout keys went to the judge as advisory pass conditions.`, "");
