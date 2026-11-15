@@ -4,6 +4,7 @@ import { validateReading } from "../src/lib/reading/validate";
 import { SUPPORTED_CHART_TYPES } from "../src/lib/reading/contract";
 import { META, axis, chartReading, ok, question, trap } from "./fixtures";
 import { loadEvalCharts, type KeyChart } from "./keys";
+import { buildReport } from "./report";
 import { colorIn, scoreRun } from "./score";
 
 const keys = new Map(loadEvalCharts().map((c) => [c.file, c.key]));
@@ -219,4 +220,150 @@ test("colorIn takes the plain colour word", () => {
   assert.equal(colorIn("Number of people, dark blue line"), "blue");
   assert.equal(colorIn("Airline fares, red line"), "red");
   assert.equal(colorIn("no colour here"), null);
+});
+
+// Scorer changes after the official run: see eval/SCORER-CHANGES.md.
+
+const DUAL_2 = "dual-axis-2_0308.jpg";
+
+function dual2Reading(y2: { min: number | null; max: number | null }) {
+  return chartReading({}, {
+    axes: [
+      axis({ id: "x", scale: "time" }),
+      axis({ id: "y", side: "left", min: 0, max: 12 }),
+      axis({ id: "y2", side: "right", ...y2 }),
+    ],
+    series: [
+      { id: "people", name: "Number of people", color: "blue", axis: "y" },
+      { id: "growth", name: "Annual growth rate", color: "orange", axis: "y2" },
+    ],
+    traps: [trap({ type: "dual_axes" })],
+  });
+}
+
+test("errata: the 0308 y2 min isn't printed, so it's merged in and not checked", () => {
+  assert.deepEqual(key(DUAL_2).unprinted_ends, [{ axis: "y2", end: "min" }]);
+  for (const min of [null, 0, -0.3]) {
+    const score = scoreRun(key(DUAL_2), ok(dual2Reading({ min, max: 3 })));
+    assert.equal(score.pass, true, `min ${min}: ${score.failures.join("; ")}`);
+  }
+});
+
+test("a printed axis end is still checked", () => {
+  const score = scoreRun(key(DUAL_2), ok(dual2Reading({ min: 0, max: 5 })));
+  assert.equal(score.pass, false);
+  assert.match(score.failures.join(";"), /y2 axis range 0–5, expected -0\.3 \(not printed, not checked\)–3/);
+});
+
+test("where the key gives printed ticks, they decide which ends are checked", () => {
+  const ticked: KeyChart = {
+    ...key(DUAL_2),
+    unprinted_ends: undefined,
+    y2_axis: { ...key(DUAL_2).y2_axis, ticks: ["0.0", "+1.0", "+2.0", "+3.0"] },
+  };
+  assert.equal(scoreRun(ticked, ok(dual2Reading({ min: 0, max: 3 }))).pass, true);
+  assert.equal(scoreRun(ticked, ok(dual2Reading({ min: 0, max: 4 }))).pass, false);
+});
+
+test("an unprinted axis start can't fail a truncated axis, but the axis and kind still count", () => {
+  const unprinted: KeyChart = { ...key(TRUNC_1), unprinted_ends: [{ axis: "y", end: "min" }] };
+  const stated = (axisStart: number | null, truncation: "nonzero_start" | "clipped_values") =>
+    scoreRun(unprinted, ok(chartReading({}, { traps: [trap({ type: "truncated_axis", axis: "y", truncation, axisStart })] })));
+  assert.equal(stated(120, "nonzero_start").pass, true);
+  assert.equal(stated(null, "nonzero_start").pass, true);
+  assert.equal(stated(null, "clipped_values").pass, false);
+  // With the frozen key, the printed $160 start is still checked.
+  const printed = scoreRun(key(TRUNC_1), ok(chartReading({}, { traps: [trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 120 })] })));
+  assert.equal(printed.pass, false);
+});
+
+const BLURRY = "blurry-photo_0330_simulated.jpg";
+const claim = (id: string, text: string, number: number, unit: string, basis: "read" | "calculated" = "read") => ({
+  id,
+  text,
+  basis,
+  value: { number, unit },
+  evidence: [],
+  dependsOnQuestionIds: [],
+  status: "clear" as const,
+  assumption: null,
+});
+const blurry = (...claims: ReturnType<typeof claim>[]) => scoreRun(key(BLURRY), ok(chartReading({ claims })));
+
+test("blurry photo: a difference between two series isn't a 2025 value", () => {
+  const score = blurry(
+    claim("c5", "In 2025, renewables lead coal by 0.8 percentage points (33.8% minus 33.0%). The gap is small.", 0.8, "percentage points", "calculated"),
+  );
+  assert.equal(score.pass, true, score.failures.join("; "));
+});
+
+test("blurry photo: another year's value in the same sentence isn't a 2025 value", () => {
+  const score = blurry(
+    claim("c9", "Nuclear's share fell over the period, from roughly 17% in 2000 (estimated from the line) to 8.9% in 2025 (printed).", 17, "%"),
+  );
+  assert.equal(score.pass, true, score.failures.join("; "));
+});
+
+test("blurry photo: a wrong 2025 value still fails, alone or next to another year", () => {
+  assert.match(blurry(claim("c1", "Nuclear was 12% of generation in 2025.", 12, "%")).failures.join(";"), /claim c1 says 12 for nuclear 2025, printed 8\.9/);
+  assert.match(
+    blurry(claim("c2", "Nuclear fell from 17% in 2000 to 12% in 2025.", 12, "%")).failures.join(";"),
+    /claim c2 says 12 for nuclear 2025/,
+  );
+  assert.match(
+    blurry(claim("c3", "In 2025 renewables made up 30% and coal 33.0%.", 30, "%")).failures.join(";"),
+    /claim c3 says 30 for renewables 2025/,
+  );
+  assert.equal(blurry(claim("c4", "Coal was 33.0% in 2025.", 33, "%")).pass, true);
+});
+
+test("a stated trap the key doesn't list is an invented trap, apart from silent misses", () => {
+  const score = scoreRun(
+    key("missing-axis-2_0274.jpg"),
+    ok(chartReading({ limits: [{ id: "l1", text: "No y-axis.", kind: "missing_units", trap: "missing_axis_or_units", questionId: null }] }, {
+      axes: [axis({ id: "x", shown: false }), axis({ id: "y", shown: false })],
+      traps: [
+        trap({ type: "missing_axis_or_units" }),
+        trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 2, detail: "Baseline near 2%." }),
+      ],
+    })),
+  );
+  assert.equal(score.pass, false);
+  assert.equal(score.silentMisses, 0);
+  assert.deepEqual(score.inventedTraps, [{ type: "truncated_axis", axis: "y", detail: "Baseline near 2%." }]);
+  assert.match(score.failures.join(";"), /invented trap: truncated_axis on y isn't in the key/);
+});
+
+test("asking about a trap the key doesn't list is an over-ask, not an invented trap", () => {
+  const q = question({ about: { trap: "log_scale", axis: "y", seriesId: null } });
+  const score = scoreRun(
+    key(TRUNC_1),
+    ok(chartReading({ questions: [q] }, {
+      traps: [
+        trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 160 }),
+        trap({ type: "log_scale", axis: "y", status: "asked", questionId: "q1" }),
+      ],
+    })),
+  );
+  assert.deepEqual(score.inventedTraps, []);
+  assert.equal(score.overAsks.length, 1);
+});
+
+test("a re-score report says it isn't a new result and lists invented traps on their own", () => {
+  const k = key("missing-axis-2_0274.jpg");
+  const outcome = ok(chartReading({}, { traps: [trap({ type: "truncated_axis", axis: "y", detail: "Baseline near 2%." })] }));
+  const record = { file: k.file, group: "link1" as const, run: 1, outcome, score: scoreRun(k, outcome), judge: null };
+  const { json, markdown } = buildReport({
+    records: [record],
+    status: { complete: true },
+    projection: { totalUsd: 7.66 },
+    spentUsd: 6.32,
+    expectedLink1Runs: 39,
+    rescore: { of: "2026-11-15T15-19-13-862Z", officialVerdict: "FAIL (35/39)", note: "" },
+  });
+  assert.match(markdown, /^# Link 1 RE-SCORE, not a new result: FAIL/);
+  assert.match(markdown, /The official result stays FAIL \(35\/39\)/);
+  assert.match(markdown, /## Invented traps\n[\s\S]*missing-axis-2_0274\.jpg #1, truncated_axis on y: Baseline near 2%\./);
+  assert.equal(json.link1.inventedTraps.length, 1);
+  assert.ok(json.link1.otherFailures.every((f) => !f.failure.startsWith("invented trap")));
 });

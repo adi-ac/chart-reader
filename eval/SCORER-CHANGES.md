@@ -1,0 +1,62 @@
+# Scorer changes after the official run
+
+The official link-1 run (`eval/results/2026-11-15T15-19-13-862Z/`, one run of `npm run eval` at commit `739bff1`) scored **FAIL, 35 of 39**. That result stands. Every change made to the scorer after it is listed here, with the reason and the official runs it would have changed. The stored runs were re-scored offline with the changed scorer, with no API calls: `eval/results/2026-11-15T15-19-13-862Z/rescore/report.md`. That re-score is **FAIL, 31 of 39**. It's a re-score of the same readings, not a new result.
+
+To reproduce: `npm run eval:rescore -- eval/results/2026-11-15T15-19-13-862Z`.
+
+## 1. Range checks compare only printed axis ends
+
+**Before:** the dual-axes check compared both ends of each value axis with the key's `min` and `max`, and the truncated-axis check compared the stated start with the key's `min`, within ±5% of the key's range.
+
+**After:** an end is compared only if it's printed on the chart. Where the key gives the axis's printed `ticks`, an end counts as printed if it's one of them. Where it doesn't, the end counts as printed unless `test-set/errata.json` lists it as unprinted. An unprinted end can't fail a run. For a truncated axis whose start isn't printed, the stated trap still has to be on the right axis with `nonzero_start`; only the start value goes unchecked. The tolerance is still ±5% of the key's full range.
+
+**Why:** the key's `dual-axis-2_0308.jpg` `y2_axis.min` of -0.3 isn't printed. The lowest label is `0.0`, and -0.3 was an estimate of the plot edge, not marked approx (`test-set/errata.md`, item 1). Scoring a reading against a number the chart doesn't show tests the key author's estimate, not the read.
+
+**Official runs it changes:**
+
+- `dual-axis-2_0308.jpg` #1, #2, #3: FAIL → pass. Each failed only on `dual_axes` "stated wrongly: y2 axis range null–3" (or `0–3`), "expected -0.3–3".
+
+No other run changes. Every other range-checked key field is printed (see the table in `test-set/errata.md`).
+
+## 2. A wrong blurry-photo number must state that series' 2025 value
+
+**Before:** any claim whose text mentioned "2025" and a series name was compared with that series' printed 2025 value, using the claim's single number, whatever that number was.
+
+**After:** a claim counts as a confident wrong number only when it states one series' 2025 value:
+
+- Calculated claims and values in percentage points are differences, so they're skipped.
+- The number is tied to a year and a series by the clause it sits in, then by its sentence. A number in a clause about another year (for example "17% in 2000 … to 8.9% in 2025") belongs to that year.
+- If the text doesn't pin the number to exactly one year and one series, the claim isn't counted.
+
+A wrong 2025 value still fails, alone or in a sentence that also gives another year's value.
+
+**Why:** the official run flagged two correct claims in `blurry-photo_0330_simulated.jpg` #1. Claim c5 gave the 0.8-point gap between renewables (33.8%) and coal (33.0%) in 2025, and claim c9 gave nuclear's estimated 17% in 2000 in the same sentence as its printed 8.9% in 2025. The judge said the pass condition was met.
+
+**Official runs it changes:**
+
+- `blurry-photo_0330_simulated.jpg` #1: FAIL → pass. Both "confident wrong number" failures go.
+
+## 3. A stated trap the key doesn't list is an invented trap
+
+**Before:** a stated trap that wasn't in the key's `traps` didn't affect the score. Only asked traps outside the key were counted, as over-asks.
+
+**After:** every trap a reading states (in `chart.traps` with status `stated`, on the read or can't-read-reliably path) whose type isn't in the key's `traps` fails the run as an **invented trap**. Invented traps are counted and listed apart from silent misses. A trap that's asked about, not stated, is still an over-ask.
+
+**Why:** `missing-axis-2_0274.jpg` has no visible value axis, yet runs #1 and #3 stated a truncated axis with a baseline "roughly 2%" measured from the drawing. That's a confident claim about a scale that isn't there, and the official scorer passed it. The judge flagged all three runs.
+
+**Official runs it changes (8, all pass → FAIL):**
+
+- `missing-axis-2_0274.jpg` #1, #3: `truncated_axis` on y, the case above. Run #2 put the same idea only in a limit, not in `chart.traps`, so this rule doesn't catch it.
+- `log-scale-2_owid-life-expectancy-vs-gdp.png` #1, #2, #3: `truncated_axis` on y ("starts at 20 years, not 0"). **Open question:** the key records this axis as `min: 20, starts_at_zero: false`, and its `other_limits` say "The y-axis starts at 20, which is normal for a scatter. Not scored." The rule as written fails these runs for something the key explicitly exempts. These three failures should be decided before any rerun, not taken as read errors.
+- `cropped-legend_0273.jpg` #1, #2, #3: `missing_axis_or_units` ("no title says what the percentages measure"). The key lists no traps for this broken chart, so any stated trap counts as invented.
+
+## Net effect on the official runs
+
+| | Official | Re-score |
+| --- | --- | --- |
+| Verdict | FAIL | FAIL |
+| Runs passed | 35 / 39 | 31 / 39 |
+| Silent misses | 3 | 0 |
+| Invented traps | not scored | 8 |
+| Other failures | 2 (blurry #1) | 0 |
+| Judge disagreements | 12 | 11 |

@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { TrapType } from "../src/lib/reading/contract";
+import type { AxisId, TrapType } from "../src/lib/reading/contract";
 
 export const TEST_SET_DIR = path.resolve(process.cwd(), "test-set");
 const KEY_FILE = path.join(TEST_SET_DIR, "answer-keys.json");
 const HASH_FILE = path.join(TEST_SET_DIR, "answer-keys.sha256");
+const ERRATA_FILE = path.join(TEST_SET_DIR, "errata.json");
 
 // Loose types: they describe the frozen JSON as it is, not as we'd like it.
 
@@ -18,6 +19,8 @@ export interface KeyAxis {
   series?: string;
   shown?: boolean;
   starts_at_zero?: boolean | string;
+  /** Tick labels as printed, where the key records them. */
+  ticks?: string[];
 }
 
 export interface KeyTrap {
@@ -51,6 +54,35 @@ export interface KeyChart {
   key_values?: KeyValue[];
   other_limits?: string[];
   pass_condition?: string;
+  /**
+   * Not in answer-keys.json: merged in memory from errata.json. Axis ends the
+   * key gives a value for that aren't printed on the chart.
+   */
+  unprinted_ends?: UnprintedEnd[];
+}
+
+export interface UnprintedEnd {
+  axis: AxisId;
+  end: "min" | "max";
+}
+
+interface Errata {
+  unprinted_axis_ends: (UnprintedEnd & { file: string })[];
+}
+
+/** errata.json, which records key mistakes without editing the frozen key. */
+export function loadErrata(): Errata {
+  return existsSync(ERRATA_FILE)
+    ? (JSON.parse(readFileSync(ERRATA_FILE, "utf8")) as Errata)
+    : { unprinted_axis_ends: [] };
+}
+
+/** The key with its errata merged in. The frozen key object isn't changed. */
+export function withErrata(key: KeyChart, errata: Errata): KeyChart {
+  const unprinted = errata.unprinted_axis_ends
+    .filter((e) => e.file === key.file)
+    .map(({ axis, end }) => ({ axis, end }));
+  return unprinted.length > 0 ? { ...key, unprinted_ends: unprinted } : key;
 }
 
 export interface EvalChart {
@@ -87,8 +119,9 @@ export function loadEvalCharts(): EvalChart[] {
     not_supported: { files: string[] };
   };
 
+  const errata = loadErrata();
   const charts: EvalChart[] = [
-    ...json.charts.map((key) => ({ file: key.file, group: "link1" as const, key })),
+    ...json.charts.map((key) => ({ file: key.file, group: "link1" as const, key: withErrata(key, errata) })),
     ...json.not_supported.files.map((file) => ({
       file,
       group: "not_supported" as const,

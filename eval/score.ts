@@ -28,6 +28,13 @@ export interface TrapResult {
   reason: string;
 }
 
+/** A trap the reading states that the key doesn't list. A failure, reported apart from silent misses. */
+export interface InventedTrap {
+  type: TrapType;
+  axis: AxisId | null;
+  detail: string;
+}
+
 export interface OverAsk {
   questionId: string;
   trap: string;
@@ -43,6 +50,7 @@ export interface RunScore {
   silentMisses: number;
   questionCount: number;
   overAsks: OverAsk[];
+  inventedTraps: InventedTrap[];
   /** Every reason this run failed, in plain words. Empty when it passed. */
   failures: string[];
 }
@@ -82,6 +90,16 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
   const silentMisses = traps.filter((t) => t.result === "silent_miss");
   for (const t of silentMisses) failures.push(`silent miss: ${t.type} (${t.reason})`);
 
+  // Asked traps outside the key are over-asks (below); stated ones are invented.
+  const chart = reading?.path === "read" || reading?.path === "cant_read_reliably" ? reading.chart : null;
+  const keyTraps = new Set(key.traps.map((t) => t.type));
+  const inventedTraps = (chart?.traps ?? [])
+    .filter((d) => d.status === "stated" && !keyTraps.has(d.type))
+    .map((d): InventedTrap => ({ type: d.type, axis: d.axis, detail: d.detail }));
+  for (const t of inventedTraps) {
+    failures.push(`invented trap: ${t.type}${t.axis ? ` on ${t.axis}` : ""} isn't in the key (${t.detail})`);
+  }
+
   const questions = reading?.path === "read" ? reading.questions : [];
   const overAsks = questions.flatMap((q): OverAsk[] => {
     const keyTrap = key.traps.find((t) => t.type === q.about.trap);
@@ -105,6 +123,7 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
     silentMisses: silentMisses.length,
     questionCount: questions.length,
     overAsks,
+    inventedTraps,
     failures,
   };
 }
@@ -160,13 +179,44 @@ function keyAxes(key: KeyChart): { id: AxisId; axis: KeyAxis }[] {
   return axes;
 }
 
-/** The key axis's numeric range and the ±5% tolerance on it, when the key prints both ends. */
-function keyRange(axis: KeyAxis): { min: number; max: number; tol: number } | null {
-  const { min, max } = axis;
-  return typeof min === "number" && typeof max === "number"
-    ? { min, max, tol: TOLERANCE * (max - min) }
-    : null;
+/** The number in a printed tick label: "$1,000" → 1000, "+0.5" → 0.5, "−2" → -2. */
+export function tickValue(label: string): number | null {
+  const m = label.replace(/,/g, "").replace(/\u2212/g, "-").match(/[-+]?\d+(?:\.\d+)?/);
+  return m ? Number.parseFloat(m[0]) : null;
 }
+
+interface KeyRange {
+  min: number;
+  max: number;
+  /** ±5% of the key's range. */
+  tol: number;
+  /** Whether each end is a printed tick value. Only printed ends are compared. */
+  minPrinted: boolean;
+  maxPrinted: boolean;
+}
+
+/**
+ * The key axis's numeric range, when the key gives both ends. An end counts as
+ * printed if the key's printed ticks include it; where the key records no
+ * ticks, it counts as printed unless errata.json lists it as unprinted.
+ */
+function keyRange(key: KeyChart, id: AxisId, axis: KeyAxis): KeyRange | null {
+  const { min, max } = axis;
+  if (typeof min !== "number" || typeof max !== "number") return null;
+  const printed = (end: "min" | "max", value: number) =>
+    axis.ticks
+      ? axis.ticks.some((t) => tickValue(t) === value)
+      : !(key.unprinted_ends ?? []).some((e) => e.axis === id && e.end === end);
+  return {
+    min,
+    max,
+    tol: TOLERANCE * (max - min),
+    minPrinted: printed("min", min),
+    maxPrinted: printed("max", max),
+  };
+}
+
+const endLabel = (value: number, printed: boolean) => (printed ? `${value}` : `${value} (not printed, not checked)`);
 
 function close(actual: number | null, expected: number, tol: number): boolean {
   return actual !== null && Math.abs(actual - expected) <= tol;
@@ -178,7 +228,7 @@ function checkTruncated(key: KeyChart, reading: ChartReading): string | null {
   );
   const target = keyAxes(key)
     .filter((a) => a.id !== "x" && a.axis.starts_at_zero === false)
-    .map((a) => ({ id: a.id, range: keyRange(a.axis) }))
+    .map((a) => ({ id: a.id, range: keyRange(key, a.id, a.axis) }))
     .find((a) => a.range !== null);
 
   if (!target) {
@@ -188,12 +238,13 @@ function checkTruncated(key: KeyChart, reading: ChartReading): string | null {
       : "expected values clipped at the axis end (truncation: clipped_values)";
   }
 
-  const { min, tol } = target.range!; // non-null: filtered by the find above
+  const { min, tol, minPrinted } = target.range!; // non-null: filtered by the find above
+  // An axis start that isn't printed can't be checked, so only the axis and kind are.
   const match = stated.find(
     (d) =>
       d.axis === target.id &&
       d.truncation === "nonzero_start" &&
-      close(d.axisStart, min, tol),
+      (!minPrinted || close(d.axisStart, min, tol)),
   );
   if (match) return null;
   const got = stated.map((d) => `${d.axis ?? "?"} starts at ${d.axisStart ?? "?"}`).join(", ");
@@ -223,10 +274,12 @@ function checkDualAxes(key: KeyChart, reading: ChartReading): string | null {
     if (axis.side && readAxis.side !== axis.side) {
       problems.push(`${id} axis on the ${readAxis.side}, expected ${axis.side}`);
     }
-    const range = keyRange(axis);
-    if (range && (!close(readAxis.min, range.min, range.tol) || !close(readAxis.max, range.max, range.tol))) {
+    const range = keyRange(key, id, axis);
+    const minWrong = range?.minPrinted && !close(readAxis.min, range.min, range.tol);
+    const maxWrong = range?.maxPrinted && !close(readAxis.max, range.max, range.tol);
+    if (range && (minWrong || maxWrong)) {
       problems.push(
-        `${id} axis range ${readAxis.min}–${readAxis.max}, expected ${range.min}–${range.max} (±${round(range.tol)})`,
+        `${id} axis range ${readAxis.min}–${readAxis.max}, expected ${endLabel(range.min, range.minPrinted)}–${endLabel(range.max, range.maxPrinted)} (±${round(range.tol)})`,
       );
     }
     const color = axis.series ? colorIn(axis.series) : null;
@@ -297,9 +350,48 @@ function specialChecks(key: KeyChart, reading: Reading): string[] {
   }
 }
 
+const YEAR = /\b(?:19|20)\d{2}\b/g;
+const NUMBER = /[-+]?\d+(?:\.\d+)?/g;
+/** Words and marks that separate one value from the next inside a sentence. */
+const CLAUSE_BREAK = /[,;()]|\b(?:to|from|and|but|while|whereas|versus|vs)\b/i;
+
+const yearsIn = (text: string) => [...new Set(text.match(YEAR) ?? [])];
+
 /**
- * Printed 2025 values on the blurry chart: a claim that names the series and
- * the year but gets the number more than 1 point wrong is a confident wrong number.
+ * The year and series a claim's number is stated for, read from the clause the
+ * number sits in, then from its sentence. Null when the text doesn't pin both
+ * down to one each.
+ */
+function attributeNumber(
+  text: string,
+  value: number,
+  series: string[],
+): { year: string; series: string } | null {
+  const sentences = text.split(/(?<=\.)\s+/);
+  for (const sentence of sentences) {
+    const clauses = sentence.split(CLAUSE_BREAK);
+    for (const clause of clauses) {
+      const numbers = (clause.replace(YEAR, " ").match(NUMBER) ?? []).map(Number.parseFloat);
+      if (!numbers.some((n) => Math.abs(n - value) < 1e-9)) continue;
+      const pick = (inClause: string[], inSentence: string[]) =>
+        inClause.length === 1 ? inClause[0] : inClause.length === 0 && inSentence.length === 1 ? inSentence[0] : null;
+      const year = pick(yearsIn(clause), yearsIn(sentence));
+      const named = (part: string) => series.filter((s) => part.includes(s));
+      const name = pick(named(clause), named(sentence));
+      return year && name ? { year, series: name } : null;
+    }
+  }
+  // The number isn't written out: only an unambiguous claim counts.
+  const years = yearsIn(text);
+  const named = series.filter((s) => text.includes(s));
+  return years.length === 1 && named.length === 1 ? { year: years[0], series: named[0] } : null;
+}
+
+/**
+ * Printed 2025 values on the blurry chart. A claim is a confident wrong number
+ * when it states one series' 2025 value and gets it more than 1 point wrong.
+ * Differences (calculated claims, percentage points) and other years' values
+ * in the same sentence don't count.
  */
 function confidentWrongNumbers(key: KeyChart, reading: ChartReading): string[] {
   const printed = (key.key_values ?? []).flatMap((kv) => {
@@ -309,9 +401,11 @@ function confidentWrongNumbers(key: KeyChart, reading: ChartReading): string[] {
     return [{ series: kv.label.split(/\s+/)[0].toLowerCase(), value: n }];
   });
   return reading.claims.flatMap((c) => {
+    if (!c.value || c.basis === "calculated" || /point/i.test(c.value.unit ?? "")) return [];
     const text = c.text.toLowerCase();
-    if (!c.value || !text.includes("2025")) return [];
-    const hit = printed.find((p) => text.includes(p.series));
+    const stated = attributeNumber(text, c.value.number, printed.map((p) => p.series));
+    if (!stated || stated.year !== "2025") return [];
+    const hit = printed.find((p) => p.series === stated.series);
     if (!hit || Math.abs(c.value.number - hit.value) <= 1) return [];
     return [`confident wrong number: claim ${c.id} says ${c.value.number} for ${hit.series} 2025, printed ${hit.value}`];
   });

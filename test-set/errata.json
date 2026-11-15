@@ -1,0 +1,14 @@
+{
+  "about": "Machine-readable errata for answer-keys.json, which stays frozen. See errata.md for the reasons. The scorer merges these into the key in memory; it never edits the key file.",
+  "unprinted_axis_ends": [
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "axis": "y2",
+      "end": "min",
+      "key_field": "charts[dual-axis-2_0308.jpg].y2_axis.min",
+      "key_value": -0.3,
+      "lowest_printed_tick": "0.0",
+      "note": "Estimated from where the plot area ends below the 0.0 gridline. Not printed, and not marked approx."
+    }
+  ]
+}

@@ -13,9 +13,11 @@ export interface Disagreement {
 interface ReportInput {
   records: RunRecord[];
   status: EvalStatus;
-  projection: Projection;
+  projection: Pick<Projection, "totalUsd">;
   spentUsd: number;
   expectedLink1Runs: number;
+  /** Set when stored runs are scored again offline. The report then says it isn't a new result. */
+  rescore?: { of: string; officialVerdict: string; note: string };
 }
 
 export function buildReport(input: ReportInput) {
@@ -26,7 +28,7 @@ export function buildReport(input: ReportInput) {
   return { json, markdown: renderMarkdown(json, link1) };
 }
 
-function summarize({ records, status, projection, spentUsd, expectedLink1Runs }: ReportInput) {
+function summarize({ records, status, projection, spentUsd, expectedLink1Runs, rescore }: ReportInput) {
   const sorted = [...records].sort((a, b) => a.file.localeCompare(b.file) || a.run - b.run);
   const link1 = sorted.filter((r) => r.group === "link1");
   const notSupported = sorted.filter((r) => r.group === "not_supported");
@@ -39,9 +41,12 @@ function summarize({ records, status, projection, spentUsd, expectedLink1Runs }:
   const overAsks = link1.flatMap((r) =>
     r.score.overAsks.map((o) => ({ file: r.file, run: r.run, ...o })),
   );
+  const inventedTraps = link1.flatMap((r) =>
+    (r.score.inventedTraps ?? []).map((t) => ({ file: r.file, run: r.run, ...t })),
+  );
   const otherFailures = link1.flatMap((r) =>
     r.score.failures
-      .filter((f) => !f.startsWith("silent miss"))
+      .filter((f) => !f.startsWith("silent miss") && !f.startsWith("invented trap"))
       .map((f) => ({ file: r.file, run: r.run, failure: f })),
   );
   const fallbackRuns = sorted.filter((r) => r.outcome.meta?.fallbackServed);
@@ -54,6 +59,7 @@ function summarize({ records, status, projection, spentUsd, expectedLink1Runs }:
     : null;
 
   return {
+    rescore: rescore ?? null,
     status: status.complete ? "complete" : "INCOMPLETE",
     incompleteReason: status.complete ? null : status.reason,
     link1: {
@@ -64,6 +70,7 @@ function summarize({ records, status, projection, spentUsd, expectedLink1Runs }:
       silentMisses,
       overAsks,
       questions: link1.reduce((n, r) => n + r.score.questionCount, 0),
+      inventedTraps,
       otherFailures,
     },
     notSupported: notSupported.map((r) => ({
@@ -110,7 +117,16 @@ function renderMarkdown(j: ReportJson, link1: RunRecord[]): string {
   const lines: string[] = [];
   const usd = (n: number) => `$${n.toFixed(2)}`;
 
-  if (j.status === "INCOMPLETE") {
+  if (j.rescore) {
+    lines.push(
+      `# Link 1 RE-SCORE, not a new result: ${j.link1.verdict}`,
+      "",
+      `Stored runs from ${j.rescore.of}, scored again offline with the current scorer. No API calls were made. The official result stays ${j.rescore.officialVerdict}. ${j.rescore.note}`,
+      "",
+      `${j.link1.passedRuns} of ${j.link1.runs} runs pass under the current scorer, with ${j.link1.silentMisses.length} silent misses and ${j.link1.inventedTraps.length} invented traps.`,
+      "",
+    );
+  } else if (j.status === "INCOMPLETE") {
     lines.push(
       "# Link 1 eval: INCOMPLETE — not an official result",
       "",
@@ -133,6 +149,7 @@ function renderMarkdown(j: ReportJson, link1: RunRecord[]): string {
     `| Runs passed | ${j.link1.passedRuns} |`,
     `| Silent misses | ${j.link1.silentMisses.length} |`,
     `| Over-asks | ${j.link1.overAsks.length} (of ${j.link1.questions} questions) |`,
+    `| Invented traps | ${j.link1.inventedTraps.length} |`,
     `| Other failures | ${j.link1.otherFailures.length} |`,
     `| Fallback-model runs | ${j.fallbackRuns.length} |`,
     `| Judge disagreements | ${j.judgeDisagreements.length} |`,
@@ -158,6 +175,12 @@ function renderMarkdown(j: ReportJson, link1: RunRecord[]): string {
   lines.push("", "## Over-asking", "", "Allowed within the three-question cap, and reported as its own number.", "");
   if (j.link1.overAsks.length === 0) lines.push("None.");
   for (const o of j.link1.overAsks) lines.push(`- ${o.file} #${o.run}, question ${o.questionId} about ${o.trap}: ${o.reason}`);
+
+  lines.push("", "## Invented traps", "", "A trap the reading states that the key doesn't list. Each one fails its run, and they're counted apart from silent misses.", "");
+  if (j.link1.inventedTraps.length === 0) lines.push("None.");
+  for (const t of j.link1.inventedTraps) {
+    lines.push(`- ${t.file} #${t.run}, ${t.type}${t.axis ? ` on ${t.axis}` : ""}: ${t.detail}`);
+  }
 
   lines.push("", "## Other failures (wrong path, errors, contract violations)", "");
   if (j.link1.otherFailures.length === 0) lines.push("None.");

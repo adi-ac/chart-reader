@@ -6,6 +6,7 @@ Real charts for testing link 1 in PRODUCT.md: does the read catch the traps?
 - `holdout/`: 3 charts kept back. Run them only after a fix follows a failed run.
 - `not-supported/`: 4 charts that should get "Not supported yet".
 - `answer-keys.json`: the expected reading for every chart. It's frozen, so don't edit it after a run. Record mistakes in a separate errata note instead. `answer-keys.sha256` detects edits (`shasum -a 256 -c answer-keys.sha256`).
+- `errata.md`: mistakes in the frozen key found after a run, and what the scorer does about them. `errata.json` holds the machine-readable part, which the scorer merges into the key in memory.
 
 ## Sources and licences
 
