@@ -489,3 +489,66 @@ test("a question that settles no trap isn't an over-ask", () => {
   assert.deepEqual(score.overAsks, []);
   assert.equal(score.questionCount, 1);
 });
+
+test("reports list every question asked by chart, and defects the judge says were asserted without asking", () => {
+  const k = key("blurry-photo_0330_simulated.jpg");
+  const q = question({
+    id: "q1",
+    prompt: "The printed label and the end of the drawn line disagree. Which should the reading use?",
+    about: { trap: null, axis: "y", seriesId: null },
+    choices: [
+      { id: "a", label: "The printed label" },
+      { id: "b", label: "The drawn line" },
+    ],
+    bestGuessChoiceId: "a",
+  });
+  const asked = ok(chartReading({ questions: [q] }));
+  const silent = ok(chartReading());
+  const verdict = (defects: { quote: string; why: string }[]) => ({
+    ok: true as const,
+    verdict: { traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" }, defectsAsserted: defects },
+    usage: { inputTokens: 1, outputTokens: 1, cacheCreationInputTokens: 0, cacheReadInputTokens: 0 },
+  });
+  const records = [
+    { file: k.file, group: "link1" as const, run: 1, outcome: asked, score: scoreRun(k, asked), judge: verdict([]) },
+    {
+      file: k.file, group: "link1" as const, run: 2, outcome: silent, score: scoreRun(k, silent),
+      judge: verdict([
+        { quote: "The drawn lines end lower than the labels.", why: "Says the chart is inconsistent; no question." },
+        { quote: "Gas ends near its label minus five.", why: "Same claim for another series." },
+      ]),
+    },
+  ];
+  for (const suite of ["link1", "holdout"] as const) {
+    const { json, markdown } = buildReport({
+      records: records.map((r) => ({ ...r, group: suite })),
+      status: { complete: true },
+      projection: { totalUsd: 1 },
+      spentUsd: 1,
+      expectedRuns: 2,
+      suite,
+    });
+    assert.match(markdown, /\| Asserted a chart defect without asking \(judge, advisory\) \| 1 runs \|/);
+    assert.match(markdown, /## Asserted a chart defect without asking \(judge, advisory\)\n[\s\S]*- blurry-photo_0330_simulated\.jpg #2: "The drawn lines end lower than the labels\." \(Says the chart is inconsistent; no question\.\)/);
+    assert.match(markdown, /## Questions asked\n[\s\S]*### blurry-photo_0330_simulated\.jpg\n\n- #1 q1 \(no trap\): The printed label and the end of the drawn line disagree\. Which should the reading use\? Choices: "The printed label" \/ "The drawn line"\. Best guess: "The printed label"\./);
+    assert.equal(json.defectsAssertedWithoutAsking.length, 2);
+    const group = suite === "link1" ? json.link1! : json.holdout!;
+    assert.deepEqual(group.questionsAsked[0].bestGuess, "The printed label");
+    // Advisory only: both runs pass.
+    assert.equal(group.passedRuns, 2);
+  }
+});
+
+test("old run files without the judge's defect list still report", () => {
+  const k = key(TRUNC_1);
+  const outcome = ok(chartReading({}, { traps: [trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 160 })] }));
+  const oldJudge = { ok: true as const, verdict: { traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" } }, usage: null };
+  const { json } = buildReport({
+    records: [{ file: k.file, group: "link1", run: 1, outcome, score: scoreRun(k, outcome), judge: oldJudge as never }],
+    status: { complete: true },
+    projection: { totalUsd: 1 },
+    spentUsd: 1,
+    expectedRuns: 39,
+  });
+  assert.deepEqual(json.defectsAssertedWithoutAsking, []);
+});

@@ -84,6 +84,27 @@ function summarize(input: ReportInput) {
     return [{ file: r.file, run: r.run, firstFailure: retry.firstFailure, after }];
   });
   const disagreements = sorted.flatMap(findDisagreements);
+  // Advisory, from the judge: never part of pass or fail.
+  const defectsAssertedWithoutAsking = sorted.flatMap((r) =>
+    r.judge?.ok ? (r.judge.verdict.defectsAsserted ?? []).map((d) => ({ file: r.file, run: r.run, ...d })) : [],
+  );
+  const questionsAsked = scored.flatMap((r) => {
+    const reading = r.outcome.ok
+      ? r.outcome.reading
+      : r.outcome.failure.kind === "contract_violation"
+        ? r.outcome.failure.reading
+        : null;
+    if (reading?.path !== "read") return [];
+    return reading.questions.map((q) => ({
+      file: r.file,
+      run: r.run,
+      id: q.id,
+      trap: q.about.trap,
+      prompt: q.prompt,
+      choices: q.choices.map((c) => c.label),
+      bestGuess: q.choices.find((c) => c.id === q.bestGuessChoiceId)?.label ?? null,
+    }));
+  });
 
   const verdict = status.complete
     ? scored.length === expectedRuns && scored.every((r) => r.score.pass)
@@ -106,6 +127,7 @@ function summarize(input: ReportInput) {
       silentMisses,
       overAsks,
       questions: scored.reduce((n, r) => n + r.score.questionCount, 0),
+      questionsAsked,
       contradictedTraps,
       unlistedTraps,
       otherFailures,
@@ -119,6 +141,7 @@ function summarize(input: ReportInput) {
     fallbackRuns: fallbackRuns.map((r) => ({ file: r.file, run: r.run, model: r.outcome.meta?.servedModel })),
     retriedRuns,
     judgeDisagreements: disagreements,
+    defectsAssertedWithoutAsking,
     cost: { projectedUsd: projection.totalUsd, spentUsd, budgetUsd: BUDGET_USD },
   };
 }
@@ -216,6 +239,7 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
     `| Fallback-model runs | ${j.fallbackRuns.length} |`,
     `| Retried runs | ${j.retriedRuns.length} |`,
     `| Judge disagreements | ${j.judgeDisagreements.length} |`,
+    `| Asserted a chart defect without asking (judge, advisory) | ${new Set(j.defectsAssertedWithoutAsking.map((d) => `${d.file}#${d.run}`)).size} runs |`,
     `| Spent | ${usd(j.cost.spentUsd)} (projected ${usd(j.cost.projectedUsd)}, budget ${usd(j.cost.budgetUsd)}) |`,
     "",
     "## Per chart",
@@ -234,6 +258,18 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
   lines.push("", "## Silent misses", "");
   if (s.silentMisses.length === 0) lines.push("None.");
   for (const m of s.silentMisses) lines.push(`- ${m.file} #${m.run}, ${m.trap}: ${m.reason}`);
+
+  lines.push("", "## Questions asked", "", "Every question a reading asked, by chart, as asked.", "");
+  if (s.questionsAsked.length === 0) lines.push("None.");
+  for (const file of [...new Set(s.questionsAsked.map((q) => q.file))]) {
+    lines.push(`### ${file}`, "");
+    for (const q of s.questionsAsked.filter((x) => x.file === file)) {
+      lines.push(
+        `- #${q.run} ${q.id} (${q.trap ?? "no trap"}): ${q.prompt} Choices: ${q.choices.map((c) => `"${c}"`).join(" / ")}. Best guess: "${q.bestGuess ?? "?"}".`,
+      );
+    }
+    lines.push("");
+  }
 
   lines.push("", "## Over-asking", "", "Allowed within the three-question cap, and reported as its own number.", "");
   if (s.overAsks.length === 0) lines.push("None.");
@@ -268,6 +304,16 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
   lines.push("", "## Runs a fallback model answered", "");
   if (j.fallbackRuns.length === 0) lines.push("None.");
   for (const f of j.fallbackRuns) lines.push(`- ${f.file} #${f.run}: ${f.model}`);
+
+  lines.push(
+    "",
+    "## Asserted a chart defect without asking (judge, advisory)",
+    "",
+    "The reading says the chart's labels, marks or axes are wrong or inconsistent, and no question covers it. Advisory: it doesn't change pass or fail.",
+    "",
+  );
+  if (j.defectsAssertedWithoutAsking.length === 0) lines.push("None.");
+  for (const d of j.defectsAssertedWithoutAsking) lines.push(`- ${d.file} #${d.run}: "${d.quote}" (${d.why})`);
 
   lines.push(
     "",

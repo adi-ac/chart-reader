@@ -37,6 +37,8 @@ export const JudgeVerdictSchema = z.object({
     met: z.boolean().nullable(),
     why: z.string(),
   }),
+  /** Advisory: places the reading says the chart is wrong or inconsistent, with no question covering it. */
+  defectsAsserted: z.array(z.object({ quote: z.string(), why: z.string() })),
 });
 export type JudgeVerdict = z.infer<typeof JudgeVerdictSchema>;
 
@@ -56,6 +58,8 @@ Quote the reading's words that support the verdict.
 Then list every claim, headline or limit that contradicts the key: wrong values (allow ±5% of the axis range for values the key marks approx), a stacked band read by its top edge, a comparison of two series across different axes, invented units, invented series names, causal claims the key says the chart can't support.
 
 If the key has a "pass_condition", say whether the reading meets it. Otherwise set applies to false and met to null.
+
+Finally, list in defectsAsserted every place where the reading says the chart's own labels, marks or axes are wrong, inconsistent or don't match each other (for example, that drawn lines end somewhere other than their printed labels), and none of the reading's questions asks about it. Quote the reading's words. Leave out anything a question covers, and limits that only say something isn't printed (missing units, no legend, no time range).
 
 Judge only what's written. Don't reward effort or tone.`;
 
