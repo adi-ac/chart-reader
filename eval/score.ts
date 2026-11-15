@@ -4,6 +4,7 @@ import {
   type AxisId,
   type BasicColor,
   type ChartReading,
+  type DetectedTrap,
   type ReadPath,
   type Reading,
   type TrapType,
@@ -28,11 +29,17 @@ export interface TrapResult {
   reason: string;
 }
 
-/** A trap the reading states that the key doesn't list. A failure, reported apart from silent misses. */
-export interface InventedTrap {
+/** A trap the reading states that the key doesn't list. */
+export interface UnlistedTrap {
   type: TrapType;
   axis: AxisId | null;
   detail: string;
+}
+
+/** An unlisted trap the key contradicts. A failure, reported apart from silent misses. */
+export interface ContradictedTrap extends UnlistedTrap {
+  /** What in the key contradicts it. */
+  reason: string;
 }
 
 export interface OverAsk {
@@ -50,7 +57,10 @@ export interface RunScore {
   silentMisses: number;
   questionCount: number;
   overAsks: OverAsk[];
-  inventedTraps: InventedTrap[];
+  /** Unlisted traps the key contradicts. Each one fails the run. */
+  contradictedTraps: ContradictedTrap[];
+  /** Unlisted traps the key doesn't contradict. Reported for human review; they don't fail the run. */
+  unlistedTraps: UnlistedTrap[];
   /** Every reason this run failed, in plain words. Empty when it passed. */
   failures: string[];
 }
@@ -90,14 +100,21 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
   const silentMisses = traps.filter((t) => t.result === "silent_miss");
   for (const t of silentMisses) failures.push(`silent miss: ${t.type} (${t.reason})`);
 
-  // Asked traps outside the key are over-asks (below); stated ones are invented.
+  // Stated traps the key doesn't list: a failure only where the key contradicts
+  // them, otherwise left for a person to review. Asked ones are over-asks (below).
   const chart = reading?.path === "read" || reading?.path === "cant_read_reliably" ? reading.chart : null;
   const keyTraps = new Set(key.traps.map((t) => t.type));
-  const inventedTraps = (chart?.traps ?? [])
-    .filter((d) => d.status === "stated" && !keyTraps.has(d.type))
-    .map((d): InventedTrap => ({ type: d.type, axis: d.axis, detail: d.detail }));
-  for (const t of inventedTraps) {
-    failures.push(`invented trap: ${t.type}${t.axis ? ` on ${t.axis}` : ""} isn't in the key (${t.detail})`);
+  const contradictedTraps: ContradictedTrap[] = [];
+  const unlistedTraps: UnlistedTrap[] = [];
+  for (const d of chart?.traps ?? []) {
+    if (d.status !== "stated" || keyTraps.has(d.type)) continue;
+    const unlisted = { type: d.type, axis: d.axis, detail: d.detail };
+    const reason = keyContradiction(key, d);
+    if (reason) contradictedTraps.push({ ...unlisted, reason });
+    else unlistedTraps.push(unlisted);
+  }
+  for (const t of contradictedTraps) {
+    failures.push(`contradicted trap: ${t.type}${t.axis ? ` on ${t.axis}` : ""}, but ${t.reason} (${t.detail})`);
   }
 
   const questions = reading?.path === "read" ? reading.questions : [];
@@ -123,9 +140,36 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
     silentMisses: silentMisses.length,
     questionCount: questions.length,
     overAsks,
-    inventedTraps,
+    contradictedTraps,
+    unlistedTraps,
     failures,
   };
+}
+
+/**
+ * What in the key contradicts a stated trap it doesn't list, or null when the
+ * key says nothing against it. Only explicit key facts count: an axis marked
+ * not shown, an axis given a scale other than log, or an axis the key says
+ * starts at zero.
+ */
+function keyContradiction(key: KeyChart, d: DetectedTrap): string | null {
+  if (d.axis === null) return null;
+  const axis = keyAxes(key).find((a) => a.id === d.axis)?.axis;
+  if (!axis) return null;
+  switch (d.type) {
+    case "truncated_axis":
+      if (axis.shown === false) return `the key marks the ${d.axis} axis as not shown`;
+      if (d.truncation === "nonzero_start" && axis.starts_at_zero === true) {
+        return `the key says the ${d.axis} axis starts at zero`;
+      }
+      return null;
+    case "log_scale":
+      if (axis.shown === false) return `the key marks the ${d.axis} axis as not shown`;
+      if (axis.scale && axis.scale !== "log") return `the key gives the ${d.axis} axis as ${axis.scale}`;
+      return null;
+    default:
+      return null;
+  }
 }
 
 function pathMatches(expected: KeyChart["expected_path"], actual: ReadPath): boolean {

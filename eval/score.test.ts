@@ -317,10 +317,14 @@ test("blurry photo: a wrong 2025 value still fails, alone or next to another yea
   assert.equal(blurry(claim("c4", "Coal was 33.0% in 2025.", 33, "%")).pass, true);
 });
 
-test("a stated trap the key doesn't list is an invented trap, apart from silent misses", () => {
+const MISSING_2 = "missing-axis-2_0274.jpg";
+const LOG_2 = "log-scale-2_owid-life-expectancy-vs-gdp.png";
+const noAxisLimit = { id: "l1", text: "No y-axis.", kind: "missing_units" as const, trap: "missing_axis_or_units" as const, questionId: null };
+
+test("a stated trap the key contradicts fails the run: a truncated axis on an axis the key marks not shown", () => {
   const score = scoreRun(
-    key("missing-axis-2_0274.jpg"),
-    ok(chartReading({ limits: [{ id: "l1", text: "No y-axis.", kind: "missing_units", trap: "missing_axis_or_units", questionId: null }] }, {
+    key(MISSING_2),
+    ok(chartReading({ limits: [noAxisLimit] }, {
       axes: [axis({ id: "x", shown: false }), axis({ id: "y", shown: false })],
       traps: [
         trap({ type: "missing_axis_or_units" }),
@@ -330,11 +334,73 @@ test("a stated trap the key doesn't list is an invented trap, apart from silent 
   );
   assert.equal(score.pass, false);
   assert.equal(score.silentMisses, 0);
-  assert.deepEqual(score.inventedTraps, [{ type: "truncated_axis", axis: "y", detail: "Baseline near 2%." }]);
-  assert.match(score.failures.join(";"), /invented trap: truncated_axis on y isn't in the key/);
+  assert.deepEqual(score.contradictedTraps, [
+    { type: "truncated_axis", axis: "y", detail: "Baseline near 2%.", reason: "the key marks the y axis as not shown" },
+  ]);
+  assert.deepEqual(score.unlistedTraps, []);
+  assert.match(score.failures.join(";"), /contradicted trap: truncated_axis on y, but the key marks the y axis as not shown/);
 });
 
-test("asking about a trap the key doesn't list is an over-ask, not an invented trap", () => {
+test("a log scale on an axis the key gives as linear is contradicted", () => {
+  const linear: KeyChart = { ...key(TRUNC_1), y_axis: { ...key(TRUNC_1).y_axis, scale: "linear" } };
+  const score = scoreRun(
+    linear,
+    ok(chartReading({}, {
+      traps: [
+        trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 160 }),
+        trap({ type: "log_scale", axis: "y", detail: "Looks logarithmic." }),
+      ],
+    })),
+  );
+  assert.equal(score.pass, false);
+  assert.equal(score.contradictedTraps[0]?.reason, "the key gives the y axis as linear");
+});
+
+test("a nonzero start on an axis the key says starts at zero is contradicted", () => {
+  const score = scoreRun(
+    key("stacked-2_0289.jpg"),
+    ok(chartReading({}, {
+      stacked: true,
+      traps: [trap({ type: "stacked" }), trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 10 })],
+    })),
+  );
+  assert.equal(score.contradictedTraps[0]?.reason, "the key says the y axis starts at zero");
+});
+
+test("a stated trap the key doesn't list and doesn't contradict is unlisted: reported, not a failure", () => {
+  // The key gives this y axis as 20 to 80, not starting at zero, and lists no truncated-axis trap.
+  const score = scoreRun(
+    key(LOG_2),
+    ok(chartReading({}, {
+      axes: [axis({ id: "x", scale: "log" }), axis({ id: "y", min: 20, max: 80 })],
+      traps: [
+        trap({ type: "log_scale", axis: "x" }),
+        trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 20, detail: "Starts at 20 years." }),
+      ],
+    })),
+  );
+  assert.equal(score.pass, true, score.failures.join("; "));
+  assert.deepEqual(score.contradictedTraps, []);
+  assert.deepEqual(score.unlistedTraps, [{ type: "truncated_axis", axis: "y", detail: "Starts at 20 years." }]);
+});
+
+test("unlisted traps with no axis, or of a kind the key can't contradict, are never failures", () => {
+  const score = scoreRun(
+    key("cropped-legend_0273.jpg"),
+    ok({
+      path: "cant_read_reliably",
+      reasons: ["legend_missing"],
+      message: "The legend is cropped off.",
+      chart: chartReading({}, { series: [{ id: "s1", name: null, color: "blue", axis: "y" }], traps: [trap({ type: "missing_axis_or_units", axis: "y" }), trap({ type: "stacked" })] }).chart,
+      claims: [],
+      limits: [],
+    }),
+  );
+  assert.equal(score.pass, true, score.failures.join("; "));
+  assert.equal(score.unlistedTraps.length, 2);
+});
+
+test("asking about a trap the key doesn't list is an over-ask, not an unlisted trap", () => {
   const q = question({ about: { trap: "log_scale", axis: "y", seriesId: null } });
   const score = scoreRun(
     key(TRUNC_1),
@@ -345,16 +411,19 @@ test("asking about a trap the key doesn't list is an over-ask, not an invented t
       ],
     })),
   );
-  assert.deepEqual(score.inventedTraps, []);
+  assert.deepEqual(score.contradictedTraps, []);
+  assert.deepEqual(score.unlistedTraps, []);
   assert.equal(score.overAsks.length, 1);
 });
 
-test("a re-score report says it isn't a new result and lists invented traps on their own", () => {
-  const k = key("missing-axis-2_0274.jpg");
-  const outcome = ok(chartReading({}, { traps: [trap({ type: "truncated_axis", axis: "y", detail: "Baseline near 2%." })] }));
-  const record = { file: k.file, group: "link1" as const, run: 1, outcome, score: scoreRun(k, outcome), judge: null };
+test("a re-score report says it isn't a new result and lists contradicted and unlisted traps on their own", () => {
+  const records = [MISSING_2, LOG_2].map((file, i) => {
+    const k = key(file);
+    const outcome = ok(chartReading({}, { traps: [trap({ type: "truncated_axis", axis: "y", detail: `Trap ${i}.` })] }));
+    return { file, group: "link1" as const, run: 1, outcome, score: scoreRun(k, outcome), judge: null };
+  });
   const { json, markdown } = buildReport({
-    records: [record],
+    records,
     status: { complete: true },
     projection: { totalUsd: 7.66 },
     spentUsd: 6.32,
@@ -363,7 +432,9 @@ test("a re-score report says it isn't a new result and lists invented traps on t
   });
   assert.match(markdown, /^# Link 1 RE-SCORE, not a new result: FAIL/);
   assert.match(markdown, /The official result stays FAIL \(35\/39\)/);
-  assert.match(markdown, /## Invented traps\n[\s\S]*missing-axis-2_0274\.jpg #1, truncated_axis on y: Baseline near 2%\./);
-  assert.equal(json.link1.inventedTraps.length, 1);
-  assert.ok(json.link1.otherFailures.every((f) => !f.failure.startsWith("invented trap")));
+  assert.match(markdown, /## Contradicted traps\n[\s\S]*missing-axis-2_0274\.jpg #1, truncated_axis on y: the key marks the y axis as not shown\. Reading: Trap 0\./);
+  assert.match(markdown, /## Unlisted traps: for human review\n[\s\S]*log-scale-2_owid-life-expectancy-vs-gdp\.png #1, truncated_axis on y: Trap 1\./);
+  assert.equal(json.link1.contradictedTraps.length, 1);
+  assert.equal(json.link1.unlistedTraps.length, 1);
+  assert.ok(json.link1.otherFailures.every((f) => !f.failure.startsWith("contradicted trap")));
 });

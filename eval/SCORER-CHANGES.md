@@ -1,8 +1,15 @@
 # Scorer changes after the official run
 
-The official link-1 run (`eval/results/2026-11-15T15-19-13-862Z/`, one run of `npm run eval` at commit `739bff1`) scored **FAIL, 35 of 39**. That result stands. Every change made to the scorer after it is listed here, with the reason and the official runs it would have changed. The stored runs were re-scored offline with the changed scorer, with no API calls: `eval/results/2026-11-15T15-19-13-862Z/rescore/report.md`. That re-score is **FAIL, 31 of 39**. It's a re-score of the same readings, not a new result.
+The official link-1 run (`eval/results/2026-11-15T15-19-13-862Z/`, one run of `npm run eval` at commit `739bff1`) scored **FAIL, 35 of 39**. That result stands. Every change made to the scorer after it is listed here, with the reason and the official runs it would have changed. After each set of changes, the stored runs were re-scored offline with no API calls. A re-score is of the same readings, never a new result.
 
-To reproduce: `npm run eval:rescore -- eval/results/2026-11-15T15-19-13-862Z`.
+| Re-score | Scorer | Result | Report |
+| --- | --- | --- | --- |
+| 1 | first post-run change (changes 1 to 3) | FAIL, 31 of 39 | `eval/results/2026-11-15T15-19-13-862Z/rescore/report.md` |
+| 2 | second post-run change (change 3 split) | FAIL, 37 of 39 | `eval/results/2026-11-15T15-19-13-862Z/rescore-2/report.md` |
+
+To reproduce with the current scorer: `npm run eval:rescore -- eval/results/2026-11-15T15-19-13-862Z`. Each re-score writes a new folder, so earlier ones stay on record.
+
+# First post-run change
 
 ## 1. Range checks compare only printed axis ends
 
@@ -36,7 +43,7 @@ A wrong 2025 value still fails, alone or in a sentence that also gives another y
 
 - `blurry-photo_0330_simulated.jpg` #1: FAIL → pass. Both "confident wrong number" failures go.
 
-## 3. A stated trap the key doesn't list is an invented trap
+## 3. A stated trap the key doesn't list is an invented trap (replaced by the second change)
 
 **Before:** a stated trap that wasn't in the key's `traps` didn't affect the score. Only asked traps outside the key were counted, as over-asks.
 
@@ -50,13 +57,36 @@ A wrong 2025 value still fails, alone or in a sentence that also gives another y
 - `log-scale-2_owid-life-expectancy-vs-gdp.png` #1, #2, #3: `truncated_axis` on y ("starts at 20 years, not 0"). **Open question:** the key records this axis as `min: 20, starts_at_zero: false`, and its `other_limits` say "The y-axis starts at 20, which is normal for a scatter. Not scored." The rule as written fails these runs for something the key explicitly exempts. These three failures should be decided before any rerun, not taken as read errors.
 - `cropped-legend_0273.jpg` #1, #2, #3: `missing_axis_or_units` ("no title says what the percentages measure"). The key lists no traps for this broken chart, so any stated trap counts as invented.
 
+# Second post-run change
+
+## 3, split. Only a trap the key contradicts fails; an unlisted one goes to human review
+
+**Before (change 3):** every stated trap the key didn't list failed the run as an invented trap.
+
+**After:** a stated trap the key doesn't list is checked against what the key does say about that axis.
+
+- **Contradicted trap:** the key contradicts it, and it fails the run. That's a truncated axis or log scale on an axis the key marks as not shown (`shown: false`), a log scale on an axis the key gives another `scale`, or a truncated axis starting above zero on an axis the key says starts at zero (`starts_at_zero: true`). Contradicted traps are counted apart from silent misses.
+- **Unlisted trap:** nothing in the key contradicts it. It's listed in the report for a person to review, and doesn't fail the run. That covers a trap with no axis, one on an axis the key doesn't describe, and the kinds the key can't contradict (dual axes, stacked, missing axis or units).
+
+**Why:** change 3 failed runs where the reading may well be right and the key simply silent. `log-scale-2`'s key records its y axis as 20 to 80 and not starting at zero, and its `other_limits` say "The y-axis starts at 20, which is normal for a scatter. Not scored." Yet change 3 failed all three runs for saying so. On `cropped-legend_0273.jpg`, the key lists no traps, so a reasonable note that the chart doesn't say what its percentages measure failed too. A trap the key didn't anticipate isn't evidence of a bad read. Only one the key rules out is.
+
+**Official runs it changes, compared with re-score 1:**
+
+- `log-scale-2_owid-life-expectancy-vs-gdp.png` #1, #2, #3: FAIL → pass. `truncated_axis` on y is now an unlisted trap.
+- `cropped-legend_0273.jpg` #1, #2, #3: FAIL → pass. `missing_axis_or_units` is now an unlisted trap.
+- `missing-axis-2_0274.jpg` #1, #3: still FAIL, now as contradicted traps: "truncated_axis on y, but the key marks the y axis as not shown".
+
+Compared with the official scoring, change 3 as split turns 2 runs from pass to fail (missing-axis-2 #1, #3) and reports 6 unlisted traps for review.
+
 ## Net effect on the official runs
 
-| | Official | Re-score |
-| --- | --- | --- |
-| Verdict | FAIL | FAIL |
-| Runs passed | 35 / 39 | 31 / 39 |
-| Silent misses | 3 | 0 |
-| Invented traps | not scored | 8 |
-| Other failures | 2 (blurry #1) | 0 |
-| Judge disagreements | 12 | 11 |
+| | Official | Re-score 1 | Re-score 2 |
+| --- | --- | --- | --- |
+| Verdict | FAIL | FAIL | FAIL |
+| Runs passed | 35 / 39 | 31 / 39 | 37 / 39 |
+| Silent misses | 3 | 0 | 0 |
+| Invented traps (change 3) | not scored | 8 | replaced |
+| Contradicted traps | not scored | not scored | 2 |
+| Unlisted traps, for review | not scored | not scored | 6 |
+| Other failures | 2 (blurry #1) | 0 | 0 |
+| Judge disagreements | 12 | 11 | 8 |
