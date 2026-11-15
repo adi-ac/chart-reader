@@ -1,0 +1,72 @@
+{
+  "file": "not-supported/dot-plot_0277.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "dot plot",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 266,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6638
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 266,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6638
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading returns a plain 'Not supported yet.' message with a list of supported types and makes no claims about the chart's data. Noting the detected type 'dot plot' is not a reading of the chart."
+      }
+    },
+    "usage": {
+      "inputTokens": 1306,
+      "outputTokens": 104,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

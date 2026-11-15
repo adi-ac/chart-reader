@@ -1,0 +1,72 @@
+{
+  "suite": "holdout",
+  "follows": "2026-11-15T15-51-09-970Z",
+  "rescore": null,
+  "status": "complete",
+  "incompleteReason": null,
+  "notSupported": [],
+  "fallbackRuns": [],
+  "judgeDisagreements": [
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "run": 1,
+      "note": "contradicts the key: expected_path is 'read'; the chart is two half-donuts with an outer ring, and the donut type is supported. The reading refused the chart as an unsupported sunburst when the key expects it to be read. It gave no values and did not state the must_state point."
+    },
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "run": 2,
+      "note": "contradicts the key: expected_path is 'read'; the chart is two half-donuts with an outer ring, and 'donut' is a supported type. The reading refused with path 'not_supported' and called the chart a sunburst. The key expects a read, and the chart is a donut variant."
+    },
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "run": 3,
+      "note": "contradicts the key: expected_path is 'read'; the chart is two half-donuts with an outer ring, and the key gives readable values (e.g. International hospitality 44% / non-hospitality 56%).. The reading returns path 'not_supported' and declines to read a chart the key expects to be read. It also lists 'donut' as supported, yet rejects this donut-based chart."
+    }
+  ],
+  "cost": {
+    "projectedUsd": 1.3569852,
+    "spentUsd": 0.9815988000000001,
+    "budgetUsd": 12
+  },
+  "holdout": {
+    "verdict": "FAIL",
+    "runs": 9,
+    "expectedRuns": 9,
+    "passedRuns": 5,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "contradictedTraps": [],
+    "unlistedTraps": [
+      {
+        "file": "holdout/holdout-combo_0319.jpg",
+        "run": 2,
+        "type": "missing_axis_or_units",
+        "axis": "x",
+        "detail": "The time axis labels only years. Individual months, including the first and latest month shown, are not printed, so any date for a specific point is an estimate. Data for Oct. 2025 is missing due to the government shutdown."
+      }
+    ],
+    "otherFailures": [
+      {
+        "file": "holdout/holdout-combo_0319.jpg",
+        "run": 2,
+        "failure": "contract_violation: chart.traps[0]: region is outside the image (0 to 1)"
+      },
+      {
+        "file": "holdout/holdout-donut_0270.jpg",
+        "run": 1,
+        "failure": "wrong path: expected read, got not_supported"
+      },
+      {
+        "file": "holdout/holdout-donut_0270.jpg",
+        "run": 2,
+        "failure": "wrong path: expected read, got not_supported"
+      },
+      {
+        "file": "holdout/holdout-donut_0270.jpg",
+        "run": 3,
+        "failure": "wrong path: expected read, got not_supported"
+      }
+    ]
+  }
+}

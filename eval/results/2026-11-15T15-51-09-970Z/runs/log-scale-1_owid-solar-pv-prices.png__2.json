@@ -1,0 +1,414 @@
+{
+  "file": "log-scale-1_owid-solar-pv-prices.png",
+  "group": "link1",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Solar photovoltaic panel prices",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": "year",
+            "scale": "time",
+            "shown": true,
+            "min": 1975,
+            "max": 2025,
+            "ticks": [
+              "1975",
+              "1990",
+              "2000",
+              "2010",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Average price of solar modules",
+            "unit": "constant 2025 US$ per watt",
+            "scale": "log",
+            "shown": true,
+            "min": 1,
+            "max": 100,
+            "ticks": [
+              "$1",
+              "$10",
+              "$100"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Solar photovoltaic panel prices",
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "1975–2025",
+        "traps": [
+          {
+            "type": "log_scale",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The y-axis ticks $1, $10 and $100 are evenly spaced, so each gridline is ten times the one below. Equal vertical drops mean equal percentage falls, not equal dollar falls. Read change as factors, not by how steep the line looks.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.19,
+                "width": 0.07,
+                "height": 0.43
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Inflation-adjusted solar panel prices fell from about $130 per watt in 1975 to about $0.12 in 2025, roughly 1,000 times cheaper (estimated from the line).",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "In 1975 the price was about $130 per watt, in constant 2025 US dollars. This is estimated from the line, which starts above the $100 gridline; no value is printed.",
+          "basis": "read",
+          "value": {
+            "number": 130,
+            "unit": "constant 2025 US$ per watt"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.095,
+                "y": 0.178,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "1975 point"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.2,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "$100 tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "In 2025 the price was about $0.12 per watt, in constant 2025 US dollars. This is estimated from the line's position below the $1 gridline; no value is printed.",
+          "basis": "read",
+          "value": {
+            "number": 0.12,
+            "unit": "constant 2025 US$ per watt"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.953,
+                "y": 0.75,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "2025 point"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.06,
+                "y": 0.575,
+                "width": 0.04,
+                "height": 0.03
+              },
+              "label": "$1 tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "From 1975 to 2025 the price fell by a factor of about 1,000, a drop of roughly 99.9%. Both ends are estimated from the drawing, so treat the factor as approximate.",
+          "basis": "calculated",
+          "value": {
+            "number": 1000,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.095,
+                "y": 0.178,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "1975 point"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.953,
+                "y": 0.75,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "2025 point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The price first fell below $10 per watt around 1993 (estimated from where the line crosses the $10 gridline).",
+          "basis": "read",
+          "value": {
+            "number": 1993,
+            "unit": "year"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.395,
+                "y": 0.385,
+                "width": 0.04,
+                "height": 0.035
+              },
+              "label": "Line crossing $10 gridline"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The price first fell below $1 per watt around 2013 (estimated from where the line crosses the $1 gridline).",
+          "basis": "read",
+          "value": {
+            "number": 2013,
+            "unit": "year"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.735,
+                "y": 0.575,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "Line crossing $1 gridline"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "From about $2.5 in 2010 to about $0.12 in 2025, the price fell roughly 20-fold in 15 years. Before that it took about 35 years (1975 to 2010) to fall roughly 50-fold. Both figures are estimated from the drawing.",
+          "basis": "calculated",
+          "value": {
+            "number": 20,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.695,
+                "y": 0.502,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "2010 point"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.953,
+                "y": 0.75,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "2025 point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The fall was not steady. Prices rose briefly around 1989 to 1990, around 2005 to 2007, and around 2020 to 2022 before falling again.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.325,
+                "y": 0.37,
+                "width": 0.05,
+                "height": 0.03
+              },
+              "label": "1988–1990 rise"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.6,
+                "y": 0.445,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "2004–2007 rise"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.875,
+                "y": 0.665,
+                "width": 0.05,
+                "height": 0.03
+              },
+              "label": "2020–2022 rise"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The price axis is logarithmic: each gridline is ten times the one below. The line looks like it falls fastest after 2008, but a given drop in height is the same percentage fall anywhere on the chart. Quote changes as factors or percentages, not by how steep the line looks.",
+          "kind": "trap",
+          "trap": "log_scale",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The series changes source in 2010. Before 2010 it uses global estimates; after, European market benchmarks. Comparisons across 2010 mix two different measures.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "No values are printed on the line. Every number here is estimated from its position between gridlines on a log scale, so small differences in reading change the result noticeably.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Prices are in constant 2025 US dollars per watt, adjusted for inflation. They are not the prices people paid at the time.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart shows prices falling over time. It does not show why: manufacturing scale, technology and policy are not on the chart.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 744,
+        "outputTokens": 4772,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 18801
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 925,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 9550
+        },
+        "details": {
+          "inputTokens": 702,
+          "outputTokens": 3847,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 9251
+        }
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "log_scale",
+        "expected": "state_or_ask",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "log_scale",
+          "verdict": "stated_correctly",
+          "quote": "The price axis is logarithmic: each gridline is ten times the one below. The line looks like it falls fastest after 2008, but a given drop in height is the same percentage fall anywhere on the chart. Quote changes as factors or percentages, not by how steep the line looks.",
+          "why": "The reading identifies the y-axis as log from the tick spacing, says each gridline is 10 times the one below, and describes the change as factors and percentages (about 1,000 times, 99.9%)."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The answer key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 4967,
+      "outputTokens": 391,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

@@ -1,0 +1,435 @@
+{
+  "file": "stacked-2_0289.jpg",
+  "group": "link1",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "area",
+        "title": "How Temu Exploded Onto the International E-Commerce Scene",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": 2018,
+            "max": 2025,
+            "ticks": [
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Global cross-border ecommerce market penetration by company",
+            "unit": "%",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 80,
+            "ticks": [
+              "0",
+              "20",
+              "40",
+              "60",
+              "80"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "amazon",
+            "name": "Amazon",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "temu",
+            "name": "Temu",
+            "color": "orange",
+            "axis": "y"
+          },
+          {
+            "id": "aliexpress",
+            "name": "AliExpress",
+            "color": "red",
+            "axis": "y"
+          },
+          {
+            "id": "shein",
+            "name": "Shein",
+            "color": "black",
+            "axis": "y"
+          },
+          {
+            "id": "ebay",
+            "name": "eBay",
+            "color": "yellow",
+            "axis": "y"
+          },
+          {
+            "id": "wish",
+            "name": "Wish",
+            "color": "teal",
+            "axis": "y"
+          }
+        ],
+        "stacked": true,
+        "timeRange": "2018–2025",
+        "traps": [
+          {
+            "type": "stacked",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The six company areas are stacked. Each company's penetration is the thickness of its band, not the height of its top edge. Only Amazon, the bottom band, can be read directly against the axis. The top edge is the combined total of all six bands.",
+            "evidence": [
+              {
+                "x": 0.137,
+                "y": 0.395,
+                "width": 0.776,
+                "height": 0.396
+              },
+              {
+                "x": 0.05,
+                "y": 0.29,
+                "width": 0.9,
+                "height": 0.04
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Temu had no visible share of global cross-border e-commerce penetration in 2022 and reached roughly 24% by 2025, about level with Amazon. These are estimates read from band thickness; the chart prints no values.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Temu's penetration in 2025 is about 24%. Its band runs from about 24 to about 48 on the axis. This is estimated from the drawing.",
+          "basis": "calculated",
+          "value": {
+            "number": 24,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.89,
+                "y": 0.525,
+                "width": 0.03,
+                "height": 0.14
+              },
+              "label": "Temu band, 2025 (about 24 to 48)"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.23,
+                "y": 0.29,
+                "width": 0.11,
+                "height": 0.04
+              },
+              "label": "Temu legend (orange)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "Temu's band first appears after 2022. It is about 9 points thick in 2023 and about 22 in 2024. These are estimated from the drawing.",
+          "basis": "calculated",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.57,
+                "y": 0.625,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "Temu band begins, 2022"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.68,
+                "y": 0.595,
+                "width": 0.025,
+                "height": 0.06
+              },
+              "label": "Temu band, 2023 (about 26 to 35)"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.79,
+                "y": 0.53,
+                "width": 0.025,
+                "height": 0.125
+              },
+              "label": "Temu band, 2024 (about 25 to 47)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Amazon, the bottom band, reads directly off the axis. It is about 24% in 2018, peaks near 28% in 2021–2022 and is back to about 24% in 2025. These are estimated from the drawing.",
+          "basis": "read",
+          "value": {
+            "number": 24,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.137,
+                "y": 0.655,
+                "width": 0.02,
+                "height": 0.135
+              },
+              "label": "Amazon, 2018 (about 24)"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.46,
+                "y": 0.632,
+                "width": 0.13,
+                "height": 0.16
+              },
+              "label": "Amazon, 2021–2022 (about 28)"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.89,
+                "y": 0.655,
+                "width": 0.03,
+                "height": 0.135
+              },
+              "label": "Amazon, 2025 (about 24)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "In 2025, Temu (about 24%) and Amazon (about 24%) are roughly level, the two largest bands on the chart. These are estimates, so the chart can't say which is ahead.",
+          "basis": "calculated",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.89,
+                "y": 0.525,
+                "width": 0.03,
+                "height": 0.14
+              },
+              "label": "Temu band, 2025"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.89,
+                "y": 0.655,
+                "width": 0.03,
+                "height": 0.135
+              },
+              "label": "Amazon band, 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Wish shrinks from about 13 points thick in 2018 (about 53 to 66) to about 1 point in 2025. These are estimated from the drawing.",
+          "basis": "calculated",
+          "value": {
+            "number": 13,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.137,
+                "y": 0.428,
+                "width": 0.02,
+                "height": 0.078
+              },
+              "label": "Wish band, 2018"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.89,
+                "y": 0.4,
+                "width": 0.025,
+                "height": 0.015
+              },
+              "label": "Wish band, 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The top edge, the sum of all six bands, is about 66 in 2018, dips to about 63 in 2022 and rises to about 71–72 in 2024–2025. It is a sum of penetration rates, not a share of the market.",
+          "basis": "calculated",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.137,
+                "y": 0.395,
+                "width": 0.776,
+                "height": 0.06
+              },
+              "label": "Top edge of stack, 2018–2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The areas are stacked. Each company's value is the thickness of its band, not the height of its top edge. Only Amazon, the bottom band, reads straight off the axis. Reading Temu's 2025 top edge (about 48) as its value would double it.",
+          "kind": "trap",
+          "trap": "stacked",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "No values are printed. Every number here is estimated from band edges against gridlines every 10 points, so treat each as roughly ±1–2 points. The data are yearly; the smooth area between years is drawn, not measured.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The chart doesn't define \"market penetration\". The bands add up to about 70%, not 100%, so these are not market shares. People can buy from several of these companies, and the chart can't say how many shoppers use any of them.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The chart doesn't say whether 2025 is a full year, a partial year or a projection. Check with the source, International Post Corporation, before quoting 2025 figures as final.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart shows Temu rising while Amazon, AliExpress and Wish shrink. It can't show that Temu took customers from them, or why any company rose or fell.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1025,
+        "outputTokens": 5123,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 12977
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 890,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6638
+        },
+        "details": {
+          "inputTokens": 983,
+          "outputTokens": 4233,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6339
+        }
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "stacked",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "stacked",
+          "verdict": "stated_correctly",
+          "quote": "Each company's value is the thickness of its band, not the height of its top edge. Only Amazon, the bottom band, reads straight off the axis. Reading Temu's 2025 top edge (about 48) as its value would double it.",
+          "why": "The reading identifies the chart as stacked and reads values as band thickness. It gives Temu 2025 as about 24% (band from 24 to 48), which matches the key."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 5271,
+      "outputTokens": 357,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

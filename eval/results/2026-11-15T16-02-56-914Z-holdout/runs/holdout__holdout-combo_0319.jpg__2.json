@@ -1,0 +1,423 @@
+{
+  "file": "holdout/holdout-combo_0319.jpg",
+  "group": "holdout",
+  "run": 2,
+  "outcome": {
+    "ok": false,
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 916,
+        "outputTokens": 5518,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 12977
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1178,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6638
+        },
+        "details": {
+          "inputTokens": 874,
+          "outputTokens": 4340,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6339
+        }
+      }
+    },
+    "failure": {
+      "kind": "contract_violation",
+      "detail": "chart.traps[0]: region is outside the image (0 to 1)",
+      "reading": {
+        "path": "read",
+        "chart": {
+          "type": "line",
+          "title": "Wages Fall Behind Inflation Once Again Amid Iran War",
+          "axes": [
+            {
+              "id": "x",
+              "side": "bottom",
+              "title": null,
+              "unit": null,
+              "scale": "time",
+              "shown": true,
+              "min": 2021,
+              "max": 2026,
+              "ticks": [
+                "2021",
+                "2022",
+                "2023",
+                "2024",
+                "2025",
+                "'26"
+              ]
+            },
+            {
+              "id": "y",
+              "side": "left",
+              "title": "Year-over-year change",
+              "unit": "%",
+              "scale": "linear",
+              "shown": true,
+              "min": -4,
+              "max": 10,
+              "ticks": [
+                "-4",
+                "-2",
+                "0",
+                "+2",
+                "+4",
+                "+6",
+                "+8",
+                "+10"
+              ]
+            }
+          ],
+          "series": [
+            {
+              "id": "real_wage_growth",
+              "name": "Real wage growth",
+              "color": "teal",
+              "axis": "y"
+            },
+            {
+              "id": "inflation",
+              "name": "Inflation",
+              "color": "orange",
+              "axis": "y"
+            },
+            {
+              "id": "nominal_wage_growth",
+              "name": "Nominal wage growth",
+              "color": "blue",
+              "axis": "y"
+            }
+          ],
+          "stacked": false,
+          "timeRange": "2021 to 2026",
+          "traps": [
+            {
+              "type": "missing_axis_or_units",
+              "axis": "x",
+              "status": "stated",
+              "questionId": null,
+              "truncation": null,
+              "axisStart": null,
+              "detail": "The time axis labels only years. Individual months, including the first and latest month shown, are not printed, so any date for a specific point is an estimate. Data for Oct. 2025 is missing due to the government shutdown.",
+              "evidence": [
+                {
+                  "x": 0.08,
+                  "y": 0.895,
+                  "width": 0.885,
+                  "height": 0.04
+                },
+                {
+                  "x": 0.03,
+                  "y": 0.995,
+                  "width": 0.6,
+                  "height": 0.035
+                }
+              ]
+            }
+          ]
+        },
+        "headline": "In the latest months shown, inflation (about 4.2%) rose above nominal wage growth (about 3.4%), so real wage growth turned slightly negative (about -0.7%). Values are estimated from the drawing.",
+        "questions": [],
+        "claims": [
+          {
+            "id": "c1",
+            "text": "Inflation in the latest month shown is about 4.2% year over year. This is estimated from the line; no value is printed.",
+            "basis": "read",
+            "value": {
+              "number": 4.2,
+              "unit": "%"
+            },
+            "evidence": [
+              {
+                "kind": "point",
+                "region": {
+                  "x": 0.935,
+                  "y": 0.49,
+                  "width": 0.03,
+                  "height": 0.03
+                },
+                "label": "Inflation, latest point"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "clear",
+            "assumption": null
+          },
+          {
+            "id": "c2",
+            "text": "Nominal wage growth in the latest month shown is about 3.4% year over year. This is estimated from the line; no value is printed.",
+            "basis": "read",
+            "value": {
+              "number": 3.4,
+              "unit": "%"
+            },
+            "evidence": [
+              {
+                "kind": "point",
+                "region": {
+                  "x": 0.935,
+                  "y": 0.515,
+                  "width": 0.03,
+                  "height": 0.03
+                },
+                "label": "Nominal wage growth, latest point"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "clear",
+            "assumption": null
+          },
+          {
+            "id": "c3",
+            "text": "The latest real wage growth bar is about -0.7%. The two most recent bars are below zero, after a bar near zero.",
+            "basis": "read",
+            "value": {
+              "number": -0.7,
+              "unit": "%"
+            },
+            "evidence": [
+              {
+                "kind": "bar",
+                "region": {
+                  "x": 0.922,
+                  "y": 0.62,
+                  "width": 0.042,
+                  "height": 0.032
+                },
+                "label": "Last three real wage growth bars"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "clear",
+            "assumption": null
+          },
+          {
+            "id": "c4",
+            "text": "In the latest month, inflation exceeds nominal wage growth by about 0.8 percentage points (4.2 minus 3.4). This roughly matches the -0.7% real wage bar.",
+            "basis": "calculated",
+            "value": {
+              "number": 0.8,
+              "unit": "percentage points"
+            },
+            "evidence": [
+              {
+                "kind": "point",
+                "region": {
+                  "x": 0.935,
+                  "y": 0.49,
+                  "width": 0.03,
+                  "height": 0.03
+                },
+                "label": "Inflation, latest point"
+              },
+              {
+                "kind": "point",
+                "region": {
+                  "x": 0.935,
+                  "y": 0.515,
+                  "width": 0.03,
+                  "height": 0.03
+                },
+                "label": "Nominal wage growth, latest point"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "clear",
+            "assumption": null
+          },
+          {
+            "id": "c5",
+            "text": "Inflation peaked at about 9% in 2022. This is estimated from the line.",
+            "basis": "read",
+            "value": {
+              "number": 9,
+              "unit": "%"
+            },
+            "evidence": [
+              {
+                "kind": "point",
+                "region": {
+                  "x": 0.308,
+                  "y": 0.358,
+                  "width": 0.024,
+                  "height": 0.025
+                },
+                "label": "Inflation peak"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "clear",
+            "assumption": null
+          },
+          {
+            "id": "c6",
+            "text": "Real wage growth was negative for a long stretch from 2021 through 2022. Its lowest bars reach about -3.3% to -3.4%, estimated from the drawing.",
+            "basis": "read",
+            "value": {
+              "number": -3.4,
+              "unit": "%"
+            },
+            "evidence": [
+              {
+                "kind": "range",
+                "region": {
+                  "x": 0.123,
+                  "y": 0.625,
+                  "width": 0.337,
+                  "height": 0.1
+                },
+                "label": "Negative real wage growth bars"
+              },
+              {
+                "kind": "bar",
+                "region": {
+                  "x": 0.123,
+                  "y": 0.625,
+                  "width": 0.013,
+                  "height": 0.1
+                },
+                "label": "Lowest bar in 2021"
+              },
+              {
+                "kind": "bar",
+                "region": {
+                  "x": 0.314,
+                  "y": 0.625,
+                  "width": 0.012,
+                  "height": 0.097
+                },
+                "label": "Lowest bar in 2022"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "clear",
+            "assumption": null
+          },
+          {
+            "id": "c7",
+            "text": "From early 2023 until the latest months, real wage growth stayed positive, at roughly 0.6% to 1.8% (estimated). The recent negative bars are the first since early 2023.",
+            "basis": "read",
+            "value": null,
+            "evidence": [
+              {
+                "kind": "range",
+                "region": {
+                  "x": 0.463,
+                  "y": 0.573,
+                  "width": 0.437,
+                  "height": 0.054
+                },
+                "label": "Positive real wage growth bars"
+              },
+              {
+                "kind": "bar",
+                "region": {
+                  "x": 0.437,
+                  "y": 0.625,
+                  "width": 0.024,
+                  "height": 0.02
+                },
+                "label": "Last negative bars before the recent ones"
+              }
+            ],
+            "dependsOnQuestionIds": [],
+            "status": "unconfirmed",
+            "assumption": "Each bar is one month and the series starts in January 2021. Months are not printed on the time axis."
+          }
+        ],
+        "limits": [
+          {
+            "id": "l1",
+            "text": "The time axis prints only years. Exact months, including the latest month shown, are not labelled, so any month you name for a point is an estimate.",
+            "kind": "trap",
+            "trap": "missing_axis_or_units",
+            "questionId": null
+          },
+          {
+            "id": "l2",
+            "text": "Data for October 2025 is missing because of the government shutdown. That is why the lines and bars have a gap late in 2025.",
+            "kind": "data_caveat",
+            "trap": null,
+            "questionId": null
+          },
+          {
+            "id": "l3",
+            "text": "Wage growth here is average hourly earnings for all private employees. It does not cover government workers or total pay.",
+            "kind": "data_caveat",
+            "trap": null,
+            "questionId": null
+          },
+          {
+            "id": "l4",
+            "text": "No values are printed on the chart. All numbers are estimated from the drawing and may be off by a few tenths of a point.",
+            "kind": "assumption",
+            "trap": null,
+            "questionId": null
+          },
+          {
+            "id": "l5",
+            "text": "The title links the drop to the Iran war. The chart only shows the numbers over time and cannot show what caused the rise in inflation.",
+            "kind": "causation",
+            "trap": null,
+            "questionId": null
+          },
+          {
+            "id": "l6",
+            "text": "The chart does not print how real wage growth is calculated. It appears to equal nominal wage growth minus inflation, but that is not stated.",
+            "kind": "assumption",
+            "trap": null,
+            "questionId": null
+          }
+        ]
+      }
+    }
+  },
+  "score": {
+    "pass": false,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [
+      {
+        "type": "missing_axis_or_units",
+        "axis": "x",
+        "detail": "The time axis labels only years. Individual months, including the first and latest month shown, are not printed, so any date for a specific point is an estimate. Data for Oct. 2025 is missing due to the government shutdown."
+      }
+    ],
+    "failures": [
+      "contract_violation: chart.traps[0]: region is outside the image (0 to 1)"
+    ]
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The answer key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 4951,
+      "outputTokens": 296,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
