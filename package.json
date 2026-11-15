@@ -11,6 +11,7 @@
     "test:eval": "node --import tsx --test eval/score.test.ts eval/runner.test.ts eval/wire.test.ts",
     "eval": "tsx eval/run.ts",
     "eval:baseline": "tsx eval/baseline.ts",
+    "eval:rescore": "tsx eval/rescore.ts",
     "read": "tsx scripts/read.ts"
   },
   "dependencies": {

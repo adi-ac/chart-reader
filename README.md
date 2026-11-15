@@ -32,7 +32,13 @@ The read and the eval call Claude with the key in `CHARTREADER_ANTHROPIC_KEY`.
    npm run eval
    ```
 
-Reports land in `eval/results/<timestamp>/report.md`. There's no way to run one chart on its own, and the `holdout/` charts are never loaded. Scorer and runner tests run offline:
+Reports land in `eval/results/<timestamp>/report.md`. To score a finished run's stored readings again after a scorer change, offline and without API calls:
+
+```bash
+npm run eval:rescore -- eval/results/<timestamp>
+```
+
+That writes `rescore/report.md` next to the official report, labelled as a re-score, never a new result. Scorer changes made after the official run are listed in `eval/SCORER-CHANGES.md`, and key errata in `test-set/errata.md`. There's no way to run one chart on its own, and the `holdout/` charts are never loaded. Scorer and runner tests run offline:
 
 ```bash
 npm run test:eval
