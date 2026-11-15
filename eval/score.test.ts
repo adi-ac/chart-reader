@@ -427,14 +427,14 @@ test("a re-score report says it isn't a new result and lists contradicted and un
     status: { complete: true },
     projection: { totalUsd: 7.66 },
     spentUsd: 6.32,
-    expectedLink1Runs: 39,
+    expectedRuns: 39,
     rescore: { of: "2026-11-15T15-19-13-862Z", officialVerdict: "FAIL (35/39)", note: "" },
   });
   assert.match(markdown, /^# Link 1 RE-SCORE, not a new result: FAIL/);
   assert.match(markdown, /The official result stays FAIL \(35\/39\)/);
   assert.match(markdown, /## Contradicted traps\n[\s\S]*missing-axis-2_0274\.jpg #1, truncated_axis on y: the key marks the y axis as not shown\. Reading: Trap 0\./);
   assert.match(markdown, /## Unlisted traps: for human review\n[\s\S]*log-scale-2_owid-life-expectancy-vs-gdp\.png #1, truncated_axis on y: Trap 1\./);
-  assert.equal(json.link1.contradictedTraps.length, 1);
-  assert.equal(json.link1.unlistedTraps.length, 1);
-  assert.ok(json.link1.otherFailures.every((f) => !f.failure.startsWith("contradicted trap")));
+  assert.equal(json.link1!.contradictedTraps.length, 1);
+  assert.equal(json.link1!.unlistedTraps.length, 1);
+  assert.ok(json.link1!.otherFailures.every((f) => !f.failure.startsWith("contradicted trap")));
 });
