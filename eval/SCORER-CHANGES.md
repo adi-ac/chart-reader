@@ -7,6 +7,8 @@ The official link-1 run (`eval/results/2026-11-15T15-19-13-862Z/`, one run of `n
 | 1 | first post-run change (changes 1 to 3) | FAIL, 31 of 39 | `eval/results/2026-11-15T15-19-13-862Z/rescore/report.md` |
 | 2 | second post-run change (change 3 split) | FAIL, 37 of 39 | `eval/results/2026-11-15T15-19-13-862Z/rescore-2/report.md` |
 
+The third post-run change came after the link-1 rerun (`eval/results/2026-11-15T15-51-09-970Z/`, PASS, 39 of 39). That rerun was re-scored with it: `eval/results/2026-11-15T15-51-09-970Z/rescore/report.md`, still PASS, 39 of 39.
+
 To reproduce with the current scorer: `npm run eval:rescore -- eval/results/2026-11-15T15-19-13-862Z`. Each re-score writes a new folder, so earlier ones stay on record.
 
 # First post-run change
@@ -77,6 +79,24 @@ A wrong 2025 value still fails, alone or in a sentence that also gives another y
 - `missing-axis-2_0274.jpg` #1, #3: still FAIL, now as contradicted traps: "truncated_axis on y, but the key marks the y axis as not shown".
 
 Compared with the official scoring, change 3 as split turns 2 runs from pass to fail (missing-axis-2 #1, #3) and reports 6 unlisted traps for review.
+
+# Third post-run change
+
+## 4. Accepted traps from errata
+
+**Before:** a stated trap the key didn't list was either contradicted (a failure) or unlisted (for review), even when the key had simply missed it.
+
+**After:** `test-set/errata.json` can list `accepted_traps` (file, type, axis): traps the frozen key should have listed. The scorer treats an accepted trap as expected:
+
+- A reading that states it, of the same type on the accepted axis or with no axis given, isn't listed as unlisted, and can't be contradicted.
+- A reading that misses it isn't a silent miss. Accepted traps aren't added to the key's trap list, so nothing is required of the reading.
+
+**Why:** the key for `cropped-legend_0273.jpg` lists no traps. With the title and legend cropped off, what the percentages measure and which line is which aren't printed: that's `missing_axis_or_units` on y, and all three rerun readings stated it (`test-set/errata.md`, item 3). It isn't required, because the key's pass condition already covers the missing legend, and a broken chart passes by naming why it can't be read.
+
+**Runs it changes:**
+
+- Link-1 rerun (`2026-11-15T15-51-09-970Z`): `cropped-legend_0273.jpg` #1, #2, #3 leave the unlisted-traps list. No run changes pass or fail. Unlisted traps go from 6 to 3, the three on `log-scale-2`.
+- First official run: the same three cropped-legend runs would leave its unlisted list too (re-score 2 counted 6 unlisted traps there). It isn't re-scored again here.
 
 ## Net effect on the official runs
 

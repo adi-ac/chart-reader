@@ -11,6 +11,15 @@
       "note": "Estimated from where the plot area ends below the 0.0 gridline. Not printed, and not marked approx."
     }
   ],
+  "accepted_traps": [
+    {
+      "file": "cropped-legend_0273.jpg",
+      "type": "missing_axis_or_units",
+      "axis": "y",
+      "date": "2026-11-15",
+      "note": "The key lists no traps, but with the title and legend cropped off, what the percentages measure and which line is which aren't printed. All 3 rerun readings stated it."
+    }
+  ],
   "retired_holdout": [
     {
       "file": "holdout/holdout-donut_0270.jpg",

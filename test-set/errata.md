@@ -38,6 +38,16 @@ Recorded on 2026-11-15, after the holdout run (`eval/results/2026-11-15T16-02-56
 - **The holdout result stands:** the holdout run on 2026-11-15 was FAIL, 5 of 9, including this chart's three wrong-path runs. That's reported as it is.
 - **Replacement:** the holdout has a slot for one replacement chart, empty for now. Its key arrives separately as `test-set/holdout-replacements.json`, frozen with its own checksum file `test-set/holdout-replacements.sha256`, before any read sees the chart. Until then the holdout is 2 charts, 6 runs.
 
+## 3. cropped-legend_0273.jpg: the key should have listed a missing-units trap
+
+Recorded on 2026-11-15, after reviewing the unlisted traps in the link-1 rerun (`eval/results/2026-11-15T15-51-09-970Z/`).
+
+- **Key field:** `charts[cropped-legend_0273.jpg].traps`, which is empty.
+- **What the chart shows:** the title and the legend are cropped off. The y axis is in percent, but nothing printed says what the percentages measure or which line is which.
+- **The mistake:** that's `missing_axis_or_units` on the y axis, and the key should have listed it. All three rerun readings stated it correctly, on y. (In the first official run, two readings put it on y and one gave no axis.)
+- **What changed:** `errata.json` lists it under `accepted_traps` (file, type `missing_axis_or_units`, axis `y`). The scorer treats an accepted trap as expected: a reading that states it, on y or on no axis, isn't listed as an unlisted trap. A reading that misses it isn't a silent miss, because the key's pass condition already covers the missing legend (see `eval/SCORER-CHANGES.md`, third post-run change).
+- **Effect on stored runs:** re-scoring the rerun only removes these three readings from the unlisted-traps list. Nothing passes or fails differently.
+
 ## The official result stands
 
 The official link-1 result is **FAIL, 35 of 39 runs**, from the single run on 2026-11-15. These errata don't change it. Any rerun is reported alongside it, never in place of it, and the case study shows both. Re-scores of the stored runs under a changed scorer are labelled as re-scores, not results.
