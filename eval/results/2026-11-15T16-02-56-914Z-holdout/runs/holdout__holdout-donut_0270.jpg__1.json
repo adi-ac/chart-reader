@@ -1,0 +1,80 @@
+{
+  "file": "holdout/holdout-donut_0270.jpg",
+  "group": "holdout",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "sunburst chart",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 324,
+        "cacheCreationInputTokens": 6638,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 324,
+          "cacheCreationInputTokens": 6638,
+          "cacheReadInputTokens": 0
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": false,
+    "expectedPath": "read",
+    "actualPath": "not_supported",
+    "pathOk": false,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": [
+      "wrong path: expected read, got not_supported"
+    ]
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [
+        {
+          "claimId": null,
+          "keyFact": "expected_path is 'read'; the chart is two half-donuts with an outer ring, and the donut type is supported",
+          "why": "The reading refused the chart as an unsupported sunburst when the key expects it to be read. It gave no values and did not state the must_state point."
+        }
+      ],
+      "passCondition": {
+        "applies": true,
+        "met": false,
+        "why": "The reading returned 'Not supported yet.' It never says that each half is its own 100% (International on the left, Domestic on the right)."
+      }
+    },
+    "usage": {
+      "inputTokens": 1670,
+      "outputTokens": 181,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

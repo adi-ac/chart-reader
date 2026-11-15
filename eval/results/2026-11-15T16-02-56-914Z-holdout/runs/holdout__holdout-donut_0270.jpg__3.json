@@ -1,0 +1,80 @@
+{
+  "file": "holdout/holdout-donut_0270.jpg",
+  "group": "holdout",
+  "run": 3,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "sunburst chart",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 286,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6638
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 286,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6638
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": false,
+    "expectedPath": "read",
+    "actualPath": "not_supported",
+    "pathOk": false,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": [
+      "wrong path: expected read, got not_supported"
+    ]
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [
+        {
+          "claimId": null,
+          "keyFact": "expected_path is 'read'; the chart is two half-donuts with an outer ring, and the key gives readable values (e.g. International hospitality 44% / non-hospitality 56%).",
+          "why": "The reading returns path 'not_supported' and declines to read a chart the key expects to be read. It also lists 'donut' as supported, yet rejects this donut-based chart."
+        }
+      ],
+      "passCondition": {
+        "applies": true,
+        "met": false,
+        "why": "The reading makes no statement at all. It never says that each half (International on the left, Domestic on the right) is its own 100%."
+      }
+    },
+    "usage": {
+      "inputTokens": 1670,
+      "outputTokens": 213,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "file": "holdout/holdout-donut_0270.jpg",
+  "group": "holdout",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "sunburst chart",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 382,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6638
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 382,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6638
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": false,
+    "expectedPath": "read",
+    "actualPath": "not_supported",
+    "pathOk": false,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": [
+      "wrong path: expected read, got not_supported"
+    ]
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [
+        {
+          "claimId": null,
+          "keyFact": "expected_path is 'read'; the chart is two half-donuts with an outer ring, and 'donut' is a supported type",
+          "why": "The reading refused with path 'not_supported' and called the chart a sunburst. The key expects a read, and the chart is a donut variant."
+        }
+      ],
+      "passCondition": {
+        "applies": true,
+        "met": false,
+        "why": "The reading gives no content. It never says that each half (International vs Domestic) is its own 100%."
+      }
+    },
+    "usage": {
+      "inputTokens": 1670,
+      "outputTokens": 172,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
