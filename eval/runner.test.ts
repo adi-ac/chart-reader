@@ -1,0 +1,152 @@
+import { APIError } from "@anthropic-ai/sdk";
+import type { BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
+import { READ_SYSTEM_PROMPT } from "../src/lib/read/prompt";
+import type { CostBaseline } from "./cost";
+import { loadEvalCharts } from "./keys";
+import { RefusedToStart, runEval } from "./runner";
+
+const charts = loadEvalCharts();
+const loadImage = () => ({ data: Buffer.from("not really an image"), mediaType: "image/png" as const });
+
+const usage = (output: number): TokenUsage => ({
+  inputTokens: 1000,
+  outputTokens: output,
+  cacheCreationInputTokens: 0,
+  cacheReadInputTokens: 0,
+});
+
+const baseline = (output = 2000): CostBaseline => ({
+  measuredOn: "2026-11-15T00:00:00Z",
+  model: "claude-opus-5-5",
+  read: usage(output),
+  judge: usage(output / 4),
+  reading: { path: "crop_to_single_chart", message: "Crop to one chart." },
+});
+
+// Cast: a partial message with only the fields readChart, judgeRun and the spend tracker read.
+function message(body: unknown, outputTokens: number): BetaMessage {
+  return {
+    model: "claude-opus-5-5",
+    stop_reason: "end_turn",
+    stop_details: null,
+    usage: {
+      input_tokens: 1000,
+      output_tokens: outputTokens,
+      cache_creation_input_tokens: 0,
+      cache_read_input_tokens: 0,
+      iterations: null,
+    },
+    content: [{ type: "text", text: JSON.stringify(body) }],
+  } as unknown as BetaMessage;
+}
+
+const JUDGE_OK = { traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" } };
+
+/** A fake API that answers every read with a crop request, or throws on chosen read calls. */
+function fakeApi(opts: { failOnRead?: number; error?: () => Error; outputTokens?: number } = {}) {
+  let reads = 0;
+  let sends = 0;
+  const api: MessagesApi = {
+    async send(params) {
+      sends++;
+      if (params.system === READ_SYSTEM_PROMPT) {
+        reads++;
+        if (opts.failOnRead === reads && opts.error) throw opts.error();
+        return message({ reading: { path: "crop_to_single_chart", message: "Crop to one chart." } }, opts.outputTokens ?? 2000);
+      }
+      return message(JUDGE_OK, 500);
+    },
+    async countTokens() {
+      return 1500;
+    },
+  };
+  return { api, counts: () => ({ reads, sends }) };
+}
+
+const apiError = (status: number, type: string) => () =>
+  APIError.generate(status, { type: "error", error: { type, message: `${type} for test` } }, undefined, new Headers());
+
+const outDir = () => mkdtempSync(path.join(tmpdir(), "chartreader-eval-"));
+
+for (const [status, type] of [
+  [402, "billing_error"],
+  [429, "rate_limit_error"],
+  [529, "overloaded_error"],
+] as const) {
+  test(`a ${status} mid-run stops the eval and marks it INCOMPLETE without scoring failures`, async () => {
+    const { api } = fakeApi({ failOnRead: 5, error: apiError(status, type) });
+    const dir = outDir();
+    const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: dir, concurrency: 1 });
+
+    assert.equal(result.status.complete, false);
+    assert.equal(result.records.length, 4);
+    assert.ok(result.records.every((r) => r.outcome.ok || r.outcome.failure.kind !== "api_error"));
+    const md = readFileSync(result.reportPath, "utf8");
+    assert.match(md, /^# Link 1 eval: INCOMPLETE — not an official result/);
+    assert.doesNotMatch(md, /Link 1 eval: (PASS|FAIL)/);
+    const json = JSON.parse(readFileSync(path.join(dir, "report.json"), "utf8"));
+    assert.equal(json.status, "INCOMPLETE");
+    assert.equal(json.link1.verdict, null);
+  });
+}
+
+test("a message about a spend limit is treated as a budget error", async () => {
+  const { api } = fakeApi({
+    failOnRead: 2,
+    error: () => APIError.generate(400, { type: "error", error: { type: "invalid_request_error", message: "Workspace spend limit reached" } }, undefined, new Headers()),
+  });
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+  assert.equal(result.status.complete, false);
+});
+
+test("actual spend passing the budget stops the eval", async () => {
+  // Each read reports 150k output tokens ($3), far above the baseline the projection used.
+  const { api } = fakeApi({ outputTokens: 150_000 });
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+  assert.equal(result.status.complete, false);
+  assert.ok(!result.status.complete && /passed the \$8 budget/.test(result.status.reason));
+  assert.equal(result.records.length, 3);
+});
+
+test("an ordinary API error fails that run and the eval carries on", async () => {
+  const { api } = fakeApi({ failOnRead: 1, error: apiError(500, "api_error") });
+  const dir = outDir();
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: dir, concurrency: 1 });
+
+  assert.equal(result.status.complete, true);
+  assert.equal(result.records.length, 51);
+  const failed = result.records.find((r) => !r.outcome.ok && r.outcome.failure.kind === "api_error");
+  assert.ok(failed);
+  assert.equal(failed.score.pass, false);
+  assert.equal(readdirSync(path.join(dir, "runs")).length, 51);
+  assert.match(readFileSync(result.reportPath, "utf8"), /^# Link 1 eval: FAIL/);
+});
+
+test("a projection over $8 refuses to start, and nothing is sent", async () => {
+  const { api, counts } = fakeApi();
+  await assert.rejects(
+    runEval({ api, charts, loadImage, baseline: baseline(100_000), outDir: outDir() }),
+    (err: unknown) => err instanceof RefusedToStart && /over the \$8 budget/.test(err.message),
+  );
+  assert.equal(counts().sends, 0);
+});
+
+test("no baseline refuses to start", async () => {
+  const { api, counts } = fakeApi();
+  await assert.rejects(
+    runEval({ api, charts, loadImage, baseline: null, outDir: outDir() }),
+    RefusedToStart,
+  );
+  assert.equal(counts().sends, 0);
+});
+
+test("the eval never plans a holdout chart or a source original", () => {
+  assert.equal(charts.length, 17);
+  assert.ok(charts.every((c) => !c.file.includes("holdout") && !c.file.includes("-source_")));
+});
