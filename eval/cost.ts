@@ -8,11 +8,11 @@ import { detailsRequest, structureRequest, type ChartImage } from "../src/lib/re
 import { judgeRequest } from "./judge";
 import type { EvalChart } from "./keys";
 
-// The workspace has a hard $10/month spend cap. An eval that hits it mid-run
+// The workspace has a hard $30/month spend cap. An eval that hits it mid-run
 // would spoil the official result, so the run has to fit under BUDGET_USD
 // before it starts, and stops if actual spend passes it.
 
-export const BUDGET_USD = 8;
+export const BUDGET_USD = 12;
 export const RUNS_PER_CHART = 3;
 /** Output tokens vary run to run; the projection pads the measured baseline by half. */
 export const OUTPUT_MARGIN = 1.5;
@@ -50,14 +50,19 @@ export function costOf(usage: TokenUsage): number {
 }
 
 /**
- * What one input token cost on average in a measured call, US dollars per
- * million, with cache writes and reads blended in. Token counts can't tell
- * which tokens will be cached, so the projection applies this rate to them.
+ * Input cost of one read call across a chart's RUNS_PER_CHART runs. Everything
+ * up to the image's cache breakpoint (the output schema, system prompt and
+ * image) is the prefix: run 1 writes it to the cache and the later runs, made
+ * back to back, read it. The tail after the breakpoint is never cached.
  */
-export function inputRate(usage: TokenUsage): number {
-  const tokens = usage.inputTokens + usage.cacheCreationInputTokens + usage.cacheReadInputTokens;
-  if (tokens === 0) return PRICE_PER_MTOK.input;
-  return costOf({ ...usage, outputTokens: 0 }) * 1_000_000 / tokens;
+export function cachedCallInputUsd(countedTokens: number, tailTokens: number): number {
+  const tail = Math.min(tailTokens, countedTokens);
+  const prefix = countedTokens - tail;
+  const perMtok =
+    prefix * PRICE_PER_MTOK.cacheWrite +
+    prefix * PRICE_PER_MTOK.cacheRead * (RUNS_PER_CHART - 1) +
+    tail * PRICE_PER_MTOK.input * RUNS_PER_CHART;
+  return perMtok / 1_000_000;
 }
 
 export function loadBaseline(): CostBaseline | null {
@@ -82,8 +87,11 @@ export interface ChartProjection {
 export interface Projection {
   charts: ChartProjection[];
   runs: number;
-  /** US dollars per million input tokens used for each call. */
-  inputRates: { structure: number; details: number; judge: number };
+  /**
+   * Uncached input tokens after the cache breakpoint, per call, measured in the
+   * baseline. The rest of each call's counted input is the cached prefix.
+   */
+  uncachedTail: { structure: number; details: number };
   totalUsd: number;
   withinBudget: boolean;
 }
@@ -98,23 +106,22 @@ function countParams(request: MessageCreateParamsBase) {
  * chart, even though call 2 is skipped on two of the paths. Token counting is
  * free; nothing here is billed.
  *
- * Input rates come from the baseline. Call 2 re-reads the system prompt and
- * image from call 1's cache, so its measured rate carries the cache discount.
- * Call 1 is never priced below the uncached rate, in case the baseline itself
- * hit a warm cache.
+ * Each chart's runs are made back to back, so for each read call run 1 pays
+ * the cache write on the prefix and the later runs pay cache reads (see
+ * cachedCallInputUsd). The uncached tail of each call is taken from the
+ * baseline. The judge isn't cached.
  */
 export async function projectCost(
   api: MessagesApi,
   charts: { chart: EvalChart; image: ChartImage }[],
   baseline: CostBaseline,
 ): Promise<Projection> {
-  const rates = {
-    structure: Math.max(PRICE_PER_MTOK.input, inputRate(baseline.read.structure)),
-    details: inputRate(baseline.read.details),
-    judge: Math.max(PRICE_PER_MTOK.input, inputRate(baseline.judge)),
+  const tail = {
+    structure: baseline.read.structure.inputTokens,
+    details: baseline.read.details.inputTokens,
   };
   const output = (u: TokenUsage) => Math.ceil(u.outputTokens * OUTPUT_MARGIN);
-  const outputUsd =
+  const outputUsdPerRun =
     ((output(baseline.read.structure) + output(baseline.read.details) + output(baseline.judge)) *
       PRICE_PER_MTOK.output) /
     1_000_000;
@@ -129,16 +136,15 @@ export async function projectCost(
       countParams(judgeRequest(chart.key, baseline.reading)),
     );
     const inputUsd =
-      (structureInputTokens * rates.structure +
-        detailsInputTokens * rates.details +
-        judgeInputTokens * rates.judge) /
-      1_000_000;
+      cachedCallInputUsd(structureInputTokens, tail.structure) +
+      cachedCallInputUsd(detailsInputTokens, tail.details) +
+      (judgeInputTokens * PRICE_PER_MTOK.input * RUNS_PER_CHART) / 1_000_000;
     projected.push({
       file: chart.file,
       structureInputTokens,
       detailsInputTokens,
       judgeInputTokens,
-      usd: (inputUsd + outputUsd) * RUNS_PER_CHART,
+      usd: inputUsd + outputUsdPerRun * RUNS_PER_CHART,
     });
   }
 
@@ -146,7 +152,7 @@ export async function projectCost(
   return {
     charts: projected,
     runs: charts.length * RUNS_PER_CHART,
-    inputRates: rates,
+    uncachedTail: tail,
     totalUsd,
     withinBudget: totalUsd <= BUDGET_USD,
   };

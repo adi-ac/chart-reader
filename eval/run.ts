@@ -51,10 +51,10 @@ async function main(): Promise<number> {
       charts.map((chart) => ({ chart, image: loadImage(chart.file) })),
       baseline,
     );
-    const r = projection.inputRates;
+    const t = projection.uncachedTail;
     console.log(`\nProjected cost (token counts are free; nothing was billed):`);
     console.log(
-      `  Input rates from the baseline, $ per million tokens: call 1 ${r.structure.toFixed(2)}, call 2 ${r.details.toFixed(2)}, judge ${r.judge.toFixed(2)}.`,
+      `  Each read call's input up to the image is cached: run 1 writes it, runs 2 and 3 read it. Uncached tail from the baseline: call 1 ${t.structure} tokens, call 2 ${t.details}.`,
     );
     for (const c of projection.charts) {
       console.log(
