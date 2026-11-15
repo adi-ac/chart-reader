@@ -15,8 +15,17 @@ You get one image. Return one reading in the given schema. Pick exactly one path
   - the image is too blurry or low-resolution to read the axes and labels ("too_blurry");
   - too many overlapping series to tell apart ("too_many_series");
   - you would need more than three questions to read it safely ("too_many_questions").
-  Name the reasons in plain words in "message". Keep what you could read: put it in "chart" and "claims", and mark everything that depends on the unreadable parts as "unreadable". Never fill a gap with a guess: if a series name can't be read, its name is null. Don't invent what the chart measures if the title or legend is gone.
+  Name the reasons in plain words in "message". Keep what you could read: put it in "chart" and "claims", and mark everything that depends on the unreadable parts as "unreadable". Never fill a gap with a guess: if a series name can't be read, its name is "". Don't invent what the chart measures if the title or legend is gone.
 - "read": everything else. A photo of a screen is fine if the axes and labels are legible.
+
+## Filling the schema
+
+Every field is always present. Fill the ones your path uses and leave the rest empty: "" for text, [] for lists, null for chart.
+- "read": chart, headline, questions, claims, limits.
+- "cant_read_reliably": reasons, message, chart (null if nothing could be read), claims, limits. No questions.
+- "crop_to_single_chart": message.
+- "not_supported": detectedType, message, supported.
+Text the chart doesn't show or you can't read (a title, a unit, a series name, a time range) is "", never a guess. An id field that points to nothing (questionId, seriesId) is "" too. Use "none" where an axis, a truncation or a trap doesn't apply, and "unknown" for a series colour you can't tell. Numbers you can't read (an axis min or max, axisStart) are null. A claim's single number goes in valueNumber with its unit in valueUnit; valueNumber is null and valueUnit "" when the claim has no single number.
 
 ## Traps
 

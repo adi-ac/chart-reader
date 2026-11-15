@@ -9,6 +9,7 @@ import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
 import { READ_SYSTEM_PROMPT } from "../src/lib/read/prompt";
 import type { CostBaseline } from "./cost";
 import { loadEvalCharts } from "./keys";
+import { toWire } from "./fixtures";
 import { RefusedToStart, runEval } from "./runner";
 
 const charts = loadEvalCharts();
@@ -58,7 +59,7 @@ function fakeApi(opts: { failOnRead?: number; error?: () => Error; outputTokens?
       if (params.system === READ_SYSTEM_PROMPT) {
         reads++;
         if (opts.failOnRead === reads && opts.error) throw opts.error();
-        return message({ reading: { path: "crop_to_single_chart", message: "Crop to one chart." } }, opts.outputTokens ?? 2000);
+        return message({ reading: toWire({ path: "crop_to_single_chart", message: "Crop to one chart." }) }, opts.outputTokens ?? 2000);
       }
       return message(JUDGE_OK, 500);
     },
