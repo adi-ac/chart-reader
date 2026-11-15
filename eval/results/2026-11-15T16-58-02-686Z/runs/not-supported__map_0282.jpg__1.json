@@ -1,0 +1,73 @@
+{
+  "file": "not-supported/map_0282.jpg",
+  "group": "not_supported",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "choropleth map",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 71,
+        "cacheCreationInputTokens": 6960,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 71,
+          "cacheCreationInputTokens": 6960,
+          "cacheReadInputTokens": 0
+        },
+        "details": null
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading returns a plain 'Not supported yet.' message along with the list of supported chart types. It gives no reading of the chart's content. Naming the detected type as 'choropleth map' is a classification, not a reading of the data."
+      }
+    },
+    "usage": {
+      "inputTokens": 1303,
+      "outputTokens": 113,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

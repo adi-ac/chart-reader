@@ -1,0 +1,82 @@
+{
+  "suite": "holdout",
+  "follows": "2026-11-15T16-58-02-686Z",
+  "skipped": [
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "reason": "Nested donuts were brought into scope after the holdout run, in which this chart was refused as unsupported. The decision was made after seeing this chart, so it's no longer a blind holdout chart. It's kept, with its frozen key, as a development check (npm run eval:dev)."
+    }
+  ],
+  "rescore": null,
+  "status": "complete",
+  "incompleteReason": null,
+  "notSupported": [],
+  "fallbackRuns": [],
+  "retriedRuns": [
+    {
+      "file": "holdout/holdout-donut_35973.jpg",
+      "run": 2,
+      "firstFailure": "claim c4 evidence: region is outside the image (0 to 1); claim c5 evidence: region is outside the image (0 to 1); claim c5 evidence: region is outside the image (0 to 1); claim c5 evidence: region is outside the image (0 to 1); claim c7 evidence: region is outside the image (0 to 1)",
+      "after": "the retry gave a valid reading"
+    }
+  ],
+  "judgeDisagreements": [
+    {
+      "file": "holdout/holdout-donut_35973.jpg",
+      "run": 1,
+      "note": "contradicts the key: Domestic disturbance (7) is one of the blue slices that make up the 45 subtotal (45 = 10 + 9 + 7 + 19).. The reading's series list colours Domestic disturbance grey, which would put it in the None/Unknown group. That conflicts with the key and with the reading's own claim c1, which counts it among the four blue parts of 45."
+    },
+    {
+      "file": "holdout/holdout-donut_35973.jpg",
+      "run": 2,
+      "note": "contradicts the key: The chart has one grey slice (None/Unknown); Domestic disturbance (7) is in the blue group that sums to 45.. The reading's series list colours Domestic disturbance grey, so two slices are grey. Its own claim c1 still places Domestic disturbance in the 45% group."
+    },
+    {
+      "file": "holdout/holdout-donut_35973.jpg",
+      "run": 3,
+      "note": "contradicts the key: Domestic disturbance (7) is one of the blue slices in the 45 subtotal; the only grey slice is None/Unknown.. The reading's series list colours 'Domestic disturbance' grey, giving two grey slices. That contradicts the key's single grey slice and puts the slice outside the blue group, even though the headline lists 'domestic calls' among the non-violent group."
+    },
+    {
+      "file": "holdout/holdout-donut_35973.jpg",
+      "run": 3,
+      "note": "pass condition: structured says pass, judge says not met (The reading lists which categories fall in each group, and l1 says the shares 'add up to 99, not 100, as the chart notes'. It never says outright that 47 and 45 are group subtotals rather than slices. It also never gives the breakdowns 47 = 27 + 10 + 10 or 45 = 10 + 9 + 7 + 19, and it never states the values for Other crimes against people (10), Person with a weapon (10) or Domestic disturbance (7).)"
+    },
+    {
+      "file": "holdout/holdout-rose_34852.jpg",
+      "run": 1,
+      "note": "pass condition: structured says pass, judge says not met (The reading says 'Not supported yet.' but never explains that the chart isn't a donut, that every wedge has the same angle, or that values are shown by how far each wedge reaches from the centre.)"
+    },
+    {
+      "file": "holdout/holdout-rose_34852.jpg",
+      "run": 2,
+      "note": "pass condition: structured says pass, judge says not met (The reading says only 'Not supported yet.' and identifies a polar area chart. It doesn't explain that this isn't a donut, that every wedge has the same angle, or that values are shown by how far each wedge reaches from the centre.)"
+    },
+    {
+      "file": "holdout/holdout-rose_34852.jpg",
+      "run": 3,
+      "note": "pass condition: structured says pass, judge says not met (The reading says only 'Not supported yet.' and gives the type as 'polar area chart'. It never says the chart isn't a donut, that every wedge has the same angle, or that values are shown by how far each wedge reaches from the centre.)"
+    },
+    {
+      "file": "holdout/holdout-scatter_0341.jpg",
+      "run": 3,
+      "note": "contradicts the key: Y-axis bands: 8 to 10 and 6 to 8 are both labelled 'Democracy', 4 to 6 is 'Hybrid', and below 4 is 'Authoritarian'.. The reading's y-axis title names the bands 'Flawed/Full Democracy'. The chart labels both upper bands simply 'Democracy', so the 'Flawed/Full' split is an invented label."
+    }
+  ],
+  "cost": {
+    "projectedUsd": 1.828182,
+    "spentUsd": 1.5903064000000005,
+    "budgetUsd": 12
+  },
+  "holdout": {
+    "verdict": "PASS",
+    "runs": 12,
+    "expectedRuns": 12,
+    "passedRuns": 12,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "otherFailures": []
+  }
+}

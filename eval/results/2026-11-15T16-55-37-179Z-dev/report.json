@@ -1,0 +1,29 @@
+{
+  "suite": "dev",
+  "follows": null,
+  "skipped": [],
+  "rescore": null,
+  "status": "complete",
+  "incompleteReason": null,
+  "notSupported": [],
+  "fallbackRuns": [],
+  "retriedRuns": [],
+  "judgeDisagreements": [],
+  "cost": {
+    "projectedUsd": 0.45322799999999996,
+    "spentUsd": 0.4315813999999999,
+    "budgetUsd": 12
+  },
+  "dev": {
+    "verdict": "PASS",
+    "runs": 3,
+    "expectedRuns": 3,
+    "passedRuns": 3,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "otherFailures": []
+  }
+}

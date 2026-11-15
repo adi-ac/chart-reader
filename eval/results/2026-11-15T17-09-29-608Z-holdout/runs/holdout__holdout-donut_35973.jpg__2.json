@@ -1,0 +1,454 @@
+{
+  "file": "holdout/holdout-donut_35973.jpg",
+  "group": "holdout",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "donut",
+        "title": "Nearly Half of U.S. Police Killings Follow Non-Violent Incidents",
+        "axes": [],
+        "series": [
+          {
+            "id": "violent_crime",
+            "name": "Violent crime",
+            "color": "red",
+            "axis": "y"
+          },
+          {
+            "id": "other_crimes_against_people",
+            "name": "Other crimes against people",
+            "color": "red",
+            "axis": "y"
+          },
+          {
+            "id": "person_with_weapon",
+            "name": "Person with a weapon",
+            "color": "pink",
+            "axis": "y"
+          },
+          {
+            "id": "mental_health_welfare",
+            "name": "Mental health/ Welfare check",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "traffic_stop",
+            "name": "Traffic stop",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "domestic_disturbance",
+            "name": "Domestic disturbance",
+            "color": "grey",
+            "axis": "y"
+          },
+          {
+            "id": "other_non_violent",
+            "name": "Other non-violent offense",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "none_unknown",
+            "name": "None/Unknown",
+            "color": "grey",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2025",
+        "traps": []
+      },
+      "headline": "In 2025, 45% of U.S. police killings began with a non-violent situation such as a traffic stop, a mental health or welfare check, or another non-violent offense. 47% began with a violent crime, another crime against people, or a person with a weapon.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "45% of police killings in 2025 followed a non-violent initial situation. That group is mental health/welfare check, traffic stop, domestic disturbance and other non-violent offense. Its printed parts (10 + 9 + 7 + 19) add up to the printed 45.",
+          "basis": "read",
+          "value": {
+            "number": 45,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.683,
+                "y": 0.415,
+                "width": 0.035,
+                "height": 0.03
+              },
+              "label": "45"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.673,
+                "y": 0.41,
+                "width": 0.297,
+                "height": 0.285
+              },
+              "label": "Non-violent categories"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "47% followed a violent or weapon-related initial situation. That is violent crime 27%, other crimes against people 10% and person with a weapon 10%.",
+          "basis": "read",
+          "value": {
+            "number": 47,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.04,
+                "y": 0.415,
+                "width": 0.035,
+                "height": 0.03
+              },
+              "label": "47"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.03,
+                "y": 0.41,
+                "width": 0.27,
+                "height": 0.22
+              },
+              "label": "Violent / weapon categories"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Violent crime is the largest single category, at 27% of police killings.",
+          "basis": "read",
+          "value": {
+            "number": 27,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.04,
+                "y": 0.455,
+                "width": 0.24,
+                "height": 0.03
+              },
+              "label": "27 Violent crime"
+            },
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.31,
+                "y": 0.435,
+                "width": 0.175,
+                "height": 0.2
+              },
+              "label": "Violent crime slice"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Other non-violent offense is the second-largest category, at 19%.",
+          "basis": "read",
+          "value": {
+            "number": 19,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.69,
+                "y": 0.628,
+                "width": 0.27,
+                "height": 0.057
+              },
+              "label": "19 Other non-violent offense"
+            },
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.515,
+                "y": 0.615,
+                "width": 0.14,
+                "height": 0.16
+              },
+              "label": "Other non-violent offense slice"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Mental health or welfare checks were the initial situation in 10% of killings.",
+          "basis": "read",
+          "value": {
+            "number": 10,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.69,
+                "y": 0.455,
+                "width": 0.27,
+                "height": 0.055
+              },
+              "label": "10 Mental health/Welfare check"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Traffic stops were the initial situation in 9% of killings.",
+          "basis": "read",
+          "value": {
+            "number": 9,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.69,
+                "y": 0.523,
+                "width": 0.2,
+                "height": 0.028
+              },
+              "label": "9 Traffic stop"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "For 7% of killings, the initial situation was none or unknown. These are in neither the 47% nor the 45% group.",
+          "basis": "read",
+          "value": {
+            "number": 7,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.675,
+                "y": 0.73,
+                "width": 0.295,
+                "height": 0.045
+              },
+              "label": "7 None/Unknown"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "At least 1,201 people were killed by police in the U.S. in 2025. That is about 1 every 7 hours.",
+          "basis": "read",
+          "value": {
+            "number": 1201,
+            "unit": "people"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.196,
+                "y": 0.317,
+                "width": 0.608,
+                "height": 0.068
+              },
+              "label": "At least 1,201 people"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "45% of at least 1,201 killings is roughly 540 people whose case began with a non-violent situation. The figure is approximate because the percentage is rounded and the total is a minimum.",
+          "basis": "calculated",
+          "value": {
+            "number": 540,
+            "unit": "people"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.683,
+                "y": 0.415,
+                "width": 0.035,
+                "height": 0.03
+              },
+              "label": "45"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.196,
+                "y": 0.317,
+                "width": 0.608,
+                "height": 0.068
+              },
+              "label": "At least 1,201 people"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "Percentages are rounded. The chart notes they don't add up to 100 (47 + 45 + 7 = 99), so each share can be off by up to half a point.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "1,201 is a minimum ('at least'). Counts derived from it are lower bounds.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Categories describe the initial situation that prompted the police response. They don't describe what happened at the moment of the killing or whether force was justified.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The 'non-violent' and 'violent' groupings are the chart's own. For example, 'Person with a weapon' is counted in the 47% group. 7% are None/Unknown and could shift either group.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart cannot show why these killings happened or that the initial situation caused the outcome.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "Only one year (2025) is shown, from one source (Mapping Police Violence). It says nothing about trends or other countries.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1328,
+        "outputTokens": 9453,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 27242
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 879,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6960
+        },
+        "details": {
+          "inputTokens": 622,
+          "outputTokens": 3552,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6661
+        }
+      },
+      "retry": {
+        "firstFailure": "claim c4 evidence: region is outside the image (0 to 1); claim c5 evidence: region is outside the image (0 to 1); claim c5 evidence: region is outside the image (0 to 1); claim c5 evidence: region is outside the image (0 to 1); claim c7 evidence: region is outside the image (0 to 1)",
+        "firstAttemptUsage": {
+          "inputTokens": 664,
+          "outputTokens": 5022,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 13621
+        }
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [
+        {
+          "claimId": null,
+          "keyFact": "The chart has one grey slice (None/Unknown); Domestic disturbance (7) is in the blue group that sums to 45.",
+          "why": "The reading's series list colours Domestic disturbance grey, so two slices are grey. Its own claim c1 still places Domestic disturbance in the 45% group."
+        }
+      ],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "c2 breaks 47 into 27 + 10 + 10 and c1 says the blue parts '(10 + 9 + 7 + 19) add up to the printed 45', so both are treated as subtotals of slices. c7 puts None/Unknown (7) in neither group. l1 notes '47 + 45 + 7 = 99' and that this is due to rounding."
+      }
+    },
+    "usage": {
+      "inputTokens": 5597,
+      "outputTokens": 939,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
