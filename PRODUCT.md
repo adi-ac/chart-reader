@@ -59,6 +59,8 @@ Decided after the link-1 and holdout runs of 2026-11-15. Across 51 runs the read
 - **(b) Values sit beyond the last printed tick**, for example a line drawn below an axis's lowest label, and a claim depends on reading them.
 - **(c) Something a trap depends on isn't settled:** which series goes with which axis, or whether a trap applies at all (for example a log scale the tick spacing doesn't make clear).
 
+When several labels and marks disagree for one shared cause (blur, low resolution, a skewed or angled photo), that's one question covering every affected value, with one choice for all the printed labels and one for all the drawn marks. It's never one question per series, and it counts once toward the three. A photo too blurred to trust at all is "can't read reliably" because of the blur, never because it would need too many questions. Added after the link-1 run of 2026-11-15 at 20:22, where one blurry-photo reading wanted four such questions and gave up for that reason.
+
 Missing units and time ranges are still never asked about. They're stated as a limit, as before.
 
 **Skipping never blocks the reading.** A skipped question means the app goes ahead with its best guess and says so. Claims that depend on it are marked, for example "Unconfirmed: assumed the axis starts at 0", and the assumption is also listed under What it can't tell you.

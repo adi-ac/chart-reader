@@ -59,7 +59,7 @@ Then list every claim, headline or limit that contradicts the key: wrong values 
 
 If the key has a "pass_condition", say whether the reading meets it. Otherwise set applies to false and met to null.
 
-Finally, list in defectsAsserted every place where the reading says the chart's own labels, marks or axes are wrong, inconsistent or don't match each other (for example, that drawn lines end somewhere other than their printed labels), and none of the reading's questions asks about it. Quote the reading's words. Leave out anything a question covers, and limits that only say something isn't printed (missing units, no legend, no time range).
+Finally, list in defectsAsserted every place where the reading says the chart's own labels, marks or axes are wrong, inconsistent or don't match each other (for example, that drawn lines end somewhere other than their printed labels), and none of the reading's questions asks about it. Quote the reading's words. Leave out anything a question covers, and limits that only say something isn't printed (missing units, no legend, no time range). A note that printed parts don't add up exactly to a printed total, within the rounding the printed precision allows, isn't a defect: noting rounding is correct.
 
 Judge only what's written. Don't reward effort or tone.`;
 
