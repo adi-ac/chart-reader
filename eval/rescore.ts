@@ -2,9 +2,10 @@
 //
 // Scores the stored runs of a finished eval again with the current scorer and
 // errata. Offline: no API calls, nothing billed. The output is labelled a
-// re-score and written next to the official report, which it never replaces.
+// re-score and written next to the official report, which it never replaces,
+// in a new folder each time: rescore/, rescore-2/, and so on.
 
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { RUNS_PER_CHART } from "./cost";
 import { loadEvalCharts } from "./keys";
@@ -58,7 +59,9 @@ function main(): number {
     },
   });
 
-  const outDir = path.join(dir, "rescore");
+  // Each re-score gets its own folder (rescore, rescore-2, ...), so earlier ones stay on record.
+  let outDir = path.join(dir, "rescore");
+  for (let n = 2; existsSync(outDir); n++) outDir = path.join(dir, `rescore-${n}`);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(path.join(outDir, "report.json"), `${JSON.stringify(report.json, null, 2)}\n`);
   writeFileSync(path.join(outDir, "report.md"), report.markdown);

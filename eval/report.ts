@@ -41,12 +41,15 @@ function summarize({ records, status, projection, spentUsd, expectedLink1Runs, r
   const overAsks = link1.flatMap((r) =>
     r.score.overAsks.map((o) => ({ file: r.file, run: r.run, ...o })),
   );
-  const inventedTraps = link1.flatMap((r) =>
-    (r.score.inventedTraps ?? []).map((t) => ({ file: r.file, run: r.run, ...t })),
+  const contradictedTraps = link1.flatMap((r) =>
+    (r.score.contradictedTraps ?? []).map((t) => ({ file: r.file, run: r.run, ...t })),
+  );
+  const unlistedTraps = link1.flatMap((r) =>
+    (r.score.unlistedTraps ?? []).map((t) => ({ file: r.file, run: r.run, ...t })),
   );
   const otherFailures = link1.flatMap((r) =>
     r.score.failures
-      .filter((f) => !f.startsWith("silent miss") && !f.startsWith("invented trap"))
+      .filter((f) => !f.startsWith("silent miss") && !f.startsWith("contradicted trap"))
       .map((f) => ({ file: r.file, run: r.run, failure: f })),
   );
   const fallbackRuns = sorted.filter((r) => r.outcome.meta?.fallbackServed);
@@ -70,7 +73,8 @@ function summarize({ records, status, projection, spentUsd, expectedLink1Runs, r
       silentMisses,
       overAsks,
       questions: link1.reduce((n, r) => n + r.score.questionCount, 0),
-      inventedTraps,
+      contradictedTraps,
+      unlistedTraps,
       otherFailures,
     },
     notSupported: notSupported.map((r) => ({
@@ -123,7 +127,7 @@ function renderMarkdown(j: ReportJson, link1: RunRecord[]): string {
       "",
       `Stored runs from ${j.rescore.of}, scored again offline with the current scorer. No API calls were made. The official result stays ${j.rescore.officialVerdict}. ${j.rescore.note}`,
       "",
-      `${j.link1.passedRuns} of ${j.link1.runs} runs pass under the current scorer, with ${j.link1.silentMisses.length} silent misses and ${j.link1.inventedTraps.length} invented traps.`,
+      `${j.link1.passedRuns} of ${j.link1.runs} runs pass under the current scorer, with ${j.link1.silentMisses.length} silent misses and ${j.link1.contradictedTraps.length} contradicted traps.`,
       "",
     );
   } else if (j.status === "INCOMPLETE") {
@@ -149,7 +153,8 @@ function renderMarkdown(j: ReportJson, link1: RunRecord[]): string {
     `| Runs passed | ${j.link1.passedRuns} |`,
     `| Silent misses | ${j.link1.silentMisses.length} |`,
     `| Over-asks | ${j.link1.overAsks.length} (of ${j.link1.questions} questions) |`,
-    `| Invented traps | ${j.link1.inventedTraps.length} |`,
+    `| Contradicted traps | ${j.link1.contradictedTraps.length} |`,
+    `| Unlisted traps (for review, not failures) | ${j.link1.unlistedTraps.length} |`,
     `| Other failures | ${j.link1.otherFailures.length} |`,
     `| Fallback-model runs | ${j.fallbackRuns.length} |`,
     `| Judge disagreements | ${j.judgeDisagreements.length} |`,
@@ -176,9 +181,15 @@ function renderMarkdown(j: ReportJson, link1: RunRecord[]): string {
   if (j.link1.overAsks.length === 0) lines.push("None.");
   for (const o of j.link1.overAsks) lines.push(`- ${o.file} #${o.run}, question ${o.questionId} about ${o.trap}: ${o.reason}`);
 
-  lines.push("", "## Invented traps", "", "A trap the reading states that the key doesn't list. Each one fails its run, and they're counted apart from silent misses.", "");
-  if (j.link1.inventedTraps.length === 0) lines.push("None.");
-  for (const t of j.link1.inventedTraps) {
+  lines.push("", "## Contradicted traps", "", "A trap the reading states that the key doesn't list and contradicts. Each one fails its run, and they're counted apart from silent misses.", "");
+  if (j.link1.contradictedTraps.length === 0) lines.push("None.");
+  for (const t of j.link1.contradictedTraps) {
+    lines.push(`- ${t.file} #${t.run}, ${t.type}${t.axis ? ` on ${t.axis}` : ""}: ${t.reason}. Reading: ${t.detail}`);
+  }
+
+  lines.push("", "## Unlisted traps: for human review", "", "A trap the reading states that the key doesn't list, and nothing in the key contradicts. Not a failure. Read the run before deciding whether the reading or the key is right.", "");
+  if (j.link1.unlistedTraps.length === 0) lines.push("None.");
+  for (const t of j.link1.unlistedTraps) {
     lines.push(`- ${t.file} #${t.run}, ${t.type}${t.axis ? ` on ${t.axis}` : ""}: ${t.detail}`);
   }
 

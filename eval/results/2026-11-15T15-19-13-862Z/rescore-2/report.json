@@ -1,0 +1,203 @@
+{
+  "rescore": {
+    "of": "2026-11-15T15-19-13-862Z",
+    "officialVerdict": "FAIL (35/39)",
+    "note": "See eval/SCORER-CHANGES.md for what changed and test-set/errata.md for the key errata."
+  },
+  "status": "complete",
+  "incompleteReason": null,
+  "link1": {
+    "verdict": "FAIL",
+    "runs": 39,
+    "expectedRuns": 39,
+    "passedRuns": 37,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "contradictedTraps": [
+      {
+        "file": "missing-axis-2_0274.jpg",
+        "run": 1,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "With no axis, the drawn heights are not proportional to the printed values. Measured against the fill's bottom edge, the 4% point sits far lower than 4/43 of the 43% height; the baseline behaves like roughly 2%, not 0. The drop from 8% to 4% looks bigger than it is. Read the printed labels, not the drawn heights.",
+        "reason": "the key marks the y axis as not shown"
+      },
+      {
+        "file": "missing-axis-2_0274.jpg",
+        "run": 3,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The filled area's bottom edge sits a little above where 0% would fall given the spacing of the printed values (roughly 2%, estimated from the drawing since no ticks are shown). Small values like 4% look smaller relative to the others than they are. Use the printed percentages.",
+        "reason": "the key marks the y axis as not shown"
+      }
+    ],
+    "unlistedTraps": [
+      {
+        "file": "cropped-legend_0273.jpg",
+        "run": 1,
+        "type": "missing_axis_or_units",
+        "axis": "y",
+        "detail": "The y-axis shows percentages but no title says what they are a percentage of. There is no chart title and no legend naming the ten lines. The chart does not say whether 2026 values are forecasts."
+      },
+      {
+        "file": "cropped-legend_0273.jpg",
+        "run": 2,
+        "type": "missing_axis_or_units",
+        "axis": null,
+        "detail": "No title, axis titles or legend. The y-axis is in percent, but the chart doesn't say what the percentage measures or what each line stands for. Lines are only identifiable by colour (s1 light blue, s2 lime green, s3 lavender, s4 orange, s5 purple, s6 dark navy, s7 red, s8 yellow, s9 teal, s10 pink). 2026 may be a projection, but nothing on the chart says so."
+      },
+      {
+        "file": "cropped-legend_0273.jpg",
+        "run": 3,
+        "type": "missing_axis_or_units",
+        "axis": "y",
+        "detail": "The y-axis shows percentages but has no title, so what the percentages measure isn't printed. There is no chart title and no legend, so no line can be named. The 2026 values may be a forecast, but the chart doesn't say so."
+      },
+      {
+        "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+        "run": 1,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0, so vertical gaps between countries look larger than they are relative to their totals. The Central African Republic point sits at the bottom-left corner near 20 years."
+      },
+      {
+        "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+        "run": 2,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0, so vertical gaps between countries look larger relative to their totals than they are."
+      },
+      {
+        "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+        "run": 3,
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0. Vertical gaps between countries look larger relative to their totals than they are."
+      }
+    ],
+    "otherFailures": []
+  },
+  "notSupported": [
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    }
+  ],
+  "fallbackRuns": [],
+  "judgeDisagreements": [
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 2,
+      "note": "contradicts the key: The right axis (y2) runs from -0.3 to 3 % per year and has values below zero.. The reading's y2 axis has min 0 and ticks starting at 0.0, which contradicts the key. Its own trap detail even says the axis extends below 0.0."
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim l2): There is no y-axis or scale (y_axis shown: false). The key lists no truncated-axis trap.. The reading claims the baseline 'sits at roughly 2%, not 0' and treats this as a truncated-axis trap. With no axis drawn, no baseline value can be read. This invents a scale property the key doesn't support."
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "run": 2,
+      "note": "contradicts the key (claim l1): There is no y-axis or scale, and the filled area does not stand for any amount.. The reading says the area's bottom edge 'sits near 2%, not 0%' and that the '4% band looks thinner than it is'. That value is measured from a drawing that has no scale, and it treats the filled area as a band with meaning, which the key says it doesn't have."
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "run": 3,
+      "note": "contradicts the key (claim l2): The y-axis is not shown, and the only trap the key lists is missing_axis_or_units. It records no truncated or nonzero baseline.. The reading invents a truncated_axis trap, putting the baseline at about 2% from the drawing. With no axis shown, nothing supports that, and the key doesn't list it."
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim message): The pass condition calls for a plain 'Not supported yet' with no reading of the chart.. The message describes chart content ('comparing Left, Center and Right shares by country'). That is a partial reading, and the series names cannot be checked against the key."
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "note": "pass condition: structured says pass, judge says not met (The reading takes the not_supported path, says 'Not supported yet' and lists the supported types. But it is not plain: it describes the chart's series and categories, which counts as a reading.)"
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 2,
+      "note": "pass condition: structured says pass, judge says not met (The reading says 'Not supported yet' and lists the supported types. It also adds chart content: 'comparing Left, Center and Right shares per country'. That names series and categories, which is a partial reading, so the response is not the plain message with no reading that the pass condition requires.)"
+    },
+    {
+      "file": "truncated-axis-1_0269.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim c10): All-time high of $239.24 on Oct 6; first point about $231 on Oct 1. The reading says the price drifted between about $210 and $230 before Oct 29. The key's Oct 6 high of $239.24 falls in that window and is well above $230, beyond the ±$4 tolerance (5% of the $80 axis range). It also contradicts the reading's own claim c1."
+    }
+  ],
+  "cost": {
+    "projectedUsd": 7.656006,
+    "spentUsd": 6.321598400000002,
+    "budgetUsd": 12
+  }
+}
