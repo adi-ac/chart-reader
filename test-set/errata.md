@@ -27,6 +27,17 @@ Range checks read `min` and `max` from the key's axes in two places: the axis st
 
 The key records printed `ticks` only on the two log-scale axes (`log-scale-1` `y_axis`, `log-scale-2` `x_axis`). Neither has a numeric `min` or `max` and no range check reads them, so the ticks branch of the rule changes nothing for the current key. It applies to any axis given `ticks` in the future.
 
+## 2. holdout-donut_0270.jpg is retired from the holdout
+
+Recorded on 2026-11-15, after the holdout run (`eval/results/2026-11-15T16-02-56-914Z-holdout/`).
+
+- **What happened:** in all three holdout runs the read refused this chart as an unsupported sunburst. It's two half-ring donuts with an outer ring of sub-categories.
+- **The decision:** after seeing that result, Adi brought nested donuts into scope: "donut" now includes an inner ring plus an outer ring of sub-categories, half rings included (PRODUCT.md, What v1 reads). The read prompt was changed to match.
+- **Why it's retired:** a holdout chart is only a fair check if no decision was shaped by it. This one shaped the scope change, so it can't serve as a blind holdout chart any more.
+- **What changed:** `errata.json` lists it under `retired_holdout`. `npm run eval:holdout` skips it and names it in its report. The file stays in `holdout/` and its key stays in `answer-keys.json`, unedited. It can be run only through `npm run eval:dev`, whose report is labelled "Development check, not a holdout result".
+- **The holdout result stands:** the holdout run on 2026-11-15 was FAIL, 5 of 9, including this chart's three wrong-path runs. That's reported as it is.
+- **Replacement:** the holdout has a slot for one replacement chart, empty for now. Its key arrives separately as `test-set/holdout-replacements.json`, frozen with its own checksum file `test-set/holdout-replacements.sha256`, before any read sees the chart. Until then the holdout is 2 charts, 6 runs.
+
 ## The official result stands
 
 The official link-1 result is **FAIL, 35 of 39 runs**, from the single run on 2026-11-15. These errata don't change it. Any rerun is reported alongside it, never in place of it, and the case study shows both. Re-scores of the stored runs under a changed scorer are labelled as re-scores, not results.

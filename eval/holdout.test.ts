@@ -11,7 +11,8 @@ import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
 import { READ_SYSTEM_PROMPT } from "../src/lib/read/prompt";
 import type { CostBaseline } from "./cost";
 import { chartReading, trap } from "./fixtures";
-import { loadEvalCharts, loadHoldoutCharts } from "./keys";
+import { createHash } from "node:crypto";
+import { loadDevCharts, loadEvalCharts, loadHoldoutCharts, loadHoldoutReplacements, retiredHoldout } from "./keys";
 import { RefusedToStart, runEval } from "./runner";
 import { scoreRun } from "./score";
 import { latestOfficialLink1Report, runSuite } from "./suite";
@@ -70,17 +71,19 @@ function fakeApi(opts: { reading?: Reading; failOnRead?: number; error?: () => E
   return { api, counts: () => ({ reads, sends }) };
 }
 
-test("the holdout is the key's 3 holdout charts, verified against the frozen hash", () => {
+test("the holdout is the key's holdout charts minus the retired donut, verified against the frozen hash", () => {
   assert.deepEqual(
     holdout.map((c) => c.file).sort(),
-    ["holdout/holdout-combo_0319.jpg", "holdout/holdout-donut_0270.jpg", "holdout/holdout-scatter_0341.jpg"],
+    ["holdout/holdout-combo_0319.jpg", "holdout/holdout-scatter_0341.jpg"],
   );
+  assert.deepEqual(retiredHoldout().map((r) => r.file), ["holdout/holdout-donut_0270.jpg"]);
+  assert.ok(retiredHoldout().every((r) => r.date && r.reason));
   assert.ok(holdout.every((c) => c.group === "holdout" && c.key.slot === "holdout" && c.key.expected_path === "read"));
   assert.ok(holdout.every((c) => c.key.traps.length === 0));
 });
 
 test("a holdout must_state goes to the judge as the pass condition, and nowhere else", () => {
-  const donut = holdout.find((c) => c.file.includes("donut"))!;
+  const donut = loadDevCharts().find((c) => c.file.includes("donut"))!;
   assert.ok(donut.key.must_state);
   assert.equal(donut.key.pass_condition, `The reading states this: ${donut.key.must_state}`);
   // The structured score ignores it: a reading that doesn't state it still passes.
@@ -133,25 +136,29 @@ test("the holdout takes no per-chart filter", async () => {
   assert.equal(await runSuite("holdout", ["holdout/holdout-donut_0270.jpg"], tmp("chartreader-x-")), 1);
 });
 
-test("a holdout run is 9 runs, scored and reported as its own suite", async () => {
+test("a holdout run is 6 runs with the donut retired, reported as its own suite, naming what it skipped", async () => {
   const { api, counts } = fakeApi();
   const dir = tmp("chartreader-holdout-");
   const result = await runEval({
     api, charts: holdout, loadImage, baseline: baseline(), outDir: dir, concurrency: 1,
     suite: "holdout", follows: "2026-11-15T15-19-13-862Z",
+    skipped: [{ file: "holdout/holdout-donut_0270.jpg", reason: "retired" }],
   });
   assert.equal(result.status.complete, true);
-  assert.equal(result.records.length, 9);
-  assert.equal(counts().reads, 18);
+  assert.equal(result.records.length, 6);
+  assert.equal(counts().reads, 12);
+  assert.ok(result.records.every((r) => !r.file.includes("donut")));
   const json = JSON.parse(readFileSync(path.join(dir, "report.json"), "utf8"));
   assert.equal(json.suite, "holdout");
   assert.equal(json.follows, "2026-11-15T15-19-13-862Z");
   assert.equal(json.holdout.verdict, "PASS");
-  assert.equal(json.holdout.expectedRuns, 9);
+  assert.equal(json.holdout.expectedRuns, 6);
+  assert.deepEqual(json.skipped, [{ file: "holdout/holdout-donut_0270.jpg", reason: "retired" }]);
   assert.equal(json.link1, undefined);
   const md = readFileSync(result.reportPath, "utf8");
   assert.match(md, /^# Holdout eval: PASS/);
   assert.match(md, /Run after the official link-1 report 2026-11-15T15-19-13-862Z/);
+  assert.match(md, /Retired holdout charts, skipped and not part of this result: holdout\/holdout-donut_0270\.jpg \(retired\)/);
   assert.doesNotMatch(md, /Not supported/);
 });
 
@@ -171,4 +178,53 @@ test("the holdout has the same budget guard and INCOMPLETE handling", async () =
   const result = await runEval({ api: billing.api, charts: holdout, loadImage, baseline: baseline(), outDir: dir, concurrency: 1, suite: "holdout" });
   assert.equal(result.status.complete, false);
   assert.match(readFileSync(result.reportPath, "utf8"), /^# Holdout eval: INCOMPLETE — not an official result/);
+});
+
+// The replacement slot: empty now, frozen with its own checksum when filled.
+
+function replacementDir(opts: { key?: object; hash?: "right" | "wrong" | "none"; image?: boolean }) {
+  const dir = tmp("chartreader-slot-");
+  mkdirSync(path.join(dir, "holdout"));
+  if (opts.image !== false) writeFileSync(path.join(dir, "holdout", "new-chart.png"), "png");
+  if (opts.key) {
+    const text = JSON.stringify(opts.key);
+    writeFileSync(path.join(dir, "holdout-replacements.json"), text);
+    if (opts.hash !== "none") {
+      const hash = opts.hash === "wrong" ? "0".repeat(64) : createHash("sha256").update(text).digest("hex");
+      writeFileSync(path.join(dir, "holdout-replacements.sha256"), `${hash}  holdout-replacements.json\n`);
+    }
+  }
+  return dir;
+}
+
+const replacementKey = (file = "holdout/new-chart.png") => ({
+  charts: [{ file, slot: "x", expected_path: "read", chart_type: "line", traps: [], must_state: "Something." }],
+});
+
+test("the replacement slot is empty: no key file, no replacement charts", () => {
+  assert.deepEqual(loadHoldoutReplacements(), []);
+  assert.deepEqual(loadHoldoutReplacements(replacementDir({})), []);
+});
+
+test("a replacement key is used only with its own matching checksum", () => {
+  assert.throws(() => loadHoldoutReplacements(replacementDir({ key: replacementKey(), hash: "none" })), /has no holdout-replacements\.sha256/);
+  assert.throws(() => loadHoldoutReplacements(replacementDir({ key: replacementKey(), hash: "wrong" })), /doesn't match holdout-replacements\.sha256/);
+  const [k] = loadHoldoutReplacements(replacementDir({ key: replacementKey() }));
+  assert.equal(k.file, "holdout/new-chart.png");
+  assert.equal(k.slot, "holdout");
+  assert.equal(k.pass_condition, "The reading states this: Something.");
+});
+
+test("a filled slot joins the holdout; a retired chart can't come back through it", () => {
+  const charts = loadHoldoutCharts(replacementDir({ key: replacementKey() }));
+  assert.deepEqual(charts.map((c) => c.file).sort(), [
+    "holdout/holdout-combo_0319.jpg",
+    "holdout/holdout-scatter_0341.jpg",
+    "holdout/new-chart.png",
+  ]);
+  const retiredBack = replacementDir({ key: replacementKey("holdout/holdout-donut_0270.jpg"), image: false });
+  mkdirSync(path.join(retiredBack, "holdout"), { recursive: true });
+  writeFileSync(path.join(retiredBack, "holdout", "holdout-donut_0270.jpg"), "jpg");
+  assert.throws(() => loadHoldoutCharts(retiredBack), /is retired/);
+  assert.throws(() => loadHoldoutReplacements(replacementDir({ key: replacementKey("holdout/missing.png") })), /Missing holdout image/);
 });

@@ -31,8 +31,8 @@ function main(): number {
     console.error(`${dir} holds a re-score, not an official run.`);
     return 1;
   }
-  if (official.suite === "holdout") {
-    console.error(`${dir} is a holdout run. Re-scoring covers official link-1 runs only.`);
+  if (official.suite && official.suite !== "link1") {
+    console.error(`${dir} is a ${official.suite} run. Re-scoring covers official link-1 runs only.`);
     return 1;
   }
 

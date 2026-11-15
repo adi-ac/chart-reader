@@ -55,6 +55,8 @@ Four steps. Two of them, the user just watches. Well under a minute.
 
 **Supported chart types:** line, bar, area, donut, histogram, scatter. Anything else gets "Not supported yet" plus the list of what is, never a confident guess.
 
+**Donut includes nested donuts:** an inner ring plus an outer ring of sub-categories, including half-ring layouts. It's still one of the six types, not a seventh. Decided by Adi on 2026-11-15, after seeing the holdout run, where a nested donut was refused as unsupported. Because the decision was made after seeing that chart, it no longer counts as a blind holdout chart (see `test-set/errata.md`).
+
 **Traps are properties, not types.** Detecting them is the product. All five are detected in v1, and none of them causes a refusal.
 
 | Trap | What v1 does |
@@ -115,7 +117,7 @@ The design is reviewed against these 13, and the case study screens use them. Th
 - Over-asking is allowed, within the cap of three questions per chart, and reported as its own number.
 - The two broken charts and the multi-chart paste pass only by taking the right path ("can't read this reliably" with the reason, or "crop to a single chart"), not by giving a confident reading.
 
-**On failure:** link 1 failed, and the case study says so. Fix the read and rerun all 39. Never rerun single charts until they look good. If any fix follows a failed run, the final pass must also hold on **3 fresh charts never seen during tuning**, and the case study reports both numbers.
+**On failure:** link 1 failed, and the case study says so. Fix the read and rerun all 39. Never rerun single charts until they look good. If any fix follows a failed run, the final pass must also hold on **3 fresh charts never seen during tuning**, and the case study reports both numbers. A holdout chart that shaped a decision after it was seen is retired from the holdout and replaced by a new one, keyed and frozen before any read sees it.
 
 ## Distribution
 
