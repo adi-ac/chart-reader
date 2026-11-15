@@ -97,14 +97,11 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     controller.abort();
   };
 
-  const tasks = withImages.flatMap(({ chart, image }) =>
-    Array.from({ length: RUNS_PER_CHART }, (_, i) => ({ chart, image, run: i + 1 })),
-  );
   const records: RunRecord[] = [];
   const runsDir = path.join(outDir, "runs");
   mkdirSync(runsDir, { recursive: true });
 
-  const runOne = async ({ chart, image, run }: (typeof tasks)[number]) => {
+  const runOne = async ({ chart, image, run }: { chart: EvalChart; image: ChartImage; run: number }) => {
     if (controller.signal.aborted) return;
     const signal = controller.signal;
     let outcome: RunOutcome;
@@ -150,11 +147,15 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     }
   };
 
-  const queue = [...tasks];
+  // Different charts run concurrently; each chart's runs run back to back, so
+  // runs 2 and up read the cache entries run 1 wrote for each read call.
+  const queue = [...withImages];
   await Promise.all(
     Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
-      for (let task = queue.shift(); task && !controller.signal.aborted; task = queue.shift()) {
-        await runOne(task);
+      for (let item = queue.shift(); item && !controller.signal.aborted; item = queue.shift()) {
+        for (let run = 1; run <= RUNS_PER_CHART && !controller.signal.aborted; run++) {
+          await runOne({ ...item, run });
+        }
       }
     }),
   );

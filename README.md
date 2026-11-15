@@ -26,7 +26,7 @@ The read and the eval call Claude with the key in `CHARTREADER_ANTHROPIC_KEY`.
    npm run eval -- --dry-run
    ```
 
-3. Run all 13 test charts 3 times (39 runs), plus the 4 not-supported charts 3 times (12 runs, reported separately). It refuses to start if the projected cost is over $8. If it hits a billing, rate-limit or spend error mid-run, it stops and marks the report INCOMPLETE rather than scoring those runs as failures.
+3. Run all 13 test charts 3 times (39 runs), plus the 4 not-supported charts 3 times (12 runs, reported separately). Each chart's 3 runs go back to back, so runs 2 and 3 read the cache run 1 wrote; different charts run at the same time. It refuses to start if the projected cost is over $12, and stops if actual spend passes $12. If it hits a billing, rate-limit or spend error mid-run, it stops and marks the report INCOMPLETE rather than scoring those runs as failures.
 
    ```bash
    npm run eval
