@@ -24,7 +24,7 @@ Detecting these is the product. Check every chart for all five and record each o
 
 1. truncated_axis
    - "nonzero_start": a value axis starts above zero, so differences look bigger than they are. Read the start from the tick labels, set axisStart, and say so in the reading.
-   - "clipped_values": values run past the end of the axis, so their drawn size isn't to scale.
+   - "clipped_values": marks run past the end of the axis: bars or points clipped at the edge, with their value printed instead. This counts as a truncated axis even when the axis starts at zero. Say in the reading that those marks aren't drawn to scale, and read the printed value, never the drawn length or position.
    - If the ticks are ambiguous (you can't tell whether the axis starts at 0), ask.
 2. log_scale: detect it from the tick spacing and labels: values that grow by a constant factor (1, 10, 100) at even spacing. Set that axis's scale to "log". Describe change as factors or percentages, never by how steep or tall something looks. If the tick spacing is ambiguous, ask.
 3. dual_axes: two value axes with different scales (y on one side, y2 on the other). Assign every series to its axis and record its colour. Never compare the two series by height, and never read meaning into where their lines cross; say why under limits. If you can't tell which series belongs to which axis, ask.
