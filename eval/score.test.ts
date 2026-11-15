@@ -397,7 +397,8 @@ test("unlisted traps with no axis, or of a kind the key can't contradict, are ne
     }),
   );
   assert.equal(score.pass, true, score.failures.join("; "));
-  assert.equal(score.unlistedTraps.length, 2);
+  // missing_axis_or_units on y is accepted for this chart (errata.json); stacked is still unlisted.
+  assert.deepEqual(score.unlistedTraps.map((t) => t.type), ["stacked"]);
 });
 
 test("asking about a trap the key doesn't list is an over-ask, not an unlisted trap", () => {
@@ -437,4 +438,43 @@ test("a re-score report says it isn't a new result and lists contradicted and un
   assert.equal(json.link1!.contradictedTraps.length, 1);
   assert.equal(json.link1!.unlistedTraps.length, 1);
   assert.ok(json.link1!.otherFailures.every((f) => !f.failure.startsWith("contradicted trap")));
+});
+
+// Accepted traps (errata.json accepted_traps): expected, not required.
+
+const CROPPED = "cropped-legend_0273.jpg";
+const cantRead = (traps: ReturnType<typeof trap>[]) =>
+  ok({
+    path: "cant_read_reliably",
+    reasons: ["legend_missing"],
+    message: "The legend is cropped off.",
+    chart: chartReading({}, { series: [{ id: "s1", name: null, color: "blue", axis: "y" }], traps }).chart,
+    claims: [],
+    limits: [],
+  });
+
+test("errata: the cropped-legend key gets missing_axis_or_units on y as an accepted trap", () => {
+  assert.deepEqual(key(CROPPED).accepted_traps, [{ type: "missing_axis_or_units", axis: "y" }]);
+  assert.deepEqual(key(CROPPED).traps, []);
+});
+
+test("a stated accepted trap, on its axis or with no axis, isn't unlisted", () => {
+  for (const axisId of ["y", null] as const) {
+    const score = scoreRun(key(CROPPED), cantRead([trap({ type: "missing_axis_or_units", axis: axisId })]));
+    assert.equal(score.pass, true, score.failures.join("; "));
+    assert.deepEqual(score.unlistedTraps, [], `axis ${axisId}`);
+    assert.deepEqual(score.contradictedTraps, []);
+  }
+});
+
+test("an accepted trap on another axis, or another trap, is still unlisted", () => {
+  const score = scoreRun(key(CROPPED), cantRead([trap({ type: "missing_axis_or_units", axis: "x" }), trap({ type: "log_scale", axis: "y" })]));
+  assert.deepEqual(score.unlistedTraps.map((t) => `${t.type}:${t.axis}`), ["missing_axis_or_units:x", "log_scale:y"]);
+});
+
+test("missing an accepted trap isn't a silent miss", () => {
+  const score = scoreRun(key(CROPPED), cantRead([]));
+  assert.equal(score.pass, true, score.failures.join("; "));
+  assert.equal(score.silentMisses, 0);
+  assert.deepEqual(score.traps, []);
 });

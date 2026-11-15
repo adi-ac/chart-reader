@@ -61,6 +61,12 @@ export interface KeyChart {
    * key gives a value for that aren't printed on the chart.
    */
   unprinted_ends?: UnprintedEnd[];
+  /**
+   * Not in answer-keys.json: merged in memory from errata.json. Traps the key
+   * should have listed. A reading that states one isn't flagged as unlisted;
+   * one that misses it isn't a silent miss.
+   */
+  accepted_traps?: AcceptedTrap[];
 }
 
 export interface UnprintedEnd {
@@ -75,8 +81,15 @@ export interface RetiredHoldout {
   reason: string;
 }
 
+/** A trap the key should have listed. The scorer expects it without requiring it. */
+export interface AcceptedTrap {
+  type: TrapType;
+  axis: AxisId | null;
+}
+
 export interface Errata {
   unprinted_axis_ends: (UnprintedEnd & { file: string })[];
+  accepted_traps?: (AcceptedTrap & { file: string })[];
   retired_holdout?: RetiredHoldout[];
 }
 
@@ -92,7 +105,14 @@ export function withErrata(key: KeyChart, errata: Errata): KeyChart {
   const unprinted = errata.unprinted_axis_ends
     .filter((e) => e.file === key.file)
     .map(({ axis, end }) => ({ axis, end }));
-  return unprinted.length > 0 ? { ...key, unprinted_ends: unprinted } : key;
+  const accepted = (errata.accepted_traps ?? [])
+    .filter((e) => e.file === key.file)
+    .map(({ type, axis }) => ({ type, axis }));
+  return {
+    ...key,
+    ...(unprinted.length > 0 ? { unprinted_ends: unprinted } : {}),
+    ...(accepted.length > 0 ? { accepted_traps: accepted } : {}),
+  };
 }
 
 export interface EvalChart {

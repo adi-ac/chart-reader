@@ -107,7 +107,7 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
   const contradictedTraps: ContradictedTrap[] = [];
   const unlistedTraps: UnlistedTrap[] = [];
   for (const d of chart?.traps ?? []) {
-    if (d.status !== "stated" || keyTraps.has(d.type)) continue;
+    if (d.status !== "stated" || keyTraps.has(d.type) || isAccepted(key, d)) continue;
     const unlisted = { type: d.type, axis: d.axis, detail: d.detail };
     const reason = keyContradiction(key, d);
     if (reason) contradictedTraps.push({ ...unlisted, reason });
@@ -144,6 +144,15 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
     unlistedTraps,
     failures,
   };
+}
+
+/**
+ * Whether errata.json accepts this stated trap for the chart: the same type,
+ * on the accepted axis or on no axis. An accepted trap is expected but not
+ * required, so it's neither unlisted when stated nor a silent miss when missed.
+ */
+function isAccepted(key: KeyChart, d: DetectedTrap): boolean {
+  return (key.accepted_traps ?? []).some((a) => a.type === d.type && (d.axis === null || a.axis === null || d.axis === a.axis));
 }
 
 /**
