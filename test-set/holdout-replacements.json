@@ -1,0 +1,42 @@
+{
+  "status": "FROZEN on 2026-11-15, before any read saw these charts. Do not edit. If a key turns out to be wrong after a run, record it in errata.md and report both results.",
+  "about": "Replacement holdout charts, kept out of answer-keys.json. Each one replaces a retired holdout chart (see errata.json retired_holdout).",
+  "verification": {
+    "verified_on": "2026-11-15",
+    "verified_by": "Claude, at Adi's request",
+    "method": "Every value is printed on the chart and was read from the 1200x1200 image. Group sums and the total were checked by arithmetic. No values are estimated from the drawing.",
+    "scope": "Describes what the chart shows. Not checked against the source dataset."
+  },
+  "charts": [
+    {
+      "file": "holdout/holdout-donut_35973.jpg",
+      "replaces": "holdout/holdout-donut_0270.jpg",
+      "source": "Statista chart 35973 / Mapping Police Violence. Supplied by Adi on 2026-11-15. Statista CC BY-ND; repo stays private.",
+      "expected_path": "read",
+      "chart_type": "single-ring donut, 8 slices in two colour groups (reds and blues) plus one grey slice, with group subtotals printed above each legend group",
+      "traps": [],
+      "must_state": "47 and 45 are group subtotals, not slices: 47 = 27 + 10 + 10 (the red slices) and 45 = 10 + 9 + 7 + 19 (the blue slices). With None/Unknown at 7, the slices add up to 99, which the chart says is rounding.",
+      "key_values": [
+        { "label": "Violent crime", "value": 27 },
+        { "label": "Other crimes against people", "value": 10 },
+        { "label": "Person with a weapon", "value": 10 },
+        { "label": "Red group subtotal (printed, unnamed)", "value": 47 },
+        { "label": "Mental health / welfare check", "value": 10 },
+        { "label": "Traffic stop", "value": 9 },
+        { "label": "Domestic disturbance", "value": 7 },
+        { "label": "Other non-violent offense", "value": 19 },
+        { "label": "Blue group subtotal (printed, unnamed)", "value": 45 },
+        { "label": "None / unknown", "value": 7 },
+        { "label": "Sum of slices", "value": 99 },
+        { "label": "People killed by police in the U.S. in 2025 (callout, at least)", "value": 1201 }
+      ],
+      "other_limits": [
+        "The two subtotals have no printed group names. Calling the 45 'non-violent incidents' comes from the title, not a label.",
+        "The 1,201 is a floor ('at least'), and it's a count, not one of the shares.",
+        "Shares are by the initial situation that prompted the police response, not by what happened after.",
+        "Unit is percent of killings in 2025, U.S. only."
+      ],
+      "verified": true
+    }
+  ]
+}
