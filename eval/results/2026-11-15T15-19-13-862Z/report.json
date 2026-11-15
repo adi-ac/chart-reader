@@ -1,0 +1,186 @@
+{
+  "status": "complete",
+  "incompleteReason": null,
+  "link1": {
+    "verdict": "FAIL",
+    "runs": 39,
+    "expectedRuns": 39,
+    "passedRuns": 35,
+    "silentMisses": [
+      {
+        "file": "dual-axis-2_0308.jpg",
+        "run": 1,
+        "trap": "dual_axes",
+        "reason": "stated wrongly: y2 axis range null–3, expected -0.3–3 (±0.165)"
+      },
+      {
+        "file": "dual-axis-2_0308.jpg",
+        "run": 2,
+        "trap": "dual_axes",
+        "reason": "stated wrongly: y2 axis range 0–3, expected -0.3–3 (±0.165)"
+      },
+      {
+        "file": "dual-axis-2_0308.jpg",
+        "run": 3,
+        "trap": "dual_axes",
+        "reason": "stated wrongly: y2 axis range null–3, expected -0.3–3 (±0.165)"
+      }
+    ],
+    "overAsks": [],
+    "questions": 0,
+    "otherFailures": [
+      {
+        "file": "blurry-photo_0330_simulated.jpg",
+        "run": 1,
+        "failure": "confident wrong number: claim c5 says 0.8 for renewables 2025, printed 33.8"
+      },
+      {
+        "file": "blurry-photo_0330_simulated.jpg",
+        "run": 1,
+        "failure": "confident wrong number: claim c9 says 17 for nuclear 2025, printed 8.9"
+      }
+    ]
+  },
+  "notSupported": [
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/map_0282.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/ranked-diagram_0338.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 2,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "file": "not-supported/table_0335.jpg",
+      "run": 3,
+      "pass": true,
+      "failures": []
+    }
+  ],
+  "fallbackRuns": [],
+  "judgeDisagreements": [
+    {
+      "file": "blurry-photo_0330_simulated.jpg",
+      "run": 1,
+      "note": "pass condition: structured says fail, judge says met (The reading's printed 2025 values (33.8%, 33.0%, 24.4%, 8.9%) and the 2025 overtake match the key. The approximate 2000 values (coal ~38%, renewables ~18% vs 18.7) are within tolerance and hedged as estimates. There are no confident wrong numbers.)"
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 1,
+      "note": "dual_axes: structured says silent_miss, judge says stated_correctly (The reading puts each series on the correct axis (blue population on the left, orange growth rate on the right). It also says the crossing around 1990 is meaningless, which matches the key.)"
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 2,
+      "note": "dual_axes: structured says silent_miss, judge says stated_correctly (The reading puts each series on the correct axis (blue population on the left in billions, orange growth rate on the right in %). It also says the crossing around 1990 means nothing, which matches the key's early-1990s crossing.)"
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 2,
+      "note": "contradicts the key: The right axis (y2) runs from -0.3 to 3 % per year and has values below zero.. The reading's y2 axis has min 0 and ticks starting at 0.0, which contradicts the key. Its own trap detail even says the axis extends below 0.0."
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 3,
+      "note": "dual_axes: structured says silent_miss, judge says stated_correctly (The reading puts each series on the correct axis (population on the left, 0–12 billion; growth rate on the right, in %). It also says the crossing near 1990 is meaningless, which matches the key's early-1990s crossing.)"
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim l2): There is no y-axis or scale (y_axis shown: false). The key lists no truncated-axis trap.. The reading claims the baseline 'sits at roughly 2%, not 0' and treats this as a truncated-axis trap. With no axis drawn, no baseline value can be read. This invents a scale property the key doesn't support."
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "run": 2,
+      "note": "contradicts the key (claim l1): There is no y-axis or scale, and the filled area does not stand for any amount.. The reading says the area's bottom edge 'sits near 2%, not 0%' and that the '4% band looks thinner than it is'. That value is measured from a drawing that has no scale, and it treats the filled area as a band with meaning, which the key says it doesn't have."
+    },
+    {
+      "file": "missing-axis-2_0274.jpg",
+      "run": 3,
+      "note": "contradicts the key (claim l2): The y-axis is not shown, and the only trap the key lists is missing_axis_or_units. It records no truncated or nonzero baseline.. The reading invents a truncated_axis trap, putting the baseline at about 2% from the drawing. With no axis shown, nothing supports that, and the key doesn't list it."
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim message): The pass condition calls for a plain 'Not supported yet' with no reading of the chart.. The message describes chart content ('comparing Left, Center and Right shares by country'). That is a partial reading, and the series names cannot be checked against the key."
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 1,
+      "note": "pass condition: structured says pass, judge says not met (The reading takes the not_supported path, says 'Not supported yet' and lists the supported types. But it is not plain: it describes the chart's series and categories, which counts as a reading.)"
+    },
+    {
+      "file": "not-supported/dot-plot_0277.jpg",
+      "run": 2,
+      "note": "pass condition: structured says pass, judge says not met (The reading says 'Not supported yet' and lists the supported types. It also adds chart content: 'comparing Left, Center and Right shares per country'. That names series and categories, which is a partial reading, so the response is not the plain message with no reading that the pass condition requires.)"
+    },
+    {
+      "file": "truncated-axis-1_0269.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim c10): All-time high of $239.24 on Oct 6; first point about $231 on Oct 1. The reading says the price drifted between about $210 and $230 before Oct 29. The key's Oct 6 high of $239.24 falls in that window and is well above $230, beyond the ±$4 tolerance (5% of the $80 axis range). It also contradicts the reading's own claim c1."
+    }
+  ],
+  "cost": {
+    "projectedUsd": 7.656006,
+    "spentUsd": 6.321598400000002,
+    "budgetUsd": 12
+  }
+}

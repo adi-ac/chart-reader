@@ -1,0 +1,476 @@
+{
+  "file": "missing-axis-2_0274.jpg",
+  "group": "link1",
+  "run": 3,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "area",
+        "title": "Travel insurance purchasing habits: now or later?",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "categorical",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "During the booking flow",
+              "A few weeks before travel",
+              "Just before departure",
+              "Last minutes thanks to a pop-up or reminder"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": null,
+            "unit": "%",
+            "scale": "linear",
+            "shown": false,
+            "min": null,
+            "max": null,
+            "ticks": []
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": null,
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "Survey held in Q4 2025",
+        "traps": [
+          {
+            "type": "missing_axis_or_units",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "No value axis is drawn. Each point has a printed percentage, so read those labels, not the height of the line or fill. The series has no stated name; the subtitle says it shows when travelers arrange travel protection.",
+            "evidence": [
+              {
+                "x": 0.02,
+                "y": 0.25,
+                "width": 0.95,
+                "height": 0.51
+              }
+            ]
+          },
+          {
+            "type": "truncated_axis",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "nonzero_start",
+            "axisStart": null,
+            "detail": "The filled area's bottom edge sits a little above where 0% would fall given the spacing of the printed values (roughly 2%, estimated from the drawing since no ticks are shown). Small values like 4% look smaller relative to the others than they are. Use the printed percentages.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.72,
+                "width": 0.95,
+                "height": 0.04
+              },
+              {
+                "x": 0.93,
+                "y": 0.72,
+                "width": 0.05,
+                "height": 0.08
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "In Amadeus's Q4 2025 survey of 3,000 travelers, 43% arrange travel protection during booking, the most common timing. Only 4% do so at the last minute after a pop-up or reminder.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "43% arrange travel protection during the booking flow. This is the printed value.",
+          "basis": "read",
+          "value": {
+            "number": 43,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.01,
+                "y": 0.315,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "During the booking flow"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.29,
+                "height": 0.06
+              },
+              "label": "43% During the booking flow"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "29% arrange it a few weeks before travel. This is the printed value.",
+          "basis": "read",
+          "value": {
+            "number": 29,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.323,
+                "y": 0.459,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "A few weeks before travel"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.34,
+                "y": 0.4,
+                "width": 0.3,
+                "height": 0.06
+              },
+              "label": "29% A few weeks before travel"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "8% arrange it just before departure. This is the printed value.",
+          "basis": "read",
+          "value": {
+            "number": 8,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.637,
+                "y": 0.673,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "Just before departure"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.655,
+                "y": 0.615,
+                "width": 0.26,
+                "height": 0.06
+              },
+              "label": "8% Just before departure"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "4% arrange it at the last minute, after a pop-up or reminder. This is the printed value.",
+          "basis": "read",
+          "value": {
+            "number": 4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.95,
+                "y": 0.714,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "Last minutes thanks to a pop-up or reminder"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.46,
+                "y": 0.765,
+                "width": 0.51,
+                "height": 0.06
+              },
+              "label": "4% Last minutes thanks to a pop-up or reminder"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "72% arrange protection either during booking or a few weeks before travel (43% + 29%).",
+          "basis": "calculated",
+          "value": {
+            "number": 72,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.29,
+                "height": 0.06
+              },
+              "label": "43%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.34,
+                "y": 0.4,
+                "width": 0.3,
+                "height": 0.06
+              },
+              "label": "29%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The four printed shares add up to 84%. The other 16% are not shown on the chart.",
+          "basis": "calculated",
+          "value": {
+            "number": 84,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.29,
+                "height": 0.06
+              },
+              "label": "43%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.34,
+                "y": 0.4,
+                "width": 0.3,
+                "height": 0.06
+              },
+              "label": "29%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.655,
+                "y": 0.615,
+                "width": 0.26,
+                "height": 0.06
+              },
+              "label": "8%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.46,
+                "y": 0.765,
+                "width": 0.51,
+                "height": 0.06
+              },
+              "label": "4%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "About 10 times as many travelers arrange protection during booking as at the last minute (43% vs 4%).",
+          "basis": "calculated",
+          "value": {
+            "number": 10.75,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.29,
+                "height": 0.06
+              },
+              "label": "43%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.46,
+                "y": 0.765,
+                "width": 0.51,
+                "height": 0.06
+              },
+              "label": "4%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "No value axis is drawn. Use the printed percentages, not the height of the line or the blue fill.",
+          "kind": "trap",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The blue fill stops a little above where 0% would be. Small values like 4% look smaller next to the others than they really are.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The chart doesn't say what the percentages are a share of: all 3,000 respondents, or only those who buy travel protection. The shares add to 84%, so 16% are unaccounted for. They may be people who never buy it, but the chart doesn't say.",
+          "kind": "missing_units",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The four points are separate answer options, not a time series. The line between them and its slope mean nothing. The options are also not evenly spaced in time.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "This is one survey of 3,000 travelers worldwide, held in Q4 2025, from Amadeus. It shows no change over time and no breakdown by country.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart doesn't show that pop-ups or reminders cause purchases. The 4% only says that is when those travelers bought.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 973,
+        "outputTokens": 4227,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 12565
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1556,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6432
+        },
+        "details": {
+          "inputTokens": 931,
+          "outputTokens": 2671,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6133
+        }
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "missing_axis_or_units",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "missing_axis_or_units",
+          "verdict": "stated_correctly",
+          "quote": "No value axis is drawn. Use the printed percentages, not the height of the line or the blue fill. ... The four points are separate answer options, not a time series. The line between them and its slope mean nothing.",
+          "why": "The reading notes the missing y-axis and says to use the printed labels. It also says the x positions are categories, so the slope means nothing. Both match the key."
+        }
+      ],
+      "contradictions": [
+        {
+          "claimId": "l2",
+          "keyFact": "The y-axis is not shown, and the only trap the key lists is missing_axis_or_units. It records no truncated or nonzero baseline.",
+          "why": "The reading invents a truncated_axis trap, putting the baseline at about 2% from the drawing. With no axis shown, nothing supports that, and the key doesn't list it."
+        }
+      ],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 5259,
+      "outputTokens": 780,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

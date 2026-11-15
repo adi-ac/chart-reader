@@ -1,0 +1,70 @@
+{
+  "file": "not-supported/dot-plot_0277.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "dot plot (dumbbell chart)",
+      "message": "Not supported yet. This is a dot plot (a dumbbell-style chart comparing Left, Center and Right shares per country), which isn't one of the chart types ChartReader can read yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 372,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6432
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 372,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6432
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": false,
+        "why": "The reading says 'Not supported yet' and lists the supported types. It also adds chart content: 'comparing Left, Center and Right shares per country'. That names series and categories, which is a partial reading, so the response is not the plain message with no reading that the pass condition requires."
+      }
+    },
+    "usage": {
+      "inputTokens": 1369,
+      "outputTokens": 477,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

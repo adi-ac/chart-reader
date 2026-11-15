@@ -1,0 +1,70 @@
+{
+  "file": "not-supported/ranked-diagram_0338.jpg",
+  "group": "not_supported",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "ranked list infographic (vertical ranking timeline)",
+      "message": "Not supported yet. This is a ranked-list infographic, with countries placed along a vertical rank line and their scores printed, not one of the supported chart types.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 310,
+        "cacheCreationInputTokens": 7077,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 310,
+          "cacheCreationInputTokens": 7077,
+          "cacheReadInputTokens": 0
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading says 'Not supported yet' and lists the supported types (line, bar, area, donut, histogram, scatter). It gives only a brief description of the chart type, with no values, series readings or claims, so it does not amount to a reading."
+      }
+    },
+    "usage": {
+      "inputTokens": 1364,
+      "outputTokens": 253,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
