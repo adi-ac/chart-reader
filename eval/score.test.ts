@@ -4,6 +4,7 @@ import { validateReading } from "../src/lib/reading/validate";
 import { SUPPORTED_CHART_TYPES } from "../src/lib/reading/contract";
 import { META, axis, chartReading, ok, question, trap } from "./fixtures";
 import { loadEvalCharts, type KeyChart } from "./keys";
+import { judgeRequest } from "./judge";
 import { buildReport } from "./report";
 import { colorIn, scoreRun } from "./score";
 
@@ -551,4 +552,9 @@ test("old run files without the judge's defect list still report", () => {
     expectedRuns: 39,
   });
   assert.deepEqual(json.defectsAssertedWithoutAsking, []);
+});
+
+test("the judge is told rounding notes aren't defects (instruction only; the model's judgement isn't testable offline)", () => {
+  const request = judgeRequest(key(TRUNC_1), chartReading());
+  assert.match(String(request.system), /don't add up exactly to a printed total, within the rounding the printed precision allows, isn't a defect/);
 });

@@ -123,6 +123,22 @@ Made with the question rules added to PRODUCT.md ("When it asks") after the 2026
 
 **Runs it changes:** none. Stored runs have no defect list; they report an empty one.
 
+# Fifth post-run change
+
+## 7. The judge's defect check doesn't count rounding notes
+
+Made after the question-step runs (dev check `2026-11-15T20-19-40-274Z-dev`, link-1 `2026-11-15T20-22-15-324Z`, FAIL 38/39). Advisory only: the judge never changes pass or fail, and the link-1 bar stays zero silent misses.
+
+**Before:** the judge listed under "asserted a chart defect without asking" any place a reading said the chart's numbers don't match, including a note that printed parts sum to one point less than their printed total.
+
+**After:** a note that printed parts don't add up exactly to a printed total, within the rounding the printed precision allows, isn't a defect. Noting rounding is correct behaviour.
+
+**Why:** in the dev check, runs 1 and 2 on `holdout-donut_0270.jpg` were flagged for saying the outer ring sums to 57% against an inner 58%. That's rounding, the key records it, and the judge's own note said the assertion was accurate.
+
+**Runs it changes:** the advisory row only. In the dev check, its 2 runs would drop to 0. The link-1 run's one flagged run (blurry #1, a label-and-line mismatch asserted without asking) is unaffected. Stored judge verdicts aren't re-judged; the change applies from the next run.
+
+The same commit changes the read prompt, not the scorer: label-and-mark mismatches that share one cause are one question, counted once toward the three, and a photo too blurred to trust is `cant_read_reliably` with `too_blurry`, never `too_many_questions` alone (PRODUCT.md, When it asks). That's a fix after a failed run, so it's checked by rerunning all 39 link-1 runs and then the holdout.
+
 ## Net effect on the official runs
 
 | | Official | Re-score 1 | Re-score 2 |
