@@ -124,7 +124,11 @@ export interface Question {
   id: string;
   prompt: string;
   about: {
-    trap: AskableTrap;
+    /**
+     * The trap the answer settles. Null for a question that settles no trap:
+     * a printed label against a drawn mark, or a value beyond the last printed tick.
+     */
+    trap: AskableTrap | null;
     axis: AxisId | null;
     seriesId: string | null;
   };

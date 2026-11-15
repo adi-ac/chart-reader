@@ -70,6 +70,11 @@ function checkQuestions(questions: Question[], claims: Claim[]): string[] {
     for (const id of q.affectsClaimIds) {
       if (!claimIds.has(id)) errors.push(`question ${q.id}: unknown claim ${id}`);
     }
+    // A question is only asked when a claim rests on its answer. One that
+    // settles no trap has nothing else to justify it.
+    if (q.about.trap === null && q.affectsClaimIds.length === 0) {
+      errors.push(`question ${q.id}: settles no trap and affects no claim`);
+    }
     errors.push(...checkRegion(q.spotlight, `question ${q.id} spotlight`));
   }
   for (let i = 1; i < questions.length; i++) {
