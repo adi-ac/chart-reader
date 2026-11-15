@@ -13,7 +13,7 @@ import {
 } from "./cost";
 import { judgeRun, type JudgeOutcome } from "./judge";
 import type { EvalChart } from "./keys";
-import { buildReport, type EvalStatus } from "./report";
+import { buildReport, type EvalStatus, type Suite } from "./report";
 import { scoreRun, type RunOutcome, type RunScore } from "./score";
 
 export interface RunRecord {
@@ -35,6 +35,10 @@ export interface EvalOptions {
   outDir: string;
   concurrency?: number;
   log?: (line: string) => void;
+  /** Defaults to link1. Decides which group of charts the verdict covers. */
+  suite?: Suite;
+  /** Holdout runs: the official link-1 report they follow. */
+  follows?: string;
 }
 
 export interface EvalResult {
@@ -70,7 +74,7 @@ export function describeError(err: unknown): string {
 }
 
 export async function runEval(options: EvalOptions): Promise<EvalResult> {
-  const { api, charts, loadImage, baseline, outDir, concurrency = 3 } = options;
+  const { api, charts, loadImage, baseline, outDir, concurrency = 3, suite = "link1", follows } = options;
   const log = options.log ?? (() => {});
 
   if (!baseline) {
@@ -168,7 +172,9 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     status,
     projection,
     spentUsd: tracker.spentUsd,
-    expectedLink1Runs: charts.filter((c) => c.group === "link1").length * RUNS_PER_CHART,
+    expectedRuns: charts.filter((c) => c.group === suite).length * RUNS_PER_CHART,
+    suite,
+    follows,
   });
   writeFileSync(path.join(outDir, "report.json"), `${JSON.stringify(report.json, null, 2)}\n`);
   const reportPath = path.join(outDir, "report.md");

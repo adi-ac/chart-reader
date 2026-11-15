@@ -8,10 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:eval": "node --import tsx --test eval/score.test.ts eval/runner.test.ts eval/wire.test.ts",
+    "test:eval": "node --import tsx --test eval/score.test.ts eval/runner.test.ts eval/wire.test.ts eval/holdout.test.ts",
     "eval": "tsx eval/run.ts",
     "eval:baseline": "tsx eval/baseline.ts",
     "eval:rescore": "tsx eval/rescore.ts",
+    "eval:holdout": "tsx eval/holdout.ts",
     "read": "tsx scripts/read.ts"
   },
   "dependencies": {

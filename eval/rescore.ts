@@ -21,6 +21,7 @@ function main(): number {
   }
   const official = JSON.parse(readFileSync(path.join(dir, "report.json"), "utf8")) as {
     rescore?: unknown;
+    suite?: string;
     status: string;
     incompleteReason: string | null;
     link1: { verdict: string | null; passedRuns: number; runs: number };
@@ -28,6 +29,10 @@ function main(): number {
   };
   if (official.rescore) {
     console.error(`${dir} holds a re-score, not an official run.`);
+    return 1;
+  }
+  if (official.suite === "holdout") {
+    console.error(`${dir} is a holdout run. Re-scoring covers official link-1 runs only.`);
     return 1;
   }
 
@@ -51,7 +56,7 @@ function main(): number {
         : { complete: false, reason: official.incompleteReason ?? "the official run was incomplete" },
     projection: { totalUsd: official.cost.projectedUsd },
     spentUsd: official.cost.spentUsd,
-    expectedLink1Runs: [...charts.values()].filter((c) => c.group === "link1").length * RUNS_PER_CHART,
+    expectedRuns: [...charts.values()].filter((c) => c.group === "link1").length * RUNS_PER_CHART,
     rescore: {
       of: path.basename(dir),
       officialVerdict,
@@ -73,7 +78,8 @@ function main(): number {
     }),
   );
   console.log(`Re-score of ${path.basename(dir)} (official: ${officialVerdict}); offline, nothing billed.`);
-  console.log(`Under the current scorer: ${report.json.link1.verdict}, ${report.json.link1.passedRuns}/${report.json.link1.runs} link-1 runs pass.`);
+  const link1 = report.json.link1!; // a re-score of a link-1 run is always the link1 suite
+  console.log(`Under the current scorer: ${link1.verdict}, ${link1.passedRuns}/${link1.runs} link-1 runs pass.`);
   for (const r of records.sort((a, b) => a.file.localeCompare(b.file) || a.run - b.run)) {
     const was = before.get(`${r.file} #${r.run}`);
     const old = was?.failures ?? [];

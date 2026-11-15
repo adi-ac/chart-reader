@@ -54,6 +54,8 @@ export interface KeyChart {
   key_values?: KeyValue[];
   other_limits?: string[];
   pass_condition?: string;
+  /** Holdout keys: what the reading should state. Judged by the judge only, as advisory. */
+  must_state?: string;
   /**
    * Not in answer-keys.json: merged in memory from errata.json. Axis ends the
    * key gives a value for that aren't printed on the chart.
@@ -88,8 +90,11 @@ export function withErrata(key: KeyChart, errata: Errata): KeyChart {
 export interface EvalChart {
   /** Path relative to test-set/. */
   file: string;
-  /** Link-1 charts count toward the 39-run bar; not-supported charts are reported apart. */
-  group: "link1" | "not_supported";
+  /**
+   * Link-1 charts count toward the 39-run bar; not-supported charts are reported
+   * apart. Holdout charts run only through `npm run eval:holdout`.
+   */
+  group: "link1" | "not_supported" | "holdout";
   key: KeyChart;
 }
 
@@ -145,6 +150,28 @@ export function loadEvalCharts(): EvalChart[] {
     }
   }
   return charts;
+}
+
+/**
+ * The 3 holdout charts, for `npm run eval:holdout` only. They're scored like
+ * link-1 charts: right path, valid contract, no contradicted traps (their keys
+ * list none). A key's must_state goes to the judge as its pass condition, so it's
+ * advisory, like everything else the judge says.
+ */
+export function loadHoldoutCharts(): EvalChart[] {
+  verifyKeyHash();
+  const json = JSON.parse(readFileSync(KEY_FILE, "utf8")) as { holdout: { charts: KeyChart[] } };
+  const errata = loadErrata();
+  return json.holdout.charts.map((k) => {
+    if (!k.file.startsWith("holdout/")) throw new Error(`Not a holdout chart: ${k.file}`);
+    if (!existsSync(path.join(TEST_SET_DIR, k.file))) throw new Error(`Missing holdout image: ${k.file}`);
+    const key: KeyChart = {
+      ...k,
+      slot: "holdout",
+      ...(k.must_state ? { pass_condition: `The reading states this: ${k.must_state}` } : {}),
+    };
+    return { file: k.file, group: "holdout" as const, key: withErrata(key, errata) };
+  });
 }
 
 /** Top-level test images the key doesn't mention. `*-source_*` files are originals, not test charts. */

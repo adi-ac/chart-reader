@@ -32,7 +32,14 @@ The read and the eval call Claude with the key in `CHARTREADER_ANTHROPIC_KEY`.
    npm run eval
    ```
 
-Reports land in `eval/results/<timestamp>/report.md`. To score a finished run's stored readings again after a scorer change, offline and without API calls:
+4. After a fix follows a failed run, check the 3 holdout charts too, 3 runs each (9 runs). It refuses to run until an official link-1 report exists, and has the same budget guards and INCOMPLETE handling. Holdout keys list no traps, so a run passes on the right path, a valid reading and no contradicted traps; a key's must-state note goes to the judge as advisory.
+
+   ```bash
+   npm run eval:holdout -- --dry-run
+   npm run eval:holdout
+   ```
+
+Reports land in `eval/results/<timestamp>/report.md`, and holdout reports in `eval/results/<timestamp>-holdout/report.md`. To score a finished run's stored readings again after a scorer change, offline and without API calls:
 
 ```bash
 npm run eval:rescore -- eval/results/<timestamp>
