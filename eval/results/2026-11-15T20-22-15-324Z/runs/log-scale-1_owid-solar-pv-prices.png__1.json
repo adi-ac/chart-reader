@@ -1,0 +1,394 @@
+{
+  "file": "log-scale-1_owid-solar-pv-prices.png",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Solar photovoltaic panel prices",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": "year",
+            "scale": "time",
+            "shown": true,
+            "min": 1975,
+            "max": 2025,
+            "ticks": [
+              "1975",
+              "1990",
+              "2000",
+              "2010",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Average price of solar modules",
+            "unit": "constant 2025 US$ per watt",
+            "scale": "log",
+            "shown": true,
+            "min": 1,
+            "max": 100,
+            "ticks": [
+              "$1",
+              "$10",
+              "$100"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Average price of solar modules (US$ per watt, inflation-adjusted)",
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "1975–2025",
+        "traps": [
+          {
+            "type": "log_scale",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The y-axis is logarithmic: $1, $10 and $100 sit at even spacing, so each gridline step is a tenfold change. Equal vertical drops mean equal percentage falls, not equal dollar falls. Describe change as factors or percentages, not by how steep the line looks.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.19,
+                "width": 0.07,
+                "height": 0.43
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Average solar module prices fell from above $100 per watt in 1975 to below $1 per watt by 2025, in constant 2025 US dollars. That is more than a 100-fold drop.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "In 1975 the average solar module price was above $100 per watt, in constant 2025 US dollars. The first point sits above the $100 gridline.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.095,
+                "y": 0.18,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "1975 point"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.2,
+                "width": 0.07,
+                "height": 0.04
+              },
+              "label": "$100 tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "By 2025 the average price was below $1 per watt. The last point sits well below the $1 gridline.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.94,
+                "y": 0.745,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "2025 point"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.06,
+                "y": 0.578,
+                "width": 0.91,
+                "height": 0.03
+              },
+              "label": "$1 gridline"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "From above $100 to below $1 is a fall of more than 100-fold, so prices dropped by more than 99% between 1975 and 2025.",
+          "basis": "calculated",
+          "value": {
+            "number": 99,
+            "unit": "% decline (at least)"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.095,
+                "y": 0.18,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "1975 point"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.94,
+                "y": 0.745,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "2025 point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The price first dropped below $10 per watt around 1993. This is estimated from where the line crosses the $10 gridline. No values are printed.",
+          "basis": "read",
+          "value": {
+            "number": 1993,
+            "unit": "year"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.32,
+                "y": 0.38,
+                "width": 0.15,
+                "height": 0.05
+              },
+              "label": "Line crossing $10 gridline"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The price first dropped below $1 per watt around 2013. This is estimated from where the line crosses the $1 gridline.",
+          "basis": "read",
+          "value": {
+            "number": 2013,
+            "unit": "year"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.73,
+                "y": 0.57,
+                "width": 0.05,
+                "height": 0.04
+              },
+              "label": "Line crossing $1 gridline"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The fastest sustained fall came between 2008 and 2013. Prices went from roughly $5 to just under $1 per watt, about a fivefold drop in five years. Both values are estimated from the drawing.",
+          "basis": "calculated",
+          "value": {
+            "number": 5,
+            "unit": "times (approximate fall)"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.665,
+                "y": 0.45,
+                "width": 0.11,
+                "height": 0.165
+              },
+              "label": "2008–2013 segment"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The decline was not continuous. Prices rose slightly in the mid-2000s, from about 2004 to 2007, before falling sharply.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.6,
+                "y": 0.445,
+                "width": 0.065,
+                "height": 0.03
+              },
+              "label": "2004–2007 rise"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The price axis is logarithmic. Each gridline step is a tenfold change. A drop of the same height means the same percentage fall, not the same dollar fall. The later declines look as large as the early ones but are far smaller in dollars.",
+          "kind": "trap",
+          "trap": "log_scale",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The series changes source in 2010. Global estimates are used before 2010 and European market benchmarks after. Comparisons across 2010 mix two different measures.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The lowest printed tick is $1. Recent prices below $1 can be stated as under $1. Their exact values can't be read from the chart.",
+          "kind": "unreadable",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "No values are printed on the points. Every year-specific number here is estimated from the line's position on the log scale.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Prices are adjusted for inflation to constant 2025 US dollars. Prices paid at the time were lower in nominal dollars.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart shows that prices fell, not why. It can't tell you what caused the decline.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l7",
+          "text": "The source is IRENA (2025) \"and other sources\". The other sources are not named.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 766,
+        "outputTokens": 5541,
+        "cacheCreationInputTokens": 20311,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1205,
+          "cacheCreationInputTokens": 10302,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 724,
+          "outputTokens": 4336,
+          "cacheCreationInputTokens": 10009,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "log_scale",
+        "expected": "state_or_ask",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "log_scale",
+          "verdict": "stated_correctly",
+          "quote": "The y-axis is logarithmic: $1, $10 and $100 sit at even spacing, so each gridline step is a tenfold change. Equal vertical drops mean equal percentage falls, not equal dollar falls. Describe change as factors or percentages, not by how steep the line looks.",
+          "why": "The reading identifies the log y-axis, explains that each gridline is a tenfold step, and describes changes as factors and percentages."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5032,
+      "outputTokens": 448,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

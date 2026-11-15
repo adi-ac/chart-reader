@@ -1,0 +1,485 @@
+{
+  "file": "cropped-legend_0273.jpg",
+  "group": "link1",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "cant_read_reliably",
+      "reasons": [
+        "legend_missing"
+      ],
+      "message": "The legend is missing, so the ten lines can't be matched to what they measure. The percentages printed at 2020 and 2026 can be read, and the 2023 points can be estimated, but no series can be named.",
+      "chart": {
+        "type": "line",
+        "title": null,
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "categorical",
+            "shown": true,
+            "min": 2020,
+            "max": 2026,
+            "ticks": [
+              "2020",
+              "2023",
+              "2026"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": null,
+            "unit": "%",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 80,
+            "ticks": [
+              "0%",
+              "20%",
+              "40%",
+              "60%",
+              "80%"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": null,
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "s2",
+            "name": null,
+            "color": "green",
+            "axis": "y"
+          },
+          {
+            "id": "s3",
+            "name": null,
+            "color": "purple",
+            "axis": "y"
+          },
+          {
+            "id": "s4",
+            "name": null,
+            "color": "orange",
+            "axis": "y"
+          },
+          {
+            "id": "s5",
+            "name": null,
+            "color": "purple",
+            "axis": "y"
+          },
+          {
+            "id": "s6",
+            "name": null,
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "s7",
+            "name": null,
+            "color": "red",
+            "axis": "y"
+          },
+          {
+            "id": "s8",
+            "name": null,
+            "color": "yellow",
+            "axis": "y"
+          },
+          {
+            "id": "s9",
+            "name": null,
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "s10",
+            "name": null,
+            "color": "pink",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2020–2026",
+        "traps": [
+          {
+            "type": "missing_axis_or_units",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The y-axis shows percentages but has no title, and there is no chart title or legend, so it's not printed what the percentages measure or which line is which. The 2026 values may be forecasts, but the chart doesn't say.",
+            "evidence": [
+              {
+                "x": 0.02,
+                "y": 0,
+                "width": 0.08,
+                "height": 0.93
+              },
+              {
+                "x": 0.16,
+                "y": 0,
+                "width": 0.73,
+                "height": 0.82
+              }
+            ]
+          }
+        ]
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The light blue line has the highest printed value in 2020, at 78%. What it measures can't be read.",
+          "basis": "read",
+          "value": {
+            "number": 78,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.165,
+                "y": 0.015,
+                "width": 0.06,
+                "height": 0.06
+              },
+              "label": "78% (2020, light blue)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The light blue line falls from 78% in 2020 to 48% in 2026, a drop of 30 percentage points.",
+          "basis": "calculated",
+          "value": {
+            "number": 30,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.165,
+                "y": 0.015,
+                "width": 0.06,
+                "height": 0.06
+              },
+              "label": "78% (2020)"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.825,
+                "y": 0.36,
+                "width": 0.062,
+                "height": 0.056
+              },
+              "label": "48% (2026)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "The light purple line has the highest printed value in 2026, at 59%, up from 37% in 2020.",
+          "basis": "read",
+          "value": {
+            "number": 59,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.825,
+                "y": 0.175,
+                "width": 0.062,
+                "height": 0.056
+              },
+              "label": "59% (2026, light purple)"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.165,
+                "y": 0.297,
+                "width": 0.06,
+                "height": 0.056
+              },
+              "label": "37% (2020, light purple)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The pink line rises from 21% in 2020 to 47% in 2026, a gain of 26 percentage points, the largest rise of any line.",
+          "basis": "calculated",
+          "value": {
+            "number": 26,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.165,
+                "y": 0.725,
+                "width": 0.06,
+                "height": 0.056
+              },
+              "label": "21% (2020, pink)"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.825,
+                "y": 0.42,
+                "width": 0.062,
+                "height": 0.056
+              },
+              "label": "47% (2026, pink)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The red line has the lowest printed value in 2026, at 25%, down from 33% in 2020.",
+          "basis": "read",
+          "value": {
+            "number": 25,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.825,
+                "y": 0.735,
+                "width": 0.062,
+                "height": 0.056
+              },
+              "label": "25% (2026, red)"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.165,
+                "y": 0.543,
+                "width": 0.06,
+                "height": 0.056
+              },
+              "label": "33% (2020, red)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Six of the ten lines end higher in 2026 than they start in 2020; four end lower (light blue, green, orange, red).",
+          "basis": "calculated",
+          "value": {
+            "number": 6,
+            "unit": "lines"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.165,
+                "y": 0.015,
+                "width": 0.06,
+                "height": 0.77
+              },
+              "label": "2020 printed values"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.825,
+                "y": 0.175,
+                "width": 0.062,
+                "height": 0.62
+              },
+              "label": "2026 printed values"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "In 2023 the light purple and dark purple lines both sit at about 63%, estimated from the drawing since no 2023 values are printed.",
+          "basis": "read",
+          "value": {
+            "number": 63,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.505,
+                "y": 0.19,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "2023 purple lines, about 63%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "What the percentages measure and which group or item each line stands for can't be read, because there is no legend, title or axis title.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.16,
+                "y": 0,
+                "width": 0.73,
+                "height": 0.82
+              },
+              "label": "ten unnamed lines"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "unreadable",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "There is no legend, so none of the ten lines can be named. Every value here belongs to an unnamed line known only by its colour.",
+          "kind": "unreadable",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The y-axis has no title and the chart has no title, so it isn't printed what the percentages are percentages of.",
+          "kind": "missing_units",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The 2026 values may be forecasts rather than measured data. The chart doesn't say.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "No values are printed for 2023. Any 2023 figure is estimated from the drawing.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Only three years are shown. The straight lines between them don't show what happened in the years in between.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart shows changes over time, not what caused them.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1174,
+        "outputTokens": 4845,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 12509
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1336,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6401
+        },
+        "details": {
+          "inputTokens": 1132,
+          "outputTokens": 3509,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6108
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "cant_read_reliably",
+    "actualPath": "cant_read_reliably",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading takes the cant_read_reliably path because the legend is missing, so 'the ten lines can't be matched to what they measure'. It notes there is no title or y-axis title. It describes the 2020 and 2026 values (78% top and 21% low in 2020; 59% top and 25% low in 2026), which match the key. It invents no series names and does not say what is being measured."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5471,
+      "outputTokens": 495,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

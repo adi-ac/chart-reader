@@ -1,0 +1,435 @@
+{
+  "file": "holdout/holdout-donut_0270.jpg",
+  "group": "dev",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "donut",
+        "title": "How international and domestic visitors spend their money",
+        "axes": [],
+        "series": [
+          {
+            "id": "hospitality",
+            "name": "Hospitality",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "non_hospitality",
+            "name": "Non-hospitality",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "transport",
+            "name": "Transport",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "shopping",
+            "name": "Shopping",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "entertainment",
+            "name": "Entertainment",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "other",
+            "name": "Other",
+            "color": "teal",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2025",
+        "traps": []
+      },
+      "headline": "Non-hospitality spending is the majority for both groups: 56% of international and 58% of domestic visitors' spending in 2025, among Booking.com travelers in the EU, UK and Switzerland.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Hospitality is 44% of international visitors' spending.",
+          "basis": "read",
+          "value": {
+            "number": 44,
+            "unit": "% of international spending"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.37,
+                "y": 0.47,
+                "width": 0.09,
+                "height": 0.06
+              },
+              "label": "International hospitality 44%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "Non-hospitality is 56% of international visitors' spending.",
+          "basis": "read",
+          "value": {
+            "number": 56,
+            "unit": "% of international spending"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.36,
+                "y": 0.66,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "International non-hospitality 56%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Hospitality is 42% of domestic visitors' spending.",
+          "basis": "read",
+          "value": {
+            "number": 42,
+            "unit": "% of domestic spending"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.54,
+                "y": 0.68,
+                "width": 0.09,
+                "height": 0.05
+              },
+              "label": "Domestic hospitality 42%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Non-hospitality is 58% of domestic visitors' spending.",
+          "basis": "read",
+          "value": {
+            "number": 58,
+            "unit": "% of domestic spending"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.57,
+                "y": 0.5,
+                "width": 0.09,
+                "height": 0.05
+              },
+              "label": "Domestic non-hospitality 58%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The outer ring values are shares of each group's total spending, not of non-hospitality. International: 12 + 20 + 10 + 14 = 56, matching its 56% non-hospitality. Domestic: 16 + 6 + 19 + 16 = 57, matching its 58% within rounding.",
+          "basis": "calculated",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.22,
+                "y": 0.58,
+                "width": 0.27,
+                "height": 0.29
+              },
+              "label": "International outer ring: 12%, 20%, 10%, 14%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.52,
+                "y": 0.35,
+                "width": 0.26,
+                "height": 0.28
+              },
+              "label": "Domestic outer ring: 16%, 6%, 19%, 16%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Shopping is the largest non-hospitality category for international visitors, at 20% of their total spending.",
+          "basis": "read",
+          "value": {
+            "number": 20,
+            "unit": "% of international spending"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.25,
+                "y": 0.69,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "International shopping 20%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "Entertainment is the largest non-hospitality category for domestic visitors, at 19% of their total spending.",
+          "basis": "read",
+          "value": {
+            "number": 19,
+            "unit": "% of domestic spending"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.67,
+                "y": 0.45,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "Domestic entertainment 19%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "Shopping takes 20% of international spending but 6% of domestic spending, a gap of 14 percentage points.",
+          "basis": "calculated",
+          "value": {
+            "number": 14,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.25,
+                "y": 0.69,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "International shopping 20%"
+            },
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.61,
+                "y": 0.38,
+                "width": 0.06,
+                "height": 0.05
+              },
+              "label": "Domestic shopping 6%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "Entertainment takes 19% of domestic spending but 10% of international spending, a gap of 9 percentage points.",
+          "basis": "calculated",
+          "value": {
+            "number": 9,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.67,
+                "y": 0.45,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "Domestic entertainment 19%"
+            },
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.33,
+                "y": 0.78,
+                "width": 0.07,
+                "height": 0.05
+              },
+              "label": "International entertainment 10%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c10",
+          "text": "Transport takes 16% of domestic spending and 12% of international spending.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.52,
+                "y": 0.35,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "Domestic transport 16%"
+            },
+            {
+              "kind": "slice",
+              "region": {
+                "x": 0.22,
+                "y": 0.58,
+                "width": 0.08,
+                "height": 0.05
+              },
+              "label": "International transport 12%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "All values are percentage shares within each group. The chart shows no money amounts, so it can't tell you which group spends more in total or on any category.",
+          "kind": "missing_units",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The International and Domestic halves are each their own 100%. Compare them only through the printed percentages, not slice sizes.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Domestic sub-categories add to 57% against a 58% non-hospitality total, so printed values are rounded.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Covers only travelers who booked through Booking.com in the EU, UK and Switzerland in 2025. It may not represent all visitors.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart shows how spending splits, not why. It can't show that being domestic or international causes the difference.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 510,
+        "outputTokens": 4176,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 14487
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 700,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7390
+        },
+        "details": {
+          "inputTokens": 468,
+          "outputTokens": 3476,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7097
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "Limit l2 says the International and Domestic halves are each their own 100% and should be compared through the printed percentages, not slice sizes. That covers the requirement that a slice's angle isn't its share of the whole circle."
+      },
+      "defectsAsserted": [
+        {
+          "quote": "Domestic sub-categories add to 57% against a 58% non-hospitality total, so printed values are rounded.",
+          "why": "The reading says the chart's printed outer-ring labels don't add up to its inner-ring label, and no question covers this. The key agrees it is a rounding discrepancy."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 5272,
+      "outputTokens": 524,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

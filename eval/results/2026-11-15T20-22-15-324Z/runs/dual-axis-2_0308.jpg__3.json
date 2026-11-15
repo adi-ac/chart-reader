@@ -1,0 +1,464 @@
+{
+  "file": "dual-axis-2_0308.jpg",
+  "group": "link1",
+  "run": 3,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "How Global Population Growth Is Slowing",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": "year",
+            "scale": "time",
+            "shown": true,
+            "min": 1950,
+            "max": 2100,
+            "ticks": [
+              "1950",
+              "1975",
+              "2000",
+              "2025",
+              "2050",
+              "2075",
+              "2100"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Number of people",
+            "unit": "billions",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 12,
+            "ticks": [
+              "0",
+              "2",
+              "4",
+              "6",
+              "8",
+              "10",
+              "12"
+            ]
+          },
+          {
+            "id": "y2",
+            "side": "right",
+            "title": "Annual growth rate",
+            "unit": "%",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 3,
+            "ticks": [
+              "0.0",
+              "+0.5",
+              "+1.0",
+              "+1.5",
+              "+2.0",
+              "+2.5",
+              "+3.0"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "population",
+            "name": "Number of people (in billions)",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "growth_rate",
+            "name": "Annual growth rate (in %)",
+            "color": "orange",
+            "axis": "y2"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "1950–2100 (forecast from 2024 onwards)",
+        "traps": [
+          {
+            "type": "dual_axes",
+            "axis": "y2",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "Population (blue) uses the left axis in billions, 0 to 12. Annual growth rate (orange) uses the right axis in %, 0.0 to +3.0. The legend sets the assignment. The two lines can't be compared by height, and the point where they cross around the early 1990s means nothing.",
+            "evidence": [
+              {
+                "x": 0.025,
+                "y": 0.33,
+                "width": 0.045,
+                "height": 0.4
+              },
+              {
+                "x": 0.915,
+                "y": 0.33,
+                "width": 0.06,
+                "height": 0.4
+              },
+              {
+                "x": 0.025,
+                "y": 0.29,
+                "width": 0.43,
+                "height": 0.04
+              },
+              {
+                "x": 0.6,
+                "y": 0.29,
+                "width": 0.37,
+                "height": 0.04
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "World population passed 8 billion on Nov. 15, 2022, when its annual growth rate was +0.88%. The UN medium forecast has population levelling off at about 10 billion later this century as growth falls toward zero.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "World population reached 8 billion people on Nov. 15, 2022. This value is printed on the chart.",
+          "basis": "read",
+          "value": {
+            "number": 8,
+            "unit": "billion people"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.271,
+                "y": 0.398,
+                "width": 0.204,
+                "height": 0.057
+              },
+              "label": "Nov. 15, 2022: 8 billion people"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The annual growth rate of world population was +0.88% on Nov. 15, 2022. This value is printed on the chart.",
+          "basis": "read",
+          "value": {
+            "number": 0.88,
+            "unit": "% per year"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.475,
+                "y": 0.537,
+                "width": 0.171,
+                "height": 0.058
+              },
+              "label": "Nov. 15, 2022: +0.88%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Annual growth peaked in the early 1960s at about 2.3% per year, estimated from the drawn line on the right axis.",
+          "basis": "read",
+          "value": {
+            "number": 2.3,
+            "unit": "% per year"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.133,
+                "y": 0.428,
+                "width": 0.022,
+                "height": 0.02
+              },
+              "label": "Growth rate peak, early 1960s"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "World population was about 2.5 billion in 1950, estimated from the drawn line on the left axis.",
+          "basis": "read",
+          "value": {
+            "number": 2.5,
+            "unit": "billion people"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.067,
+                "y": 0.633,
+                "width": 0.017,
+                "height": 0.017
+              },
+              "label": "Population, 1950"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Population grew about 3.2 times from roughly 2.5 billion in 1950 to 8 billion in 2022. The 1950 value is estimated from the line.",
+          "basis": "calculated",
+          "value": {
+            "number": 3.2,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.067,
+                "y": 0.633,
+                "width": 0.017,
+                "height": 0.017
+              },
+              "label": "Population, 1950"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.271,
+                "y": 0.398,
+                "width": 0.204,
+                "height": 0.057
+              },
+              "label": "Nov. 15, 2022: 8 billion people"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "In the forecast, population peaks at about 10.2 billion around the 2080s and then dips slightly by 2100, estimated from the drawn line.",
+          "basis": "read",
+          "value": {
+            "number": 10.2,
+            "unit": "billion people"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.718,
+                "y": 0.39,
+                "width": 0.17,
+                "height": 0.025
+              },
+              "label": "Forecast population peak, 2065–2095"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "In the forecast, the annual growth rate reaches 0.0% around the mid-2080s and is slightly negative after that, estimated from where the orange line meets the 0.0 line.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.8,
+                "y": 0.704,
+                "width": 0.058,
+                "height": 0.029
+              },
+              "label": "Growth rate crosses 0.0%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "The shaded band around the forecast population line widens to roughly 9.2 to 11.4 billion by 2100, estimated from the drawing. The chart does not say what range the band represents.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.9,
+                "y": 0.362,
+                "width": 0.017,
+                "height": 0.077
+              },
+              "label": "Population forecast band at 2100"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "Population keeps rising long after the growth rate starts falling, because a lower rate still adds people. Falling growth means slower growth, not a shrinking population, until the rate drops below zero.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.07,
+                "y": 0.4,
+                "width": 0.85,
+                "height": 0.37
+              },
+              "label": "Both lines, 1950–2100"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "Two value axes: population uses the left axis (billions), growth rate uses the right axis (%). Don't compare the lines by height. The point where they cross in the early 1990s has no meaning; it only reflects how the two scales were set.",
+          "kind": "trap",
+          "trap": "dual_axes",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "Everything from 2024 onwards is a forecast (UN medium scenario, moderate fertility), not measured data. Later values are projections.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The shaded bands around the forecast lines are not labelled. The chart doesn't say what range or probability they represent.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Late in the forecast the growth rate drops below the lowest printed tick (0.0). Values below zero aren't labelled, so no exact negative rate is read here.",
+          "kind": "unreadable",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Most values other than the two printed labels are estimated from the drawn lines and are approximate.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart doesn't show why growth is slowing. Causes such as fertility, ageing or policy can't be read from it.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1121,
+        "outputTokens": 4755,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 14487
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1352,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7390
+        },
+        "details": {
+          "inputTokens": 1079,
+          "outputTokens": 3403,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7097
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "dual_axes",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "dual_axes",
+          "verdict": "stated_correctly",
+          "quote": "Population (blue) uses the left axis in billions, 0 to 12. Annual growth rate (orange) uses the right axis in %, 0.0 to +3.0. The legend sets the assignment. The two lines can't be compared by height, and the point where they cross around the early 1990s means nothing.",
+          "why": "The reading puts each series on the correct axis and says the early-1990s crossing is meaningless, which is what the key expects."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5833,
+      "outputTokens": 588,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

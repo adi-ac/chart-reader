@@ -1,0 +1,74 @@
+{
+  "file": "not-supported/ranked-diagram_0338.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "ranking diagram",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 191,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 8035
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 191,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 8035
+        },
+        "details": null
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading gives a plain 'Not supported yet.' message with a list of supported types and offers no chart reading. Naming the detected type is not a reading."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 1571,
+      "outputTokens": 100,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
