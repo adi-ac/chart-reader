@@ -1,0 +1,70 @@
+{
+  "file": "not-supported/table_0335.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "table / checkmark matrix",
+      "message": "Not supported yet. This is a checkmark table (a matrix of yes/no sanctions by country and sanctioning body), not one of the supported chart types.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 117,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6733
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 117,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6733
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading says 'Not supported yet', lists the supported types (line, bar, area, donut, histogram, scatter), and extracts no values or findings. It only briefly identifies the image as a checkmark table, which explains the refusal rather than reading the chart."
+      }
+    },
+    "usage": {
+      "inputTokens": 1349,
+      "outputTokens": 244,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

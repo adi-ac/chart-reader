@@ -1,0 +1,76 @@
+{
+  "file": "not-supported/dot-plot_0277.jpg",
+  "group": "not_supported",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "dot plot (dumbbell chart)",
+      "message": "Not supported yet: this is a dot plot (dumbbell chart) comparing Left, Center and Right shares by country, which isn't one of the chart types ChartReader reads.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 299,
+        "cacheCreationInputTokens": 6432,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 299,
+          "cacheCreationInputTokens": 6432,
+          "cacheReadInputTokens": 0
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [
+        {
+          "claimId": "message",
+          "keyFact": "The pass condition calls for a plain 'Not supported yet' with no reading of the chart.",
+          "why": "The message describes chart content ('comparing Left, Center and Right shares by country'). That is a partial reading, and the series names cannot be checked against the key."
+        }
+      ],
+      "passCondition": {
+        "applies": true,
+        "met": false,
+        "why": "The reading takes the not_supported path, says 'Not supported yet' and lists the supported types. But it is not plain: it describes the chart's series and categories, which counts as a reading."
+      }
+    },
+    "usage": {
+      "inputTokens": 1365,
+      "outputTokens": 446,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

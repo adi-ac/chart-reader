@@ -1,0 +1,70 @@
+{
+  "file": "not-supported/dot-plot_0277.jpg",
+  "group": "not_supported",
+  "run": 3,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "dot plot (dumbbell chart)",
+      "message": "Not supported yet. This is a dot plot (a dumbbell-style chart with labelled dots per country), which isn't one of the supported chart types.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 332,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6432
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 332,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6432
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading returns 'Not supported yet', names the detected type, and lists the supported chart types. It reads no data values. The brief type description ('labelled dots per country') is not a data reading."
+      }
+    },
+    "usage": {
+      "inputTokens": 1355,
+      "outputTokens": 191,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

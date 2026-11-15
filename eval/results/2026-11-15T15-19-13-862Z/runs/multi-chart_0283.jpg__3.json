@@ -1,0 +1,61 @@
+{
+  "file": "multi-chart_0283.jpg",
+  "group": "link1",
+  "run": 3,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "crop_to_single_chart",
+      "message": "This image holds four separate charts (USA, Germany, France, UK), so please crop it to the one country you need and send that."
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 83,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6432
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 83,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6432
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "crop_to_single_chart",
+    "actualPath": "crop_to_single_chart",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading gives a single sentence asking for a crop to one country's chart and does not try to read all four."
+      }
+    },
+    "usage": {
+      "inputTokens": 1328,
+      "outputTokens": 72,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

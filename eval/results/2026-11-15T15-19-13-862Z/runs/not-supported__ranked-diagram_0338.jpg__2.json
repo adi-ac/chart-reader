@@ -1,0 +1,70 @@
+{
+  "file": "not-supported/ranked-diagram_0338.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "ranked list infographic (timeline-style ranking)",
+      "message": "Not supported yet. This is a ranked-list infographic, with countries placed along a vertical rank line and their index scores printed. It is not a line, bar, area, donut, histogram or scatter chart.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 345,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 7077
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 345,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7077
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading says 'Not supported yet.' and lists the supported types (line, bar, area, donut, histogram, scatter). It briefly describes the chart's form (countries along a rank line with index scores) but reports no values, rankings or conclusions, so it gives no data reading."
+      }
+    },
+    "usage": {
+      "inputTokens": 1378,
+      "outputTokens": 251,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

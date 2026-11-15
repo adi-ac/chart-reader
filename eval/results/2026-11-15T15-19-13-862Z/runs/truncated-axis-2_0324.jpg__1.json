@@ -1,0 +1,586 @@
+{
+  "file": "truncated-axis-2_0324.jpg",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "bar",
+        "title": "Deadly Bundibugyo Ebola Strain Hits DRC and Uganda",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": "Outbreak year",
+            "unit": null,
+            "scale": "categorical",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "'76",
+              "'77",
+              "'79",
+              "'94",
+              "'95",
+              "'96",
+              "2000",
+              "'01",
+              "'03",
+              "'04",
+              "'05",
+              "'07",
+              "'08",
+              "'11",
+              "'12",
+              "'14",
+              "'17",
+              "'18",
+              "'20",
+              "'21",
+              "'22",
+              "'25",
+              "2026*"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Number of confirmed deaths",
+            "unit": "deaths",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": null,
+            "ticks": [
+              "0",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "zaire",
+            "name": "Zaire ebolavirus",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "sudan",
+            "name": "Sudan ebolavirus",
+            "color": "purple",
+            "axis": "y"
+          },
+          {
+            "id": "bundibugyo",
+            "name": "Bundibugyo ebolavirus",
+            "color": "red",
+            "axis": "y"
+          }
+        ],
+        "stacked": true,
+        "timeRange": "1976 to May 29, 2026 (2026 is partial)",
+        "traps": [
+          {
+            "type": "truncated_axis",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "clipped_values",
+            "axisStart": 0,
+            "detail": "The '14 and '18 bars run past the top of the axis and are cut off. Their printed totals are 11,372 and 2,320 deaths. Their drawn heights are not to scale; read the printed values only.",
+            "evidence": [
+              {
+                "x": 0.665,
+                "y": 0.33,
+                "width": 0.03,
+                "height": 0.45
+              },
+              {
+                "x": 0.742,
+                "y": 0.33,
+                "width": 0.03,
+                "height": 0.45
+              },
+              {
+                "x": 0.635,
+                "y": 0.325,
+                "width": 0.16,
+                "height": 0.04
+              }
+            ]
+          },
+          {
+            "type": "stacked",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "Bars stack deaths by strain. Each strain's value is its segment's thickness; the bar top is the year's total. Example: '76 is about 280 Zaire plus about 150 Sudan, about 430 total.",
+            "evidence": [
+              {
+                "x": 0.089,
+                "y": 0.42,
+                "width": 0.029,
+                "height": 0.36
+              },
+              {
+                "x": 0.512,
+                "y": 0.59,
+                "width": 0.029,
+                "height": 0.19
+              },
+              {
+                "x": 0.627,
+                "y": 0.76,
+                "width": 0.029,
+                "height": 0.02
+              },
+              {
+                "x": 0.858,
+                "y": 0.74,
+                "width": 0.029,
+                "height": 0.04
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "The 2014 outbreak (11,372 confirmed deaths) and the 2018 outbreak (2,320) dwarf every other year. Bundibugyo deaths have been small by comparison: about 18 so far in 2026, as of May 29.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The 2014 outbreak had 11,372 confirmed deaths, all Zaire strain. This is the printed total. The bar is cut off, so its height is not to scale.",
+          "basis": "read",
+          "value": {
+            "number": 11372,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.638,
+                "y": 0.328,
+                "width": 0.077,
+                "height": 0.03
+              },
+              "label": "11,372 printed above '14 bar"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.667,
+                "y": 0.36,
+                "width": 0.028,
+                "height": 0.42
+              },
+              "label": "'14 bar (clipped)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The 2018 outbreak had 2,320 confirmed deaths, all Zaire strain, with only the DRC flag shown. This is the printed total. The bar is cut off, so its height is not to scale.",
+          "basis": "read",
+          "value": {
+            "number": 2320,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.722,
+                "y": 0.328,
+                "width": 0.073,
+                "height": 0.03
+              },
+              "label": "2,320 printed above '18 bar"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.743,
+                "y": 0.36,
+                "width": 0.028,
+                "height": 0.42
+              },
+              "label": "'18 bar (clipped)"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "2014 had about 4.9 times as many confirmed deaths as 2018 (11,372 vs 2,320).",
+          "basis": "calculated",
+          "value": {
+            "number": 4.9,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.638,
+                "y": 0.328,
+                "width": 0.077,
+                "height": 0.03
+              },
+              "label": "11,372"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.722,
+                "y": 0.328,
+                "width": 0.073,
+                "height": 0.03
+              },
+              "label": "2,320"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "In 2026, as of May 29, Bundibugyo deaths are about 18. This is estimated from the red segment's thickness, since no value is printed. DRC and Uganda flags are shown for that year.",
+          "basis": "read",
+          "value": {
+            "number": 18,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.936,
+                "y": 0.762,
+                "width": 0.028,
+                "height": 0.017
+              },
+              "label": "2026* Bundibugyo segment"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.835,
+                "width": 0.2,
+                "height": 0.025
+              },
+              "label": "* As of May 29, 2026"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Bundibugyo deaths appear in only three years. They are about 40 in '07, about 13 in '12 and about 18 in 2026 so far. All three are estimated from segment thickness.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.512,
+                "y": 0.59,
+                "width": 0.028,
+                "height": 0.035
+              },
+              "label": "'07 Bundibugyo segment"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.627,
+                "y": 0.762,
+                "width": 0.028,
+                "height": 0.012
+              },
+              "label": "'12 Bundibugyo segment"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.936,
+                "y": 0.762,
+                "width": 0.028,
+                "height": 0.017
+              },
+              "label": "2026* Bundibugyo segment"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Bundibugyo deaths across all three years total roughly 70. That is under 1% of the 2014 outbreak alone. This is calculated from estimated segment thicknesses.",
+          "basis": "calculated",
+          "value": {
+            "number": 70,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.512,
+                "y": 0.59,
+                "width": 0.028,
+                "height": 0.035
+              },
+              "label": "'07 Bundibugyo"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.627,
+                "y": 0.762,
+                "width": 0.028,
+                "height": 0.012
+              },
+              "label": "'12 Bundibugyo"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.936,
+                "y": 0.762,
+                "width": 0.028,
+                "height": 0.017
+              },
+              "label": "2026* Bundibugyo"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The 1976 outbreaks had about 430 confirmed deaths: about 280 Zaire and about 150 Sudan. These are estimated from the stacked bar's segments.",
+          "basis": "read",
+          "value": {
+            "number": 430,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.089,
+                "y": 0.424,
+                "width": 0.029,
+                "height": 0.355
+              },
+              "label": "'76 stacked bar"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "Several years had very few deaths, with these printed values: 1 in '77 (Zaire), 1 in '11 (Sudan) and 4 in '17 (Zaire).",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.13,
+                "y": 0.745,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "'77: 1"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.592,
+                "y": 0.745,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "'11: 1"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.706,
+                "y": 0.745,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "'17: 4"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The '14 and '18 bars are cut off at the top of the axis. Their heights are not to scale. Use only the printed totals, 11,372 and 2,320.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "Bars are stacked by strain. Each strain's deaths are its segment's thickness, not the height of its top edge. The bar top is the year's total.",
+          "kind": "trap",
+          "trap": "stacked",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Most segment values are estimated from the drawing because no value is printed. Thin segments, such as Bundibugyo in '12 and 2026, are only rough reads.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "2026 counts only run to May 29, 2026. The outbreak may still be growing, so do not compare 2026 with full years as final.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart counts confirmed deaths only. It shows no case counts, so it cannot show how deadly a strain is per infection, despite the word \"Deadly\" in the title.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "Flags show which countries were affected each year. They do not show which country had which strain or how many deaths each country had.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l7",
+          "text": "The x-axis lists only years with outbreaks and skips the gaps, so bar spacing is not proportional to time. Each outbreak is labelled with a single year even if it lasted longer.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l8",
+          "text": "The chart cannot explain why death counts differ between years or strains.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1414,
+        "outputTokens": 6239,
+        "cacheCreationInputTokens": 12565,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1630,
+          "cacheCreationInputTokens": 6432,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 1372,
+          "outputTokens": 4609,
+          "cacheCreationInputTokens": 6133,
+          "cacheReadInputTokens": 0
+        }
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "truncated_axis",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      },
+      {
+        "type": "stacked",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "verdict": "stated_correctly",
+          "quote": "The '14 and '18 bars are cut off at the top of the axis. Their heights are not to scale. Use only the printed totals, 11,372 and 2,320.",
+          "why": "The reading identifies both clipped bars, gives their printed totals correctly and says their heights are not to scale."
+        },
+        {
+          "type": "stacked",
+          "verdict": "stated_correctly",
+          "quote": "Each strain's deaths are its segment's thickness, not the height of its top edge. The bar top is the year's total. Example: '76 is about 280 Zaire plus about 150 Sudan, about 430 total.",
+          "why": "The reading treats strain values as band thickness, and its '76 split matches the key (about 280 and 150, about 431 total). Its '07 Bundibugyo value of about 40 matches the key's 41."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 6598,
+      "outputTokens": 520,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

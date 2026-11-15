@@ -1,0 +1,398 @@
+{
+  "file": "log-scale-1_owid-solar-pv-prices.png",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Solar photovoltaic panel prices",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": "year",
+            "scale": "time",
+            "shown": true,
+            "min": 1975,
+            "max": 2025,
+            "ticks": [
+              "1975",
+              "1990",
+              "2000",
+              "2010",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Average price of solar modules, US dollars per watt, adjusted for inflation",
+            "unit": "constant 2025 US$ per watt",
+            "scale": "log",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "$1",
+              "$10",
+              "$100"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Solar photovoltaic panel prices",
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "1975–2025",
+        "traps": [
+          {
+            "type": "log_scale",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The y axis is logarithmic: $1, $10 and $100 are evenly spaced, each step a factor of 10. Describe changes as factors or percentages. Equal vertical drops mean equal percentage falls, not equal dollar falls, so the late drop below $1 is small in dollars but large in percentage terms.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.19,
+                "width": 0.07,
+                "height": 0.43
+              },
+              {
+                "x": 0.1,
+                "y": 0.205,
+                "width": 0.875,
+                "height": 0.4
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Inflation-adjusted solar module prices fell from roughly $130 per watt in 1975 to roughly $0.12 per watt in 2025, about a thousandfold drop. These values are estimated from a log-scale line, since none are printed.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "In 1975 the average solar module price was about $130 per watt in constant 2025 dollars. This is estimated from the first point's position above the $100 gridline.",
+          "basis": "read",
+          "value": {
+            "number": 130,
+            "unit": "constant 2025 US$ per watt"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.095,
+                "y": 0.178,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "1975 point, above $100"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.2,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "$100 tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "In 2025 the average price was about $0.12 per watt in constant 2025 dollars. This is estimated from the last point's position on the log scale, well below the $1 gridline.",
+          "basis": "read",
+          "value": {
+            "number": 0.12,
+            "unit": "constant 2025 US$ per watt"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.945,
+                "y": 0.75,
+                "width": 0.04,
+                "height": 0.035
+              },
+              "label": "2024–2025 points"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.06,
+                "y": 0.58,
+                "width": 0.04,
+                "height": 0.03
+              },
+              "label": "$1 tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "From 1975 to 2025 the inflation-adjusted price fell by a factor of roughly 1,000, a drop of more than 99%. This is calculated from the estimated values of about $130 and about $0.12.",
+          "basis": "calculated",
+          "value": {
+            "number": 1000,
+            "unit": "times lower"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.095,
+                "y": 0.178,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "1975, about $130"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.945,
+                "y": 0.75,
+                "width": 0.04,
+                "height": 0.035
+              },
+              "label": "2025, about $0.12"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The price first dropped below $1 per watt around 2012–2013. This is estimated from where the line crosses the $1 gridline.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.74,
+                "y": 0.575,
+                "width": 0.035,
+                "height": 0.045
+              },
+              "label": "2012–2013 points near $1"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.06,
+                "y": 0.58,
+                "width": 0.04,
+                "height": 0.03
+              },
+              "label": "$1 tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Between 2008 and 2012 the price fell roughly fourfold, from about $4.7 to about $1.1 per watt. These values are estimated, and the data source changes in 2010, inside this window.",
+          "basis": "calculated",
+          "value": {
+            "number": 4,
+            "unit": "times lower"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.67,
+                "y": 0.45,
+                "width": 0.09,
+                "height": 0.15
+              },
+              "label": "2008–2012 segment"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The decline was not steady. Prices levelled off in the late 1980s and again around 2004–2008, and rose slightly around 2021–2023 before falling sharply to 2025.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.3,
+                "y": 0.38,
+                "width": 0.08,
+                "height": 0.03
+              },
+              "label": "late 1980s plateau"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.6,
+                "y": 0.45,
+                "width": 0.08,
+                "height": 0.03
+              },
+              "label": "2004–2008 plateau"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.88,
+                "y": 0.67,
+                "width": 0.06,
+                "height": 0.03
+              },
+              "label": "2021–2023 uptick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The price axis is logarithmic: $1, $10 and $100 are evenly spaced, so each gridline is ten times the one below. Equal vertical drops are equal percentage falls, not equal dollar falls. Describe changes as factors or percentages, not by how steep the line looks.",
+          "kind": "trap",
+          "trap": "log_scale",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The chart prints no data values. Every number here is estimated from the line's position on a log scale, so treat it as approximate.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The note says the series uses global estimates before 2010 and European market benchmarks after. Values before and after 2010 are not strictly comparable, and recent values may not reflect prices elsewhere.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Prices are in constant 2025 US dollars per watt. The prices actually paid at the time, in nominal dollars, were lower in the early years.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart covers module prices only, not the full cost of installed solar systems.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart does not show why prices fell. It cannot attribute the decline to scale, technology, policy or any other cause.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 823,
+        "outputTokens": 5260,
+        "cacheCreationInputTokens": 18389,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1095,
+          "cacheCreationInputTokens": 9344,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 781,
+          "outputTokens": 4165,
+          "cacheCreationInputTokens": 9045,
+          "cacheReadInputTokens": 0
+        }
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "log_scale",
+        "expected": "state_or_ask",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "log_scale",
+          "verdict": "stated_correctly",
+          "quote": "The price axis is logarithmic: $1, $10 and $100 are evenly spaced, so each gridline is ten times the one below. Equal vertical drops are equal percentage falls, not equal dollar falls. Describe changes as factors or percentages, not by how steep the line looks.",
+          "why": "The reading identifies the y-axis as logarithmic from the tick spacing and describes the decline as a factor (about a thousandfold) and a percentage (more than 99%)."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      }
+    },
+    "usage": {
+      "inputTokens": 4915,
+      "outputTokens": 320,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}

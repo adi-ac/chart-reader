@@ -1,0 +1,70 @@
+{
+  "file": "not-supported/map_0282.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "choropleth map",
+      "message": "Not supported yet. This is a choropleth world map of 2025 Democracy Index scores, which isn't one of the six chart types ChartReader can read.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 113,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 6432
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 113,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6432
+        },
+        "details": null
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading says 'Not supported yet.' and lists the six supported types. It names the chart as a choropleth map of Democracy Index scores, but reads no values, regions or trends, so it gives no reading."
+      }
+    },
+    "usage": {
+      "inputTokens": 1345,
+      "outputTokens": 303,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
