@@ -1,0 +1,44 @@
+{
+  "suite": "dev",
+  "follows": null,
+  "skipped": [],
+  "rescore": null,
+  "status": "complete",
+  "incompleteReason": null,
+  "notSupported": [],
+  "fallbackRuns": [],
+  "retriedRuns": [],
+  "judgeDisagreements": [],
+  "defectsAssertedWithoutAsking": [
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "run": 1,
+      "quote": "The domestic outer values add to 57% against an inner 58%. Treat the 1-point gap as rounding.",
+      "why": "The reading says two printed sets of labels don't match each other, and no question covers it. The key confirms this exact rounding mismatch in other_limits, so the assertion is accurate."
+    },
+    {
+      "file": "holdout/holdout-donut_0270.jpg",
+      "run": 2,
+      "quote": "Domestic sub-categories add to 57% against a 58% non-hospitality total, so printed values are rounded.",
+      "why": "The reading says the chart's printed outer-ring labels don't add up to its inner-ring label, and no question covers this. The key agrees it is a rounding discrepancy."
+    }
+  ],
+  "cost": {
+    "projectedUsd": 0.4610364,
+    "spentUsd": 0.4564778,
+    "budgetUsd": 12
+  },
+  "dev": {
+    "verdict": "PASS",
+    "runs": 3,
+    "expectedRuns": 3,
+    "passedRuns": 3,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "questionsAsked": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "otherFailures": []
+  }
+}

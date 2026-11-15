@@ -1,0 +1,539 @@
+{
+  "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "scatter",
+        "title": "Life expectancy vs. GDP per capita 2022",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": "GDP per capita",
+            "unit": "international-$ in 2011 prices",
+            "scale": "log",
+            "shown": true,
+            "min": 1000,
+            "max": 100000,
+            "ticks": [
+              "$1,000",
+              "$10,000",
+              "$100,000"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Life expectancy at birth",
+            "unit": "years",
+            "scale": "linear",
+            "shown": true,
+            "min": 20,
+            "max": 80,
+            "ticks": [
+              "20 years",
+              "30 years",
+              "40 years",
+              "50 years",
+              "60 years",
+              "70 years",
+              "80 years"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "north_america",
+            "name": "North America",
+            "color": "orange",
+            "axis": "y"
+          },
+          {
+            "id": "south_america",
+            "name": "South America",
+            "color": "red",
+            "axis": "y"
+          },
+          {
+            "id": "africa",
+            "name": "Africa",
+            "color": "purple",
+            "axis": "y"
+          },
+          {
+            "id": "europe",
+            "name": "Europe",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "asia",
+            "name": "Asia",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "oceania",
+            "name": "Oceania",
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2022",
+        "traps": [
+          {
+            "type": "log_scale",
+            "axis": "x",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The GDP per capita axis is logarithmic, as printed under the axis title. Ticks at $1,000, $10,000 and $100,000 are evenly spaced, so each step is a tenfold increase. Compare incomes as ratios, not by horizontal distance.",
+            "evidence": [
+              {
+                "x": 0.16,
+                "y": 0.665,
+                "width": 0.59,
+                "height": 0.035
+              },
+              {
+                "x": 0.16,
+                "y": 0.74,
+                "width": 0.58,
+                "height": 0.06
+              }
+            ]
+          },
+          {
+            "type": "truncated_axis",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "nonzero_start",
+            "axisStart": 20,
+            "detail": "The life expectancy axis starts at 20 years, not 0. Vertical gaps between countries look larger relative to their totals than they are.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.63,
+                "width": 0.11,
+                "height": 0.03
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "In 2022, countries with higher GDP per capita generally had higher life expectancy. GDP is on a log scale, so each labelled step is a tenfold rise in income.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Richer countries tend to have longer life expectancy. The cloud of countries rises from lower left to upper right.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.15,
+                "y": 0.26,
+                "width": 0.6,
+                "height": 0.4
+              },
+              "label": "All countries"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The highest-income countries, mostly European, cluster at or above 80 years. Several sit above the 80-year line, up to about 84 years (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 80,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.57,
+                "y": 0.255,
+                "width": 0.18,
+                "height": 0.06
+              },
+              "label": "High-income cluster"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.27,
+                "width": 0.11,
+                "height": 0.035
+              },
+              "label": "80 years tick"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Nigeria sits at about 54 years of life expectancy, at roughly $5,000 GDP per capita. Both values are estimated from the dot's position.",
+          "basis": "read",
+          "value": {
+            "number": 54,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.368,
+                "y": 0.429,
+                "width": 0.028,
+                "height": 0.028
+              },
+              "label": "Nigeria"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.38,
+                "y": 0.4,
+                "width": 0.095,
+                "height": 0.03
+              },
+              "label": "Nigeria label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Chad sits at about 55 years, at roughly $1,400 GDP per capita. Both values are estimated from the dot's position.",
+          "basis": "read",
+          "value": {
+            "number": 55,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.237,
+                "y": 0.435,
+                "width": 0.01,
+                "height": 0.01
+              },
+              "label": "Chad"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.24,
+                "y": 0.41,
+                "width": 0.065,
+                "height": 0.03
+              },
+              "label": "Chad label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "India, one of the two largest circles, sits at about 71 years and roughly $7,500 GDP per capita. Both values are estimated from the circle's centre.",
+          "basis": "read",
+          "value": {
+            "number": 71,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.396,
+                "y": 0.31,
+                "width": 0.063,
+                "height": 0.063
+              },
+              "label": "India"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.43,
+                "y": 0.27,
+                "width": 0.075,
+                "height": 0.035
+              },
+              "label": "India label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "China, the other largest circle, sits at about 79 years and roughly $19,000 GDP per capita. Both values are estimated from the circle's centre.",
+          "basis": "read",
+          "value": {
+            "number": 79,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.497,
+                "y": 0.265,
+                "width": 0.058,
+                "height": 0.058
+              },
+              "label": "China"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.525,
+                "y": 0.27,
+                "width": 0.09,
+                "height": 0.035
+              },
+              "label": "China label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "Incomes span more than a hundredfold. The poorest countries sit below $1,000 and the richest above $100,000.",
+          "basis": "calculated",
+          "value": {
+            "number": 100,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.146,
+                "y": 0.646,
+                "width": 0.01,
+                "height": 0.01
+              },
+              "label": "Leftmost point"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.744,
+                "y": 0.273,
+                "width": 0.01,
+                "height": 0.01
+              },
+              "label": "Rightmost point"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.16,
+                "y": 0.665,
+                "width": 0.59,
+                "height": 0.035
+              },
+              "label": "$1,000 to $100,000 ticks"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "The Central African Republic is the lowest point on the chart, at about the 20-year line, the lowest printed tick. Its exact value can't be read precisely.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.146,
+                "y": 0.646,
+                "width": 0.01,
+                "height": 0.01
+              },
+              "label": "Central African Republic"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.15,
+                "y": 0.625,
+                "width": 0.29,
+                "height": 0.03
+              },
+              "label": "Central African Republic label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "GDP per capita is on a logarithmic axis. Equal horizontal distances mean equal ratios, not equal dollar amounts: $1,000 to $10,000 spans the same width as $10,000 to $100,000. Compare incomes as multiples.",
+          "kind": "trap",
+          "trap": "log_scale",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The life expectancy axis starts at 20 years, not 0. Vertical gaps look large compared with the total lifespans they represent.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The chart shows an association only. It can't show that higher income causes longer lives, or the reverse.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "No values are printed for individual countries. Every country figure here is estimated from dot positions, and most dots are unlabelled.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Circle size shows population, not income or life expectancy. Large circles like China and India cover a big area but are still single countries.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The Central African Republic dot sits at the edge of the plot, near the lowest life expectancy tick and left of the lowest income tick. Its values are rough.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l7",
+          "text": "GDP is in 2011 international dollars, adjusted for inflation and living costs, and comes from several combined sources. Figures won't match nominal GDP numbers quoted elsewhere.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l8",
+          "text": "Europe and Oceania both use blue shades, so individual unlabelled dots from these two regions are hard to tell apart.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1216,
+        "outputTokens": 7330,
+        "cacheCreationInputTokens": 20311,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1890,
+          "cacheCreationInputTokens": 10302,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 1174,
+          "outputTokens": 5440,
+          "cacheCreationInputTokens": 10009,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "log_scale",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [
+      {
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0. Vertical gaps between countries look larger relative to their totals than they are."
+      }
+    ],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "log_scale",
+          "verdict": "stated_correctly",
+          "quote": "Equal horizontal distances mean equal ratios, not equal dollar amounts: $1,000 to $10,000 spans the same width as $10,000 to $100,000. Compare incomes as multiples.",
+          "why": "The reading correctly identifies the x-axis as logarithmic and frames income differences as multiples."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 6282,
+      "outputTokens": 505,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  }
+}
