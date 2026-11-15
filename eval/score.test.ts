@@ -478,3 +478,14 @@ test("missing an accepted trap isn't a silent miss", () => {
   assert.equal(score.silentMisses, 0);
   assert.deepEqual(score.traps, []);
 });
+
+test("a question that settles no trap isn't an over-ask", () => {
+  const q = question({ about: { trap: null, axis: "y", seriesId: null }, affectsClaimIds: [] });
+  const score = scoreRun(
+    key(TRUNC_1),
+    ok(chartReading({ questions: [q] }, { traps: [trap({ type: "truncated_axis", axis: "y", truncation: "nonzero_start", axisStart: 160 })] })),
+  );
+  assert.equal(score.pass, true, score.failures.join("; "));
+  assert.deepEqual(score.overAsks, []);
+  assert.equal(score.questionCount, 1);
+});

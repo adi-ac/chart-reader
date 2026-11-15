@@ -119,6 +119,9 @@ export function scoreRun(key: KeyChart, outcome: RunOutcome): RunScore {
 
   const questions = reading?.path === "read" ? reading.questions : [];
   const overAsks = questions.flatMap((q): OverAsk[] => {
+    // A question that settles no trap (a label against a mark, a value past the
+    // last tick) isn't an over-ask: it's listed in the report with the others.
+    if (q.about.trap === null) return [];
     const keyTrap = key.traps.find((t) => t.type === q.about.trap);
     if (!keyTrap) {
       return [{ questionId: q.id, trap: q.about.trap, reason: "not a trap in the key" }];

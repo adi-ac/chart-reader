@@ -359,3 +359,65 @@ test("refusals and parse failures aren't retried", async () => {
   assert.equal(calls, 1);
   assert.equal(outcome.meta.retry, null);
 });
+
+// A question that settles no trap (PRODUCT.md, When it asks): about.trap null in
+// the contract, "none" on the wire.
+
+const labelVsMark: Reading = chartReading(
+  {
+    questions: [
+      question({
+        id: "q1",
+        prompt: "The printed label and the end of the drawn line disagree. Which should the reading use?",
+        about: { trap: null, axis: "y", seriesId: "s1" },
+        choices: [
+          { id: "a", label: "The printed label" },
+          { id: "b", label: "The drawn line" },
+        ],
+        bestGuessChoiceId: "a",
+        affectsClaimIds: ["c1"],
+      }),
+    ],
+    claims: [
+      {
+        id: "c1",
+        text: "The latest value is the printed label.",
+        basis: "read",
+        value: null,
+        evidence: [{ kind: "label", region: REGION, label: null }],
+        dependsOnQuestionIds: ["q1"],
+        status: "unconfirmed",
+        assumption: "assumed the printed label is right",
+      },
+    ],
+  },
+  { traps: [] },
+);
+
+test("a question that settles no trap is about.trap null, sent as \"none\" on the wire", () => {
+  const wire = toWire(labelVsMark);
+  assert.equal(wire.questions[0].about.trap, "none");
+  const { structure, details } = splitWire(wire);
+  const parsed = combineWire(WireStructureSchema.parse(structure), WireDetailsSchema.parse(details));
+  assert.deepEqual(fromWire(parsed), { reading: labelVsMark, problems: [] });
+});
+
+test("the wire schema offers \"none\" as a question's trap without adding a union", () => {
+  const json = JSON.stringify(betaZodOutputFormat(WireDetailsSchema).schema);
+  assert.match(json, /"enum":\["truncated_axis","log_scale","dual_axes","stacked","none"\]/);
+});
+
+test("readChart accepts a valid question that settles no trap", async () => {
+  const outcome = await readChart(fakeRead(toWire(labelVsMark)).api, image);
+  assert.ok(outcome.ok);
+  assert.deepEqual(outcome.reading, labelVsMark);
+});
+
+test("a question that settles no trap must affect a claim", async () => {
+  const wire = toWire(labelVsMark);
+  wire.questions = wire.questions.map((q) => ({ ...q, affectsClaimIds: [] }));
+  wire.claims = wire.claims.map((c) => ({ ...c, dependsOnQuestionIds: [], status: "clear" as const, assumption: "" }));
+  const outcome = await readChart(fakeRead(wire).api, image);
+  assert.ok(!outcome.ok && outcome.failure.kind === "contract_violation");
+  assert.match(outcome.failure.detail, /question q1: settles no trap and affects no claim/);
+});

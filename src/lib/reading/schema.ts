@@ -87,7 +87,7 @@ const WireQuestionSchema = z.object({
   id: z.string(),
   prompt: z.string(),
   about: z.object({
-    trap: z.enum(ASKABLE_TRAPS),
+    trap: z.enum([...ASKABLE_TRAPS, "none"]),
     axis: AxisRefSchema,
     seriesId: TextSchema,
   }),
@@ -220,7 +220,7 @@ function mapQuestion(w: WireQuestion) {
   return {
     id: w.id,
     prompt: w.prompt,
-    about: { trap: w.about.trap, axis: noneToNull(w.about.axis), seriesId: emptyToNull(w.about.seriesId) },
+    about: { trap: noneToNull(w.about.trap), axis: noneToNull(w.about.axis), seriesId: emptyToNull(w.about.seriesId) },
     spotlight: w.spotlight,
     choices: w.choices,
     bestGuessChoiceId: w.bestGuessChoiceId,
@@ -366,7 +366,7 @@ export function toWire(reading: Reading): WireReading {
         chart: chart(reading.chart),
         questions: reading.questions.map((q) => ({
           ...q,
-          about: { ...q.about, axis: q.about.axis ?? "none", seriesId: text(q.about.seriesId) },
+          about: { trap: q.about.trap ?? "none", axis: q.about.axis ?? "none", seriesId: text(q.about.seriesId) },
         })),
         claims: claims(reading.claims),
         limits: limits(reading.limits),

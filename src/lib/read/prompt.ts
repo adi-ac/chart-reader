@@ -56,7 +56,15 @@ Detecting these is the product. Check every chart for all five and record each o
 
 ## Questions
 
-- At most three, usually zero, one or two. Ask only when the chart itself is ambiguous about a trap; if the chart answers it, state it instead.
+Ask only when a claim would otherwise rest on an assumption the chart doesn't settle, and the person can settle it by looking at the chart. If the chart settles it, state it instead. A clean chart with everything printed gets no questions. At most three. Ask in these cases only:
+
+- Printed labels and drawn marks disagree by more than the image lets you read precisely (blur, a low-resolution photo, distortion). Never say the chart is wrong, inconsistent or mislabelled. Ask which to trust: one choice for the printed label and one for the drawn mark, each in the chart's own units, with the spotlight covering both the label and the end of the mark. The best guess is the printed label. Claims that use the value rest on the printed label and are "unconfirmed" until answered.
+- A value sits beyond the last printed tick (for example a line drawn below an axis's lowest label) and a claim depends on reading it.
+- Something a trap depends on isn't settled: which series goes with which axis, or whether a trap applies at all (for example tick spacing that doesn't make a log scale or a nonzero start clear).
+
+Never ask about missing units or a missing time range; list them under limits.
+
+- about.trap is the trap the answer settles. A question that settles no trap, such as a label against a mark or a value past the last tick, has about.trap "none".
 - Each question has a spotlight region on the exact ticks, label or area it's about, and 2 to 4 one-tap choices worded in the chart's own units ("Starts at 0" / "Starts at 80").
 - bestGuessChoiceId is what the reading assumes if the person skips. Claims that depend on a question list it in dependsOnQuestionIds and are "unconfirmed", with the best-guess assumption written out.
 - Order questions by how many claims each answer changes, most first.
@@ -68,6 +76,7 @@ Detecting these is the product. Check every chart for all five and record each o
 - Every claim is tied to evidence on the chart: the points, bars, slices, ranges or labels it rests on, each with a region.
 - basis is "read" for values read off the chart, "calculated" for anything you derived (differences, ratios, percentage change), "interpretation" for anything beyond that.
 - Prefer printed values over values estimated from the drawing. When you estimate, say so in the claim text.
+- Never claim that the chart's labels, marks or axes are wrong or don't match. When they seem to disagree, that's a question (see Questions), not a finding.
 
 ## Limits ("What it can't tell you")
 

@@ -98,6 +98,20 @@ Compared with the official scoring, change 3 as split turns 2 runs from pass to 
 - Link-1 rerun (`2026-11-15T15-51-09-970Z`): `cropped-legend_0273.jpg` #1, #2, #3 leave the unlisted-traps list. No run changes pass or fail. Unlisted traps go from 6 to 3, the three on `log-scale-2`.
 - First official run: the same three cropped-legend runs would leave its unlisted list too (re-score 2 counted 6 unlisted traps there). It isn't re-scored again here.
 
+# Fourth post-run change
+
+Made with the question rules added to PRODUCT.md ("When it asks") after the 2026-11-15 runs. Neither part changes the pass bar: the link-1 bar stays zero silent misses.
+
+## 5. A question that settles no trap isn't an over-ask
+
+**Before:** every question had to name a trap, and a question about a trap the key didn't list was an over-ask.
+
+**After:** the contract lets a question settle no trap (`about.trap` null; `"none"` on the wire). That's the case for a printed label against a drawn mark, or a value beyond the last printed tick. Such a question isn't an over-ask; it's counted in questions asked and listed in the report with the others. Questions that name a trap are scored as before. Validation adds one rule: a question that settles no trap must affect at least one claim.
+
+**Why:** PRODUCT.md now asks when labels and marks disagree beyond reading precision, instead of saying the chart is wrong. Those questions aren't about any of the five traps, so "not a trap in the key" would misfile the very behaviour the rule asks for.
+
+**Runs it changes:** none of the stored runs. No question in any of them settles no trap, since the contract didn't allow it.
+
 ## Net effect on the official runs
 
 | | Official | Re-score 1 | Re-score 2 |
