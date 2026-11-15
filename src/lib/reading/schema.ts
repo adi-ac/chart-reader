@@ -16,7 +16,7 @@ import {
   type Reading,
 } from "./contract";
 
-// The wire schema: what the model fills in as its structured output.
+// The wire schemas: what the model fills in as its structured output.
 //
 // contract.ts stays the source of truth. The wire shape is flatter so the API
 // can compile it into a grammar. Strict schemas allow at most 16 parameters with
@@ -131,23 +131,46 @@ const WireLimitSchema = z.object({
   questionId: TextSchema,
 });
 
-/** Every field is always present; fields another path uses stay empty. */
-export const WireReadingSchema = z.object({
+// The whole reading is too large for one strict schema, so the read is two
+// calls. Each schema is checked against the API's complexity limits in
+// eval/wire.test.ts.
+
+/**
+ * Call 1: the path and, for a chart it can read, the chart and its traps.
+ * Every field is always present; fields another path uses stay empty.
+ */
+export const WireStructureSchema = z.object({
   path: z.enum(["read", "cant_read_reliably", "crop_to_single_chart", "not_supported"]),
   message: z.string(),
-  headline: z.string(),
   reasons: z.array(z.enum(UNREADABLE_REASONS)),
   detectedType: z.string(),
   supported: z.array(z.enum(SUPPORTED_CHART_TYPES)),
   chart: WireChartSchema.nullable(),
+});
+export type WireStructure = z.infer<typeof WireStructureSchema>;
+
+/** Call 2, for the read and cant_read_reliably paths only: what the chart from call 1 shows. */
+export const WireDetailsSchema = z.object({
+  headline: z.string(),
   questions: z.array(WireQuestionSchema),
   claims: z.array(WireClaimSchema),
   limits: z.array(WireLimitSchema),
 });
-export type WireReading = z.infer<typeof WireReadingSchema>;
+export type WireDetails = z.infer<typeof WireDetailsSchema>;
 
-// Structured outputs need an object at the top level.
-export const WireEnvelopeSchema = z.object({ reading: WireReadingSchema });
+/** The paths that need call 2. The other two are complete after call 1. */
+export function needsDetails(path: WireStructure["path"]): boolean {
+  return path === "read" || path === "cant_read_reliably";
+}
+
+export const EMPTY_DETAILS: WireDetails = { headline: "", questions: [], claims: [], limits: [] };
+
+/** Both calls' output together, before mapping to the contract. */
+export type WireReading = WireStructure & WireDetails;
+
+export function combineWire(structure: WireStructure, details: WireDetails | null): WireReading {
+  return { ...structure, ...(details ?? EMPTY_DETAILS) };
+}
 
 type WireChart = z.infer<typeof WireChartSchema>;
 type WireQuestion = z.infer<typeof WireQuestionSchema>;
@@ -291,6 +314,83 @@ export function fromWire(w: WireReading): FromWire {
         problems,
       };
   }
+}
+
+/**
+ * The wire shape for a reading: the inverse of fromWire. Used for stand-ins
+ * when counting tokens, and by the tests.
+ */
+export function toWire(reading: Reading): WireReading {
+  const empty: WireReading = {
+    path: reading.path,
+    message: "",
+    headline: "",
+    reasons: [],
+    detectedType: "",
+    supported: [],
+    chart: null,
+    questions: [],
+    claims: [],
+    limits: [],
+  };
+  const text = (v: string | null) => v ?? "";
+  const chart = (c: ChartReading["chart"]): NonNullable<WireReading["chart"]> => ({
+    ...c,
+    title: text(c.title),
+    timeRange: text(c.timeRange),
+    axes: c.axes.map((a) => ({ ...a, title: text(a.title), unit: text(a.unit) })),
+    series: c.series.map((s) => ({ ...s, name: text(s.name), color: s.color ?? "unknown" })),
+    traps: c.traps.map((t) => ({
+      ...t,
+      axis: t.axis ?? "none",
+      questionId: text(t.questionId),
+      truncation: t.truncation ?? "none",
+    })),
+  });
+  const claims = (cs: ChartReading["claims"]): WireReading["claims"] =>
+    cs.map(({ value, ...c }) => ({
+      ...c,
+      valueNumber: value?.number ?? null,
+      valueUnit: text(value?.unit ?? null),
+      evidence: c.evidence.map((e) => ({ ...e, label: text(e.label) })),
+      assumption: text(c.assumption),
+    }));
+  const limits = (ls: ChartReading["limits"]): WireReading["limits"] =>
+    ls.map((l) => ({ ...l, trap: l.trap ?? "none", questionId: text(l.questionId) }));
+
+  switch (reading.path) {
+    case "read":
+      return {
+        ...empty,
+        headline: reading.headline,
+        chart: chart(reading.chart),
+        questions: reading.questions.map((q) => ({
+          ...q,
+          about: { ...q.about, axis: q.about.axis ?? "none", seriesId: text(q.about.seriesId) },
+        })),
+        claims: claims(reading.claims),
+        limits: limits(reading.limits),
+      };
+    case "cant_read_reliably":
+      return {
+        ...empty,
+        reasons: reading.reasons,
+        message: reading.message,
+        chart: reading.chart && chart(reading.chart),
+        claims: claims(reading.claims),
+        limits: limits(reading.limits),
+      };
+    case "crop_to_single_chart":
+      return { ...empty, message: reading.message };
+    case "not_supported":
+      return { ...empty, detectedType: reading.detectedType, message: reading.message, supported: reading.supported };
+  }
+}
+
+/** Splits a wire reading into what call 1 and call 2 return. */
+export function splitWire(w: WireReading): { structure: WireStructure; details: WireDetails } {
+  const { headline, questions, claims, limits, ...structure } = w;
+  return { structure, details: { headline, questions, claims, limits } };
 }
 
 // Compile-time guard: every mapped result must equal its contract type exactly.

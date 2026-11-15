@@ -51,14 +51,18 @@ async function main(): Promise<number> {
       charts.map((chart) => ({ chart, image: loadImage(chart.file) })),
       baseline,
     );
+    const r = projection.inputRates;
     console.log(`\nProjected cost (token counts are free; nothing was billed):`);
+    console.log(
+      `  Input rates from the baseline, $ per million tokens: call 1 ${r.structure.toFixed(2)}, call 2 ${r.details.toFixed(2)}, judge ${r.judge.toFixed(2)}.`,
+    );
     for (const c of projection.charts) {
       console.log(
-        `  $${c.usd.toFixed(3).padStart(6)}  ${c.file}  (read input ${c.readInputTokens} tokens, judge input ${c.judgeInputTokens})`,
+        `  $${c.usd.toFixed(3).padStart(6)}  ${c.file}  (input tokens: call 1 ${c.structureInputTokens}, call 2 ${c.detailsInputTokens}, judge ${c.judgeInputTokens})`,
       );
     }
     console.log(
-      `Total for ${projection.runs} reads and ${projection.runs} judge calls: $${projection.totalUsd.toFixed(2)}. Budget $${BUDGET_USD}: ${projection.withinBudget ? "within budget" : "OVER BUDGET, the real run will refuse to start"}.`,
+      `Total for ${projection.runs} reads (two calls each) and ${projection.runs} judge calls: $${projection.totalUsd.toFixed(2)}. Budget $${BUDGET_USD}: ${projection.withinBudget ? "within budget" : "OVER BUDGET, the real run will refuse to start"}.`,
     );
     return 0;
   }

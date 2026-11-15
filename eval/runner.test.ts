@@ -5,11 +5,14 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import type { MessageCreateParamsBase } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import type { Reading } from "../src/lib/reading/contract";
+import { splitWire, toWire } from "../src/lib/reading/schema";
 import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
 import { READ_SYSTEM_PROMPT } from "../src/lib/read/prompt";
-import type { CostBaseline } from "./cost";
+import { costOf, type CostBaseline } from "./cost";
+import { chartReading } from "./fixtures";
 import { loadEvalCharts } from "./keys";
-import { toWire } from "./fixtures";
 import { RefusedToStart, runEval } from "./runner";
 
 const charts = loadEvalCharts();
@@ -22,12 +25,15 @@ const usage = (output: number): TokenUsage => ({
   cacheReadInputTokens: 0,
 });
 
-const baseline = (output = 2000): CostBaseline => ({
+const CROP: Reading = { path: "crop_to_single_chart", message: "Crop to one chart." };
+
+const baseline = (output = 1000): CostBaseline => ({
   measuredOn: "2026-11-15T00:00:00Z",
   model: "claude-opus-5-5",
-  read: usage(output),
+  read: { structure: usage(output), details: usage(output) },
   judge: usage(output / 4),
-  reading: { path: "crop_to_single_chart", message: "Crop to one chart." },
+  structure: splitWire(toWire(CROP)).structure,
+  reading: CROP,
 });
 
 // Cast: a partial message with only the fields readChart, judgeRun and the spend tracker read.
@@ -49,8 +55,15 @@ function message(body: unknown, outputTokens: number): BetaMessage {
 
 const JUDGE_OK = { traps: [], contradictions: [], passCondition: { applies: false, met: null, why: "" } };
 
-/** A fake API that answers every read with a crop request, or throws on chosen read calls. */
-function fakeApi(opts: { failOnRead?: number; error?: () => Error; outputTokens?: number } = {}) {
+const isCall2 = (params: MessageCreateParamsBase) => JSON.stringify(params.messages).includes("Step 2 of 2");
+
+/**
+ * A fake API that answers every read with the given reading (a crop request by
+ * default), call 1 and call 2 separately, or throws on a chosen read call.
+ * Read calls are numbered across both calls of every run.
+ */
+function fakeApi(opts: { reading?: Reading; failOnRead?: number; error?: () => Error; outputTokens?: number } = {}) {
+  const wire = splitWire(toWire(opts.reading ?? CROP));
   let reads = 0;
   let sends = 0;
   const api: MessagesApi = {
@@ -59,7 +72,7 @@ function fakeApi(opts: { failOnRead?: number; error?: () => Error; outputTokens?
       if (params.system === READ_SYSTEM_PROMPT) {
         reads++;
         if (opts.failOnRead === reads && opts.error) throw opts.error();
-        return message({ reading: toWire({ path: "crop_to_single_chart", message: "Crop to one chart." }) }, opts.outputTokens ?? 2000);
+        return message(isCall2(params) ? wire.details : wire.structure, opts.outputTokens ?? 2000);
       }
       return message(JUDGE_OK, 500);
     },
@@ -136,6 +149,43 @@ test("a projection over $8 refuses to start, and nothing is sent", async () => {
     (err: unknown) => err instanceof RefusedToStart && /over the \$8 budget/.test(err.message),
   );
   assert.equal(counts().sends, 0);
+});
+
+test("a read path makes two calls per run, and both count toward spend", async () => {
+  const { api, counts } = fakeApi({ reading: chartReading() });
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+
+  assert.equal(result.status.complete, true);
+  assert.equal(counts().reads, 51 * 2);
+  assert.ok(result.records.every((r) => r.outcome.ok && r.outcome.meta.calls.details !== null));
+  const perRun = 2 * costOf(usage(2000)) + costOf(usage(500));
+  assert.ok(Math.abs(result.spentUsd - 51 * perRun) < 1e-9);
+});
+
+test("a crop path skips call 2", async () => {
+  const { api, counts } = fakeApi();
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+  assert.equal(counts().reads, 51);
+  assert.ok(result.records.every((r) => r.outcome.meta?.calls.details === null));
+});
+
+test("a billing error in call 2 aborts as INCOMPLETE and call 1's spend still counts", async () => {
+  const { api } = fakeApi({ reading: chartReading(), failOnRead: 2, error: apiError(402, "billing_error") });
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+
+  assert.equal(result.status.complete, false);
+  assert.equal(result.records.length, 0);
+  assert.ok(Math.abs(result.spentUsd - costOf(usage(2000))) < 1e-9);
+});
+
+test("an ordinary API error in call 2 fails that run and the eval carries on", async () => {
+  const { api } = fakeApi({ reading: chartReading(), failOnRead: 2, error: apiError(500, "api_error") });
+  const result = await runEval({ api, charts, loadImage, baseline: baseline(), outDir: outDir(), concurrency: 1 });
+
+  assert.equal(result.status.complete, true);
+  const failed = result.records.filter((r) => !r.outcome.ok);
+  assert.equal(failed.length, 1);
+  assert.equal(failed[0].score.pass, false);
 });
 
 test("no baseline refuses to start", async () => {

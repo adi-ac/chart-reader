@@ -109,8 +109,8 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     const signal = controller.signal;
     let outcome: RunOutcome;
     try {
-      outcome = await readChart(api, image, { signal });
-      tracker.add(outcome.meta.usage);
+      // Spend is counted per call, so a failure in call 2 still counts call 1.
+      outcome = await readChart(api, image, { signal, onUsage: (usage) => tracker.add(usage) });
     } catch (err) {
       if (signal.aborted) return;
       const infra = infrastructureFailure(err);
