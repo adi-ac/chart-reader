@@ -117,7 +117,7 @@ The design is reviewed against these 13, and the case study screens use them. Th
 - Over-asking is allowed, within the cap of three questions per chart, and reported as its own number.
 - The two broken charts and the multi-chart paste pass only by taking the right path ("can't read this reliably" with the reason, or "crop to a single chart"), not by giving a confident reading.
 
-**On failure:** link 1 failed, and the case study says so. Fix the read and rerun all 39. Never rerun single charts until they look good. If any fix follows a failed run, the final pass must also hold on **3 fresh charts never seen during tuning**, and the case study reports both numbers. A holdout chart that shaped a decision after it was seen is retired from the holdout and replaced by a new one, keyed and frozen before any read sees it.
+**On failure:** link 1 failed, and the case study says so. Fix the read and rerun all 39. Never rerun single charts until they look good. If any fix follows a failed run, the final pass must also hold on **3 fresh charts never seen during tuning**, and the case study reports both numbers. A holdout chart that shaped a decision after it was seen is retired from the holdout and replaced by a new one, keyed and frozen before any read sees it. After nested donuts came into scope, the holdout also gained a guard chart, a polar-area (rose) chart that must come back "Not supported yet", to check that the change didn't make the read call other ringed charts donuts.
 
 ## Distribution
 
