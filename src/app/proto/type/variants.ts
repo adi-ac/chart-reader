@@ -1,10 +1,12 @@
 // PROTOTYPE /proto/type — throwaway. One object per type direction.
-// Round 2: Gothic (Special Gothic 475 + Schibsted Grotesk, no mono) is the base.
-// The other three add a mono face back in for overlines and value numbers only:
-// numbers in the claims, the table and the mark numbers. Headline, lede and
-// limits keep Schibsted's proportional figures in every direction.
+// Round 3 rules, for every direction:
+// - Mono is used only for uppercase overlines (sentence case in the source).
+// - Numbers use the body face: proportional in prose, tabular in tables with
+//   narrow "." and ",".
+// Body roles share Gothic's scale (1.25, 16px base). Each heading face gets its
+// own headline and section size, weight and width, because condensed, expanded
+// and low-x-height faces need different sizes to carry the same weight.
 // Sizes are px (a [min, max] pair is fluid between 360px and 1280px viewports).
-// lh is unitless, tr is em.
 
 export type Family = "heading" | "body" | "mono";
 export type Role = {
@@ -13,6 +15,7 @@ export type Role = {
   lh: number;
   tr?: number;
   wt: number;
+  wdth?: number;
   upper?: boolean;
   muted?: boolean;
 };
@@ -27,101 +30,125 @@ export const roleNames = [
 ] as const;
 export type RoleName = (typeof roleNames)[number];
 
-export type Mono = {
-  css: string;
-  label: string;
-  // Size multiplier that matches the mono's x-height to Schibsted's (measured).
-  em: number;
-  // Weight that matches Schibsted 400's stem at that size (measured), and the
-  // weights for the overline and the mark numbers.
-  wt: number;
-  overlineWt: number;
-  markWt: number;
-  // Custom axes, for faces that need them.
-  fvs?: string;
-};
+type Face = { css: string; label: string };
 
 export type Direction = {
   id: string;
   name: string;
-  axis: string;
-  // null: no mono; Schibsted carries overlines and every number.
-  mono: Mono | null;
-  figures: string;
+  character: string;
+  heading: Face & {
+    wt: number;
+    wdth?: number;
+    headline: [number, number];
+    headlineLh: number;
+    headlineTr: number;
+    section: number;
+    sectionTr?: number;
+  };
+  body: Face;
+  // em: size multiplier that matches the mono's cap height to the body face's.
+  mono: Face & { em: number; wt: number };
 };
-
-const SCHIBSTED = "var(--p-schibsted), sans-serif";
-const SPECIAL_GOTHIC = "var(--p-special-gothic), sans-serif";
-
-// Gothic's scale, shared by all four. 1.25 (major third), 16px base.
-const gothicRoles: Record<RoleName, Role> = {
-  overline: { family: "body", size: 12, lh: 1.4, tr: 0.08, wt: 600, upper: true, muted: true },
-  headline: { family: "heading", size: [31, 39], lh: 1.1, tr: -0.01, wt: 475 },
-  lede: { family: "body", size: 20, lh: 1.5, wt: 400, muted: true },
-  section: { family: "heading", size: 25, lh: 1.2, wt: 475 },
-  body: { family: "body", size: 16, lh: 1.55, wt: 400 },
-  label: { family: "body", size: 13, lh: 1.4, wt: 500, muted: true },
-  caption: { family: "body", size: 13, lh: 1.45, wt: 400, muted: true },
-};
-export const scaleLabel = "1.25 (major third), 16px base";
 
 export const directions: Direction[] = [
   {
     id: "gothic",
     name: "Gothic",
-    axis: "Baseline, no mono: Schibsted carries every number, proportional in prose, tabular in columns",
-    mono: null,
-    figures: "Proportional in prose; tabular in columns, with narrow “.” and “,”",
+    character: "Baseline. A sturdy display grotesk over a newspaper grotesk",
+    heading: {
+      css: "var(--p-special-gothic), sans-serif",
+      label: "Special Gothic",
+      wt: 475,
+      headline: [31, 39],
+      headlineLh: 1.1,
+      headlineTr: -0.01,
+      section: 25,
+    },
+    body: { css: "var(--p-schibsted), sans-serif", label: "Schibsted Grotesk" },
+    mono: { css: "var(--p-chivo-mono), monospace", label: "Chivo Mono", em: 1.04, wt: 450 },
   },
   {
-    id: "chivo",
-    name: "+ Chivo Mono",
-    axis: "Kin: a newspaper-grotesk mono from the same family tree as Schibsted, plain zero",
-    mono: {
-      css: "var(--p-chivo-mono), monospace",
-      label: "Chivo Mono",
-      em: 1.03,
-      wt: 310,
-      overlineWt: 450,
-      markWt: 560,
+    id: "civic",
+    name: "Civic",
+    character: "Condensed civic signage over a wide, plain public-information text face",
+    heading: {
+      css: "var(--p-big-shoulders), sans-serif",
+      label: "Big Shoulders Display",
+      wt: 700,
+      headline: [38, 52],
+      headlineLh: 1.0,
+      headlineTr: 0,
+      section: 30,
+      sectionTr: 0.005,
     },
-    figures: "Mono for value numbers and marks; full-width “.” in columns",
+    body: { css: "var(--p-public-sans), sans-serif", label: "Public Sans" },
+    mono: { css: "var(--p-overpass-mono), monospace", label: "Overpass Mono", em: 1.04, wt: 500 },
   },
   {
-    id: "reddit",
-    name: "+ Reddit Mono",
-    axis: "Code: the narrowest mono here, dotted zero, engineered and compact",
-    mono: {
-      css: "var(--p-reddit-mono), monospace",
-      label: "Reddit Mono",
-      em: 1.02,
-      wt: 400,
-      overlineWt: 520,
-      markWt: 620,
+    id: "expanded",
+    name: "Expanded",
+    character: "A wide, crisp grotesk over a narrow humanist text face",
+    heading: {
+      css: "var(--p-mona-sans), sans-serif",
+      label: "Mona Sans, 125% width",
+      wt: 600,
+      wdth: 125,
+      headline: [26, 33],
+      headlineLh: 1.12,
+      headlineTr: -0.015,
+      section: 21,
+      sectionTr: -0.01,
     },
-    figures: "Mono for value numbers and marks; full-width “.” in columns",
+    body: { css: "var(--p-source-sans), sans-serif", label: "Source Sans 3" },
+    mono: { css: "var(--p-azeret-mono), monospace", label: "Azeret Mono", em: 0.95, wt: 450 },
   },
   {
-    id: "sometype",
-    name: "+ Sometype Mono",
-    axis: "Typewriter: the widest and sturdiest mono here, slashed zero, numbers with presence",
-    mono: {
-      css: "var(--p-sometype-mono), monospace",
-      label: "Sometype Mono",
-      em: 1.117,
-      wt: 400,
-      overlineWt: 500,
-      markWt: 600,
+    id: "soft",
+    name: "Soft",
+    character: "A display grotesk with soft, funnel-shaped curves over a rational text grotesk",
+    heading: {
+      css: "var(--p-funnel-display), sans-serif",
+      label: "Funnel Display",
+      wt: 600,
+      headline: [31, 40],
+      headlineLh: 1.08,
+      headlineTr: -0.02,
+      section: 25,
+      sectionTr: -0.01,
     },
-    figures: "Mono for value numbers and marks; full-width “.” in columns",
+    body: { css: "var(--p-instrument-sans), sans-serif", label: "Instrument Sans" },
+    mono: { css: "var(--p-spline-mono), monospace", label: "Spline Sans Mono", em: 0.99, wt: 500 },
+  },
+  {
+    id: "tall",
+    name: "Tall",
+    character: "A tall, low-x-height editorial grotesque over a text face built not to be misread",
+    heading: {
+      css: "var(--p-darker-grotesque), sans-serif",
+      label: "Darker Grotesque",
+      wt: 700,
+      headline: [38, 50],
+      headlineLh: 0.98,
+      headlineTr: -0.005,
+      section: 31,
+    },
+    body: { css: "var(--p-atkinson), sans-serif", label: "Atkinson Hyperlegible Next" },
+    mono: { css: "var(--p-sometype-mono), monospace", label: "Sometype Mono", em: 1.03, wt: 500 },
   },
 ];
 
+export const scaleLabel = "Body roles: 1.25 (major third), 16px base. Headings sized per face.";
+
 export function rolesFor(d: Direction): Record<RoleName, Role> {
-  if (!d.mono) return gothicRoles;
+  const h = d.heading;
   return {
-    ...gothicRoles,
-    overline: { ...gothicRoles.overline, family: "mono", tr: 0.04, wt: d.mono.overlineWt },
+    overline: { family: "mono", size: 12, lh: 1.4, tr: 0.04, wt: d.mono.wt, upper: true, muted: true },
+    headline: { family: "heading", size: h.headline, lh: h.headlineLh, tr: h.headlineTr, wt: h.wt, wdth: h.wdth },
+    lede: { family: "body", size: 20, lh: 1.5, wt: 400, muted: true },
+    section: { family: "heading", size: h.section, lh: 1.15, tr: h.sectionTr, wt: h.wt, wdth: h.wdth },
+    body: { family: "body", size: 16, lh: 1.55, wt: 400 },
+    label: { family: "body", size: 13, lh: 1.4, wt: 500, muted: true },
+    caption: { family: "body", size: 13, lh: 1.45, wt: 400, muted: true },
   };
 }
 
@@ -136,44 +163,27 @@ function fluid(size: Role["size"], scale = 1) {
 }
 
 export function cssVars(d: Direction): Record<string, string> {
-  const m = d.mono;
-  const faces: Record<Family, string> = {
-    heading: SPECIAL_GOTHIC,
-    body: SCHIBSTED,
-    mono: m ? m.css : SCHIBSTED,
-  };
-  const vars: Record<string, string> = {
-    "--vnum-family": faces.mono,
-    "--vnum-scale": String(m ? m.em : 1),
-    "--vnum-em": `${m ? m.em : 1}em`,
-    "--vnum-wt": String(m ? m.wt : 400),
-    "--vnum-variant": m ? "tabular-nums" : "proportional-nums",
-    "--mark-wt": String(m ? m.markWt : 600),
-    "--mono-fvs": m?.fvs ?? "normal",
-    "--sep-variant": m ? "tabular-nums" : "proportional-nums",
-  };
+  const faces: Record<Family, string> = { heading: d.heading.css, body: d.body.css, mono: d.mono.css };
+  const vars: Record<string, string> = { "--body-face": d.body.css };
   const roles = rolesFor(d);
   for (const name of roleNames) {
     const r = roles[name];
-    const isMono = r.family === "mono" && m;
     vars[`--${name}-family`] = faces[r.family];
-    vars[`--${name}-size`] = fluid(r.size, isMono ? m.em : 1);
+    vars[`--${name}-size`] = fluid(r.size, r.family === "mono" ? d.mono.em : 1);
     vars[`--${name}-lh`] = String(r.lh);
     vars[`--${name}-tr`] = `${r.tr ?? 0}em`;
     vars[`--${name}-wt`] = String(r.wt);
+    vars[`--${name}-wdth`] = `${r.wdth ?? 100}%`;
     vars[`--${name}-tt`] = r.upper ? "uppercase" : "none";
-    vars[`--${name}-fvs`] = isMono && m.fvs ? m.fvs : "normal";
   }
   return vars;
 }
 
 export function describe(r: Role, d: Direction) {
-  const m = r.family === "mono" ? d.mono : null;
+  const scale = r.family === "mono" ? d.mono.em : 1;
   const size =
-    typeof r.size === "number"
-      ? `${+(r.size * (m?.em ?? 1)).toFixed(2)}`
-      : `${r.size[0]}–${r.size[1]}`;
-  const face = r.family === "heading" ? "Special Gothic" : m ? m.label : "Schibsted Grotesk";
+    typeof r.size === "number" ? `${+(r.size * scale).toFixed(2)}` : `${r.size[0]}–${r.size[1]}`;
+  const face = { heading: d.heading.label, body: d.body.label, mono: d.mono.label }[r.family];
   const parts = [face, `${size}px / ${r.lh}`, `weight ${r.wt}`];
   if (r.tr) parts.push(`tracking ${r.tr > 0 ? "+" : "−"}${Math.abs(r.tr)}em`);
   if (r.upper) parts.push("uppercase");

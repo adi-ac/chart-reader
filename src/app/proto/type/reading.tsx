@@ -5,15 +5,11 @@ import type { ReactNode } from "react";
 import chart from "./chart.jpg";
 import { type Direction, describe, roleNames, rolesFor, scaleLabel } from "./variants";
 
-// Numbers in headline, lede, limits and labels: always Schibsted, proportional.
+// Numbers in running text: the surrounding face, proportional figures.
 function N({ children }: { children: ReactNode }) {
   return <span className="r-num">{children}</span>;
 }
 
-// Value numbers in the claims: the direction's mono, if it has one.
-function V({ children }: { children: ReactNode }) {
-  return <span className="r-vnum">{children}</span>;
-}
 
 // A column value: separators get their own span so a direction can set them
 // narrow while the digits stay tabular. `pad` holds space for missing trailing
@@ -46,7 +42,7 @@ const claims = [
     basis: "Read off chart",
     text: (
       <>
-        In 2019, average daily passenger volume peaked at about <V>2.55</V>&nbsp;million in
+        In 2019, average daily passenger volume peaked at about <N>2.55</N>&nbsp;million in
         mid-year.
       </>
     ),
@@ -56,8 +52,8 @@ const claims = [
     basis: "Read off chart",
     text: (
       <>
-        The most recent bar, in early 2026, is about <V>2.7</V>&nbsp;million passengers a day.
-        That is above the 2019 peak of about <V>2.55</V>&nbsp;million.
+        The most recent bar, in early 2026, is about <N>2.7</N>&nbsp;million passengers a day.
+        That is above the 2019 peak of about <N>2.55</N>&nbsp;million.
       </>
     ),
   },
@@ -66,8 +62,8 @@ const claims = [
     basis: "Calculated",
     text: (
       <>
-        Fares rose about <V>29%</V> from their 2025 low. The index went from about <V>90</V> to
-        about <V>116</V> in early 2026. Both values are estimated.
+        Fares rose about <N>29%</N> from their 2025 low. The index went from about <N>90</N> to
+        about <N>116</N> in early 2026. Both values are estimated.
       </>
     ),
   },
@@ -76,7 +72,7 @@ const claims = [
     basis: "Interpretation",
     text: (
       <>
-        Passenger volume stayed around <V>2.4</V> to <V>2.7</V>&nbsp;million a day through 2025
+        Passenger volume stayed around <N>2.4</N> to <N>2.7</N>&nbsp;million a day through 2025
         and early 2026 while fares rose. The chart shows the two moving at the same time. It
         doesn’t show that one affects the other.
       </>
@@ -290,20 +286,18 @@ export function Reading({ d }: { d: Direction }) {
         <h2 id="spec" className="r-section mt-2">
           {d.name}
         </h2>
-        <p className="r-body mt-2 max-w-prose">{d.axis}.</p>
+        <p className="r-body mt-2 max-w-prose">{d.character}.</p>
         <dl className="r-body mt-4 grid max-w-3xl grid-cols-[auto_1fr] gap-x-6 gap-y-1">
           <dt className="text-fg-muted">Headings</dt>
-          <dd className="m-0">Special Gothic, weight 475</dd>
-          <dt className="text-fg-muted">Text</dt>
-          <dd className="m-0">Schibsted Grotesk</dd>
-          <dt className="text-fg-muted">Mono (overlines, value numbers, marks)</dt>
           <dd className="m-0">
-            {d.mono
-              ? `${d.mono.label}, ×${d.mono.em} size, weight ${d.mono.wt}`
-              : "None: Schibsted Grotesk"}
+            {d.heading.label}, weight {d.heading.wt}
           </dd>
+          <dt className="text-fg-muted">Text and numbers</dt>
+          <dd className="m-0">{d.body.label}</dd>
+          <dt className="text-fg-muted">Overlines only</dt>
+          <dd className="m-0">{d.mono.label}</dd>
           <dt className="text-fg-muted">Figures</dt>
-          <dd className="m-0">{d.figures}</dd>
+          <dd className="m-0">Proportional in prose; tabular in tables, with narrow “.” and “,”</dd>
           <dt className="text-fg-muted">Scale</dt>
           <dd className="m-0">{scaleLabel}</dd>
         </dl>
