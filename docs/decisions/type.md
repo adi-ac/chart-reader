@@ -49,7 +49,11 @@ All three faces are self-hosted as variable woff2 (Fontsource 5.3, latin subset,
 
 ### Gothic: Special Gothic over Schibsted Grotesk
 
-This pairing came from the 2026-11-15 exploration done outside the process; those commits are 3cc77d8 and e3cb884. It was the baseline from round 1's sixth direction through round 5. These are the costs the prototypes showed, not a record of why Adi chose otherwise:
+This pairing came from the 2026-11-15 exploration done outside the process; those commits are 3cc77d8 and e3cb884. It was the baseline from round 1's sixth direction through round 5.
+
+Why it was dropped, in Adi's words: "After living with Special Gothic + Schibsted Grotesk for a few rounds, I fell out of love with the combination."
+
+The prototypes also showed these costs:
 
 - Schibsted's tabular period and comma are a full digit wide (10.2px at 16px). Every table needs a separator workaround just to keep decimals tight.
 - With mono only on the overline, Gothic had the least distinctive body of the sets compared: a sturdy, neutral newspaper grotesk.
