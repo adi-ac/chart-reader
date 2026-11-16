@@ -14,13 +14,13 @@
     "eval:rescore": "tsx eval/rescore.ts",
     "eval:holdout": "tsx eval/holdout.ts",
     "eval:dev": "tsx eval/dev.ts",
-    "read": "tsx scripts/read.ts",
-    "test:unit": "node --import tsx --test src/lib/format/numbers.test.ts"
+    "read": "tsx scripts/read.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
-    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
-    "@fontsource-variable/special-gothic": "^5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
