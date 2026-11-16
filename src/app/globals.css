@@ -128,7 +128,9 @@
  * source; this uppercases it.
  * The name is shared with Tailwind's built-in `overline` text-decoration
  * utility. Tailwind still emits that rule, after this one, so a plain reset
- * loses on source order; the doubled class (&&) outranks it on specificity.
+ * loses on source order. `&[class]` (.overline[class]) outranks it on
+ * specificity. A doubled class (&&) doesn't: the dev build folds it back into
+ * .overline.
  */
 @utility overline {
   font-family: var(--font-overline);
@@ -138,7 +140,7 @@
   font-weight: var(--text-overline--font-weight);
   text-transform: uppercase;
 
-  && {
+  &[class] {
     text-decoration-line: none;
   }
 }
