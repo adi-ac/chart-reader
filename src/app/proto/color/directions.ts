@@ -1,4 +1,4 @@
-// PROTOTYPE /proto/color — throwaway. Four color directions for the reading screen.
+// PROTOTYPE /proto/color — throwaway. Five color directions for the reading screen.
 //
 // Each direction is a handful of fixed hues. Every token is tone(L, H, share): chroma is a
 // share of that hue's sRGB ceiling at that lightness (and the same share of the P3 ceiling
@@ -6,7 +6,7 @@
 // shared remap curve, keeping hue and share. Marks are the exception: they sit on the chart
 // image, which doesn't change with the theme, so they're the same in both modes.
 
-import { type Color, apcaLc, round1, round2, tone, wcagRatio } from "./color";
+import { type Color, apcaLc, deltaE, fromHex, round1, round2, tone, wcagRatio } from "./color";
 
 export type Mode = "light" | "dark";
 export type StatusId = "confirmed" | "unconfirmed" | "unreadable";
@@ -39,6 +39,12 @@ export type Spec = {
     tint: number;
   };
   marks: { style: MarkStyle; fill: Hue & { L: number }; ink: number; halo: number };
+  // Optional, Harbor only so far:
+  tint?: number; // tint share factor, overriding TINT (pastels instead of washes)
+  wells?: boolean; // round pastel icon wells in the Checked-with-you list
+  solidCheck?: Hue & { L: number }; // Confirmed's icon as a solid circle with a check
+  surfaceNote?: string; // radii and borders assumed inside the prototype only
+  pastelAsk?: boolean; // the open-question chip uses darker same-hue text, like the status chips
 };
 
 // One lightness remap for every direction: light-mode L in, dark-mode L out. Monotone and
@@ -157,6 +163,36 @@ export const specs: Spec[] = [
     L: { bg: 0.935, raised: 1, text: 0.2, muted: 0.45, border: 0.86, accent: 0.47, status: 0.47, tint: 0.955 },
     marks: { style: "halo", fill: { H: 270, share: 0, label: "white", L: 1 }, ink: 0.16, halo: 1 },
   },
+  {
+    id: "harbor",
+    name: "Harbor",
+    character: "Calm, light and friendly. Gray and white structure, small pastel accents",
+    axis: "A quiet gray-and-white structure, one sparing sky-blue accent, every state a pastel chip",
+    cost:
+      "The sky blue is the closest accent to a data series in the set: at the lightness a white label needs, it's nearly matplotlib's default blue and in the same family as this chart's bars (see Accent against blue series). The brief's brighter sky (#0EA5E9) can't carry a white label at all (2.8:1). Four pastel hues plus a green check put the most hues on the page of any direction, even kept small. White secondary buttons on a light-gray border are identified by their label alone; the box is about 1.2:1. And a friendly, HR-product feel may read as soft for a tool whose job is checking numbers.",
+    statusNote:
+      "Pastel chip, darker text of the same hue, icon and words. Confirmed mint with a solid green check circle (the success style), Unconfirmed butter yellow, Unreadable pale pink, and the open question pale blue in the accent's hue. Red is kept out: nothing here is an error.",
+    markNote:
+      "White disc, near-black numeral, near-black ring: Ledger's construction in pure white. Pastel discs vanish on light charts, and a blue one would join the data.",
+    surfaceNote:
+      "Assumed inside the prototype only, for the surfaces step: cards and panels 12px radius with a 1px border in the border token and no shadow; buttons 8px radius; chips, wells and the selected state as full pills or circles; icon wells 32px. White secondary buttons with the same 1px border; Skip as a plain gray text button.",
+    neutral: { H: 286, share: 0.08, label: "cool gray 286°" },
+    accent: { H: 242, share: 0.95, label: "sky 242°" },
+    status: {
+      confirmed: { H: 155, share: 0.85, label: "mint 155°, check circle green 150°" },
+      unconfirmed: { H: 90, share: 0.9, label: "butter 90°" },
+      unreadable: { H: 355, share: 0.7, label: "pink 355°" },
+    },
+    statusStyle: "chip",
+    // border L 0.90, not the brief's 0.926 (#E6E6E8): at 0.926 the dark-mode border lands on
+    // the card's own lightness (1.04:1) and Harbor's cards lose their edge.
+    L: { bg: 0.976, raised: 1, text: 0.21, muted: 0.53, border: 0.9, accent: 0.52, status: 0.45, tint: 0.95 },
+    marks: { style: "disc-paper", fill: { H: 286, share: 0, label: "white", L: 1 }, ink: 0.2, halo: 0.2 },
+    tint: 0.8,
+    wells: true,
+    solidCheck: { H: 150, share: 0.95, label: "green 150°", L: 0.6 },
+    pastelAsk: true,
+  },
 ];
 
 export type Tokens = {
@@ -172,7 +208,12 @@ export type Tokens = {
   // Overlays on the chart image (the spotlight ring) keep light-mode values in both
   // modes: the chart doesn't change with the theme.
   accentOnChart: Color;
+  // Text in the open-question chip: the accent, or (pastelAsk) the accent hue at status L.
+  askText: Color;
   status: Record<StatusId, { fg: Color; tint: Color }>;
+  // Confirmed's solid circle and the check on it (Harbor). Others fall back to the status fg.
+  checkSolid: Color;
+  checkMark: Color;
 };
 
 export type Marks = { fill: Color; ink: Color; halo: Color };
@@ -197,13 +238,14 @@ export function tokens(s: Spec, mode: Mode): Tokens {
   const text = n(s.L.text);
   const muted = n(s.L.muted);
   const neutralTint = n(s.L.tint);
+  const tint = s.tint ?? TINT;
 
   const status = {} as Tokens["status"];
   for (const id of ["confirmed", "unconfirmed", "unreadable"] as StatusId[]) {
     const h = s.status[id];
     // A status with no hue: Confirmed falls back to ink, Unreadable to muted.
     const fallbackFg = id === "unreadable" ? muted : text;
-    status[id] = { fg: st(h, s.L.status, fallbackFg), tint: st(h, s.L.tint, neutralTint, TINT) };
+    status[id] = { fg: st(h, s.L.status, fallbackFg), tint: st(h, s.L.tint, neutralTint, tint) };
   }
 
   return {
@@ -214,10 +256,13 @@ export function tokens(s: Spec, mode: Mode): Tokens {
     border: n(s.L.border),
     accent: a(s.L.accent),
     onAccent: a(1),
-    accentTint: tone(m(s.L.tint), acc.H, acc.share * TINT),
+    accentTint: tone(m(s.L.tint), acc.H, acc.share * tint),
     accentHover: a(s.L.accent - 0.06),
     accentOnChart: tone(s.L.accent, acc.H, acc.share),
+    askText: s.pastelAsk ? a(s.L.status) : a(s.L.accent),
     status,
+    checkSolid: s.solidCheck ? tone(m(s.solidCheck.L), s.solidCheck.H, s.solidCheck.share) : status.confirmed.fg,
+    checkMark: s.solidCheck ? n(1) : status.confirmed.fg,
   };
 }
 
@@ -276,7 +321,7 @@ export function checks(s: Spec, mode: Mode): Check[] {
     check("Button label on accent", "text", t.onAccent, t.accent),
     check("Accent button / focus ring on page", "ui", t.accent, t.bg),
     check("Accent button / focus ring on raised", "ui", t.accent, t.raised),
-    check("Asking text on asking tint", "text", t.accent, t.accentTint),
+    check("Asking text on asking tint", "text", t.askText, t.accentTint),
   ];
   for (const id of ["confirmed", "unconfirmed", "unreadable"] as StatusId[]) {
     const st = t.status[id];
@@ -284,6 +329,15 @@ export function checks(s: Spec, mode: Mode): Check[] {
     out.push(check(`${name} on page`, "text", st.fg, t.bg));
     out.push(check(`${name} on raised`, "text", st.fg, t.raised));
     if (s.statusStyle === "chip") out.push(check(`${name} on its tint`, "text", st.fg, st.tint));
+  }
+  if (s.solidCheck) {
+    out.push(check("Check on its green circle", "ui", t.checkMark, t.checkSolid));
+    out.push(check("Green circle on Confirmed tint", "ui", t.checkSolid, t.status.confirmed.tint));
+    out.push(check("Green circle on raised", "ui", t.checkSolid, t.raised));
+  }
+  if (s.id === "harbor") {
+    // Labelled buttons pass WCAG 1.4.11 through the label; the box itself is reported.
+    out.push(check("Secondary button edge on page (label carries it)", "divider", t.border, t.bg));
   }
   return out;
 }
@@ -343,6 +397,7 @@ export function cssVars(s: Spec, mode: Mode, p3: boolean): Record<string, string
     "--c-accent": v(t.accent),
     "--c-on-accent": v(t.onAccent),
     "--c-accent-tint": v(t.accentTint),
+    "--c-ask-text": v(t.askText),
     "--c-accent-hover": v(t.accentHover),
     "--c-accent-on-chart": v(t.accentOnChart),
     "--c-mark-fill": v(k.fill),
@@ -352,6 +407,8 @@ export function cssVars(s: Spec, mode: Mode, p3: boolean): Record<string, string
     "--c-mark-dark": v(s.marks.style === "disc-ink" ? k.fill : k.ink),
     "--c-mark-light": v(s.marks.style === "disc-ink" || s.marks.style === "halo" ? k.halo : k.fill),
   };
+  vars["--c-check-solid"] = v(t.checkSolid);
+  vars["--c-check-mark"] = v(t.checkMark);
   for (const id of ["confirmed", "unconfirmed", "unreadable"] as StatusId[]) {
     vars[`--c-${id}`] = v(t.status[id].fg);
     vars[`--c-${id}-tint`] = v(t.status[id].tint);
@@ -374,4 +431,23 @@ export function themeCss() {
       )
       .join("\n");
   return `${block(false)}\n@media (color-gamut: p3){\n${block(true)}\n}`;
+}
+
+// The accent against blue data series, measured in oklab (Euclidean ΔE; about 0.02 is
+// just noticeable). Light-mode accent, since that's what sits beside a chart in daylight.
+const SERIES_BLUES = [
+  { name: "This chart's bars (sampled)", hex: "#0669e8" },
+  { name: "matplotlib default blue", hex: "#1f77b4" },
+  { name: "Tableau 10 blue", hex: "#4e79a7" },
+  { name: "Excel / Office blue", hex: "#4472c4" },
+];
+
+export function seriesChecks(s: Spec) {
+  const a = tokens(s, "light").accent;
+  return SERIES_BLUES.map((b) => {
+    const c = fromHex(b.hex);
+    const d = deltaE(a, c);
+    const verdict = d < 0.05 ? "near-identical" : d < 0.12 ? "same family" : "distinct";
+    return { ...b, oklch: `oklch(${c.L} ${c.C} ${c.H})`, dE: round2(d), verdict };
+  });
 }

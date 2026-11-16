@@ -7,7 +7,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { TableNumber } from "@/components/ui/TableNumber";
 import chart from "./chart.jpg";
-import { type Mode, type Spec, type StatusId, checks, markChecks, marks, remapAnchors, tokens } from "./directions";
+import { type Mode, type Spec, type StatusId, checks, markChecks, marks, remapAnchors, seriesChecks, tokens } from "./directions";
 import plain from "./plain.jpg";
 import stacked from "./stacked.jpg";
 
@@ -18,7 +18,7 @@ function N({ children }: { children: ReactNode }) {
   return <span className="nums-prose whitespace-nowrap">{children}</span>;
 }
 
-function Icon({ kind }: { kind: StatusKind }) {
+function Icon({ kind, solid }: { kind: StatusKind; solid?: boolean }) {
   const common = {
     width: 14,
     height: 14,
@@ -28,6 +28,14 @@ function Icon({ kind }: { kind: StatusKind }) {
     strokeWidth: 1.75,
     "aria-hidden": true,
   } as const;
+  // Harbor: a solid green circle with the check knocked out of it.
+  if (kind === "confirmed" && solid)
+    return (
+      <svg {...common} stroke="none">
+        <circle cx="8" cy="8" r="7.5" fill="var(--c-check-solid)" />
+        <path d="M4.8 8.3l2.2 2.2 4.2-4.4" fill="none" stroke="var(--c-check-mark)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
   if (kind === "confirmed")
     return (
       <svg {...common}>
@@ -60,8 +68,17 @@ function Icon({ kind }: { kind: StatusKind }) {
 function Status({ kind, spec, children }: { kind: StatusKind; spec: Spec; children: ReactNode }) {
   return (
     <span className="c-status text-label" data-status={kind} data-style={spec.statusStyle}>
-      <Icon kind={kind} />
+      <Icon kind={kind} solid={!!spec.solidCheck} />
       <span>{children}</span>
+    </span>
+  );
+}
+
+// A round pastel well holding the status icon (Harbor's checked list).
+function Well({ kind, spec }: { kind: StatusKind; spec: Spec }) {
+  return (
+    <span className="c-well" data-status={kind} aria-hidden="true">
+      <Icon kind={kind} solid={!!spec.solidCheck} />
     </span>
   );
 }
@@ -292,7 +309,7 @@ export function Reading({
                 <button type="button" className="c-btn c-btn-choice text-body" onClick={() => onAnswer("left")}>
                   Left axis, 0.0 to 3.0
                 </button>
-                <button type="button" className="c-link text-body ml-1" onClick={() => onAnswer("skipped")}>
+                <button type="button" className="c-link c-skip text-body ml-1" onClick={() => onAnswer("skipped")}>
                   Skip
                 </button>
               </div>
@@ -304,21 +321,27 @@ export function Reading({
               Checked with you
             </h2>
             <ul className="mt-4 flex flex-col">
-              <li className="c-rule border-b pb-3">
-                <p className="text-body">Does the fare axis start at 60 or at 0?</p>
-                <p className="mt-1">
-                  <Status kind="confirmed" spec={spec}>
-                    Confirmed: starts at 60
-                  </Status>
-                </p>
+              <li className="c-rule flex gap-3 border-b pb-3">
+                {spec.wells ? <Well kind="confirmed" spec={spec} /> : null}
+                <div>
+                  <p className="text-body">Does the fare axis start at 60 or at 0?</p>
+                  <p className="mt-1">
+                    <Status kind="confirmed" spec={spec}>
+                      Confirmed: starts at 60
+                    </Status>
+                  </p>
+                </div>
               </li>
-              <li className="pt-3">
-                <p className="text-body">Which axis does the red line use?</p>
-                <p className="mt-1">
-                  <Status kind={axis.kind} spec={spec}>
-                    {answer === "open" ? "Waiting on your answer" : axis.text}
-                  </Status>
-                </p>
+              <li className="flex gap-3 pt-3">
+                {spec.wells ? <Well kind={axis.kind} spec={spec} /> : null}
+                <div>
+                  <p className="text-body">Which axis does the red line use?</p>
+                  <p className="mt-1">
+                    <Status kind={axis.kind} spec={spec}>
+                      {answer === "open" ? "Waiting on your answer" : axis.text}
+                    </Status>
+                  </p>
+                </div>
               </li>
             </ul>
             {answer !== "open" ? (
@@ -484,6 +507,7 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
     ["Confirmed", t.status.confirmed.fg],
     ["Unconfirmed", t.status.unconfirmed.fg],
     ["Unreadable", t.status.unreadable.fg],
+    ...(spec.solidCheck ? ([["Check circle", t.checkSolid]] as [string, { css: string }][]) : []),
     ["Mark fill", k.fill],
     ["Mark numeral", spec.marks.style === "disc-ink" ? k.halo : k.ink],
     ["Mark ring / halo", spec.marks.style === "disc-ink" || spec.marks.style === "halo" ? k.halo : k.ink],
@@ -511,7 +535,27 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
         <dd className="m-0">{spec.markNote}</dd>
         <dt className="c-muted">Cost</dt>
         <dd className="m-0">{spec.cost}</dd>
+        {spec.surfaceNote ? (
+          <>
+            <dt className="c-muted">Surfaces</dt>
+            <dd className="m-0">{spec.surfaceNote}</dd>
+          </>
+        ) : null}
       </dl>
+
+      <h3 className="text-label c-muted mt-10">Accent against blue series (light mode, ΔE in oklab; about 0.02 is just noticeable)</h3>
+      <ul className="mt-3 grid max-w-3xl gap-2 sm:grid-cols-2">
+        {seriesChecks(spec).map((b) => (
+          <li key={b.hex} className="flex items-center gap-3">
+            <span className="c-swatch" style={{ background: t.accent.css }} />
+            <span className="c-swatch" style={{ background: b.oklch }} />
+            <span className="text-label">{b.name}</span>
+            <span className="text-caption c-muted ml-auto text-end whitespace-nowrap">
+              ΔE {b.dE.toFixed(2)}, {b.verdict}
+            </span>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-2">
         <div>
