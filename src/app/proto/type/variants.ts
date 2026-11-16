@@ -1,12 +1,12 @@
-// PROTOTYPE /proto/type — throwaway. One object per type direction.
-// Rounds 3 and 4 rules, for every direction:
-// - Mono is used only for uppercase overlines (sentence case in the source).
-// - Numbers use the body face: proportional in prose, tabular in tables with
-//   narrow "." and ",".
-// Body roles share Gothic's scale (1.25, 16px base). Each heading face gets its
-// own headline and section size, weight and width, because condensed, expanded
-// and low-x-height faces need different sizes to carry the same weight.
-// Sizes are px (a [min, max] pair is fluid between 360px and 1280px viewports).
+// PROTOTYPE /proto/type — throwaway.
+// Round 5: Gothic (?v=1) is the baseline. ?v=2 is Stack Sans Headline 600 with
+// a body face and an overline mono chosen live (?body=…&mono=…).
+// Rules: mono only for uppercase overlines (sentence case in the source);
+// numbers use the body face, proportional in prose where the face has
+// proportional figures, tabular with narrow "." and "," in tables.
+// Body roles follow Gothic's scale (1.25, 16px base). Each body face is sized so
+// its x-height matches Schibsted's at 16px, and its line heights are held at the
+// same pixel values, so reading size and rhythm stay constant across bodies.
 
 export type Family = "heading" | "body" | "mono";
 export type Role = {
@@ -45,100 +45,107 @@ export type Direction = {
     section: number;
     sectionTr?: number;
   };
+  // scale: size multiplier that matches the body's x-height to Schibsted's.
   // wt: text weight, for faces whose 400 reads darker than the others.
-  body: Face & { wt?: number };
+  body: Face & { scale: number; wt?: number; tabularOnly?: boolean };
   // em: size multiplier that matches the mono's cap height to the body face's.
   mono: Face & { em: number; wt: number; wdth?: number };
 };
 
-export const directions: Direction[] = [
-  {
-    id: "gothic",
-    name: "Gothic",
-    character: "Baseline. A sturdy display grotesk over a newspaper grotesk",
-    heading: { css: "var(--p-special-gothic), sans-serif", label: "Special Gothic", wt: 475, headline: [31, 39], headlineLh: 1.1, headlineTr: -0.01, section: 25 },
-    body: { css: "var(--p-schibsted), sans-serif", label: "Schibsted Grotesk" },
-    mono: { css: "var(--p-chivo-mono), monospace", label: "Chivo Mono", em: 1.03, wt: 450 },
-  },
-  {
-    id: "compressed",
-    name: "Compressed",
-    character: "A compressed, heavy poster grotesk over a clean, even text sans",
-    heading: { css: "var(--p-anybody), sans-serif", label: "Anybody, 70% width", wt: 700, wdth: 70, headline: [36, 50], headlineLh: 1.0, headlineTr: 0, section: 30 },
-    body: { css: "var(--p-zalando-sans), sans-serif", label: "Zalando Sans" },
-    mono: { css: "var(--p-martian-mono), monospace", label: "Martian Mono, 87.5% width", em: 0.9, wt: 450, wdth: 87.5 },
-  },
-  {
-    id: "wide",
-    name: "Wide",
-    character: "A wide, confident retail grotesk over a friendly, open text sans",
-    heading: { css: "var(--p-zalando-semiexpanded), sans-serif", label: "Zalando Sans SemiExpanded", wt: 700, headline: [27, 34], headlineLh: 1.12, headlineTr: -0.015, section: 22, sectionTr: -0.01 },
-    body: { css: "var(--p-onest), sans-serif", label: "Onest" },
-    mono: { css: "var(--p-azeret-mono), monospace", label: "Azeret Mono", em: 1.01, wt: 450 },
-  },
-  {
-    id: "calligraphic",
-    name: "Calligraphic",
-    character: "A humanist sans with calligraphic stress over a sturdy, compact text sans",
-    heading: { css: "var(--p-ysabeau-office), sans-serif", label: "Ysabeau Office", wt: 600, headline: [34, 44], headlineLh: 1.08, headlineTr: -0.005, section: 28 },
-    body: { css: "var(--p-stack-sans-text), sans-serif", label: "Stack Sans Text", wt: 360 },
-    mono: { css: "var(--p-spline-mono), monospace", label: "Spline Sans Mono", em: 0.96, wt: 500 },
-  },
-  {
-    id: "classroom",
-    name: "Classroom",
-    character: "A chunky, friendly schoolbook display over a warm, plain text sans",
-    heading: { css: "var(--p-teachers), sans-serif", label: "Teachers", wt: 700, headline: [32, 42], headlineLh: 1.1, headlineTr: -0.005, section: 27 },
-    body: { css: "var(--p-scoutie-sans), sans-serif", label: "Scoutie Sans" },
-    mono: { css: "var(--p-sometype-mono), monospace", label: "Sometype Mono", em: 1.08, wt: 500 },
-  },
-  {
-    id: "compact",
-    name: "Compact",
-    character: "A tight, compact tech grotesk over a wide, airy text sans",
-    heading: { css: "var(--p-stack-sans-headline), sans-serif", label: "Stack Sans Headline", wt: 600, headline: [29, 36], headlineLh: 1.08, headlineTr: -0.02, section: 23, sectionTr: -0.015 },
-    body: { css: "var(--p-zalando-semiexpanded), sans-serif", label: "Zalando Sans SemiExpanded" },
-    mono: { css: "var(--p-reddit-mono), monospace", label: "Reddit Mono", em: 1.0, wt: 500 },
-  },
-  {
-    id: "narrow",
-    name: "Narrow",
-    character: "Special Gothic condensed to 75% width, over a friendly, open text sans",
-    heading: { css: "var(--p-special-gothic), sans-serif", label: "Special Gothic, 75% width", wt: 600, wdth: 75, headline: [36, 48], headlineLh: 1.0, headlineTr: 0, section: 30 },
-    body: { css: "var(--p-onest), sans-serif", label: "Onest" },
-    mono: { css: "var(--p-overpass-mono), monospace", label: "Overpass Mono", em: 1.01, wt: 500 },
-  },
-  {
-    id: "light",
-    name: "Light",
-    character: "A large, light grotesk over a dark, sturdy text sans: contrast by weight",
-    heading: { css: "var(--p-hanken-grotesk), sans-serif", label: "Hanken Grotesk", wt: 300, headline: [36, 48], headlineLh: 1.05, headlineTr: -0.025, section: 29, sectionTr: -0.015 },
-    body: { css: "var(--p-stack-sans-text), sans-serif", label: "Stack Sans Text", wt: 400 },
-    mono: { css: "var(--p-red-hat-mono), monospace", label: "Red Hat Mono", em: 1.0, wt: 450 },
-  },
-  {
-    id: "geometric",
-    name: "Geometric",
-    character: "A bold geometric grotesk with crisp, tight shapes over a warm, plain text sans",
-    heading: { css: "var(--p-rethink-sans), sans-serif", label: "Rethink Sans", wt: 700, headline: [30, 38], headlineLh: 1.08, headlineTr: -0.025, section: 24, sectionTr: -0.015 },
-    body: { css: "var(--p-scoutie-sans), sans-serif", label: "Scoutie Sans" },
-    mono: { css: "var(--p-kode-mono), monospace", label: "Kode Mono", em: 1.0, wt: 450 },
-  },
+// Measured at 1000px in Chromium: x-height and cap height as a fraction of the em.
+const SCHIBSTED_XH = 0.531;
+
+export type BodyOption = {
+  id: string;
+  label: string;
+  css: string;
+  xh: number;
+  cap: number;
+  wt?: number;
+  tabularOnly?: boolean;
+};
+
+export const bodyOptions: BodyOption[] = [
+  { id: "onest", label: "Onest", css: "var(--p-onest), sans-serif", xh: 0.531, cap: 0.719 },
+  { id: "stack-sans-text", label: "Stack Sans Text", css: "var(--p-stack-sans-text), sans-serif", xh: 0.563, cap: 0.703, wt: 360 },
+  { id: "scoutie-sans", label: "Scoutie Sans", css: "var(--p-scoutie-sans), sans-serif", xh: 0.516, cap: 0.703 },
+  { id: "zalando-sans", label: "Zalando Sans", css: "var(--p-zalando-sans), sans-serif", xh: 0.516, cap: 0.719 },
+  { id: "hanken-grotesk", label: "Hanken Grotesk", css: "var(--p-hanken-grotesk), sans-serif", xh: 0.5, cap: 0.703, tabularOnly: true },
+  { id: "rethink-sans", label: "Rethink Sans", css: "var(--p-rethink-sans), sans-serif", xh: 0.5, cap: 0.703, tabularOnly: true },
+  { id: "ysabeau-office", label: "Ysabeau Office", css: "var(--p-ysabeau-office), sans-serif", xh: 0.422, cap: 0.672, tabularOnly: true },
 ];
 
-export const scaleLabel = "Body roles: 1.25 (major third), 16px base. Headings sized per face.";
+export type MonoOption = {
+  id: string;
+  label: string;
+  character: string;
+  css: string;
+  cap: number;
+  wt: number;
+  wdth?: number;
+};
+
+export const monoOptions: MonoOption[] = [
+  { id: "chivo-mono", label: "Chivo Mono", character: "plain newspaper grotesk", css: "var(--p-chivo-mono), monospace", cap: 0.688, wt: 450 },
+  { id: "reddit-mono", label: "Reddit Mono", character: "narrow, engineered", css: "var(--p-reddit-mono), monospace", cap: 0.734, wt: 500 },
+  { id: "azeret-mono", label: "Azeret Mono", character: "wide, geometric", css: "var(--p-azeret-mono), monospace", cap: 0.703, wt: 450 },
+  { id: "sometype-mono", label: "Sometype Mono", character: "sturdy typewriter", css: "var(--p-sometype-mono), monospace", cap: 0.656, wt: 500 },
+  { id: "spline-sans-mono", label: "Spline Sans Mono", character: "soft, rounded joins", css: "var(--p-spline-mono), monospace", cap: 0.734, wt: 500 },
+  { id: "kode-mono", label: "Kode Mono", character: "squared, techy", css: "var(--p-kode-mono), monospace", cap: 0.703, wt: 450 },
+];
+
+export const defaultBody = "onest";
+export const defaultMono = "reddit-mono";
+
+const gothic: Direction = {
+  id: "gothic",
+  name: "Gothic",
+  character: "Baseline. A sturdy display grotesk over a newspaper grotesk",
+  heading: { css: "var(--p-special-gothic), sans-serif", label: "Special Gothic", wt: 475, headline: [31, 39], headlineLh: 1.1, headlineTr: -0.01, section: 25 },
+  body: { css: "var(--p-schibsted), sans-serif", label: "Schibsted Grotesk", scale: 1 },
+  mono: { css: "var(--p-chivo-mono), monospace", label: "Chivo Mono", em: 1.03, wt: 450 },
+};
+
+function stack(bodyId: string, monoId: string): Direction {
+  const b = bodyOptions.find((o) => o.id === bodyId) ?? bodyOptions[0];
+  const m = monoOptions.find((o) => o.id === monoId) ?? monoOptions[0];
+  const scale = +(SCHIBSTED_XH / b.xh).toFixed(3);
+  return {
+    id: "stack",
+    name: "Stack Sans Headline",
+    character: "A tight, compact tech grotesk, with the body and overline mono chosen below",
+    heading: { css: "var(--p-stack-sans-headline), sans-serif", label: "Stack Sans Headline", wt: 600, headline: [29, 36], headlineLh: 1.08, headlineTr: -0.02, section: 23, sectionTr: -0.015 },
+    body: { css: b.css, label: b.label, scale, wt: b.wt, tabularOnly: b.tabularOnly },
+    // Overline capitals match the body face's capitals at the overline size.
+    mono: { css: m.css, label: m.label, em: +((scale * b.cap) / m.cap).toFixed(3), wt: m.wt, wdth: m.wdth },
+  };
+}
+
+export const pickerItems = [
+  { id: "gothic", name: "Gothic" },
+  { id: "stack", name: "Stack Sans Headline" },
+];
+
+export function directionFor(index: number, bodyId: string, monoId: string): Direction {
+  return index === 0 ? gothic : stack(bodyId, monoId);
+}
+
+export const scaleLabel = "Body roles: 1.25 (major third), 16px base, x-height matched to Schibsted.";
 
 export function rolesFor(d: Direction): Record<RoleName, Role> {
   const h = d.heading;
   const bw = d.body.wt ?? 400;
+  const s = d.body.scale;
+  // Scale the size, divide the line height: same x-height, same pixel leading.
+  const b = (size: number, lh: number) => ({ size: +(size * s).toFixed(2), lh: +(lh / s).toFixed(3) });
   return {
     overline: { family: "mono", size: 12, lh: 1.4, tr: 0.04, wt: d.mono.wt, wdth: d.mono.wdth, upper: true, muted: true },
     headline: { family: "heading", size: h.headline, lh: h.headlineLh, tr: h.headlineTr, wt: h.wt, wdth: h.wdth },
-    lede: { family: "body", size: 20, lh: 1.5, wt: bw, muted: true },
+    lede: { family: "body", ...b(20, 1.5), wt: bw, muted: true },
     section: { family: "heading", size: h.section, lh: 1.15, tr: h.sectionTr, wt: h.wt, wdth: h.wdth },
-    body: { family: "body", size: 16, lh: 1.55, wt: bw },
-    label: { family: "body", size: 13, lh: 1.4, wt: bw + 100, muted: true },
-    caption: { family: "body", size: 13, lh: 1.45, wt: bw, muted: true },
+    body: { family: "body", ...b(16, 1.55), wt: bw },
+    label: { family: "body", ...b(13, 1.4), wt: bw + 100, muted: true },
+    caption: { family: "body", ...b(13, 1.45), wt: bw, muted: true },
   };
 }
 
@@ -146,7 +153,7 @@ const rem = (px: number) => `${+(px / 16).toFixed(4)}rem`;
 
 function fluid(size: Role["size"], scale = 1) {
   if (typeof size === "number") return rem(size * scale);
-  const [min, max] = size.map((s) => s * scale);
+  const [min, max] = size.map((x) => x * scale);
   const slope = (max - min) / (1280 - 360);
   const intercept = min - slope * 360;
   return `clamp(${rem(min)}, ${rem(intercept)} + ${+(slope * 100).toFixed(4)}vw, ${rem(max)})`;
