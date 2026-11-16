@@ -1,10 +1,10 @@
 // PROTOTYPE /proto/type — throwaway. Self-hosted OFL fonts (Fontsource 5.3.x, latin subset).
 import localFont from "next/font/local";
 
-// Gothic
 export const specialGothic = localFont({
-  src: "./fonts/special-gothic-latin-wght-normal.woff2",
+  src: "./fonts/special-gothic-latin-standard-normal.woff2",
   weight: "400 700",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
   variable: "--p-special-gothic",
 });
 export const schibsted = localFont({
@@ -17,83 +17,106 @@ export const chivoMono = localFont({
   weight: "100 900",
   variable: "--p-chivo-mono",
 });
-
-// Civic
-export const bigShoulders = localFont({
-  src: "./fonts/big-shoulders-display-latin-wght-normal.woff2",
+export const anybody = localFont({
+  src: "./fonts/anybody-latin-standard-normal.woff2",
   weight: "100 900",
-  variable: "--p-big-shoulders",
+  declarations: [{ prop: "font-stretch", value: "50% 150%" }],
+  variable: "--p-anybody",
 });
-export const publicSans = localFont({
-  src: "./fonts/public-sans-latin-wght-normal.woff2",
+export const zalandoSans = localFont({
+  src: "./fonts/zalando-sans-latin-wght-normal.woff2",
+  weight: "200 900",
+  variable: "--p-zalando-sans",
+});
+export const martianMono = localFont({
+  src: "./fonts/martian-mono-latin-standard-normal.woff2",
+  weight: "100 800",
+  declarations: [{ prop: "font-stretch", value: "75% 112.5%" }],
+  variable: "--p-martian-mono",
+});
+export const zalandoSemiExpanded = localFont({
+  src: "./fonts/zalando-sans-semiexpanded-latin-wght-normal.woff2",
+  weight: "200 900",
+  variable: "--p-zalando-semiexpanded",
+});
+export const onest = localFont({
+  src: "./fonts/onest-latin-wght-normal.woff2",
   weight: "100 900",
-  variable: "--p-public-sans",
-});
-export const overpassMono = localFont({
-  src: "./fonts/overpass-mono-latin-wght-normal.woff2",
-  weight: "300 700",
-  variable: "--p-overpass-mono",
-});
-
-// Expanded
-export const monaSans = localFont({
-  src: "./fonts/mona-sans-latin-standard-normal.woff2",
-  weight: "200 900",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
-  variable: "--p-mona-sans",
-});
-export const sourceSans = localFont({
-  src: "./fonts/source-sans-3-latin-wght-normal.woff2",
-  weight: "200 900",
-  variable: "--p-source-sans",
+  variable: "--p-onest",
 });
 export const azeretMono = localFont({
   src: "./fonts/azeret-mono-latin-wght-normal.woff2",
   weight: "100 900",
   variable: "--p-azeret-mono",
 });
-
-// Soft
-export const funnelDisplay = localFont({
-  src: "./fonts/funnel-display-latin-wght-normal.woff2",
-  weight: "300 800",
-  variable: "--p-funnel-display",
+export const ysabeauOffice = localFont({
+  src: "./fonts/ysabeau-office-latin-wght-normal.woff2",
+  weight: "1 1000",
+  variable: "--p-ysabeau-office",
 });
-export const instrumentSans = localFont({
-  src: "./fonts/instrument-sans-latin-standard-normal.woff2",
-  weight: "400 700",
-  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
-  variable: "--p-instrument-sans",
+export const stackSansText = localFont({
+  src: "./fonts/stack-sans-text-latin-wght-normal.woff2",
+  weight: "200 700",
+  variable: "--p-stack-sans-text",
 });
 export const splineMono = localFont({
   src: "./fonts/spline-sans-mono-latin-wght-normal.woff2",
   weight: "300 700",
   variable: "--p-spline-mono",
 });
-
-// Tall
-export const darkerGrotesque = localFont({
-  src: "./fonts/darker-grotesque-latin-wght-normal.woff2",
-  weight: "300 900",
-  variable: "--p-darker-grotesque",
+export const teachers = localFont({
+  src: "./fonts/teachers-latin-wght-normal.woff2",
+  weight: "400 800",
+  variable: "--p-teachers",
 });
-export const atkinson = localFont({
-  src: "./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+export const scoutieSans = localFont({
+  src: "./fonts/scoutie-sans-latin-wght-normal.woff2",
   weight: "200 800",
-  variable: "--p-atkinson",
+  variable: "--p-scoutie-sans",
 });
 export const sometypeMono = localFont({
   src: "./fonts/sometype-mono-latin-wght-normal.woff2",
   weight: "400 700",
   variable: "--p-sometype-mono",
 });
+export const stackSansHeadline = localFont({
+  src: "./fonts/stack-sans-headline-latin-wght-normal.woff2",
+  weight: "200 700",
+  variable: "--p-stack-sans-headline",
+});
+export const redditMono = localFont({
+  src: "./fonts/reddit-mono-latin-wght-normal.woff2",
+  weight: "200 900",
+  variable: "--p-reddit-mono",
+});
+export const overpassMono = localFont({
+  src: "./fonts/overpass-mono-latin-wght-normal.woff2",
+  weight: "300 700",
+  variable: "--p-overpass-mono",
+});
+export const hankenGrotesk = localFont({
+  src: "./fonts/hanken-grotesk-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--p-hanken-grotesk",
+});
+export const redHatMono = localFont({
+  src: "./fonts/red-hat-mono-latin-wght-normal.woff2",
+  weight: "300 700",
+  variable: "--p-red-hat-mono",
+});
+export const rethinkSans = localFont({
+  src: "./fonts/rethink-sans-latin-wght-normal.woff2",
+  weight: "400 800",
+  variable: "--p-rethink-sans",
+});
+export const kodeMono = localFont({
+  src: "./fonts/kode-mono-latin-wght-normal.woff2",
+  weight: "400 700",
+  variable: "--p-kode-mono",
+});
 
 export const fontVars = [
-  specialGothic, schibsted, chivoMono,
-  bigShoulders, publicSans, overpassMono,
-  monaSans, sourceSans, azeretMono,
-  funnelDisplay, instrumentSans, splineMono,
-  darkerGrotesque, atkinson, sometypeMono,
+  specialGothic, schibsted, chivoMono, anybody, zalandoSans, martianMono, zalandoSemiExpanded, onest, azeretMono, ysabeauOffice, stackSansText, splineMono, teachers, scoutieSans, sometypeMono, stackSansHeadline, redditMono, overpassMono, hankenGrotesk, redHatMono, rethinkSans, kodeMono,
 ]
   .map((f) => f.variable)
   .join(" ");
