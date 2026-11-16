@@ -293,11 +293,18 @@ export function Reading({ d }: { d: Direction }) {
             {d.heading.label}, weight {d.heading.wt}
           </dd>
           <dt className="text-fg-muted">Text and numbers</dt>
-          <dd className="m-0">{d.body.label}</dd>
+          <dd className="m-0">
+            {d.body.label}, {+(16 * d.body.scale).toFixed(2)}px
+            {d.body.wt ? `, weight ${d.body.wt}` : ""}
+          </dd>
           <dt className="text-fg-muted">Overlines only</dt>
           <dd className="m-0">{d.mono.label}</dd>
           <dt className="text-fg-muted">Figures</dt>
-          <dd className="m-0">Proportional in prose; tabular in tables, with narrow “.” and “,”</dd>
+          <dd className="m-0">
+            {d.body.tabularOnly
+              ? "Tabular everywhere (this face has no proportional figures); narrow “.” and “,” in tables"
+              : "Proportional in prose; tabular in tables, with narrow “.” and “,”"}
+          </dd>
           <dt className="text-fg-muted">Scale</dt>
           <dd className="m-0">{scaleLabel}</dd>
         </dl>
