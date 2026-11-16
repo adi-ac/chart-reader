@@ -126,6 +126,9 @@
 /*
  * Overline: the only use of mono. Keep the copy in sentence case in the
  * source; this uppercases it.
+ * The name is shared with Tailwind's built-in `overline` text-decoration
+ * utility. Tailwind still emits that rule, after this one, so a plain reset
+ * loses on source order; the doubled class (&&) outranks it on specificity.
  */
 @utility overline {
   font-family: var(--font-overline);
@@ -134,6 +137,10 @@
   letter-spacing: var(--text-overline--letter-spacing);
   font-weight: var(--text-overline--font-weight);
   text-transform: uppercase;
+
+  && {
+    text-decoration-line: none;
+  }
 }
 
 /*
