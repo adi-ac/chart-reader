@@ -18,9 +18,6 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 
 ## Design system
 
-- Look and feel: after Aboard. Near-white page (`bg-bg`), white cards (`bg-surface`), untinted grays, a 1px hairline (`border-border`) and the short crisp `shadow-card` (a 2px ring plus a 2px drop), never a blurred shadow. Controls are pills (`rounded-pill`, `shadow-control`).
-- One accent: cobalt. `primary` (with `primary-top` for the button gradient) is for actions; `accent` is for evidence (marks, spotlight, focus); `accent-tint` with `accent-ink` text for highlighted states. Claim tags and limits use their own role tokens. Every color is a role in `src/app/globals.css`, with light and dark values; there are no raw palette utilities.
-- `/surfaces` previews the color and surface tokens.
 - Use only design-system tokens and components.
 - Don't hard-code colors, spacing, radii, shadows, font families or font sizes.
 - Don't build one-off components when the design system already has one.
