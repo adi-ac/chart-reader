@@ -3,10 +3,16 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import chart from "./chart.jpg";
-import { type Direction, describe, roleNames } from "./variants";
+import { type Direction, describe, roleNames, rolesFor, scaleLabel } from "./variants";
 
+// Numbers in headline, lede, limits and labels: always Schibsted, proportional.
 function N({ children }: { children: ReactNode }) {
   return <span className="r-num">{children}</span>;
+}
+
+// Value numbers in the claims: the direction's mono, if it has one.
+function V({ children }: { children: ReactNode }) {
+  return <span className="r-vnum">{children}</span>;
 }
 
 // A column value: separators get their own span so a direction can set them
@@ -40,7 +46,7 @@ const claims = [
     basis: "Read off chart",
     text: (
       <>
-        In 2019, average daily passenger volume peaked at about <N>2.55</N>&nbsp;million in
+        In 2019, average daily passenger volume peaked at about <V>2.55</V>&nbsp;million in
         mid-year.
       </>
     ),
@@ -50,8 +56,8 @@ const claims = [
     basis: "Read off chart",
     text: (
       <>
-        The most recent bar, in early 2026, is about <N>2.7</N>&nbsp;million passengers a day.
-        That is above the 2019 peak of about <N>2.55</N>&nbsp;million.
+        The most recent bar, in early 2026, is about <V>2.7</V>&nbsp;million passengers a day.
+        That is above the 2019 peak of about <V>2.55</V>&nbsp;million.
       </>
     ),
   },
@@ -60,8 +66,8 @@ const claims = [
     basis: "Calculated",
     text: (
       <>
-        Fares rose about <N>29%</N> from their 2025 low. The index went from about <N>90</N> to
-        about <N>116</N> in early 2026. Both values are estimated.
+        Fares rose about <V>29%</V> from their 2025 low. The index went from about <V>90</V> to
+        about <V>116</V> in early 2026. Both values are estimated.
       </>
     ),
   },
@@ -70,7 +76,7 @@ const claims = [
     basis: "Interpretation",
     text: (
       <>
-        Passenger volume stayed around <N>2.4</N> to <N>2.7</N>&nbsp;million a day through 2025
+        Passenger volume stayed around <V>2.4</V> to <V>2.7</V>&nbsp;million a day through 2025
         and early 2026 while fares rose. The chart shows the two moving at the same time. It
         doesn’t show that one affects the other.
       </>
@@ -139,7 +145,7 @@ const range = { mark: 4, x: 0.745, y: 0.33, w: 0.18, h: 0.417 };
 function Mark({ n, solid }: { n: number; solid?: boolean }) {
   return (
     <span
-      className={`r-mark inline-grid size-[1.9em] shrink-0 place-items-center rounded-full ${
+      className={`r-mark inline-grid size-[calc(var(--label-size)*1.9)] shrink-0 place-items-center rounded-full ${
         solid ? "bg-fg text-bg" : "border border-fg/40 text-fg"
       }`}
       aria-label={`Mark ${n}`}
@@ -159,7 +165,7 @@ export function Reading({ d }: { d: Direction }) {
           above 2019 levels.
         </h1>
         <p
-          className={`r-lede mt-4 max-w-prose ${d.roles.lede.muted ? "text-fg-muted" : "text-fg"}`}
+          className={`r-lede mt-4 max-w-prose ${rolesFor(d).lede.muted ? "text-fg-muted" : "text-fg"}`}
         >
           The airline fare index has climbed to about <N>116</N> (Feb.&nbsp;2020&nbsp;=&nbsp;
           <N>100</N>), near its 2022 peak of about <N>120</N>. All values are estimated from the
@@ -287,15 +293,19 @@ export function Reading({ d }: { d: Direction }) {
         <p className="r-body mt-2 max-w-prose">{d.axis}.</p>
         <dl className="r-body mt-4 grid max-w-3xl grid-cols-[auto_1fr] gap-x-6 gap-y-1">
           <dt className="text-fg-muted">Headings</dt>
-          <dd className="m-0">{d.faces.heading.label}</dd>
+          <dd className="m-0">Special Gothic, weight 475</dd>
           <dt className="text-fg-muted">Text</dt>
-          <dd className="m-0">{d.faces.body.label}</dd>
-          <dt className="text-fg-muted">Numbers, overlines</dt>
-          <dd className="m-0">{d.faces.mono.label}</dd>
+          <dd className="m-0">Schibsted Grotesk</dd>
+          <dt className="text-fg-muted">Mono (overlines, value numbers, marks)</dt>
+          <dd className="m-0">
+            {d.mono
+              ? `${d.mono.label}, ×${d.mono.em} size, weight ${d.mono.wt}`
+              : "None: Schibsted Grotesk"}
+          </dd>
           <dt className="text-fg-muted">Figures</dt>
           <dd className="m-0">{d.figures}</dd>
           <dt className="text-fg-muted">Scale</dt>
-          <dd className="m-0">{d.ratio}</dd>
+          <dd className="m-0">{scaleLabel}</dd>
         </dl>
         <ul className="mt-6 flex flex-col">
           {roleNames.map((name) => (
@@ -304,9 +314,9 @@ export function Reading({ d }: { d: Direction }) {
               className="grid gap-x-6 gap-y-1 border-t border-fg/10 py-3 sm:grid-cols-[minmax(0,1fr)_18rem] sm:items-baseline"
             >
               <span className={`r-${name}`}>
-                {name[0].toUpperCase() + name.slice(1)} <N>2.74</N>
+                {name[0].toUpperCase() + name.slice(1)} 2.74
               </span>
-              <span className="r-caption text-fg-muted">{describe(d.roles[name])}</span>
+              <span className="r-caption text-fg-muted">{describe(rolesFor(d)[name], d)}</span>
             </li>
           ))}
         </ul>
