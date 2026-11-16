@@ -1,4 +1,5 @@
-// PROTOTYPE /proto/color — throwaway. Five color directions for the reading screen.
+// PROTOTYPE /proto/color — throwaway. Six color directions for the reading screen
+// (Harbor 2 is Harbor refined: same palette, plus surfaces and density).
 //
 // Each direction is a handful of fixed hues. Every token is tone(L, H, share): chroma is a
 // share of that hue's sRGB ceiling at that lightness (and the same share of the P3 ceiling
@@ -193,6 +194,35 @@ export const specs: Spec[] = [
     solidCheck: { H: 150, share: 0.95, label: "green 150°", L: 0.6 },
     pastelAsk: true,
   },
+  {
+    id: "harbor2",
+    name: "Harbor 2",
+    character: "Harbor, compact and raised. Warm off-white page, white cards with soft shadows, gradient controls",
+    axis: "Harbor's palette at a dense, app-like scale, with soft elevation, gradient buttons and a choice of mark containers",
+    cost:
+      "Against Harbor: the reading gets less room (16px prose survives, but labels, rows and buttons drop to 13–14px, and the claims column is 440px wide). Shadows, gradients and a gray summary card add surface detail right beside the chart, the one thing the brief says the UI must not compete with. The gradient button is deeper than the screenshots' (L 0.55 to 0.46, not about 0.72 to 0.66), because their bright sky can't carry a white label. Inputs need a darker edge than the screenshots (L 0.66, not a hairline) to read as fields. Multicolor marks collide with the status hues and the chart's own series.",
+    statusNote:
+      "Harbor's pastel chips at 6px radius: Confirmed mint with the solid green check, Unconfirmed butter, Unreadable pink, the open question pale blue. A pale-green stat tile counts Confirmed answers.",
+    markNote:
+      "Switch with the Marks panel (M): multicolor gradient squares, one accent gradient for all, or Harbor's white discs. Gradient squares carry a white ring and a dark hairline so they survive any backdrop.",
+    surfaceNote:
+      "Prototype only. Cards 12px radius, hairline border, soft two-layer shadow; floating surfaces 14px radius, larger shadow; buttons 32px tall, 8px radius; inputs 36px, 8px radius; chips 6px radius; grouped container 14px radius with 6px padding, so inner cards are 8px (14 − 6). Dark mode drops shadows for lighter surfaces, a 1px white top highlight and a faint ring.",
+    // Warm off-white page (screenshots: #fdfcfa).
+    neutral: { H: 80, share: 0.12, label: "warm gray 80°" },
+    accent: { H: 242, share: 0.95, label: "sky 242°" },
+    status: {
+      confirmed: { H: 155, share: 0.85, label: "mint 155°, check circle green 150°" },
+      unconfirmed: { H: 90, share: 0.9, label: "butter 90°" },
+      unreadable: { H: 355, share: 0.7, label: "pink 355°" },
+    },
+    statusStyle: "chip",
+    L: { bg: 0.988, raised: 1, text: 0.21, muted: 0.53, border: 0.92, accent: 0.5, status: 0.45, tint: 0.95 },
+    marks: { style: "disc-paper", fill: { H: 80, share: 0, label: "white", L: 1 }, ink: 0.2, halo: 0.2 },
+    tint: 0.8,
+    wells: true,
+    solidCheck: { H: 150, share: 0.95, label: "green 150°", L: 0.6 },
+    pastelAsk: true,
+  },
 ];
 
 export type Tokens = {
@@ -307,6 +337,164 @@ const STATUS_NAMES: Record<StatusId, string> = {
   unreadable: "Unreadable",
 };
 
+// ---- Harbor 2: surfaces, gradients and mark containers ----
+
+export type MarkOption = "multi" | "accent" | "plain";
+export const markOptions: { id: MarkOption; label: string }[] = [
+  { id: "multi", label: "Multicolor" },
+  { id: "accent", label: "Accent" },
+  { id: "plain", label: "Harbor" },
+];
+
+// Gradient stops for anything with a white label: the lightest stop is the one a white
+// label has to pass against, so it's capped at L 0.55 (4.8:1 at sky 242).
+const GRAD_TOP = 0.55;
+const GRAD_BOTTOM = 0.46;
+
+// Option (a): one hue per claim. Aboard's own set (cyan, green, magenta, gray) lands on
+// Harbor's status hues (green = Confirmed 155°, magenta ≈ Unreadable pink 355°, cyan ≈ the
+// sky accent), so these are the hues furthest from every status and accent hue that still
+// read as four different colors. The nearest status is still 35–60° away.
+export const MARK_HUES: { H: number; share: number; label: string }[] = [
+  { H: 195, share: 0.9, label: "teal 195°" },
+  { H: 300, share: 0.75, label: "violet 300°" },
+  { H: 50, share: 0.85, label: "orange 50°" },
+  { H: 80, share: 0, label: "gray" },
+];
+
+export type Surface = {
+  gradTop: Color;
+  gradBottom: Color;
+  secTop: Color;
+  secBottom: Color;
+  sunken: Color;
+  floating: Color;
+  tooltipBg: Color;
+  tooltipText: Color;
+  focusHalo: Color;
+  groupFill: Color;
+  groupRing: Color;
+  markGrad: { top: Color; bottom: Color; label: string; H: number }[];
+  accentMark: { top: Color; bottom: Color };
+  markRing: Color;
+  markHairline: Color;
+  // An input's edge has to identify the field (WCAG 1.4.11), so it can't be the 1.2:1 hairline.
+  inputEdge: Color;
+};
+
+// Surfaces don't run through the remap curve the way text does: in dark mode they get
+// lighter as they rise (page → sunken → card → floating → tooltip), and every gradient
+// keeps its light at the top, so the dark stops swap order after remapping.
+export function surface(s: Spec, mode: Mode): Surface {
+  const acc = s.accent!;
+  const N = (L: number) => tone(L, s.neutral.H, s.neutral.share);
+  const A = (L: number, k = 1) => tone(L, acc.H, acc.share * k);
+  const bgD = remap(s.L.bg);
+  const light = mode === "light";
+  const grad = (H: number, share: number) => ({
+    top: tone(GRAD_TOP, H, share),
+    bottom: tone(GRAD_BOTTOM, H, share),
+  });
+  return {
+    gradTop: light ? A(GRAD_TOP) : A(remap(GRAD_BOTTOM)),
+    gradBottom: light ? A(GRAD_BOTTOM) : A(remap(GRAD_TOP)),
+    secTop: light ? N(1) : N(bgD + 0.085),
+    secBottom: light ? N(0.975) : N(bgD + 0.065),
+    sunken: light ? N(0.955) : N(bgD + DARK_LIFT - 0.028),
+    floating: light ? N(1) : N(bgD + 0.09),
+    tooltipBg: light ? N(0.27) : N(0.36),
+    tooltipText: N(1),
+    focusHalo: light ? A(0.86, 0.5) : A(remap(0.86), 0.5),
+    groupFill: light ? A(0.965, 0.35) : A(remap(0.965), 0.35),
+    groupRing: light ? A(0.9, 0.5) : A(remap(0.9), 0.5),
+    // Marks sit on the chart image, so they keep one set of values in both modes.
+    markGrad: MARK_HUES.map((h) => ({ ...grad(h.H, h.share), label: h.label, H: h.H })),
+    accentMark: grad(acc.H, acc.share),
+    markRing: N(1),
+    markHairline: tone(0.2, s.neutral.H, 0),
+    inputEdge: light ? N(0.66) : N(remap(0.66)),
+  };
+}
+
+function surfaceChecks(s: Spec, mode: Mode, t: Tokens): Check[] {
+  const u = surface(s, mode);
+  const out: Check[] = [
+    check("Button label on gradient top", "text", t.onAccent, u.gradTop),
+    check("Button label on gradient bottom", "text", t.onAccent, u.gradBottom),
+    check("Secondary label on its gradient bottom", "text", t.text, u.secBottom),
+    check("Text on stat tile", "text", t.text, u.sunken),
+    check("Muted text on stat tile", "text", t.muted, u.sunken),
+    check("Text on Confirmed (positive) tile", "text", t.text, t.status.confirmed.tint),
+    check("Text on floating surface", "text", t.text, u.floating),
+    check("Tooltip text", "text", u.tooltipText, u.tooltipBg),
+    check("Text on group fill", "text", t.text, u.groupFill),
+    check("Asking text on group fill", "text", t.askText, u.groupFill),
+    check("Focus: accent edge on card", "ui", t.accent, t.raised),
+    check("Focus: pale halo on page (the accent edge carries it)", "divider", u.focusHalo, t.bg),
+    check("Group ring on page", "divider", u.groupRing, t.bg),
+    check("Card against page (shadow and border carry it)", "divider", t.raised, t.bg),
+    check("Input edge on card", "ui", u.inputEdge, t.raised),
+    check("Input text / placeholder (muted) on input", "text", t.muted, t.raised),
+    check("Text in message box", "text", t.text, u.sunken),
+  ];
+  if (mode === "light") {
+    for (const g of u.markGrad) out.push(check(`Mark numeral on ${g.label} top`, "text", u.markRing, g.top));
+    out.push(check("Mark numeral on accent top", "text", u.markRing, u.accentMark.top));
+  }
+  return out;
+}
+
+// Evidence for option (a): how close each mark hue sits to a status color and to the
+// series in the test charts. ΔE is oklab distance; about 0.02 is just noticeable.
+const SERIES = [
+  { name: "this chart's bars", hex: "#0669e8" },
+  { name: "this chart's red line", hex: "#e83020" },
+  { name: "stacked: teal band", hex: "#0fb0a1" },
+  { name: "stacked: orange band", hex: "#ff8343" },
+  { name: "stacked: navy band", hex: "#0e263e" },
+  { name: "stacked: yellow band", hex: "#fed70d" },
+];
+
+const hueGap = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
+
+export function markEvidence(s: Spec) {
+  const t = tokens(s, "light");
+  const u = surface(s, "light");
+  const statuses = [
+    { name: "Confirmed", c: t.status.confirmed.fg, H: s.status.confirmed!.H },
+    { name: "Unconfirmed", c: t.status.unconfirmed.fg, H: s.status.unconfirmed!.H },
+    { name: "Unreadable", c: t.status.unreadable.fg, H: s.status.unreadable!.H },
+    { name: "Asking / accent", c: t.accent, H: s.accent!.H },
+  ];
+  const rows = [...u.markGrad, { ...u.accentMark, label: "accent sky 242°", H: s.accent!.H }].map((g) => {
+    const mid = tone((GRAD_TOP + GRAD_BOTTOM) / 2, g.H, g.top.share);
+    const chromatic = g.top.C > 0.01;
+    const nearStatus = chromatic
+      ? statuses
+          .map((st) => ({ name: st.name, gap: hueGap(g.H, st.H), dE: round2(deltaE(mid, st.c)) }))
+          .sort((a, b) => a.gap - b.gap)[0]
+      : { name: "none (no hue)", gap: 180, dE: 0 };
+    // Nearest series by hue, among chromatic series: hue is what makes a mark read as "that line".
+    const nearSeries = chromatic
+      ? SERIES.map((x) => {
+          const c = fromHex(x.hex);
+          return { name: x.name, gap: c.C > 0.05 ? hueGap(g.H, c.H) : 180, dE: round2(deltaE(mid, c)) };
+        }).sort((a, b) => a.gap - b.gap)[0]
+      : { name: "none (no hue)", gap: 180, dE: 0 };
+    return { label: g.label, css: mid.css, top: g.top.css, bottom: g.bottom.css, nearStatus, nearSeries };
+  });
+  // The edge a backdrop sees: white ring and dark hairline, whatever the fill.
+  let worst = Infinity;
+  for (let i = 0; i <= 100; i++) {
+    const g = tone(i / 100, 0, 0);
+    worst = Math.min(worst, Math.max(wcagRatio(u.markRing.rgb, g.rgb), wcagRatio(u.markHairline.rgb, g.rgb)));
+  }
+  return { rows, edge: round2(worst) };
+}
+
 export function checks(s: Spec, mode: Mode): Check[] {
   const t = tokens(s, mode);
   const out: Check[] = [
@@ -335,7 +523,8 @@ export function checks(s: Spec, mode: Mode): Check[] {
     out.push(check("Green circle on Confirmed tint", "ui", t.checkSolid, t.status.confirmed.tint));
     out.push(check("Green circle on raised", "ui", t.checkSolid, t.raised));
   }
-  if (s.id === "harbor") {
+  if (s.id === "harbor2") out.push(...surfaceChecks(s, mode, t));
+  if (s.id === "harbor" || s.id === "harbor2") {
     // Labelled buttons pass WCAG 1.4.11 through the label; the box itself is reported.
     out.push(check("Secondary button edge on page (label carries it)", "divider", t.border, t.bg));
   }
@@ -412,6 +601,32 @@ export function cssVars(s: Spec, mode: Mode, p3: boolean): Record<string, string
   for (const id of ["confirmed", "unconfirmed", "unreadable"] as StatusId[]) {
     vars[`--c-${id}`] = v(t.status[id].fg);
     vars[`--c-${id}-tint`] = v(t.status[id].tint);
+  }
+  if (s.id === "harbor2") {
+    const u = surface(s, mode);
+    Object.assign(vars, {
+      "--h2-grad-top": v(u.gradTop),
+      "--h2-grad-bottom": v(u.gradBottom),
+      "--h2-sec-top": v(u.secTop),
+      "--h2-sec-bottom": v(u.secBottom),
+      "--h2-sunken": v(u.sunken),
+      "--h2-floating": v(u.floating),
+      "--h2-tooltip-bg": v(u.tooltipBg),
+      "--h2-tooltip-text": v(u.tooltipText),
+      "--h2-focus-halo": v(u.focusHalo),
+      "--h2-group-fill": v(u.groupFill),
+      "--h2-group-ring": v(u.groupRing),
+      "--h2-mark-ring": v(u.markRing),
+      "--h2-mark-hairline": v(u.markHairline),
+      "--h2-mark-accent-top": v(u.accentMark.top),
+      "--h2-mark-accent-bottom": v(u.accentMark.bottom),
+      "--h2-input-edge": v(u.inputEdge),
+    });
+    u.markGrad.forEach((g, i) => {
+      vars[`--h2-mark-${i + 1}-top`] = v(g.top);
+      vars[`--h2-mark-${i + 1}-bottom`] = v(g.bottom);
+    });
+    if (mode === "dark") vars["--c-raised"] = v(t.raised);
   }
   return vars;
 }
