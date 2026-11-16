@@ -1,22 +1,156 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. A starting point: the type system is finalised in a later
- * phase. Swapping a face is a one-line change here. No serif, anywhere.
+ * Type system. Decided 2026-11-16; the record is docs/decisions/type.md.
+ *
+ * Faces (self-hosted variable woff2, loaded in src/app/fonts):
+ *   heading  Stack Sans Headline, weight 600: display and heading roles
+ *   body     Stack Sans Text, weight 360: body, lede, labels, captions, every number
+ *   overline Chivo Mono: uppercase overlines only. Mono is used nowhere else.
+ * No serif anywhere.
+ *
+ * Tailwind's default font families (including its mono and serif stacks) and
+ * its default text sizes are cleared, so only the tokens below exist.
  */
 @theme {
-  --font-heading: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --font-sans: var(--font-body);
+  --font-*: initial;
+  --text-*: initial;
+}
 
+@theme inline {
+  --font-heading: var(--ff-stack-sans-headline), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--ff-stack-sans-text), ui-sans-serif, system-ui, sans-serif;
+  --font-overline: var(--ff-chivo-mono), ui-monospace, monospace;
+
+  /* Preflight's defaults: the page and any stray code/kbd/pre use the body face. */
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: var(--font-body);
+
+  /*
+   * Role scale, sized for Stack Sans Text. Its x-height is 0.563em (Schibsted's
+   * was 0.531em), so 16px body already reads a little larger than the earlier
+   * rounds; body stays at the 16px floor and gets slightly more leading.
+   * Steps follow a rough 1.25 ratio: 13 / 16 / 20 / 24 / 30–38px.
+   * Each role carries its own line-height, tracking and weight.
+   */
+
+  /* display: page headline, 30px at 360px wide up to 38px at 1280px. */
+  --text-display: clamp(1.875rem, 1.6794rem + 0.8696vw, 2.375rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+
+  /* heading: section headings ("What it shows"). */
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.015em;
+  --text-heading--font-weight: 600;
+
+  /* lede: the paragraph under the headline. */
+  --text-lede: 1.25rem;
+  --text-lede--line-height: 1.5;
+  --text-lede--letter-spacing: -0.005em;
+  --text-lede--font-weight: 360;
+
+  /* body: claims, limits, table cells. */
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: 0em;
+  --text-body--font-weight: 360;
+
+  /* label: claim types, limit kinds, table column headers. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.005em;
+  --text-label--font-weight: 460;
+
+  /* caption: figure and table notes. */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: 0.005em;
+  --text-caption--font-weight: 360;
+
+  /*
+   * overline: Chivo Mono, uppercase. 12.26px so its capitals (0.688em) match
+   * Stack Sans Text's capitals (0.703em) at 12px; never under 12px.
+   */
+  --text-overline: 0.7663rem;
+  --text-overline--line-height: 1.4;
+  --text-overline--letter-spacing: 0.04em;
+  --text-overline--font-weight: 450;
+}
+
+@theme {
   --color-fg: oklch(0.21 0.01 260);
   --color-fg-muted: oklch(0.45 0.01 260);
   --color-bg: oklch(0.99 0 0);
 }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-body);
+@layer base {
+  html {
+    font-synthesis: none;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--text-body--font-weight);
+    /* Numbers in running text use proportional figures. */
+    font-variant-numeric: proportional-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: var(--text-heading--font-weight);
+    text-wrap: balance;
+  }
+}
+
+/*
+ * Mobile Safari zooms into any field under 16px. Unlayered on purpose, so it
+ * beats a text-* utility on the field.
+ */
+@media (width < 48rem) {
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/*
+ * Overline: the only use of mono. Keep the copy in sentence case in the
+ * source; this uppercases it.
+ */
+@utility overline {
+  font-family: var(--font-overline);
+  font-size: var(--text-overline);
+  line-height: var(--text-overline--line-height);
+  letter-spacing: var(--text-overline--letter-spacing);
+  font-weight: var(--text-overline--font-weight);
+  text-transform: uppercase;
+}
+
+/*
+ * Numbers use the body face, never mono.
+ * nums-prose: proportional figures in running text (also the body default).
+ * nums-tabular: tabular digits for columns; wrap "." and "," in num-sep so the
+ * separators keep their narrow width while the digits line up.
+ * <TableNumber> (src/components/ui/TableNumber.tsx) applies both.
+ */
+@utility nums-prose {
+  font-variant-numeric: proportional-nums;
+}
+
+@utility nums-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility num-sep {
+  font-variant-numeric: proportional-nums;
 }
