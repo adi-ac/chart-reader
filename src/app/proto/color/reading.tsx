@@ -7,83 +7,12 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { TableNumber } from "@/components/ui/TableNumber";
 import chart from "./chart.jpg";
-import { type Mode, type Spec, type StatusId, checks, markChecks, marks, remapAnchors, seriesChecks, tokens } from "./directions";
+import { type Answer, N, Status, Well, buildContent, pins, range, spot } from "./content";
+import { type Mode, type Spec, checks, markChecks, marks, remapAnchors, seriesChecks, tokens } from "./directions";
 import plain from "./plain.jpg";
 import stacked from "./stacked.jpg";
 
-export type Answer = "open" | "right" | "left" | "skipped";
-type StatusKind = StatusId | "asking";
-
-function N({ children }: { children: ReactNode }) {
-  return <span className="nums-prose whitespace-nowrap">{children}</span>;
-}
-
-function Icon({ kind, solid }: { kind: StatusKind; solid?: boolean }) {
-  const common = {
-    width: 14,
-    height: 14,
-    viewBox: "0 0 16 16",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.75,
-    "aria-hidden": true,
-  } as const;
-  // Harbor: a solid green circle with the check knocked out of it.
-  if (kind === "confirmed" && solid)
-    return (
-      <svg {...common} stroke="none">
-        <circle cx="8" cy="8" r="7.5" fill="var(--c-check-solid)" />
-        <path d="M4.8 8.3l2.2 2.2 4.2-4.4" fill="none" stroke="var(--c-check-mark)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  if (kind === "confirmed")
-    return (
-      <svg {...common}>
-        <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  if (kind === "unconfirmed")
-    return (
-      <svg {...common}>
-        <circle cx="8" cy="8" r="6" />
-        <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  if (kind === "unreadable")
-    return (
-      <svg {...common}>
-        <circle cx="8" cy="8" r="6" />
-        <path d="M3.8 12.2l8.4-8.4" />
-      </svg>
-    );
-  return (
-    <svg {...common}>
-      <circle cx="8" cy="8" r="6" />
-      <path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4" strokeLinecap="round" />
-      <circle cx="8" cy="11.6" r=".4" fill="currentColor" />
-    </svg>
-  );
-}
-
-function Status({ kind, spec, children }: { kind: StatusKind; spec: Spec; children: ReactNode }) {
-  return (
-    <span className="c-status text-label" data-status={kind} data-style={spec.statusStyle}>
-      <Icon kind={kind} solid={!!spec.solidCheck} />
-      <span>{children}</span>
-    </span>
-  );
-}
-
-// A round pastel well holding the status icon (Harbor's checked list).
-function Well({ kind, spec }: { kind: StatusKind; spec: Spec }) {
-  return (
-    <span className="c-well" data-status={kind} aria-hidden="true">
-      <Icon kind={kind} solid={!!spec.solidCheck} />
-    </span>
-  );
-}
-
-function Mark({ n, spec, place }: { n: number; spec: Spec; place: "chart" | "text" }) {
+export function Mark({ n, spec, place }: { n: number; spec: Spec; place: "chart" | "text" }) {
   const halo = spec.marks.style === "halo" && place === "chart";
   return (
     <span
@@ -97,28 +26,18 @@ function Mark({ n, spec, place }: { n: number; spec: Spec; place: "chart" | "tex
   );
 }
 
-function Pin({ x, y, n, spec }: { x: number; y: number; n: number; spec: Spec }) {
+// A chart mark draws itself: Harbor 2 passes its own (gradient squares), the rest use Mark.
+export type RenderMark = (n: number, slot: number) => ReactNode;
+
+function Pin({ x, y, n, spec, render, slot = n }: { x: number; y: number; n: number; spec: Spec; render?: RenderMark; slot?: number }) {
   return (
     <span className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>
-      <Mark n={n} spec={spec} place="chart" />
+      {render ? render(n, slot) : <Mark n={n} spec={spec} place="chart" />}
     </span>
   );
 }
 
-const pins = [
-  { mark: 1, x: 0.1235, y: 0.375 },
-  { mark: 2, x: 0.918, y: 0.345 },
-  { mark: 3, x: 0.788, y: 0.505 },
-];
-const range = { mark: 4, x: 0.745, y: 0.33, w: 0.18, h: 0.417 };
-// The spotlight for the open question: the right axis's 90–110 labels.
-const spot = { x: 0.955, y: 0.48, d: 0.09 };
-
-function axisStatus(a: Answer): { kind: StatusKind; text: string } {
-  if (a === "open") return { kind: "asking", text: "Waiting on your answer" };
-  if (a === "skipped") return { kind: "unconfirmed", text: "Unconfirmed: assumed the red line uses the right axis" };
-  return { kind: "confirmed", text: `Confirmed: the red line uses the ${a} axis` };
-}
+export type { Answer };
 
 export function Reading({
   spec,
@@ -131,109 +50,7 @@ export function Reading({
   answer: Answer;
   onAnswer: (a: Answer) => void;
 }) {
-  const axis = axisStatus(answer);
-
-  const claims: { mark: number; basis: string; text: ReactNode; status?: { kind: StatusKind; text: string } }[] = [
-    {
-      mark: 1,
-      basis: "Read off chart",
-      text: (
-        <>
-          In 2019, average daily passenger volume peaked at about <N>2.55</N>&nbsp;million in mid-year.
-        </>
-      ),
-    },
-    {
-      mark: 2,
-      basis: "Read off chart",
-      text: (
-        <>
-          The most recent bar, in early 2026, is about <N>2.7</N>&nbsp;million passengers a day. That is above the 2019
-          peak of about <N>2.55</N>&nbsp;million.
-        </>
-      ),
-      status: { kind: "unconfirmed", text: "Unconfirmed: the last month shown isn’t printed" },
-    },
-    {
-      mark: 3,
-      basis: "Calculated",
-      text: (
-        <>
-          Fares rose about <N>29%</N> from their 2025 low. The index went from about <N>90</N> to about <N>116</N> in
-          early 2026. Both values are estimated.
-        </>
-      ),
-      status: axis,
-    },
-    {
-      mark: 4,
-      basis: "Interpretation",
-      text: (
-        <>
-          Passenger volume stayed around <N>2.4</N> to <N>2.7</N>&nbsp;million a day through 2025 and early 2026 while
-          fares rose. The chart shows the two moving at the same time. It doesn’t show that one affects the other.
-        </>
-      ),
-    },
-  ];
-
-  const limits: { kind: string; text: ReactNode; status?: { kind: StatusKind; text: string } }[] = [
-    {
-      kind: "Trap: dual axes",
-      text: (
-        <>
-          Two different scales share one plot. Bars use the left axis (millions of passengers per day). The red line uses
-          the right axis (fare index). Don’t compare the line’s height with the bars. Where the line crosses the bars
-          means nothing.
-        </>
-      ),
-      status: axis,
-    },
-    {
-      kind: "Trap: truncated axis",
-      text: (
-        <>
-          The fare axis starts at <N>60</N>, not <N>0</N>, so fare swings look bigger than they are. A move from{" "}
-          <N>90</N> to <N>116</N> is about a <N>29%</N> rise, not a near-doubling.
-        </>
-      ),
-      status: { kind: "confirmed", text: "Confirmed: the fare axis starts at 60" },
-    },
-    {
-      kind: "Fares in mid-2025",
-      text: <>The red line breaks off for a few months in 2025. Nothing was read there, and nothing is guessed.</>,
-      status: { kind: "unreadable", text: "Unreadable: no line drawn" },
-    },
-    {
-      kind: "Missing time range",
-      text: (
-        <>
-          Months aren’t labelled, only years. The last month shown in 2026 isn’t printed, so “latest” means the last bar
-          and point drawn.
-        </>
-      ),
-    },
-    {
-      kind: "Estimated",
-      text: (
-        <>
-          No values are printed on the bars or the line. Every number here is estimated from the gridlines and may be off
-          by a few hundredths of a million or one to two index points.
-        </>
-      ),
-    },
-  ];
-
-  const rows: { mark?: number; when: string; pax?: string; paxPad?: number; fare?: string | "unreadable" }[] = [
-    { mark: 1, when: "Mid-2019", pax: "2.55" },
-    { when: "Spring 2020", pax: "0.13" },
-    { when: "Mid-2020", fare: "69" },
-    { when: "2022", fare: "120" },
-    { when: "Mid-2024", pax: "2.74" },
-    { mark: 3, when: "2025 low", fare: "90" },
-    { when: "Mid-2025", fare: "unreadable" },
-    { mark: 2, when: "Early 2026", pax: "2.7", paxPad: 1, fare: "116" },
-  ];
+  const { axis, claims, limits, rows } = buildContent(answer);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-10 pb-36 sm:px-8 sm:pt-16">
@@ -462,6 +279,7 @@ const stackedPins = [
   { n: 4, x: 0.9, y: 0.6, where: "orange band" },
   { n: 5, x: 0.36, y: 0.6, where: "red band" },
   { n: 6, x: 0.6, y: 0.38, where: "white plot" },
+  { n: 7, x: 0.25, y: 0.45, where: "teal band" },
 ];
 const plainPins = [
   { n: 1, x: 0.3, y: 0.33 },
@@ -491,7 +309,11 @@ function Swatch({ css, label, value }: { css: string; label: string; value: stri
   );
 }
 
-function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
+// For Harbor 2's multicolor option, which mark hue (slot 1–4: teal, violet, orange, gray)
+// goes on each stacked-chart pin: each lands on the band nearest its own hue.
+const stressSlot: Record<number, number> = { 1: 4, 2: 3, 3: 2, 4: 3, 5: 3, 6: 1, 7: 1 };
+
+export function SpecPanel({ spec, mode, renderMark, children }: { spec: Spec; mode: Mode; renderMark?: RenderMark; children?: ReactNode }) {
   const t = tokens(spec, mode);
   const k = marks(spec);
   const rows = [...checks(spec, mode), ...markChecks(spec)];
@@ -542,6 +364,8 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
           </>
         ) : null}
       </dl>
+
+      {children}
 
       <h3 className="text-label c-muted mt-10">Accent against blue series (light mode, ΔE in oklab; about 0.02 is just noticeable)</h3>
       <ul className="mt-3 grid max-w-3xl gap-2 sm:grid-cols-2">
@@ -635,7 +459,7 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
           <div className="relative overflow-hidden rounded-md">
             <Image src={stacked} alt="Statista stacked area chart of cross-border e-commerce penetration by company, 2018 to 2025, in saturated blue, orange, red, navy, yellow and teal bands." sizes="(min-width: 768px) 560px, 100vw" className="block h-auto w-full" />
             {stackedPins.map((p) => (
-              <Pin key={p.n} x={p.x} y={p.y} n={p.n} spec={spec} />
+              <Pin key={p.n} x={p.x} y={p.y} n={p.n} spec={spec} render={renderMark} slot={stressSlot[p.n]} />
             ))}
           </div>
           <figcaption className="text-caption c-muted mt-2">
@@ -646,7 +470,7 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
           <div className="relative overflow-hidden rounded-md">
             <Image src={plain} alt="Our World in Data line chart of solar PV module prices on a log scale, thin line on a white background." sizes="(min-width: 768px) 560px, 100vw" className="block h-auto w-full" />
             {plainPins.map((p) => (
-              <Pin key={p.n} x={p.x} y={p.y} n={p.n} spec={spec} />
+              <Pin key={p.n} x={p.x} y={p.y} n={p.n} spec={spec} render={renderMark} />
             ))}
           </div>
           <figcaption className="text-caption c-muted mt-2">Plain and white: a thin line, lots of empty plot.</figcaption>
@@ -655,7 +479,7 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
       <div className="relative mt-8 h-14 overflow-hidden rounded-md c-sweep">
         {[0.02, 0.25, 0.5, 0.58, 0.75, 0.98].map((x, i) => (
           <span key={x} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${x * 100}%` }}>
-            <Mark n={i + 1} spec={spec} place="chart" />
+            {renderMark ? renderMark(i + 1, (i % 4) + 1) : <Mark n={i + 1} spec={spec} place="chart" />}
           </span>
         ))}
       </div>
@@ -663,7 +487,7 @@ function SpecPanel({ spec, mode }: { spec: Spec; mode: Mode }) {
         {backdrops.map((b, i) => (
           <li key={b.label} className="flex flex-col items-center gap-1">
             <span className="grid h-14 w-full place-items-center rounded-md" style={{ background: b.css }}>
-              <Mark n={i + 1} spec={spec} place="chart" />
+              {renderMark ? renderMark(i + 1, (i % 4) + 1) : <Mark n={i + 1} spec={spec} place="chart" />}
             </span>
             <span className="text-caption c-muted text-center">{b.label}</span>
           </li>
