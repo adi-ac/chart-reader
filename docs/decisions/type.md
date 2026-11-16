@@ -1,0 +1,136 @@
+# Type system
+
+Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
+
+## What we chose
+
+| Role | Face | Size | Line height | Tracking | Weight |
+| --- | --- | --- | --- | --- | --- |
+| `display` | Stack Sans Headline | 30–38px, fluid from 360px to 1280px wide | 1.08 | −0.02em | 600 |
+| `heading` | Stack Sans Headline | 24px | 1.2 | −0.015em | 600 |
+| `lede` | Stack Sans Text | 20px | 1.5 | −0.005em | 360 |
+| `body` | Stack Sans Text | 16px | 1.6 | 0 | 360 |
+| `label` | Stack Sans Text | 13px | 1.4 | +0.005em | 460 |
+| `caption` | Stack Sans Text | 13px | 1.45 | +0.005em | 360 |
+| `overline` | Chivo Mono, uppercase | 12.26px | 1.4 | +0.04em | 450 |
+
+- **Headings:** Stack Sans Headline at 600.
+- **Everything else, including every number:** Stack Sans Text at 360. At 400 it reads darker than the rest of the page.
+- **Overlines:** Chivo Mono, and nothing else is set in mono. The copy stays in sentence case; the `overline` utility uppercases it.
+- **Numbers:** always the body face, never mono. Proportional figures in running text; tabular figures in table columns, with "." and "," kept narrow so decimals stay tight.
+- **No serif anywhere.**
+
+All three faces are self-hosted as variable woff2 (Fontsource 5.3, latin subset, OFL) and loaded with `next/font/local`. `font-synthesis` is off.
+
+### Why the scale is sized this way
+
+- **Body size:** Stack Sans Text has a large x-height: 0.563em, against 0.531em for Schibsted, which the earlier rounds were sized on. At 16px its lowercase already reads about 6% larger than Schibsted did. So body stays at the 16px floor rather than going up, and gets slightly more leading (1.6 instead of 1.55).
+- **Steps:** they follow a rough 1.25 ratio: 13, 16, 20, 24 and 30–38px.
+- **Overline size:** 12.26px, so Chivo Mono's capitals (0.688em) match Stack Sans Text's capitals (0.703em) at 12px.
+- **Floors:** body 16px, nothing under 12px, form fields 16px on phones.
+
+### What the faces give the number rules
+
+- **Separate figure sets:** Stack Sans Text has working proportional and tabular figures.
+- **Narrow period:** its tabular period is already narrow (0.21em), so decimals stay tight without a special glyph. `<TableNumber>` still wraps separators in `num-sep` and pads shorter values with invisible tabular zeros, so a column of "2.55" and "2.7" aligns on the decimal point.
+
+## The trade-off: headline and body from one family
+
+- **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.
+- **What it gets:** one set of shapes, metrics and figures, from headline to table cell. Nothing on the page looks borrowed, and numbers look the same wherever they appear.
+- **Where hierarchy comes from instead:**
+  - weight: 600 headings against 360 text
+  - size: the steps above
+  - spacing
+  - Chivo Mono in the overline, the one place a second voice enters
+- **Watch for:** pages where headings and text sit at similar sizes, such as a section heading directly over a label. That's where a one-family system goes flat first. If it does, the next move is more size or weight contrast, not a second text face.
+
+## What we rejected, and why
+
+### Gothic: Special Gothic over Schibsted Grotesk
+
+This pairing came from the 2026-11-15 exploration done outside the process; those commits are 3cc77d8 and e3cb884. It was the baseline from round 1's sixth direction through round 5. These are the costs the prototypes showed, not a record of why Adi chose otherwise:
+
+- Schibsted's tabular period and comma are a full digit wide (10.2px at 16px). Every table needs a separator workaround just to keep decimals tight.
+- With mono only on the overline, Gothic had the least distinctive body of the sets compared: a sturdy, neutral newspaper grotesk.
+
+### Mono for numbers (round 1 and round 2)
+
+The original CLAUDE.md rule was "overlines and numbers: mono". Round 1 followed it in five directions, and round 2 added mono back to a Gothic base for claim numbers, table values and mark numbers. The rounds tried Geist Mono, Atkinson Hyperlegible Mono, Martian Mono, Space Mono and JetBrains Mono, then Chivo Mono, Reddit Mono, Sometype Mono and Recursive.
+
+- **In sentences:** mono digits sit apart from the words. Even with size and weight matched to Schibsted, a number reads as a different texture: an airy spot (Chivo), code (Reddit's dotted zero) or a heavy block (Sometype).
+- **In headlines:** mono numbers looked clumsy in every round 1 direction. They were worst in the condensed one, where wide mono figures broke up condensed letters.
+- **In tables:** a mono period is a full character wide, so "2.55" reads as "2 . 55". No setting fixes that inside a monospaced face.
+- **On a phone:** Sometype's width pushed "2.55 million" onto an extra line.
+- **Recursive:** cut as a near-copy of Reddit at 16px. Its Casual axis only shows at display sizes.
+
+That led to the round 3 rule: mono only for uppercase overlines, and numbers in the body face. It holds in this decision.
+
+### Round 3: four new pairings, numbers in the body face
+
+| Direction | Faces | Why not |
+| --- | --- | --- |
+| Civic | Big Shoulders Display, Public Sans, Overpass Mono | A 52px condensed headline over three lines reads like a poster. Public Sans is the plainest body face. |
+| Expanded | Mona Sans 125%, Source Sans 3, Azeret Mono | Mona Sans is GitHub's brand face. Source Sans's small x-height reads smaller and lighter at 16px. |
+| Soft | Funnel Display, Instrument Sans, Spline Sans Mono | The body barely differs from Gothic's, so the change is all in the curvy headings, which read consumer rather than B2B. |
+| Tall | Darker Grotesque, Atkinson Hyperlegible Next, Sometype Mono | The heading needs 50px to hold its own. Atkinson's slashed zero shows in every year, not just in values. |
+
+Body faces were also screened for working figures in round 3. Libre Franklin, Commissioner, Golos Text, Albert Sans and Wix Madefor have no working tabular figures. Nunito Sans has no proportional ones.
+
+### Round 4: eight pairings from Adi's shortlist
+
+Compressed (Anybody), Wide (Zalando Sans SemiExpanded), Calligraphic (Ysabeau Office), Classroom (Teachers), Compact (Stack Sans Headline), Narrow (Special Gothic condensed), Light (Hanken Grotesk 300) and Geometric (Rethink Sans).
+
+- **Compact** carried Stack Sans Headline forward into round 5. The rest were dropped.
+- **Two pairs came out too close:** Compact and Geometric, and Compressed and Narrow.
+- **Specific costs:**
+  - Classroom read educational and consumer.
+  - Calligraphic read literary.
+  - Light flipped the hierarchy, with light headings over a heavy body.
+  - Compact's wide Zalando SemiExpanded body made every line and table header longer.
+- **Excluded from body duty:**
+  - Arimo, Teachers, Ysabeau Infant and Liter have no working tabular figures.
+  - Hanken Grotesk, Ysabeau Office and Rethink Sans have tabular figures only.
+  - Ysabeau's default figures are oldstyle, with the smallest x-height on the list.
+  - "Stack Sans" and "Headline" were read as Stack Sans Text and Stack Sans Headline, since neither exists as a family on Fontsource or Google Fonts.
+
+### Round 5: Stack Sans Headline with a choice of body and overline mono
+
+**Bodies tried:** Onest, Stack Sans Text, Scoutie Sans and Zalando Sans, plus tabular-only Hanken Grotesk, Rethink Sans and Ysabeau Office. Each was sized to Schibsted's x-height at 16px.
+
+**Monos tried:** Chivo, Reddit, Azeret, Sometype, Spline Sans and Kode.
+
+**Combinations recommended that round but not chosen:**
+- **Scoutie Sans + Reddit Mono:** the warmest reading, and the cleanest table.
+- **Onest + Chivo Mono:** the most contrast against the tight headline, but Onest's tabular 1 leaves gaps in "116".
+- **Zalando Sans + Spline Sans Mono:** crisp, but its table zeros are slashed while its sentence zeros are plain.
+
+**What clearly didn't work:**
+- **Ysabeau Office:** matching its x-height takes 20px, so its capitals and ascenders tower over the page. Its calligraphic voice clashes with the headline, and the table header wraps.
+- **Kode Mono:** its open-topped A reads like a rendering glitch at 12px.
+
+**Arimo:** left out of body options. Its 1 is narrower than its other digits (0.489em against 0.556em) in both its variable and static builds, with no tabular feature to fix it.
+
+## Avoid list
+
+These families, and their mono versions, are off the table: Bricolage Grotesque, Inter, Poppins, Space Grotesk, Roboto, Fira Sans, Fraunces, Playfair Display, Lora, IBM Plex Sans, Manrope, Lato, Montserrat, Rubik, Open Sans, Raleway and Merriweather.
+
+## Where it lives
+
+- `src/app/globals.css`: the face tokens, the role scale, base styles and the `overline`, `nums-prose`, `nums-tabular` and `num-sep` utilities
+- `src/app/fonts/`: the three woff2 files and their `next/font/local` setup
+- `src/components/ui/TableNumber.tsx`: numbers in table columns
+- `CLAUDE.md`, Typography: the rules for agents
+
+## Prototype history
+
+On branch `claude/compassionate-archimedes-9r2vg7`:
+
+| Commit | Round |
+| --- | --- |
+| e8bc617 | Round 1: five directions |
+| 18742b2 | Gothic added |
+| 6634394 | Round 2: Gothic plus mono |
+| 86ff57d | Round 3 |
+| 204728e | Round 4 |
+| c66038b | Round 5 |
