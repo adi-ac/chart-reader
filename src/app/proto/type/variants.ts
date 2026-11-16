@@ -31,9 +31,12 @@ export type Direction = {
   ratio: string;
   faces: Record<Family, { css: string; label: string }>;
   roles: Record<RoleName, Role>;
-  // Mono numbers inside sans prose: em size relative to the surrounding text,
-  // so the mono figures don't sit visibly larger than the words around them.
-  num: { em: number; wdth?: number };
+  // Numbers inside prose: em size relative to the surrounding text, so mono
+  // figures don't sit visibly larger than the words around them.
+  // prose: figure style in running text (default tabular).
+  // tightSeparators: in columns, "." and "," drop out of tabular spacing.
+  num: { em: number; wdth?: number; prose?: "tabular" | "proportional"; tightSeparators?: boolean };
+  figures: string;
 };
 
 export const directions: Direction[] = [
@@ -57,6 +60,7 @@ export const directions: Direction[] = [
       caption: { family: "body", size: 12, lh: 1.333, wt: 400, muted: true },
     },
     num: { em: 1 },
+    figures: "Mono, tabular everywhere",
   },
   {
     id: "instrument",
@@ -78,6 +82,7 @@ export const directions: Direction[] = [
       caption: { family: "body", size: 13, lh: 1.45, wt: 400, muted: true },
     },
     num: { em: 0.94 },
+    figures: "Mono, tabular everywhere",
   },
   {
     id: "hyperlegible",
@@ -99,6 +104,7 @@ export const directions: Direction[] = [
       caption: { family: "body", size: 14, lh: 1.5, wt: 400, muted: true },
     },
     num: { em: 0.92 },
+    figures: "Mono, tabular everywhere",
   },
   {
     id: "datadesk",
@@ -120,6 +126,7 @@ export const directions: Direction[] = [
       caption: { family: "body", size: 13, lh: 1.4, wt: 400, wdth: 90, muted: true },
     },
     num: { em: 0.85, wdth: 87.5 },
+    figures: "Mono, tabular everywhere",
   },
   {
     id: "editorial",
@@ -141,6 +148,29 @@ export const directions: Direction[] = [
       caption: { family: "body", size: 13, lh: 1.5, wt: 400, muted: true },
     },
     num: { em: 0.86 },
+    figures: "Mono, tabular everywhere",
+  },
+  {
+    id: "gothic",
+    name: "Gothic",
+    axis: "No mono: one text face carries every number, proportional in prose, tabular in columns",
+    ratio: "1.25 (major third), 16px base",
+    faces: {
+      heading: { css: "var(--p-special-gothic), sans-serif", label: "Special Gothic" },
+      body: { css: "var(--p-schibsted), sans-serif", label: "Schibsted Grotesk" },
+      mono: { css: "var(--p-schibsted), sans-serif", label: "Schibsted Grotesk (no mono)" },
+    },
+    roles: {
+      overline: { family: "body", size: 12, lh: 1.4, tr: 0.08, wt: 600, upper: true, muted: true },
+      headline: { family: "heading", size: [31, 39], lh: 1.1, tr: -0.01, wt: 475 },
+      lede: { family: "body", size: 20, lh: 1.5, wt: 400, muted: true },
+      section: { family: "heading", size: 25, lh: 1.2, wt: 475 },
+      body: { family: "body", size: 16, lh: 1.55, wt: 400 },
+      label: { family: "body", size: 13, lh: 1.4, wt: 500, muted: true },
+      caption: { family: "body", size: 13, lh: 1.45, wt: 400, muted: true },
+    },
+    num: { em: 1, prose: "proportional", tightSeparators: true },
+    figures: "Proportional in prose; tabular in columns, with narrow \".\" and \",\"",
   },
 ];
 
@@ -160,6 +190,8 @@ export function cssVars(d: Direction): Record<string, string> {
     "--num-scale": String(d.num.em),
     "--num-wdth": `${d.num.wdth ?? 100}%`,
     "--mono": d.faces.mono.css,
+    "--num-prose-variant": d.num.prose === "proportional" ? "proportional-nums" : "tabular-nums",
+    "--sep-variant": d.num.tightSeparators ? "proportional-nums" : "tabular-nums",
   };
   for (const name of roleNames) {
     const r = d.roles[name];

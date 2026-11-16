@@ -51,8 +51,20 @@ export const hanken = localFont({
   variable: "--p-hanken",
 });
 
+export const specialGothic = localFont({
+  src: "./fonts/special-gothic-latin-wght-normal.woff2",
+  weight: "400 700",
+  variable: "--p-special-gothic",
+});
+export const schibsted = localFont({
+  src: "./fonts/schibsted-grotesk-latin-wght-normal.woff2",
+  weight: "400 900",
+  variable: "--p-schibsted",
+});
+
 export const fontVars = [
   geist, geistMono, atkinson, atkinsonMono, archivo, martianMono, spaceGrotesk, spaceMono, hanken,
+  specialGothic, schibsted,
 ]
   .map((f) => f.variable)
   .join(" ");

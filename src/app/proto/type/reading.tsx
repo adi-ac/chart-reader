@@ -9,8 +9,30 @@ function N({ children }: { children: ReactNode }) {
   return <span className="r-num">{children}</span>;
 }
 
-// Figure space keeps decimals aligned when a value has one fewer decimal place.
-const FIG = " ";
+// A column value: separators get their own span so a direction can set them
+// narrow while the digits stay tabular. `pad` holds space for missing trailing
+// digits with an invisible tabular zero, so decimals stay aligned.
+function Col({ v, pad = 0 }: { v?: string; pad?: number }) {
+  if (!v) return <span className="text-fg-muted">–</span>;
+  return (
+    <>
+      {v.split(/([.,])/).map((part, i) =>
+        part === "." || part === "," ? (
+          <span key={i} className="r-sep">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+      {pad > 0 ? (
+        <span aria-hidden="true" className="invisible select-none">
+          {"0".repeat(pad)}
+        </span>
+      ) : null}
+    </>
+  );
+}
 
 const claims = [
   {
@@ -96,14 +118,14 @@ const limits = [
   },
 ];
 
-const rows: { mark?: number; when: string; pax?: string; fare?: string }[] = [
+const rows: { mark?: number; when: string; pax?: string; paxPad?: number; fare?: string }[] = [
   { mark: 1, when: "Mid-2019", pax: "2.55" },
   { when: "Spring 2020", pax: "0.13" },
   { when: "Mid-2020", fare: "69" },
   { when: "2022", fare: "120" },
   { when: "Mid-2024", pax: "2.74" },
   { mark: 3, when: "2025 low", fare: "90" },
-  { mark: 2, when: "Early 2026", pax: `2.7${FIG}`, fare: "116" },
+  { mark: 2, when: "Early 2026", pax: "2.7", paxPad: 1, fare: "116" },
 ];
 
 // Mark positions as fractions of the image, from the read's evidence regions.
@@ -241,8 +263,12 @@ export function Reading({ d }: { d: Direction }) {
                       {r.mark ? <Mark n={r.mark} /> : null}
                     </span>
                   </th>
-                  <td className="r-col px-3 py-2">{r.pax ?? <span className="text-fg-muted">–</span>}</td>
-                  <td className="r-col py-2 pl-3">{r.fare ?? <span className="text-fg-muted">–</span>}</td>
+                  <td className="r-col px-3 py-2">
+                    <Col v={r.pax} pad={r.paxPad} />
+                  </td>
+                  <td className="r-col py-2 pl-3">
+                    <Col v={r.fare} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -266,6 +292,8 @@ export function Reading({ d }: { d: Direction }) {
           <dd className="m-0">{d.faces.body.label}</dd>
           <dt className="text-fg-muted">Numbers, overlines</dt>
           <dd className="m-0">{d.faces.mono.label}</dd>
+          <dt className="text-fg-muted">Figures</dt>
+          <dd className="m-0">{d.figures}</dd>
           <dt className="text-fg-muted">Scale</dt>
           <dd className="m-0">{d.ratio}</dd>
         </dl>
