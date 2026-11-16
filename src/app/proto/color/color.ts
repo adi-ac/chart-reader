@@ -145,3 +145,26 @@ export function tone(L: number, H: number, share: number): Color {
 
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 export const round2 = (n: number) => Math.round(n * 100) / 100;
+
+// Hex -> oklch, for reading reference colors (series blues, a brief's estimates).
+export function fromHex(hex: string): { L: number; C: number; H: number } {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => lin(v / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(a, bb);
+  const H = ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
+  return { L: r3(L), C: r3(C), H: Math.round(H) };
+}
+
+// Euclidean distance in oklab: about 0.02 is a just-noticeable difference.
+export function deltaE(x: { L: number; C: number; H: number }, y: { L: number; C: number; H: number }) {
+  const ab = (c: { C: number; H: number }) => [c.C * Math.cos((c.H * Math.PI) / 180), c.C * Math.sin((c.H * Math.PI) / 180)];
+  const [a1, b1] = ab(x);
+  const [a2, b2] = ab(y);
+  return Math.hypot(x.L - y.L, a1 - a2, b1 - b2);
+}
