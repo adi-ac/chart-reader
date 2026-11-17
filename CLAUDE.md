@@ -34,7 +34,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 
 - Use only design-system tokens and components.
 - Don't hard-code colors, spacing, radii, shadows, border widths, font families or font sizes.
-- Don't build one-off components when the design system already has one. The components are in `src/components/ui` (exported from `index.ts`), and `/components` shows every variant and state in both modes.
+- Don't build one-off components when the design system already has one. The components are in `src/components/ui` (exported from `index.ts`), and `/components` shows every variant and state, with a System / Light / Dark switch (`?theme=`).
 - Surfaces and spacing were decided 2026-11-17; the reasons are in `docs/decisions/surfaces.md`.
 - No containers: no card fills, no borders around groups, no shadows. Space separates sections (`block`, `section`, `column` spacing).
 - The nav bar is the only elevated element (`shadow-nav`). Nothing else gets a shadow.

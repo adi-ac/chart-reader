@@ -7,7 +7,7 @@
 //
 //   <NoteList kind="claim" aria-labelledby="shows">
 //     <NoteItem id="1" description="Show claim 1 on the chart">
-//       <NoteText>In 2019, average daily passenger volume peaked…</NoteText>
+//       <NoteText>In 2019 the ferry carried about 24,000 riders a day…</NoteText>
 //       <NoteMeta>
 //         <Tag kind="read-off-chart" />
 //         <NoteRange>Mid-2019</NoteRange>

@@ -2,7 +2,7 @@
 //
 //   <ReadingHeader
 //     overline="Dual-axis bar chart · 2019 to early 2026"
-//     headline="U.S. airports handle about 2.4 to 2.7 million passengers a day…"
+//     headline="The ferry carries about 26,500 riders a day…"
 //     subheading="The airline fare index has climbed to about 116…"
 //   />
 import type { ReactNode } from "react";
