@@ -20,7 +20,7 @@ Variants: `primary`, `secondary`, `text`. Nothing else exists. There's one size,
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
 - `primary`: the one action the screen exists for. One per view. Two primary buttons mean the screen has no hierarchy.
-- `secondary`: answer choices ("Starts at 60"), and the nav's main action ("Copy reading as image").
+- `secondary`: answer choices ("Starts at 60"), and the nav's main action ("Copy reading as image"). The header comment in `Button.tsx` shows Copy as `primary` only to illustrate the default. In the nav it's secondary, as in Harbor 3.
 - `text`: ways out and quiet actions: "Skip", "Read another chart", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press.
 
 ```
@@ -33,7 +33,7 @@ Is it a way out, or something rarely needed?       → variant="text"
 | Prop | Values | Notes |
 | --- | --- | --- |
 | `variant` | `"primary"` (default), `"secondary"`, `"text"` | |
-| `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). |
+| `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). A secondary or text button that takes time has no loading state yet ([gaps](gaps.md)). |
 | `type` | defaults to `"button"` | Set `type="submit"` in a form. |
 | `disabled` | boolean | `disabled` fill, `on-disabled` label |
 | native button props | all but `className`, `style` | |

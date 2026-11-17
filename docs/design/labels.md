@@ -16,7 +16,7 @@ One of the four states, always with its icon and its words, so the state never r
 Kinds: `confirmed`, `unconfirmed`, `unreadable`, `question`. Nothing else exists.
 
 - `confirmed`: the person confirmed the value, or answered the question it depended on.
-- `unconfirmed`: the read assumed something, because a question was skipped or the chart doesn't settle it. Say what it assumed.
+- `unconfirmed`: the claim rests on an assumption: the best guess after a skipped question ("Unconfirmed: assumed the axis starts at 0"), or something the chart doesn't settle, such as a missing unit or time range (`PRODUCT.md`, What v1 reads). Say what it assumed.
 - `unreadable`: the read couldn't read this part.
 - `question`: a question is open and this note depends on it. The default words are "Waiting on your answer".
 

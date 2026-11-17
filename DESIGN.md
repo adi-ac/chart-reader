@@ -15,6 +15,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 ## The layer rule
 
 - **Components first.** Build from `@/components/ui` (`src/components/ui/index.ts`). If what you need isn't there, stop and ask. Don't build a one-off.
+- **Undesigned means unbuilt.** Some screens and features have no design yet: the paste screen, the stepper, the spotlight question, Copy reading as image, toasts, and pages that aren't readings ([gaps](docs/design/gaps.md)). Don't design them in code. Ask, or, if you can't ask, leave them out and say so.
 - **Tokens only, as utilities.** Colors, type roles, radii, spacing and widths come from `globals.css`. Never write a raw value: no hex, `rgb()`, `oklch()`, `px`, and no arbitrary value in brackets (`p-[20px]`, `min-[900px]:`, `text-[15px]`). Arbitrary values compile, so nothing stops them but you.
 - **Components take no `className` or `style`.** Their props are the whole API, and TypeScript rejects anything else. Never restyle a component from outside (`[&_button]:px-4`, a wrapper that recolors its children). A variant that isn't in the union doesn't exist.
 - **Removed defaults fail silently.** `p-5`, `gap-8`, `rounded-lg`, `shadow-md`, `text-sm` and `max-w-2xl` generate no CSS at all, so the element just looks unstyled. If a class does nothing, it isn't a token.
@@ -29,6 +30,7 @@ Does it do something on this page?                   → Button
   Is it a way out (Skip, Read another chart)?        →   variant="text"
 ```
 
+- **"Read another chart" is a Button.** It starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow), so it doesn't go to a URL. If it ever does, it becomes a Link, and that needs a decision, because a Link can't sit in the nav as a pill ([gaps](docs/design/gaps.md)).
 - **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
 - **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
 - **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
