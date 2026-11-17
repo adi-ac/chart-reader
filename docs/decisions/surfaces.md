@@ -19,7 +19,7 @@ The nav floats over scrolling content, so without some edge it would vanish into
 | Mode | `--shadow-nav` |
 | --- | --- |
 | Light | a 1px ring at 6% black (`--color-nav-edge`) and a `0 1px 2px` shadow at 4% black (`--color-nav-shadow`) |
-| Dark | a 1px ring at 8% white; the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
+| Dark | a 1px ring at 16% white (8% until 2026-11-17); the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
 
 The nav is a full pill, 44px tall, with 32px pill buttons inset 6px. Its 22px corners and the buttons' 16px corners stay concentric (22 − 6 = 16).
 
@@ -31,7 +31,9 @@ The `/components` theme switch groups three icon buttons. Loose on the page, thr
 - 44px tall around 32px controls, inset 6px, so the corners stay concentric
 - layout `bar` (the nav: full width up to 545px, the wordmark's 18px start inset) or `group` (as wide as its controls, 6px all round)
 
-It reuses the nav's tokens (`nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`) rather than renaming them. Anything else that wants a pill — a single button, a status chip, a note — is still not a floating pill, and still has no shadow.
+It reuses the nav's tokens (`nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`) rather than renaming them.
+
+**Dark mode, 2026-11-17.** Floating pills now sit *below* the dark page (surface L 0.12 against 0.185) so the selected sky wash reads against them, and their ring rose to 16% white so they still separate from the page at 1.60:1. The reasons and numbers are in `docs/decisions/color.md`. Anything else that wants a pill — a single button, a status chip, a note — is still not a floating pill, and still has no shadow.
 
 ## Tokens
 

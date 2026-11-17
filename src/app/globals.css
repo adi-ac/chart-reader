@@ -36,7 +36,7 @@
 
   /* display: page headline, 30px at 360px wide up to 44px at 1280px. */
   --text-display: clamp(1.875rem, 1.5326rem + 1.5217vw, 2.75rem);
-  --text-display--line-height: 1.08;
+  --text-display--line-height: 1.26;
   --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
 
@@ -132,7 +132,7 @@
   --color-link: oklch(0.5 0.131 249); /* link text */
   --color-link-hover: oklch(0.44 0.115 249); /* link text, hovered */
   --color-focus: oklch(0.5 0.131 249); /* focus ring */
-  --color-nav-edge: oklch(0 0 0 / 0.06); /* the nav bar's 1px ring */
+  --color-nav-edge: oklch(0 0 0 / 0.06); /* a floating pill's 1px ring */
   --color-control-edge: oklch(0.62 0 0); /* an input's edge: 3:1, so the field reads as a field */
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
@@ -170,7 +170,7 @@
   --color-mark-pair-4: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the nav) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
-  --color-mark-list-edge: oklch(0 0 0 / 0.06); /* list marker edge at rest */
+  --color-mark-list-edge: oklch(0 0 0 / 0.06); /* list marker edge at rest (follows the nav) */
 }
 
 @layer base {
@@ -231,7 +231,7 @@
   [data-theme="dark"] {
     color-scheme: dark;
     --color-page: oklch(0.185 0 0);
-    --color-surface: oklch(0.255 0 0);
+    --color-surface: oklch(0.12 0 0);
     --color-ink: oklch(0.945 0 0);
     --color-ink-muted: oklch(0.784 0 0);
     --color-ink-subtle: oklch(0.69 0 0);
@@ -239,7 +239,7 @@
     --color-link: oklch(0.8 0.1 249);
     --color-link-hover: oklch(0.835 0.081 249);
     --color-focus: oklch(0.8 0.1 249);
-    --color-nav-edge: oklch(1 0 0 / 0.08);
+    --color-nav-edge: oklch(1 0 0 / 0.16);
     --color-control-edge: oklch(0.69 0 0);
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
@@ -267,14 +267,14 @@
     --color-question: oklch(0.255 0.053 249);
     --color-on-question: oklch(0.945 0 0);
     --color-question-icon: oklch(0.83 0.084 249);
-    --color-mark-list: oklch(0.255 0 0);
+    --color-mark-list: oklch(0.12 0 0);
     --color-mark-list-ink: oklch(0.946 0 0);
-    --color-mark-list-edge: oklch(1 0 0 / 0.08);
+    --color-mark-list-edge: oklch(1 0 0 / 0.16);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --color-page: oklch(0.185 0 0);
-      --color-surface: oklch(0.255 0 0);
+      --color-surface: oklch(0.12 0 0);
       --color-ink: oklch(0.945 0 0);
       --color-ink-muted: oklch(0.784 0 0);
       --color-ink-subtle: oklch(0.69 0 0);
@@ -282,7 +282,7 @@
       --color-link: oklch(0.8 0.1 249);
       --color-link-hover: oklch(0.835 0.081 249);
       --color-focus: oklch(0.8 0.1 249);
-      --color-nav-edge: oklch(1 0 0 / 0.08);
+      --color-nav-edge: oklch(1 0 0 / 0.16);
       --color-control-edge: oklch(0.69 0 0);
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
@@ -310,9 +310,9 @@
       --color-question: oklch(0.255 0.053 249);
       --color-on-question: oklch(0.945 0 0);
       --color-question-icon: oklch(0.83 0.084 249);
-      --color-mark-list: oklch(0.255 0 0);
+      --color-mark-list: oklch(0.12 0 0);
       --color-mark-list-ink: oklch(0.946 0 0);
-      --color-mark-list-edge: oklch(1 0 0 / 0.08);
+      --color-mark-list-edge: oklch(1 0 0 / 0.16);
     }
   }
   @media (color-gamut: p3) {

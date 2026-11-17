@@ -60,8 +60,12 @@ export function remap(L: number) {
 // #181818: the mark numeral and the active mark edge.
 const MARK_INK_L = fromHex("#181818").L;
 const PAGE_L = 0.985;
-// In dark mode raised surfaces lift off the page instead of following the curve down.
-const SURFACE_LIFT = 0.07;
+// In dark mode floating pills sit below the page (L 0.12 against 0.185), so the sky-wash
+// selected button reads against them; their edge ring carries them against the page.
+// Chosen 2026-11-17 (option B, docs/decisions/color.md).
+const SURFACE_DARK_L = 0.12;
+// The pill's 1px ring in dark mode: white at this alpha, 1.5:1 or more against the page.
+const PILL_EDGE_DARK = { L: 1, alpha: 0.16 };
 
 type Spec = {
   ramp: Ramp;
@@ -73,7 +77,7 @@ type Spec = {
   note: string;
 };
 
-const surfaceDark = { L: remap(PAGE_L) + SURFACE_LIFT };
+const surfaceDark = { L: SURFACE_DARK_L };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
@@ -89,7 +93,7 @@ export const tokens: Record<string, Spec> = {
   link: { ramp: "sky", L: 0.5, note: "link text" },
   "link-hover": { ramp: "sky", L: 0.44, note: "link text, hovered" },
   focus: { ramp: "sky", L: 0.5, note: "focus ring" },
-  "nav-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.08 }, note: "the nav bar's 1px ring" },
+  "nav-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: PILL_EDGE_DARK, note: "a floating pill's 1px ring" },
   "control-edge": { ramp: "neutral", L: 0.62, note: "an input's edge: 3:1, so the field reads as a field" },
   disabled: { ramp: "neutral", L: 0.93, note: "disabled control fill" },
   "on-disabled": { ramp: "neutral", L: 0.62, note: "disabled control label (exempt from contrast)" },
@@ -135,7 +139,7 @@ export const tokens: Record<string, Spec> = {
   "mark-pair-4": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the nav)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
-  "mark-list-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.08 }, note: "list marker edge at rest" },
+  "mark-list-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: PILL_EDGE_DARK, note: "list marker edge at rest (follows the nav)" },
 };
 
 export function value(name: string, mode: Mode): Tone {
@@ -225,6 +229,7 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["line", "page", "decorative"],
   ["nav-edge", "page", "decorative"],
   ["mark-edge", "page", "decorative"],
+  ["mark-list-edge", "page", "decorative"],
   ["secondary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],
   ["highlight", "page", "decorative"],
