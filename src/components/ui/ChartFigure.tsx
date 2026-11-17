@@ -30,6 +30,7 @@ export function ChartFigure({ image, alt, caption, children }: ChartFigureProps)
         <Image
           src={image}
           alt={alt}
+          /* design-lint-allow: next/image builds its srcset from pixel widths (max-w-chart is 560px) */
           sizes="(min-width: 600px) 560px, 100vw"
           className="block h-auto w-full rounded-chart"
           priority

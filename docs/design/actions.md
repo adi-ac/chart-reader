@@ -21,7 +21,7 @@ Variants: `primary`, `secondary`, `text`. Nothing else exists. There's one size,
 
 - `primary`: the one action the screen exists for. One per view. Two primary buttons mean the screen has no hierarchy.
 - `secondary`: answer choices ("Starts at 60"), and the nav's main action ("Copy reading as image"). The header comment in `Button.tsx` shows Copy as `primary` only to illustrate the default. In the nav it's secondary, as in Harbor 3.
-- `text`: ways out and quiet actions: "Skip", "Read another chart", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press.
+- `text`: ways out and quiet actions: "Skip", "Read another chart", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. Its side padding is 10px, not 14px, because widening it shifts the nav's buttons (`surfaces.md`).
 
 ```
 Is it the one action this screen exists for?       → primary (and nothing else on the screen is)

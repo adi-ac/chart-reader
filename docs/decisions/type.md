@@ -17,7 +17,7 @@ The faces and number rules below still hold. The sizes were replaced on 2026-11-
 | `overline` | Chivo Mono, uppercase | 12.26px | 1.4 | +0.04em | 450 |
 
 - **Headings:** Stack Sans Headline at 600.
-- **Everything else, including every number:** Stack Sans Text at 360. At 400 it reads darker than the rest of the page.
+- **Everything else, including every number:** Stack Sans Text, at the weight its role sets: 360 for reading text (`lede`, `body`, `ui`, `caption`), 460 for `label`, `button` and `field-label`, and 600 for `numeral`, the number inside a mark. Reading text sits at 360 because at 400 it reads darker than the rest of the page. (Corrected 2026-11-17: this line used to say every number was at 360, which the role table never did.)
 - **Overlines:** Chivo Mono, and nothing else is set in mono. The copy stays in sentence case; the `overline` utility uppercases it.
 - **Numbers:** always the body face, never mono. Proportional figures in running text; tabular figures in table columns, with "." and "," kept narrow so decimals stay tight.
 - **No serif anywhere.**
