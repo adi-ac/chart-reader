@@ -30,3 +30,15 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
 19. **The open-question chip and the secondary button share a fill.** `question` and `secondary` are the same pale sky in both modes. The chip's icon and smaller size tell them apart.
 20. **White marks on white chart areas** have no visible shape, only their numeral (`color.md`, Trade-offs). If that becomes a problem, the fix is a stronger edge on chart marks only.
 21. **`/components` is the living reference,** but nothing links to it from the app, and it doesn't show TableNumber in a real column layout or a full reading screen.
+
+## Found building `/test-screen` (2026-11-17)
+
+The full reading screen, built only from the components and fed by `src/app/test-screen/ferry-reading.ts`. Each item is marked `GAP` or `OPEN DECISION` in `src/app/test-screen/`.
+
+22. **The reading contract doesn't feed the screen.** `src/lib/reading/contract.ts` has no subheading, no range text for NoteRange, no Confirmed state (a claim is `clear`, `unconfirmed` or `unreadable`), no mapping from a limit's `kind` to a limit Tag, and evidence regions rather than one mark point. The fixture uses the screen's own shape, so the mapping is still undefined.
+23. **No range mark on the chart.** Harbor 3 outlined the span a range claim covers (claim 4, a dashed box). ChartMark is a point only, so a claim about 2020 to 2024 gets a point in one gap between bars.
+24. **Focus can hide under the fixed nav.** Shift+Tab to a list marker above the window scrolls it to the top edge, under the NavBar (WCAG 2.4.11). The fix is scroll padding on the page's scroller, which needs a decision: no token is the nav's clearance alone (56px), and `page-top` (104px) includes `block`.
+25. **Taps don't behave like hover on touch.** MarkPairs keys its hover state on mouse enter, leave and focus. On a phone, tapping a pinned mark again unpins it, but the pair stays lit while its button keeps focus. Tapping a note's text while another mark has focus doesn't connect it, because the blur clears the hover that the tap just set.
+26. **The nav overflows at 320px even with one action.** With "Read another chart" hidden, "Copy reading as image" still runs 19px past the bar and scrolls, cut off at its edge. It fits from about 340px.
+27. **NavBar can't hide an action on phones.** It takes Buttons as children and Buttons take no className, so the screen hides "Read another chart" with a display-only wrapper (`contents max-sm:hidden`).
+28. **The overline breaks at a hyphen.** At 320px, "2019 to mid-2025" wraps as "mid-" / "2025".
