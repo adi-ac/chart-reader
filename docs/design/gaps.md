@@ -23,12 +23,12 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
 12. **Not designed yet:** the paste screen, the reading stepper, the spotlight question and its popover, "Copy reading as image" (there's no way yet to render a reading as an image), a "copied" confirmation or any toast, pages that aren't readings (their header, layout and nav actions), and the three failure paths (not supported, can't read reliably, crop to a single chart). The spotlight's sky ring is the one place the accent is meant to touch the chart.
 13. **No Table component.** Harbor 3 had a values table (14px cells, 7px row padding, which isn't a spacing step). Only TableNumber exists.
 14. ~~**No loading state off primary.**~~ No longer blocking: since 2026-11-17 Copy is the ActionBar's primary, so it can show `loading`. A secondary or text Button still can't.
-15. **No chart title component.** `text-heading` exists for one, but nothing renders it, and `heading` and `lede` are both 18px (`type.md`, What to watch).
+15. **No chart title component.** `text-heading` exists for one, but nothing renders it, and `heading` (18px) and `lede` (17px since 2026-11-17) are only 1px apart (`type.md`, What to watch).
 16. **`ink-subtle` has no user.** It's for large text and hints only.
 17. **`Link` renders a plain `<a>`,** not `next/link`, so in-app links reload the page.
 18. **What the design lint can't see.** `npm run lint` catches raw values and the banned utilities ([DESIGN.md](../../DESIGN.md), The layer rule). It doesn't catch a removed default that generates nothing (`p-5`), a `shadow-*` or `z-*`, a hairline or border added by hand, a status token used for decoration, or a wrapper that restyles a component. Review still has to.
 19. **The open-question chip and the secondary button share a fill.** `question` and `secondary` are the same pale sky in both modes. The chip's icon and smaller size tell them apart.
-20. **White marks on white chart areas** have no visible shape, only their numeral (`color.md`, Trade-offs). If that becomes a problem, the fix is a stronger edge on chart marks only.
+20. ~~**White marks on white chart areas.**~~ Resolved 2026-11-17: the resting edge is ink at 60%, 4.64:1 on white, on chart marks and list markers (`docs/decisions/color.md`).
 21. **`/components` is the living reference,** but nothing links to it from the app, and it doesn't show TableNumber in a real column layout or a full reading screen.
 
 ## Found building `/test-screen` (2026-11-17)
@@ -45,7 +45,15 @@ The full reading screen, built only from the components and fed by `src/app/test
 
 ## Found with the header row and action bar (2026-11-17)
 
-29. **Under review: the chart marks' resting edge.** Item 20's fix, on `/test-screen`'s review panel: today's 6% black, ink at 24%, 40% or 60%, or solid #181818. At solid, resting and active marks share the same edge and differ only by the pastel, the 1.15× size and the other marks fading. A prototype in `src/app/test-screen/review/` until Adi picks.
-30. **Under review: the headline and subheading sizes.** Headline 44/30 (today), 40/28, 36/26 or 32/24 (desktop / phone); subheading 18 (today), 17 or 16. Same prototype.
+29. ~~**Under review: the chart marks' resting edge.**~~ Decided 2026-11-17: ink at 60% (`docs/decisions/color.md`).
+30. ~~**Under review: the headline and subheading sizes.**~~ Decided 2026-11-17: headline 40/28, subheading 17px (`docs/decisions/type.md`).
 31. **The ActionBar's Tab order runs right to left on a wide screen.** The primary is first in the code so a keyboard and a screen reader meet it first, and on a phone it's on top. From 640px the row draws it last, so Tab goes from the right-hand button to the left-hand one. The other way round (secondary first in the code) puts the secondary first on a phone stack instead.
 32. **The logo slot has no artwork or token.** NavBar's `logo` is a 24px box 8px before the wordmark, from the bare spacing steps. When the logo arrives, its size may want a token.
+
+## Under review on `/test-screen` (2026-11-17, round 2)
+
+A prototype in `src/app/test-screen/review/` until Adi picks; the real tokens are unchanged.
+
+33. **The theme switch's size.** 44/32 (today), 40/30, 38/28 or 36/28 (pill / buttons), the inset half the difference so the corners stay concentric, icons 14, 13, 12 and 12px. If it changes, `nav-height` stops being the header row's height and the pill's at once, and the pill needs its own size tokens (item 2).
+34. **The wordmark's size.** `text-wordmark`, 15px today; +1, +2 or +4px, same weight. A change edits that role; it doesn't need a new one.
+35. **The action bar's button height.** 32px (today), 36, 40 or 44px, side padding in proportion (14, 16, 18, 20px; 20 isn't a spacing step), label 14px. A change would be a Button size, not a new control height for every button (`control` is tied to the floating pill's concentric corners and the answer choices).

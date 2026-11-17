@@ -60,10 +60,10 @@ Only `StatusChip` and its icons use these. Never use them for decoration, succes
 
 | Token | For |
 | --- | --- |
-| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, a faint edge, a `#181818` numeral |
+| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
 | `mark-edge-active` | the edge of either mark in the active pair |
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel (aqua, lavender, apricot, coral) |
-| `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest; it follows the theme like a floating pill |
+| `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
 
 Chart marks and the four pastels keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
 
@@ -96,6 +96,6 @@ Anything else                                    → none. The page shows throug
 | --- | --- | --- |
 | Body text, button labels, chip words, mark numerals | Lc 60 | 4.5:1 |
 | Large text (18px+, or 14px+ bold) | Lc 45 | 3:1 |
-| Focus ring, icons, the active mark edge, the primary button's shape | Lc 30 | 3:1 |
+| Focus ring, icons, the active and resting mark edges, the primary button's shape | Lc 30 | 3:1 |
 
-Lines, the pill and mark edges, the secondary button's shape and the hover fills are reported, not required: a label or a shape already carries them.
+Lines, the pill's edge, the secondary button's shape and the hover fills are reported, not required: a label or a shape already carries them. A mark's resting edge is required (3:1), and must stay 3:1 from the active edge.

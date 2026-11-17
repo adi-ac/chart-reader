@@ -51,7 +51,7 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 
 ## Mark and pastelFor
 
-`Mark` is the visual only: a 26px circle (claim) or rounded square (limit) with a 12px numeral. It's white with a faint edge at rest. When active it takes its pastel and a `#181818` edge, and a chart mark grows to 1.15×. Chart marks keep one value in both modes, because the chart image doesn't change. List markers follow the theme.
+`Mark` is the visual only: a 26px circle (claim) or rounded square (limit) with a 12px numeral. It's white with an edge of ink at 60% at rest (4.64:1 on the chart's white, 3.83:1 from the active edge). When active it takes its pastel and a `#181818` edge, and a chart mark grows to 1.15×. Chart marks keep one value in both modes, because the chart image doesn't change. List markers follow the theme.
 
 **Don't render `<Mark>` in a screen.** ChartMark and NoteItem render it with the right placement, pastel and state. `/components` is the only place it's used bare.
 

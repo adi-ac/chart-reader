@@ -8,7 +8,8 @@
 // ?theme=light or ?theme=dark forces a mode, as everywhere (the root layout applies it).
 //
 // PROTOTYPE (2026-11-17): the review panel and its section (./review) are page-level
-// overrides for two open questions. Remove them with the folder once Adi picks.
+// overrides for three open questions (theme switch, wordmark, action button height). Remove
+// them with the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {

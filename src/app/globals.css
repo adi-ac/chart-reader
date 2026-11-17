@@ -35,8 +35,9 @@
    * line-height, tracking and weight.
    */
 
-  /* display: page headline, 30px at 360px wide up to 44px at 1280px. */
-  --text-display: clamp(1.875rem, 1.5326rem + 1.5217vw, 2.75rem);
+  /* display: page headline, 28px at 360px wide up to 40px at 1280px (2026-11-17, was 30 to
+     44). */
+  --text-display: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem);
   --text-display--line-height: 1.26;
   --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
@@ -47,8 +48,8 @@
   --text-heading--letter-spacing: -0.01em;
   --text-heading--font-weight: 600;
 
-  /* lede: the subheading under the headline. */
-  --text-lede: 1.125rem;
+  /* lede: the subheading under the headline. 17px (2026-11-17, was 18). */
+  --text-lede: 1.0625rem;
   --text-lede--line-height: 1.7;
   --text-lede--letter-spacing: 0em;
   --text-lede--font-weight: 360;
@@ -162,7 +163,7 @@
   --color-on-question: oklch(0.21 0 0); /* Open question: chip text */
   --color-question-icon: oklch(0.45 0.117 249); /* Open question: icon */
   --color-mark: oklch(1 0 0); /* mark fill at rest (white) */
-  --color-mark-edge: oklch(0 0 0 / 0.06); /* mark edge at rest: the floating pill's ring */
+  --color-mark-edge: oklch(0.21 0 0 / 0.6); /* chart mark edge at rest: ink at 60% */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
   --color-mark-edge-active: oklch(0.209 0 0); /* mark edge when active (#181818) */
   --color-mark-pair-1: oklch(0.91 0.062 200); /* active mark pair: aqua 200° */
@@ -171,7 +172,7 @@
   --color-mark-pair-4: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
-  --color-mark-list-edge: oklch(0 0 0 / 0.06); /* list marker edge at rest (follows the floating pills) */
+  --color-mark-list-edge: oklch(0.21 0 0 / 0.6); /* list marker edge at rest: ink at 60%, following the theme */
 }
 
 @layer base {
@@ -218,7 +219,7 @@
     --color-on-question: oklch(0.21 0 0);
     --color-question-icon: oklch(0.45 0.117 249);
     --color-mark: oklch(1 0 0);
-    --color-mark-edge: oklch(0 0 0 / 0.06);
+    --color-mark-edge: oklch(0.21 0 0 / 0.6);
     --color-mark-ink: oklch(0.209 0 0);
     --color-mark-edge-active: oklch(0.209 0 0);
     --color-mark-pair-1: oklch(0.91 0.062 200);
@@ -227,7 +228,7 @@
     --color-mark-pair-4: oklch(0.9 0.044 30);
     --color-mark-list: oklch(1 0 0);
     --color-mark-list-ink: oklch(0.209 0 0);
-    --color-mark-list-edge: oklch(0 0 0 / 0.06);
+    --color-mark-list-edge: oklch(0.21 0 0 / 0.6);
   }
   [data-theme="dark"] {
     color-scheme: dark;
@@ -270,7 +271,7 @@
     --color-question-icon: oklch(0.83 0.084 249);
     --color-mark-list: oklch(0.12 0 0);
     --color-mark-list-ink: oklch(0.946 0 0);
-    --color-mark-list-edge: oklch(1 0 0 / 0.16);
+    --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -313,7 +314,7 @@
       --color-question-icon: oklch(0.83 0.084 249);
       --color-mark-list: oklch(0.12 0 0);
       --color-mark-list-ink: oklch(0.946 0 0);
-      --color-mark-list-edge: oklch(1 0 0 / 0.16);
+      --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
     }
   }
   @media (color-gamut: p3) {
