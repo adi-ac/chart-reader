@@ -159,6 +159,8 @@ Building the reading-screen components turned up five roles the palette didn't h
 - **Disabled is neutral and exempt.** Disabled controls are exempt from contrast rules (WCAG 1.4.3). `on-disabled` on `disabled` is still about 3:1 (2.96:1 light, 5.68:1 dark), so the label stays legible.
 - **The highlight band is a faint neutral.** It's a background, not an edge, so the rule against boxes isn't broken: it appears only around the active note, and the active pair's pastel marks do the real work. Ink, ink-muted, link and link-hover all pass as text on it in both modes (ink-muted is the lowest at 4.98:1 light).
 
+**Tooltips are inverted.** IconButton's tooltip is `page` text on an `ink` fill, so it needs no new token and reads in both modes (it's the ink-on-page pair reversed, also checked). Being a fill, it is the one place `ink` is used as a background.
+
 **Theme scoping.** The generator now also writes `[data-theme="light"]` and `[data-theme="dark"]` blocks, so a subtree can force a mode. The `/components` review page sets it on `<html>` from a System / Light / Dark switch. With no attribute, the page still follows `prefers-color-scheme`. The nav shadow moved to `@theme inline` so it reads the nearest subtree's colors.
 
 ## What we rejected, and why

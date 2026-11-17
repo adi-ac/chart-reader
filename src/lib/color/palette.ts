@@ -175,6 +175,7 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["control-edge", "page", "ui"],
   ["control-edge", "surface", "ui"],
   ["ink", "page", "ui"],
+  ["page", "ink", "text"], // an icon button's tooltip
   ["on-primary", "primary", "text"],
   ["on-primary", "primary-hover", "text"],
   ["on-primary", "primary-active", "text"],

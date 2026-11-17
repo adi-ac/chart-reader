@@ -8,6 +8,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
   Button,
+  IconButton,
+  MoonIcon,
+  SunIcon,
+  SystemIcon,
   ChartFigure,
   ChartMark,
   Link,
@@ -98,6 +102,50 @@ function Components() {
             ) : null}
           </Row>
         ))}
+      </Block>
+
+      <Block id="icon-button" title="IconButton" count="rest or pressed">
+        {([false, true] as const).map((pressed) => (
+          <Row key={String(pressed)}>
+            <Cell label={pressed ? "pressed" : "rest"}>
+              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} />
+            </Cell>
+            <Cell label="hover">
+              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="hover" tabIndex={-1} />
+            </Cell>
+            <Cell label="clicked">
+              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="active" tabIndex={-1} />
+            </Cell>
+            <Cell label="disabled">
+              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} disabled />
+            </Cell>
+          </Row>
+        ))}
+        {/* The tooltip opens below and toward the start, so these captions sit beside the
+            button and the row leaves room underneath. */}
+        <Row>
+          {([false, true] as const).map((pressed) => (
+            <div key={String(pressed)} className="flex items-center gap-3 pb-6">
+              <span className="text-caption text-ink-muted">{pressed ? "pressed, focus" : "rest, focus"}</span>
+              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="focus" tabIndex={-1} />
+            </div>
+          ))}
+        </Row>
+        <Row>
+          <Cell label="System">
+            <IconButton icon={<SystemIcon />} label="System theme" />
+          </Cell>
+          <Cell label="Light">
+            <IconButton icon={<SunIcon />} label="Light theme" />
+          </Cell>
+          <Cell label="Dark">
+            <IconButton icon={<MoonIcon />} label="Dark theme" />
+          </Cell>
+        </Row>
+        <span className="max-w-lede text-caption text-ink-muted">
+          The label is required: it is the accessible name and the tooltip on hover and keyboard focus. Escape hides the
+          tooltip.
+        </span>
       </Block>
 
       <Block id="link" title="Link" count="2 variants">
@@ -348,8 +396,12 @@ export default function ComponentsPage() {
       {/* Sets the theme before anything below is painted. */}
       <script dangerouslySetInnerHTML={{ __html: applyThemeScript }} />
       <header className="flex flex-col gap-stack px-gutter py-block">
-        <ThemeToggle />
-        <Overline>Review page</Overline>
+        {/* The switch shares the overline's line, at its end; on a narrow screen it wraps
+            below, still at the end. */}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Overline>Review page</Overline>
+          <ThemeToggle />
+        </div>
         <h1 className="text-display">Components</h1>
         <p className="max-w-lede text-lede text-ink-muted">
           Every component in every variant and state. Hover, pressed and focus are shown forced next to the live control;

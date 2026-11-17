@@ -1,14 +1,16 @@
 "use client";
-// The theme switch for the /components review page: System, Light, Dark as three toggle
-// buttons in a group. There is no segmented control in the design system, so it is built
-// from Button: the chosen theme is primary, the others secondary (both have the same
-// padding, so nothing shifts when the choice moves). D cycles the themes, except while
-// typing in a field.
-import { useEffect, useSyncExternalStore } from "react";
-import { Button } from "@/components/ui";
+// The theme switch for the /components review page: System, Light, Dark as three icon
+// toggle buttons in a group labelled "Theme". The chosen one is filled and pressed. D
+// cycles the themes, except while typing in a field; the group's description says so.
+import { type ReactElement, useEffect, useId, useSyncExternalStore } from "react";
+import { IconButton, MoonIcon, SunIcon, SystemIcon } from "@/components/ui";
 import { PARAM, STORAGE_KEY, THEMES, type Theme, initialTheme, isTheme } from "./theme";
 
-const labels: Record<Theme, string> = { system: "System", light: "Light", dark: "Dark" };
+const buttons: Record<Theme, { label: string; icon: ReactElement }> = {
+  system: { label: "System theme", icon: <SystemIcon /> },
+  light: { label: "Light theme", icon: <SunIcon /> },
+  dark: { label: "Dark theme", icon: <MoonIcon /> },
+};
 
 // The data-theme attribute on <html> is the one source of truth.
 const read = (): Theme => {
@@ -45,6 +47,7 @@ function choose(theme: Theme) {
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, read, () => "system" as const);
+  const hint = useId();
 
   useEffect(() => {
     // The inline script has already applied the theme; apply it again here in case this
@@ -70,15 +73,25 @@ export function ThemeToggle() {
   }, []);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div role="group" aria-label="Theme" aria-keyshortcuts="D" className="flex items-center gap-1">
-        {THEMES.map((t) => (
-          <Button key={t} variant={t === theme ? "primary" : "secondary"} aria-pressed={t === theme} onClick={() => choose(t)}>
-            {labels[t]}
-          </Button>
-        ))}
-      </div>
-      <span className="text-caption text-ink-muted">Press D to cycle</span>
+    <div
+      role="group"
+      aria-label="Theme"
+      aria-describedby={hint}
+      aria-keyshortcuts="D"
+      className="ms-auto flex items-center gap-1"
+    >
+      {THEMES.map((t) => (
+        <IconButton
+          key={t}
+          icon={buttons[t].icon}
+          label={buttons[t].label}
+          pressed={t === theme}
+          onClick={() => choose(t)}
+        />
+      ))}
+      <span id={hint} hidden>
+        Press D to cycle System, Light and Dark.
+      </span>
     </div>
   );
 }
