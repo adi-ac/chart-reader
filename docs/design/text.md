@@ -6,6 +6,8 @@ Rules: [DESIGN.md](../../DESIGN.md), [type](type.md).
 
 The top of a reading: the muted overline, the headline (the page's only `h1`, `text-display`, up to 900px) and an optional subheading (`text-lede`, `ink-muted`, up to 620px), 16px apart (`gap-stack`). Use it once per reading, at the top of `main`. For a section further down, use SectionHeader.
 
+A page that isn't a reading has no header component. Its design is open, so don't reuse ReadingHeader for it. The only existing pages that do it are the placeholder home page and `/components`, which write an `h1` in `text-display` and a `p` in `max-w-lede text-lede text-ink-muted` by hand.
+
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `overline` | ReactNode, required | the chart type and time range, in sentence case |

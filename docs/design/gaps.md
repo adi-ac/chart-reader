@@ -13,17 +13,20 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
 5. **Row 3's breakpoint.** Harbor 3 put the two explanation columns side by side from 900px. No breakpoint matches 900px (the defaults are 640, 768 and 1024px), and arbitrary breakpoints are off limits.
 6. **The page top on phones.** Harbor 3 used 84px under 640px. `page-top` is 104px at every width.
 7. **The selected icon button in dark mode.** Its sky wash is 1.29:1 against the pill, under WCAG's 3:1 for a selected state. The sky icon and `aria-pressed` carry it. This was accepted by choice (`color.md`, option B).
-8. **Phone hit areas.** Controls are 32px and marks 26px. That clears WCAG's 24px, but not the 44px that phone platforms recommend. No decision covers it.
+8. **"Read another chart" as a URL.** It's a text Button because it starts over on the same page. If the flow moves to separate routes, it becomes a Link, and the nav has no Link that looks like its pill buttons.
+9. **"Not right?" and a status on one note.** `/components` shows a note's meta row with either a StatusChip or the "Not right?" link, never both. Whether a confirmed or unconfirmed note can still be corrected, and where the link leads, are undecided.
+10. **Phone hit areas.** Controls are 32px and marks 26px. That clears WCAG's 24px, but not the 44px that phone platforms recommend. No decision covers it.
 
 ## Missing pieces
 
-9. **Pasted charts.** `ChartFigure` takes only a `StaticImageData` import. A pasted or dropped chart is a runtime image, so the reading screen needs ChartFigure to accept one, with its dimensions, before it can show a real chart.
-10. **Not designed yet:** the paste screen, the reading stepper, the spotlight question and its popover, "Copy reading as image", and the three failure paths (not supported, can't read reliably, crop to a single chart). The spotlight's sky ring is the one place the accent is meant to touch the chart.
-11. **No Table component.** Harbor 3 had a values table (14px cells, 7px row padding, which isn't a spacing step). Only TableNumber exists.
-12. **No chart title component.** `text-heading` exists for one, but nothing renders it, and `heading` and `lede` are both 18px (`type.md`, What to watch).
-13. **`ink-subtle` has no user.** It's for large text and hints only.
-14. **`Link` renders a plain `<a>`,** not `next/link`, so in-app links reload the page.
-15. **No lint rule enforces the token rules.** Tailwind still compiles `rounded-full`, `font-bold`, `leading-*`, `tracking-*`, `border-2`, `italic`, `z-*`, opacity modifiers, `dark:` and every arbitrary value. Only these docs and review keep them out.
-16. **The open-question chip and the secondary button share a fill.** `question` and `secondary` are the same pale sky in both modes. The chip's icon and smaller size tell them apart.
-17. **White marks on white chart areas** have no visible shape, only their numeral (`color.md`, Trade-offs). If that becomes a problem, the fix is a stronger edge on chart marks only.
-18. **`/components` is the living reference,** but nothing links to it from the app, and it doesn't show TableNumber in a real column layout or a full reading screen.
+11. **Pasted charts.** `ChartFigure` takes only a `StaticImageData` import. A pasted or dropped chart is a runtime image, so the reading screen needs ChartFigure to accept one, with its dimensions, before it can show a real chart.
+12. **Not designed yet:** the paste screen, the reading stepper, the spotlight question and its popover, "Copy reading as image" (there's no way yet to render a reading as an image), a "copied" confirmation or any toast, pages that aren't readings (their header, layout and nav actions), and the three failure paths (not supported, can't read reliably, crop to a single chart). The spotlight's sky ring is the one place the accent is meant to touch the chart.
+13. **No Table component.** Harbor 3 had a values table (14px cells, 7px row padding, which isn't a spacing step). Only TableNumber exists.
+14. **No loading state off primary.** Only a primary Button can show `loading`. The nav's Copy is secondary, so it can't show progress yet.
+15. **No chart title component.** `text-heading` exists for one, but nothing renders it, and `heading` and `lede` are both 18px (`type.md`, What to watch).
+16. **`ink-subtle` has no user.** It's for large text and hints only.
+17. **`Link` renders a plain `<a>`,** not `next/link`, so in-app links reload the page.
+18. **No lint rule enforces the token rules.** Tailwind still compiles `rounded-full`, `font-bold`, `leading-*`, `tracking-*`, `border-2`, `italic`, `z-*`, opacity modifiers, `dark:` and every arbitrary value. Only these docs and review keep them out.
+19. **The open-question chip and the secondary button share a fill.** `question` and `secondary` are the same pale sky in both modes. The chip's icon and smaller size tell them apart.
+20. **White marks on white chart areas** have no visible shape, only their numeral (`color.md`, Trade-offs). If that becomes a problem, the fix is a stronger edge on chart marks only.
+21. **`/components` is the living reference,** but nothing links to it from the app, and it doesn't show TableNumber in a real column layout or a full reading screen.

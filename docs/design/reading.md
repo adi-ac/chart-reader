@@ -80,7 +80,7 @@ One compound component, as separate named exports so server components can rende
 | `id` | string | the pair's id |
 | `description` | string | the marker's label: "Show claim 1 on the chart". For a limit with no chart mark: "Limit E covers the whole chart". |
 
-**The meta row, in this order:** a Tag, then a NoteRange, then a StatusChip if the note has a state, or a `Link variant="meta"` ("Not right?") if not. Every claim starts with a claim tag (Read off chart, Calculated or Interpretation). Every limit starts with a limit tag ([labels](labels.md)).
+**The meta row, in this order:** a Tag, then a NoteRange, then a StatusChip if the note has a state, and a `Link variant="meta"` ("Not right?") where the person can correct it. `/components` shows a note with one or the other, never both. Whether a note can have both, and where "Not right?" leads, are open ([gaps](gaps.md)). Every claim starts with a claim tag (Read off chart, Calculated or Interpretation). Every limit starts with a limit tag ([labels](labels.md)).
 
 ```tsx
 // Correct
