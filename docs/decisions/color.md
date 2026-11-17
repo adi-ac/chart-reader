@@ -7,7 +7,7 @@ Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototy
 - **A flat, neutral page.** The page is `#FAFAFA` (`oklch(0.985 0 0)`) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
 - **One accent hue, sky 249°.** It comes from the marketing site's `#0099FF` and is used for primary and secondary buttons, links, focus and the open question. Nothing else in the interface is blue.
 - **States are pastel pills.** Each has near-black words and an icon in the state's hue:
-  - **Confirmed:** mint 155°, with a solid lime 129° check circle.
+  - **Confirmed:** mint 155°, with a solid mint check circle (lime 129° until 2026-11-17; see below).
   - **Unconfirmed:** butter 98°.
   - **Unreadable:** pink 344°.
   - **The open question:** sky 249°.
@@ -26,7 +26,6 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | neutral | — | 0 | page, surface, ink, lines, mark fill and ink |
 | sky | 249° | 0.95 | primary, secondary, link, focus, open question |
 | mint | 155° | 0.80 | Confirmed |
-| lime | 129° | 0.93 | Confirmed's check circle |
 | butter | 98° | 0.90 | Unconfirmed |
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
@@ -63,8 +62,8 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-secondary-active` | `oklch(0.87 0.05 249)` | `oklch(0.33 0.069 249)` | secondary button, pressed |
 | `--color-on-secondary` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | secondary button label |
 | `--color-confirmed` | `oklch(0.93 0.073 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
-| `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text, and the check on its circle |
-| `--color-confirmed-icon` | `oklch(0.84 0.207 129)` | `oklch(0.365 0.09 129)` | Confirmed: the solid check circle |
+| `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
+| `--color-confirmed-icon` | `oklch(0.45 0.089 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
 | `--color-unconfirmed` | `oklch(0.93 0.094 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
 | `--color-unconfirmed-icon` | `oklch(0.45 0.083 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
@@ -112,10 +111,10 @@ The closest calls:
 - the hairline `line` (1.29:1)
 - the nav and resting mark edges (1.14:1)
 - the secondary button's shape against the page (1.17:1); its label carries it
-- the lime circle against the mint chip; the dark check carries that
 
-The test also checks three more things:
+The test also checks four more things:
 - every mark pastel stays at least 30° from every status hue
+- each status's fill, icon and text share one hue, within 1° (the text is near-black with no chroma, so it has none to drift)
 - every token sits inside sRGB
 - `globals.css` matches the palette
 
@@ -160,6 +159,15 @@ Building the reading-screen components turned up five roles the palette didn't h
 - **The highlight band is a faint neutral.** It's a background, not an edge, so the rule against boxes isn't broken: it appears only around the active note, and the active pair's pastel marks do the real work. Ink, ink-muted, link and link-hover all pass as text on it in both modes (ink-muted is the lowest at 4.98:1 light).
 
 **Tooltips are inverted.** IconButton's tooltip is `page` text on an `ink` fill, so it needs no new token and reads in both modes (it's the ink-on-page pair reversed, also checked). Being a fill, it is the one place `ink` is used as a background.
+
+**Confirmed's icon moves to mint.** The check circle was built on its own `lime` ramp (129°, L 0.84), 26° from the chip's mint, so on `/components` it read as a different green from its chip. It was also light, 1.3:1 against the light chip and 1.5:1 against the dark one, so only the dark check drawn on it carried the shape. It is now built like the other three icons: the status's hue at full share and L 0.45, remapped in dark mode.
+
+| | Light | Dark | Against the chip fill |
+| --- | --- | --- | --- |
+| Before | `oklch(0.84 0.207 129)` | `oklch(0.365 0.09 129)` | 1.3:1 (Lc 13) light, 1.5:1 (Lc 0) dark |
+| After | `oklch(0.45 0.089 155)` | `oklch(0.83 0.164 155)` | 5.95:1 (Lc 72) light, 9.8:1 (Lc 74) dark |
+
+The circle stays solid, and the check on it now takes the chip fill's color (`confirmed`), so it cuts through to the chip at the same contrast in both modes. The dark `on-confirmed` check would have failed on the darker circle. The `lime` ramp is gone, and a test now holds each status's fill, icon and text to one hue.
 
 **Theme scoping.** The generator now also writes `[data-theme="light"]` and `[data-theme="dark"]` blocks, so a subtree can force a mode. The `/components` review page sets it on `<html>` from a System / Light / Dark switch. With no attribute, the page still follows `prefers-color-scheme`. The nav shadow moved to `@theme inline` so it reads the nearest subtree's colors.
 

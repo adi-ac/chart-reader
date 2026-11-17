@@ -23,7 +23,7 @@ export function StatusIcon({ kind }: { kind: StatusKind }) {
           strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="stroke-on-confirmed"
+          className="stroke-confirmed"
         />
       </svg>
     );
