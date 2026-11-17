@@ -2,6 +2,7 @@
 // className or style: color, type, radius and spacing come only from the tokens.
 export { Button, type ButtonProps } from "./Button";
 export { ChartFigure, ChartMark, type ChartFigureProps, type ChartMarkProps } from "./ChartFigure";
+export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { MoonIcon, SunIcon, SystemIcon } from "./icons";
 export { Link, type LinkProps } from "./Link";

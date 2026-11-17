@@ -1,9 +1,10 @@
 "use client";
 // The theme switch for the /components review page: System, Light, Dark as three icon
-// toggle buttons in a group labelled "Theme". The chosen one is filled and pressed. D
+// toggle buttons in a floating pill, a group labelled "Theme". The chosen one is filled
+// and pressed. D
 // cycles the themes, except while typing in a field; the group's description says so.
 import { type ReactElement, useEffect, useId, useSyncExternalStore } from "react";
-import { IconButton, MoonIcon, SunIcon, SystemIcon } from "@/components/ui";
+import { FloatingPill, IconButton, MoonIcon, SunIcon, SystemIcon } from "@/components/ui";
 import { PARAM, STORAGE_KEY, THEMES, type Theme, initialTheme, isTheme } from "./theme";
 
 const buttons: Record<Theme, { label: string; icon: ReactElement }> = {
@@ -73,22 +74,18 @@ export function ThemeToggle() {
   }, []);
 
   return (
-    <div
-      role="group"
-      aria-label="Theme"
-      aria-describedby={hint}
-      aria-keyshortcuts="D"
-      className="ms-auto flex items-center gap-1"
-    >
-      {THEMES.map((t) => (
-        <IconButton
-          key={t}
-          icon={buttons[t].icon}
-          label={buttons[t].label}
-          pressed={t === theme}
-          onClick={() => choose(t)}
-        />
-      ))}
+    <div className="ms-auto">
+      <FloatingPill layout="group" role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
+        {THEMES.map((t) => (
+          <IconButton
+            key={t}
+            icon={buttons[t].icon}
+            label={buttons[t].label}
+            pressed={t === theme}
+            onClick={() => choose(t)}
+          />
+        ))}
+      </FloatingPill>
       <span id={hint} hidden>
         Press D to cycle System, Light and Dark.
       </span>

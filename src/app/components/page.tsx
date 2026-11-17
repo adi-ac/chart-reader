@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
   Button,
+  FloatingPill,
   IconButton,
   MoonIcon,
   SunIcon,
@@ -104,33 +105,26 @@ function Components() {
         ))}
       </Block>
 
-      <Block id="icon-button" title="IconButton" count="rest or pressed">
+      <Block id="icon-button" title="IconButton" count="unselected or selected">
         {([false, true] as const).map((pressed) => (
           <Row key={String(pressed)}>
-            <Cell label={pressed ? "pressed" : "rest"}>
+            <Cell label={pressed ? "selected" : "unselected"}>
               <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} />
             </Cell>
             <Cell label="hover">
               <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="hover" tabIndex={-1} />
             </Cell>
-            <Cell label="clicked">
+            <Cell label="pressed">
               <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="active" tabIndex={-1} />
+            </Cell>
+            <Cell label="focus">
+              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="focus" tabIndex={-1} />
             </Cell>
             <Cell label="disabled">
               <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} disabled />
             </Cell>
           </Row>
         ))}
-        {/* The tooltip opens below and toward the start, so these captions sit beside the
-            button and the row leaves room underneath. */}
-        <Row>
-          {([false, true] as const).map((pressed) => (
-            <div key={String(pressed)} className="flex items-center gap-3 pb-6">
-              <span className="text-caption text-ink-muted">{pressed ? "pressed, focus" : "rest, focus"}</span>
-              <IconButton icon={<SunIcon />} label="Light theme" pressed={pressed} data-preview="focus" tabIndex={-1} />
-            </div>
-          ))}
-        </Row>
         <Row>
           <Cell label="System">
             <IconButton icon={<SystemIcon />} label="System theme" />
@@ -143,8 +137,39 @@ function Components() {
           </Cell>
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
-          The label is required: it is the accessible name and the tooltip on hover and keyboard focus. Escape hides the
-          tooltip.
+          The label is required: it is the accessible name. Selected is also exposed as aria-pressed.
+        </span>
+      </Block>
+
+      <Block id="pill" title="FloatingPill" count="bar or group">
+        <Row>
+          <Cell label="group: selected, hover, pressed">
+            <FloatingPill layout="group" role="group" aria-label="Example theme switch">
+              <IconButton icon={<SystemIcon />} label="System theme" pressed />
+              <IconButton icon={<SunIcon />} label="Light theme" data-preview="hover" tabIndex={-1} />
+              <IconButton icon={<MoonIcon />} label="Dark theme" data-preview="active" tabIndex={-1} />
+            </FloatingPill>
+          </Cell>
+          <Cell label="group: focus">
+            <FloatingPill layout="group" role="group" aria-label="Example theme switch, focused">
+              <IconButton icon={<SystemIcon />} label="System theme" />
+              <IconButton icon={<SunIcon />} label="Light theme" pressed data-preview="focus" tabIndex={-1} />
+              <IconButton icon={<MoonIcon />} label="Dark theme" />
+            </FloatingPill>
+          </Cell>
+        </Row>
+        <NavBar position="static" aria-label="Example navigation, hover states">
+          <Button variant="text" data-preview="hover" tabIndex={-1}>
+            Read another chart
+          </Button>
+          <Button variant="text" data-preview="active" tabIndex={-1}>
+            Start over
+          </Button>
+        </NavBar>
+        <span className="text-caption text-ink-muted">bar (the NavBar): a text button hovered, then pressed</span>
+        <span className="max-w-lede text-caption text-ink-muted">
+          The only elevated element: the nav bar and grouped controls like the theme switch. 44px tall around 32px
+          controls inset 6px, so the corners stay concentric.
         </span>
       </Block>
 

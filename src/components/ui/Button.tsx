@@ -28,7 +28,8 @@ const variants = {
     "px-control-x bg-primary text-on-primary enabled:hover:bg-primary-hover enabled:active:bg-primary-active data-[preview=hover]:bg-primary-hover data-[preview=active]:bg-primary-active disabled:bg-disabled disabled:text-on-disabled",
   secondary:
     "px-control-x bg-secondary text-on-secondary enabled:hover:bg-secondary-hover enabled:active:bg-secondary-active data-[preview=hover]:bg-secondary-hover data-[preview=active]:bg-secondary-active disabled:bg-disabled disabled:text-on-disabled",
-  text: "px-2.5 bg-transparent text-ink-muted enabled:hover:text-ink enabled:active:text-ink data-[preview=hover]:text-ink data-[preview=active]:text-ink disabled:text-on-disabled",
+  // The same padding at rest and on hover, so the fill appears without moving anything.
+  text: "px-2.5 bg-transparent text-ink-muted enabled:hover:bg-fill-hover enabled:hover:text-ink enabled:active:bg-fill-pressed enabled:active:text-ink data-[preview=hover]:bg-fill-hover data-[preview=hover]:text-ink data-[preview=active]:bg-fill-pressed data-[preview=active]:text-ink disabled:text-on-disabled",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

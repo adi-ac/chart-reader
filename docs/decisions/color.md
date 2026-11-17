@@ -158,7 +158,14 @@ Building the reading-screen components turned up five roles the palette didn't h
 - **Disabled is neutral and exempt.** Disabled controls are exempt from contrast rules (WCAG 1.4.3). `on-disabled` on `disabled` is still about 3:1 (2.96:1 light, 5.68:1 dark), so the label stays legible.
 - **The highlight band is a faint neutral.** It's a background, not an edge, so the rule against boxes isn't broken: it appears only around the active note, and the active pair's pastel marks do the real work. Ink, ink-muted, link and link-hover all pass as text on it in both modes (ink-muted is the lowest at 4.98:1 light).
 
-**Tooltips are inverted.** IconButton's tooltip is `page` text on an `ink` fill, so it needs no new token and reads in both modes (it's the ink-on-page pair reversed, also checked). Being a fill, it is the one place `ink` is used as a background.
+**Hover and pressed fills for quiet controls.** Text buttons and unselected icon buttons used to change only their text or icon color on hover, which was too subtle. They now take a neutral fill. No existing token worked: in dark mode `highlight` is darker than the pill surface, and `disabled` and `secondary` match it (1:1). The fills are translucent, like `nav-edge`, so one value works on the page and on a floating pill. Adi chose the stronger of two proposals.
+
+| Token | Light | Dark | Against page / pill surface |
+| --- | --- | --- | --- |
+| `--color-fill-hover` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.1)` | 1.14 / 1.14:1 light, 1.30 / 1.36:1 dark |
+| `--color-fill-pressed` | `oklch(0 0 0 / 0.1)` | `oklch(1 0 0 / 0.16)` | 1.25 / 1.25:1 light, 1.60 / 1.67:1 dark |
+
+On hover and press the text or icon turns `ink`, which stays at 8.04:1 or better on either fill over either surface (the test checks all eight, compositing the fill first). A hovered unselected icon button stays distinct from the selected one: gray against the sky wash, and ink against the sky icon. The selected button keeps its own `secondary-hover` and `secondary-active`.
 
 **Confirmed's icon moves to mint.** The check circle was built on its own `lime` ramp (129°, L 0.84), 26° from the chip's mint, so on `/components` it read as a different green from its chip. It was also light, 1.3:1 against the light chip and 1.5:1 against the dark one, so only the dark check drawn on it carried the shape. It is now built like the other three icons: the status's hue at full share and L 0.45, remapped in dark mode.
 
