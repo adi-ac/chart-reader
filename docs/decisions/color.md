@@ -1,6 +1,6 @@
 # Color system
 
-Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototype stays on that route for now: the next two steps (surfaces, then layout) still use Harbor 3 as their reference. Every round is in git history (commits listed at the end).
+Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototype was deleted once the type and surface steps had taken what they needed from Harbor 3 (`docs/decisions/type.md`, `docs/decisions/surfaces.md`). Every round is in git history (commits listed at the end).
 
 ## What we chose: Harbor 3
 
