@@ -48,7 +48,7 @@ export type ChartMarkProps = {
   // Position on the image, as a fraction of its width and height (0–1).
   x: number;
   y: number;
-  // What a screen reader hears, e.g. "Claim 1: 2019 peak, about 2.55 million a day".
+  // What a screen reader hears, e.g. "Claim 1: 2019, about 24,000 riders a day".
   description: string;
 };
 

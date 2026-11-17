@@ -1,0 +1,84 @@
+"use client";
+// The theme switch for the /components review page: System, Light, Dark as three toggle
+// buttons in a group. There is no segmented control in the design system, so it is built
+// from Button: the chosen theme is primary, the others secondary (both have the same
+// padding, so nothing shifts when the choice moves). D cycles the themes, except while
+// typing in a field.
+import { useEffect, useSyncExternalStore } from "react";
+import { Button } from "@/components/ui";
+import { PARAM, STORAGE_KEY, THEMES, type Theme, initialTheme, isTheme } from "./theme";
+
+const labels: Record<Theme, string> = { system: "System", light: "Light", dark: "Dark" };
+
+// The data-theme attribute on <html> is the one source of truth.
+const read = (): Theme => {
+  const t = document.documentElement.getAttribute("data-theme");
+  return isTheme(t) ? t : "system";
+};
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+function apply(theme: Theme) {
+  const root = document.documentElement;
+  if (theme === "system") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", theme);
+}
+
+function choose(theme: Theme) {
+  apply(theme);
+
+  const url = new URL(window.location.href);
+  if (theme === "system") url.searchParams.delete(PARAM);
+  else url.searchParams.set(PARAM, theme);
+  window.history.replaceState(window.history.state, "", url);
+
+  try {
+    localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Storage is blocked: the choice still holds for this page and its URL.
+  }
+}
+
+export function ThemeToggle() {
+  const theme = useSyncExternalStore(subscribe, read, () => "system" as const);
+
+  useEffect(() => {
+    // The inline script has already applied the theme; apply it again here in case this
+    // page was reached by client navigation, which doesn't run that script. A remembered
+    // choice also goes into the URL so the address can be shared as it is. On the way out
+    // the attribute is cleared, so other pages follow the system again.
+    const current = initialTheme();
+    apply(current);
+    if (current !== "system" && !new URL(window.location.href).searchParams.has(PARAM)) choose(current);
+    return () => document.documentElement.removeAttribute("data-theme");
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "d" && e.key !== "D") return;
+      if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement;
+      if (target.isContentEditable || target.closest("input, textarea, select")) return;
+      choose(THEMES[(THEMES.indexOf(read()) + 1) % THEMES.length]);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div role="group" aria-label="Theme" aria-keyshortcuts="D" className="flex items-center gap-1">
+        {THEMES.map((t) => (
+          <Button key={t} variant={t === theme ? "primary" : "secondary"} aria-pressed={t === theme} onClick={() => choose(t)}>
+            {labels[t]}
+          </Button>
+        ))}
+      </div>
+      <span className="text-caption text-ink-muted">Press D to cycle</span>
+    </div>
+  );
+}

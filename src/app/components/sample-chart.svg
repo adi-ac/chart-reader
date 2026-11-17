@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400" font-family="Arial, Helvetica, sans-serif">
+  <!-- A sample dual-axis bar chart drawn for the /components review page. Invented data:
+       bars are daily riders (left axis, 0–30 thousand), the line is the average fare
+       (right axis, $2.00–$3.50, so it does not start at zero). 2025 is a part year. -->
+  <rect width="560" height="400" fill="#ffffff"/>
+  <text x="24" y="32" font-size="16" font-weight="700" fill="#1f2328">City ferry: riders and fares</text>
+  <text x="24" y="52" font-size="12" fill="#57606a">Average daily riders (bars, left axis) and average fare (line, right axis)</text>
+
+  <g font-size="11" fill="#57606a">
+    <text x="24" y="72">Riders, thousands</text>
+    <text x="536" y="72" text-anchor="end">Fare, $</text>
+  </g>
+
+  <!-- Gridlines at the left axis ticks: 0, 10, 20, 30 thousand -->
+  <g stroke="#e4e6e9" stroke-width="1">
+    <line x1="56" y1="80.5" x2="504" y2="80.5"/>
+    <line x1="56" y1="167.5" x2="504" y2="167.5"/>
+    <line x1="56" y1="253.5" x2="504" y2="253.5"/>
+  </g>
+  <line x1="56" y1="340.5" x2="504" y2="340.5" stroke="#8c959f" stroke-width="1"/>
+
+  <g font-size="11" fill="#57606a" text-anchor="end">
+    <text x="48" y="84">30</text>
+    <text x="48" y="171">20</text>
+    <text x="48" y="257">10</text>
+    <text x="48" y="344">0</text>
+  </g>
+  <g font-size="11" fill="#57606a">
+    <text x="512" y="84">3.50</text>
+    <text x="512" y="171">3.00</text>
+    <text x="512" y="257">2.50</text>
+    <text x="512" y="344">2.00</text>
+  </g>
+
+  <!-- Bars: 24, 9, 14, 19, 22, 25, 26.5 thousand riders a day -->
+  <g fill="#3d6fb4">
+    <rect x="68" y="132" width="40" height="208"/>
+    <rect x="132" y="262" width="40" height="78"/>
+    <rect x="196" y="218.7" width="40" height="121.3"/>
+    <rect x="260" y="175.3" width="40" height="164.7"/>
+    <rect x="324" y="149.3" width="40" height="190.7"/>
+    <rect x="388" y="123.3" width="40" height="216.7"/>
+    <rect x="452" y="110.3" width="40" height="229.7" fill="#7f9fcf"/>
+  </g>
+
+  <!-- Fare line: $2.50, 2.50, 2.60, 2.90, 3.10, 3.25, 3.40 -->
+  <polyline points="88,253.3 152,253.3 216,236 280,184 344,149.3 408,123.3 472,97.3" fill="none" stroke="#c8414f" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="#c8414f">
+    <circle cx="88" cy="253.3" r="3.5"/>
+    <circle cx="152" cy="253.3" r="3.5"/>
+    <circle cx="216" cy="236" r="3.5"/>
+    <circle cx="280" cy="184" r="3.5"/>
+    <circle cx="344" cy="149.3" r="3.5"/>
+    <circle cx="408" cy="123.3" r="3.5"/>
+    <circle cx="472" cy="97.3" r="3.5"/>
+  </g>
+
+  <g font-size="11" fill="#1f2328" text-anchor="middle">
+    <text x="88" y="358">2019</text>
+    <text x="152" y="358">2020</text>
+    <text x="216" y="358">2021</text>
+    <text x="280" y="358">2022</text>
+    <text x="344" y="358">2023</text>
+    <text x="408" y="358">2024</text>
+    <text x="472" y="358">2025*</text>
+  </g>
+
+  <text x="24" y="386" font-size="11" fill="#57606a">* 2025 is January to June only. Sample data.</text>
+</svg>
