@@ -24,7 +24,7 @@ const pastelOf = (id: MarkId) => {
 const limitPins: Record<string, { x: number; y: number } | null> = {
   A: { x: 0.6, y: 0.31 }, // the legend: which series goes with which axis
   B: { x: 0.905, y: 0.745 }, // the fare axis's lowest label, 60
-  C: { x: 0.832, y: 0.47 }, // the gap in the red line, mid-2025
+  C: { x: 0.835, y: 0.43 }, // just above the gap in the red line, mid-2025, clear of mark 3
   D: { x: 0.845, y: 0.765 }, // between the 2025 and '26 labels: no months printed
   E: null,
 };
