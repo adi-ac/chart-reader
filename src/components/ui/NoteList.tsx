@@ -68,18 +68,22 @@ export function NoteItem({ id, description, children }: NoteItemProps) {
         "before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none data-active:before:opacity-100",
       )}
     >
-      <button
-        type="button"
-        aria-label={description}
-        aria-pressed={pair.pinned}
-        onClick={pair.togglePin}
-        className={cx(
-          "grid shrink-0 self-start cursor-pointer focus-visible:outline-offset-(--focus-ring-offset-mark)",
-          kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
-        )}
-      >
-        <Mark kind={kind} placement="list" label={id} pastel={pastelFor(id)} active={pair.active} />
-      </button>
+      {/* One body line tall, so the mark centers on the note's first line whatever the
+          body line height. */}
+      <span className="flex h-lh shrink-0 items-center text-body">
+        <button
+          type="button"
+          aria-label={description}
+          aria-pressed={pair.pinned}
+          onClick={pair.togglePin}
+          className={cx(
+            "grid cursor-pointer focus-visible:outline-offset-(--focus-ring-offset-mark)",
+            kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
+          )}
+        >
+          <Mark kind={kind} placement="list" label={id} pastel={pastelFor(id)} active={pair.active} />
+        </button>
+      </span>
       <div className="min-w-0">{children}</div>
     </li>
   );

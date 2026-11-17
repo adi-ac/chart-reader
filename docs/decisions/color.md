@@ -33,7 +33,7 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are two deliberate exceptions:
-- **Raised surfaces** (the nav and the list markers) lift 0.07 above the dark page instead of sinking with the curve.
+- **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
@@ -45,14 +45,14 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
 | `--color-page` | `oklch(0.985 0 0)` | `oklch(0.185 0 0)` | page background (#FAFAFA) |
-| `--color-surface` | `oklch(1 0 0)` | `oklch(0.255 0 0)` | raised surface: the nav bar |
+| `--color-surface` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | raised surface: floating pills (the nav bar, grouped controls) |
 | `--color-ink` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | text |
 | `--color-ink-muted` | `oklch(0.52 0 0)` | `oklch(0.784 0 0)` | secondary text: the subheading and overline |
 | `--color-ink-subtle` | `oklch(0.62 0 0)` | `oklch(0.69 0 0)` | large text and hints only, never body text |
 | `--color-line` | `oklch(0.9 0 0)` | `oklch(0.3 0 0)` | hairline divider (decorative) |
 | `--color-link` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | link text |
 | `--color-focus` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | focus ring |
-| `--color-nav-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.08)` | the nav bar's 1px ring |
+| `--color-nav-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.16)` | a floating pill's 1px ring |
 | `--color-primary` | `oklch(0.56 0.146 249)` | `oklch(0.752 0.126 249)` | primary button fill: deeper than the site's #0099FF so a white label passes |
 | `--color-primary-hover` | `oklch(0.52 0.136 249)` | `oklch(0.784 0.108 249)` | primary button, hovered |
 | `--color-primary-active` | `oklch(0.48 0.125 249)` | `oklch(0.812 0.093 249)` | primary button, pressed |
@@ -81,9 +81,9 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-mark-pair-2` | `oklch(0.9 0.05 292)` | same | active mark pair: lavender 292° |
 | `--color-mark-pair-3` | `oklch(0.91 0.054 60)` | same | active mark pair: apricot 60° |
 | `--color-mark-pair-4` | `oklch(0.9 0.044 30)` | same | active mark pair: coral 30° |
-| `--color-mark-list` | `oklch(1 0 0)` | `oklch(0.255 0 0)` | list marker fill at rest (follows the nav) |
+| `--color-mark-list` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | list marker fill at rest (follows the nav) |
 | `--color-mark-list-ink` | `oklch(0.209 0 0)` | `oklch(0.946 0 0)` | list marker numeral at rest |
-| `--color-mark-list-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.08)` | list marker edge at rest |
+| `--color-mark-list-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.16)` | list marker edge at rest (follows the nav) |
 
 ## Contrast
 
@@ -157,6 +157,22 @@ Building the reading-screen components turned up five roles the palette didn't h
 - **Errors are ink, with an icon.** There is no error hue. Pink belongs to Unreadable and red would be a sixth color fighting the chart. An invalid field's edge darkens to `ink`, and the message is ink text after an alert icon, so the error never rests on color.
 - **Disabled is neutral and exempt.** Disabled controls are exempt from contrast rules (WCAG 1.4.3). `on-disabled` on `disabled` is still about 3:1 (2.96:1 light, 5.68:1 dark), so the label stays legible.
 - **The highlight band is a faint neutral.** It's a background, not an edge, so the rule against boxes isn't broken: it appears only around the active note, and the active pair's pastel marks do the real work. Ink, ink-muted, link and link-hover all pass as text on it in both modes (ink-muted is the lowest at 4.98:1 light).
+
+**Dark mode: floating pills sink below the page (option B).** In dark mode the selected icon button's sky wash (`secondary`, `oklch(0.255 0.053 249)`) had the same lightness as the pill surface (`oklch(0.255 0 0)`): 1.00:1, so the selected setting blended into its pill. Three fixes were compared on `/components` with a review panel:
+
+| Option | Selected fill | Pill surface | Fill on surface | Icon on fill |
+| --- | --- | --- | --- | --- |
+| A: lighter selected fill | `oklch(0.545 0.142 249)`, white icon | `oklch(0.255 0 0)` | 3.19:1 | 4.95:1 |
+| **B: darker pill (chosen)** | `oklch(0.255 0.053 249)` (unchanged) | `oklch(0.12 0 0)` | **1.29:1** | 9.38:1 |
+| C: both, split | `oklch(0.52 0.136 249)`, white icon | `oklch(0.215 0 0)` | 3.19:1 | 5.5:1 |
+
+Adi chose B after comparing all three. It keeps `secondary` a quiet wash, so the secondary button doesn't turn into a mid-blue that competes with the primary, and it changes only the surface.
+
+**What B doesn't reach.** The selected fill is about **1.29:1** against the pill, well under the 3:1 that WCAG 1.4.11 asks of a selected state's indicator. 3:1 isn't reachable this way: the wash is so close to black that even a black surface gives 1.33:1. The selected state is still carried by other means: the icon is sky (`on-secondary`, 9.38:1 on the fill) where the others are muted gray, the fill itself is a visible hue shift, and `aria-pressed` reports it to assistive technology. This is a known gap, accepted by choice.
+
+**The ring carries the pill.** The surface (L 0.12) now sits below the dark page (L 0.185), only 1.09:1 apart, so the pill reads by its 1px ring, which is drawn outside it, over the page. The dark ring rises from 8% to **16% white**: **1.60:1 against the page** (was 1.22:1) and 1.74:1 against the pill. The test now holds it at 1.5:1 or more. List markers at rest follow the nav: the same surface and ring.
+
+Everything on the darker surface still passes, and most gained: ink 17.28:1, ink-muted 10.28:1 (Lc 64.2), link 10.94:1, focus 10.94:1, ink on the hover and pressed fills 14.09:1 and 11.63:1, list marker numerals 17.33:1. Light mode is unchanged.
 
 **Hover and pressed fills for quiet controls.** Text buttons and unselected icon buttons used to change only their text or icon color on hover, which was too subtle. They now take a neutral fill. No existing token worked: in dark mode `highlight` is darker than the pill surface, and `disabled` and `secondary` match it (1:1). The fills are translucent, like `nav-edge`, so one value works on the page and on a floating pill. Adi chose the stronger of two proposals.
 

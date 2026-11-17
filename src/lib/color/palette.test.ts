@@ -54,6 +54,15 @@ test("each status's fill, text and icon share one hue (within 1°)", () => {
   }
 });
 
+// Floating pills sit below the dark page, so their ring is what separates them from it.
+test("dark mode: a floating pill's ring reaches 1.5:1 against the page", () => {
+  for (const edge of ["nav-edge", "mark-list-edge"]) {
+    const r = contrast("dark").find((x) => x.fg === edge && x.bg === "page");
+    assert.ok(r, `no check for ${edge} on page`);
+    assert.ok(r.ratio >= 1.5, `${edge} on page: ${r.ratio}:1`);
+  }
+});
+
 test("every token's sRGB value is inside the sRGB gamut", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const name of Object.keys(tokens)) {

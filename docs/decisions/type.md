@@ -84,6 +84,21 @@ The headline is fluid from 360px to 1280px wide: 30px on a phone, 44px on a desk
 
 The scale had no role that fit a form label. `caption` (13px, 360) was too faint to name a field, and `body` (16px) was louder than the 14px input text under it. `field-label` matches `ui` in size and `button` and `label` in weight, so the label reads as part of the control. It stays 14px on phones while the input text grows to 16px, because the 16px rule exists to stop iOS zooming into a focused input, and a label never takes focus.
 
+## 2026-11-17: the headline opens up to 1.26
+
+| Role | Before | After |
+| --- | --- | --- |
+| `display` | 30–44px fluid / 1.08 / −0.025em / 600 | 30–44px fluid / **1.26** / −0.025em / 600 |
+
+At 1.08 the ReadingHeader headline ("The ferry carries about 26,500 riders a day, more than before its 2020 drop.") felt cramped over two and three lines. Adi compared 1.08, 1.12, 1.16 and 1.2 and a slider from 1.04 to 1.3 on `/components` and chose 1.26, at both ends of the fluid size.
+
+| Size | Line height | Gap between lines (line height − size) |
+| --- | --- | --- |
+| 30px (phone) | 37.8px | **7.8px** (was 2.4px) |
+| 44px (desktop) | 55.44px | **11.4px** (was 3.5px) |
+
+A headline is usually two lines, so this adds about 7.8px to 11.4px per break; the 48px gap to the chart is unchanged. Body and lede line height are under review next, on the same page.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

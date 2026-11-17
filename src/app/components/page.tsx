@@ -37,7 +37,7 @@ import chart from "./sample-chart.svg";
 import { ThemeToggle } from "./ThemeToggle";
 // PROTOTYPE (2026-11-17): review options, page-level only. Remove with ./review.
 import { ReviewPanel } from "./review/ReviewPanel";
-import { FILL_ROWS, applyReviewScript, overrideCss } from "./review/options";
+import { applyReviewScript, overrideCss } from "./review/options";
 import { applyThemeScript } from "./theme";
 
 export const metadata: Metadata = {
@@ -418,55 +418,14 @@ function Components() {
   );
 }
 
-// PROTOTYPE (2026-11-17): what the review panel switches, with the numbers per option.
+// PROTOTYPE (2026-11-17): what the review panel switches.
 function ReviewOptions() {
   return (
     <section aria-labelledby="review" className="flex flex-col gap-4 px-gutter pb-section">
       <SectionHeader id="review" title="Under review" count="panel at the bottom-right" />
       <p className="max-w-lede text-body text-ink-muted">
-        Dark mode: the selected pill against its floating pill. The options apply in dark mode only; switch the theme to
-        dark to see them. WCAG asks 3:1 for a selected state against what it sits on.
-      </p>
-      <div className="overflow-x-auto">
-        <table className="w-max border-collapse text-ui">
-          <thead>
-            <tr className="hairline text-start">
-              {["Option", "Selected fill", "Icon", "Pill surface", "Fill on surface", "Icon on fill", "Pill on page (ring)"].map(
-                (h) => (
-                  <th key={h} scope="col" className="py-2 pe-6 text-start text-ui text-ink-muted">
-                    {h}
-                  </th>
-                ),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {FILL_ROWS.map((r) => (
-              <tr key={r.id} className="hairline">
-                <th scope="row" className="py-2 pe-6 text-start text-ui">
-                  {r.name}: {r.axis}
-                </th>
-                <td className="py-2 pe-6">{r.fill}</td>
-                <td className="py-2 pe-6">{r.icon}</td>
-                <td className="py-2 pe-6">{r.surface}</td>
-                <td className="py-2 pe-6">
-                  <TableNumber value={String(r.fillOnSurface)} decimals={2} />:1 {r.fillOnSurface >= 3 ? "passes 3:1" : "under 3:1"}
-                </td>
-                <td className="py-2 pe-6">
-                  <TableNumber value={String(r.iconOnFill)} decimals={2} />:1, Lc {r.iconOnFillLc}
-                </td>
-                <td className="py-2 pe-6">
-                  <TableNumber value={String(r.surfaceOnPage)} decimals={2} />:1 (<TableNumber value={String(r.ringOnPage)} decimals={2} />
-                  :1)
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="max-w-lede text-body text-ink-muted">
-        Headline line height: applies to the display role everywhere on this page, phone and desktop. The panel shows the
-        gap between lines (line height minus type size) at 30px (phone) and 44px (desktop).
+        Body and lede line height. Body covers the claims, limits, notes and any 16px reading text; the lede is the 18px
+        subheading under a headline. Both are 1.55 today. The gap shown is line height minus type size.
       </p>
     </section>
   );
@@ -495,7 +454,9 @@ export default function ComponentsPage() {
       </header>
       <ReviewOptions />
       <Components />
-      {/* PROTOTYPE: room to scroll the last section clear of the review panel. */}
+      {/* PROTOTYPE: room to scroll the last section clear of the review panel (four rows
+          of pills on a phone). */}
+      <div aria-hidden className="h-page-top" />
       <div aria-hidden className="h-page-top" />
       <ReviewPanel />
     </main>
