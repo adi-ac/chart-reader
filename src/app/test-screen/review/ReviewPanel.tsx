@@ -1,17 +1,14 @@
 "use client";
-// PROTOTYPE (2026-11-17, round 2): the /test-screen review panel. Three floating pills fixed
-// at the bottom-right: the theme switch's size, the wordmark's size and the action bar's
-// button height. Each choice goes into the URL (?switch=, ?word=, ?act=) so a combination can
-// be shared; the inline script in page.tsx applies them before paint. Delete with ./options.ts.
+// PROTOTYPE (2026-11-17, round 3): the /test-screen review panel. One pill fixed at the
+// bottom-right: the action bar's button height. The choice goes into the URL (?act=); the
+// inline script in page.tsx applies it before paint. Delete with ./options.ts.
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
-import { Button, FloatingPill } from "@/components/ui";
-import { ACTS, ACT_PARAM, SWITCHES, SWITCH_PARAM, WORDS, WORD_PARAM } from "./options";
+import { Button } from "@/components/ui";
+import { ACTS, ACT_PARAM } from "./options";
 
 type Key = { param: string; attr: string; fallback: string };
-const SWITCH: Key = { param: SWITCH_PARAM, attr: "data-review-switch", fallback: SWITCHES[0].id };
-const WORD: Key = { param: WORD_PARAM, attr: "data-review-word", fallback: String(WORDS[0]) };
 const ACT: Key = { param: ACT_PARAM, attr: "data-review-act", fallback: ACTS[0].id };
-const KEYS = [SWITCH, WORD, ACT];
+const KEYS = [ACT];
 
 // Every choice lives on <html> as an attribute; no attribute is the current value.
 function subscribe(onChange: () => void) {
@@ -38,7 +35,7 @@ function choose(k: Key, v: string) {
 function Group({ label, k, options }: { label: string; k: Key; options: { id: string; text: string }[] }) {
   const current = useSyncExternalStore(subscribe, read(k), () => k.fallback);
   return (
-    <FloatingPill role="group" aria-label={label}>
+    <div role="group" aria-label={label} className="review-pill">
       <span aria-hidden="true" className="px-1.5 text-label text-ink-muted">
         {label}
       </span>
@@ -53,7 +50,7 @@ function Group({ label, k, options }: { label: string; k: Key; options: { id: st
           </Button>
         ),
       )}
-    </FloatingPill>
+    </div>
   );
 }
 
@@ -95,8 +92,6 @@ export function ReviewPanel(): ReactNode {
       aria-label="Review panel"
       className="pointer-events-none fixed inset-x-gutter bottom-gutter z-10 flex flex-wrap items-end justify-end gap-2 *:pointer-events-auto"
     >
-      <Group label="Switch" k={SWITCH} options={SWITCHES.map((x) => ({ id: x.id, text: `${x.pill}/${x.button}` }))} />
-      <Group label="Wordmark" k={WORD} options={WORDS.map((w, i) => ({ id: String(w), text: i ? `+${w - WORDS[0]} · ${w}` : `${w}` }))} />
       <Group label="Actions" k={ACT} options={ACTS.map((a) => ({ id: a.id, text: a.id }))} />
     </div>
   );

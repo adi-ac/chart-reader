@@ -1,5 +1,6 @@
 "use client";
-// IconButton: a square, fully rounded button that shows only an icon. The label is
+// IconButton: a 28px round button that shows only an icon, made for a FloatingPill group
+// (the pill's control size, pill-control). The label is
 // required: it is the accessible name. Pass `pressed` to make it a toggle: pressed is
 // filled with the sky wash and sets aria-pressed, so the state never rests on color
 // alone. Unpressed, it is quiet: no fill at rest, a neutral fill on hover and a stronger
@@ -13,14 +14,14 @@ export type IconButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "className" | "style" | "children" | "title" | "aria-label" | "aria-pressed"
 > & {
-  // An icon from ./icons: decorative, 14px, colored by currentColor.
+  // An icon from ./icons: decorative, 12px, colored by currentColor.
   icon: ReactElement;
   label: string;
   pressed?: boolean;
 };
 
 const base =
-  "inline-flex size-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none enabled:active:scale-98 data-[preview=active]:scale-98 disabled:cursor-not-allowed disabled:text-on-disabled";
+  "inline-flex size-pill-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none enabled:active:scale-98 data-[preview=active]:scale-98 disabled:cursor-not-allowed disabled:text-on-disabled";
 
 const tone = {
   pressed:

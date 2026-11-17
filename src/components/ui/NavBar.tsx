@@ -33,7 +33,8 @@ export function NavBar({ logo, homeHref = "/", "aria-label": label = "Main", chi
               {logo}
             </span>
           ) : null}
-          ChartReader
+          {/* Trimmed to its capitals, so they center on the theme switch. */}
+          <span className="text-box-cap">ChartReader</span>
         </a>
       </nav>
       {children}

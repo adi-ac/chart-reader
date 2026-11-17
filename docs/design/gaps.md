@@ -7,7 +7,7 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
 ## Open decisions
 
 1. ~~**Which nav actions show on a phone.**~~ Resolved 2026-11-17 by Adi: the nav holds no actions. They moved to the ActionBar at the bottom of the reading, stacked full width on phones ([actions](actions.md)).
-2. **FloatingPill still uses the nav's token names.** Since 2026-11-17 the nav is a plain header row and no longer a pill, but `nav-inset`, `radius-nav`, `shadow-nav`, `color-nav-edge` and `color-nav-shadow` serve the floating pills, `nav-height` serves both the pills and the header row, and the list markers' resting fill and edge still follow the pill surface (in dark mode, below the page). Renaming them (to `pill-*`, say) is still open, and more pressing now that no nav uses them.
+2. **FloatingPill still uses some of the nav's token names.** Its sizes moved to `pill-height`, `pill-control` and `pill-inset` on 2026-11-17, but `radius-nav`, `shadow-nav`, `color-nav-edge` and `color-nav-shadow` still carry the nav's name, though no nav uses them, and the list markers' resting fill still follows the pill surface (in dark mode, below the page). Renaming those (to `pill-*`, say) is still open.
 3. **Icon buttons have no visible name.** The tooltip was removed in commit 3d49d1b, along with its contrast pair and its note in `color.md`. That's why IconButton is only for conventional icons in a group. A single icon-only action would need a tooltip decision first.
 4. **Row 3's breakpoint.** Harbor 3 put the two explanation columns side by side from 900px. No breakpoint matches 900px (the defaults are 640, 768 and 1024px), and arbitrary breakpoints are off limits.
 5. ~~**The page top on phones.**~~ Resolved 2026-11-17: the header row is in the page's flow, so `page-top` is gone. The headline sits 104px from the top (12 + 44 + 48) at every width, the same as before.
@@ -15,7 +15,7 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
 7. **"Read another chart" as a URL.** It's a secondary Button in the ActionBar while it starts over on the same page. If the flow moves to separate routes, it becomes a Link, and no Link looks like a button.
 8. **"Not right?" and a status on one note.** `/components` shows a note's meta row with either a StatusChip or the "Not right?" link, never both. Whether a confirmed or unconfirmed note can still be corrected, and where the link leads, are undecided.
 9. **Hairlines under table rows.** The `/components` TableNumber example draws a hairline under each table row, as Harbor 3's values table did. The records allow hairlines only under section headers and list items, so whether tables get them is undecided.
-10. **Phone hit areas.** Controls are 32px and marks 26px. That clears WCAG's 24px, but not the 44px that phone platforms recommend. No decision covers it.
+10. **Phone hit areas.** Buttons are 32px, icon buttons 28px and marks 26px. That clears WCAG's 24px, but not the 44px that phone platforms recommend. No decision covers it.
 
 ## Missing pieces
 
@@ -50,10 +50,10 @@ The full reading screen, built only from the components and fed by `src/app/test
 31. **The ActionBar's Tab order runs right to left on a wide screen.** The primary is first in the code so a keyboard and a screen reader meet it first, and on a phone it's on top. From 640px the row draws it last, so Tab goes from the right-hand button to the left-hand one. The other way round (secondary first in the code) puts the secondary first on a phone stack instead.
 32. **The logo slot has no artwork or token.** NavBar's `logo` is a 24px box 8px before the wordmark, from the bare spacing steps. When the logo arrives, its size may want a token.
 
-## Under review on `/test-screen` (2026-11-17, round 2)
+## Under review on `/test-screen` (2026-11-17)
 
 A prototype in `src/app/test-screen/review/` until Adi picks; the real tokens are unchanged.
 
-33. **The theme switch's size.** 44/32 (today), 40/30, 38/28 or 36/28 (pill / buttons), the inset half the difference so the corners stay concentric, icons 14, 13, 12 and 12px. If it changes, `nav-height` stops being the header row's height and the pill's at once, and the pill needs its own size tokens (item 2).
-34. **The wordmark's size.** `text-wordmark`, 15px today; +1, +2 or +4px, same weight. A change edits that role; it doesn't need a new one.
-35. **The action bar's button height.** 32px (today), 36, 40 or 44px, side padding in proportion (14, 16, 18, 20px; 20 isn't a spacing step), label 14px. A change would be a Button size, not a new control height for every button (`control` is tied to the floating pill's concentric corners and the answer choices).
+33. ~~**The theme switch's size.**~~ Decided 2026-11-17: a 36px pill around 28px buttons, inset 4, 12px icons, on its own `pill-*` size tokens (`docs/decisions/surfaces.md`).
+34. ~~**The wordmark's size.**~~ Decided 2026-11-17: `text-wordmark` is 19px, trimmed to its capitals so they center on the switch (`docs/decisions/type.md`).
+35. **The action bar's button height.** 32px (today), 36, 38, 40 or 44px, side padding in proportion rounded to the nearest spacing step (14, 16, 16, 18px; 44's 20px isn't a step, the nearest is 18), label 14px. A change would be a Button size, not a new control height for every button (`control` is tied to the floating pill's concentric corners and the answer choices).

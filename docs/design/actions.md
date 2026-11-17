@@ -83,16 +83,16 @@ The row of actions at the bottom of a reading, under "What it shows" and "What i
 
 ## IconButton
 
-A 32px round button that shows only an icon. Use it only inside a group of options whose icons are conventions, shown together, such as the `/components` theme switch. Any single action gets a Button with words. The tooltip was removed (commit 3d49d1b), so a sighted user sees only the icon, and an icon alone doesn't name an action.
+A 28px round button (`size-pill-control`) that shows only an icon, made for a FloatingPill group. Use it only inside a group of options whose icons are conventions, shown together, such as the `/components` theme switch. Any single action gets a Button with words. The tooltip was removed (commit 3d49d1b), so a sighted user sees only the icon, and an icon alone doesn't name an action.
 
 | Prop | Values | Notes |
 | --- | --- | --- |
-| `icon` | an element from `icons.tsx`: `SystemIcon`, `SunIcon`, `MoonIcon` | 14px, decorative, takes `currentColor` |
+| `icon` | an element from `icons.tsx`: `SystemIcon`, `SunIcon`, `MoonIcon` | 12px, decorative, takes `currentColor` |
 | `label` | string, **required** | the accessible name ("Light theme") |
 | `pressed` | boolean, or leave it out | Pass a boolean for a toggle: `true` fills it with the sky wash and sets `aria-pressed`. Leave it out for a plain action. `pressed={false}` still announces a toggle. |
 | native button props | all but `className`, `style`, `children`, `title`, `aria-label`, `aria-pressed` | |
 
-A new icon goes in `icons.tsx`, drawn like the others: a 16-unit grid, 1.75 stroke, round caps, `size-3.5`, `aria-hidden`. Export it from `index.ts`. `StatusIcon`, `AlertIcon` and `Spinner` are internal to StatusChip, TextInput and Button.
+A new icon goes in `icons.tsx`, drawn like the others: a 16-unit grid, 1.75 stroke, round caps, `aria-hidden`, at `size-3` (12px) for an IconButton or `size-3.5` (14px) beside words. Export it from `index.ts`. `StatusIcon`, `AlertIcon` and `Spinner` are internal to StatusChip, TextInput and Button.
 
 ```tsx
 // Correct: a toggle group in a pill

@@ -73,9 +73,10 @@ export function Spinner() {
 
 // The theme icons, drawn like the status icons: the same 16-unit grid, 1.75 stroke and
 // round caps, shown at 14px.
+// The theme icons are 12px, to sit in the pill's 28px icon buttons (2026-11-17).
 export function SystemIcon() {
   return (
-    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
       <rect x="2" y="2.75" width="12" height="8.5" rx="1.5" />
       <path d="M8 11.25v2.5M5.5 13.75h5" />
     </svg>
@@ -84,7 +85,7 @@ export function SystemIcon() {
 
 export function SunIcon() {
   return (
-    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
       <circle cx="8" cy="8" r="2.75" />
       <path d="M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.23 3.23l1.06 1.06M11.71 11.71l1.06 1.06M3.23 12.77l1.06-1.06M11.71 4.29l1.06-1.06" />
     </svg>
@@ -93,7 +94,7 @@ export function SunIcon() {
 
 export function MoonIcon() {
   return (
-    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
       <path d="M13.64 10.05A6 6 0 1 1 5.95 2.36a4.5 4.5 0 0 0 7.69 7.69Z" />
     </svg>
   );

@@ -59,15 +59,17 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
 | `control-x` | 14px | a primary or secondary button's side padding (Button) |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |
-| `nav-inset` | 6px | a floating pill around its controls |
+| `pill-inset` | 4px | a floating pill around its icon buttons |
 | `highlight` | 10px | how far the active note's band reaches past its text |
 
 ## Sizes
 
 | Token | Value | For |
 | --- | --- | --- |
-| `nav-height` | 44px | the header row's height, and a floating pill's |
-| `control` | 32px | buttons and icon buttons (`h-control`, `size-control`) |
+| `nav-height` | 44px | the header row's height (NavBar) |
+| `pill-height` | 36px | a floating pill's height |
+| `pill-control` | 28px | an icon button in a floating pill (`size-pill-control`) |
+| `control` | 32px | buttons (`h-control`) |
 | `input` | 36px | text inputs |
 | `tag` | 24px | tags and status chips |
 | `mark` | 26px | claim and limit marks |
