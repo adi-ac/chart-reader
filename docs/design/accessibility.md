@@ -7,7 +7,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 - One focus ring for everything, set globally on `:focus-visible` in `globals.css`: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), in `--color-focus` (sky). The outline follows each element's radius.
 - Never remove or restyle it: no `outline-none`, `focus:outline-*`, `focus:ring-*` or `focus-visible:*` overrides. Anything focusable you add gets the ring for free.
 - Marks sit further out so the ring clears their dark active edge: list markers use `--focus-ring-offset-mark` (3px), chart marks `--focus-ring-offset-chart-mark` (5px), with the gap filled with `mark` white so the ring reads over blue bars. ChartMark and NoteItem do this.
-- Keep focus visible inside anything that scrolls. NavBar's action row pads 4px and scrolls a focused button into view; copy that if you build another scroller.
+- Keep focus visible. Nothing is fixed over the page (the NavBar scrolls with it), so a focused control can't scroll in under a bar. If you ever fix something to an edge, give the page matching scroll padding. Inside a scroller, pad 4px so rings aren't clipped.
 
 ## Hit areas
 
@@ -25,7 +25,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 ## Structure
 
 - One `h1` per page (ReadingHeader). Section headers are `h2` (SectionHeader), or `h3` when nested.
-- `main` around the content; the NavBar is a `nav` labelled "Main". Give a second nav its own `aria-label`.
+- `main` around the content. The NavBar is a `header` with a `nav` labelled "Main" around the home link. Give a second nav its own `aria-label`. The ActionBar is a `group` with a required `aria-label`.
 - Each section is a `<section aria-labelledby>` pointing at its SectionHeader's id. The NoteList inside points at the same id.
 - Charts need `alt` text that names the type, title, axes and ranges.
 

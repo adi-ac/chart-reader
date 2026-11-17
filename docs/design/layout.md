@@ -7,28 +7,30 @@ The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at c
 ## Rows
 
 ```
-NavBar            fixed, 12px from the top, up to 545px wide, centered inside the gutter
-main              max-w-page (1300px), centered, px-gutter, pt-page-top (104px), pb-section (64px)
+NavBar            the header row: in the content column, 12px from the top, 44px tall, scrolls with the page
+                    ↓ block (48px)
+main              max-w-page (1300px), centered, px-gutter, pt-block (48px), pb-section (64px)
   Row 1           ReadingHeader: overline → headline → subheading, gap-stack (16px)
                     ↓ block (48px)
   Row 2           ChartFigure: up to 560px, centered; fills the column on a phone
                     ↓ section (64px)
   Row 3           "What it shows" and "What it can't tell you", gap-column (48px)
+                    ↓ section (64px)
+  Row 4           ActionBar: a hairline, then Copy (primary) and Read another chart (secondary)
 ```
 
 - **Rows 2 and 3 share one `<MarkPairs>`**, so a chart mark and its note light up together.
 - **The chart is 560px** (`max-w-chart`), centered in the 1300px column, never wider. On a phone it fills the column, 358px at a 390px window.
 - **Row 3 is two equal columns on a wide screen and one column on a narrow one.** Harbor 3 split at 900px, which has no breakpoint here (the defaults are 640, 768 and 1024px). The breakpoint is an open decision, so ask before building the split. Until then, use one column, as `/components` does.
 - **Each column is a `<section>`** labelled by its SectionHeader's id, with `min-w-0` so a long word can't widen the grid.
-- **Max widths:** page 1300px, headline 900px, subheading 620px, chart 560px, nav 545px. ReadingHeader, ChartFigure and NavBar apply their own; the screen sets only `max-w-page` on `main`.
+- **Max widths:** page 1300px, headline 900px, subheading 620px, chart 560px. ReadingHeader and ChartFigure apply their own; NavBar and `main` both use `max-w-page`, so the wordmark and the theme switch line up with the column's edges.
 
 ```tsx
 <>
   <NavBar>
-    <Button variant="text">Read another chart</Button>
-    <Button variant="secondary">Copy reading as image</Button>
+    <ThemeToggle />
   </NavBar>
-  <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-top pb-section">
+  <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-block pb-section">
     <ReadingHeader overline="Dual-axis bar chart · 2019 to mid-2025" headline="…" subheading="…" />
     <MarkPairs>
       <div className="mt-block">
@@ -47,6 +49,12 @@ main              max-w-page (1300px), centered, px-gutter, pt-page-top (104px),
         </section>
       </div>
     </MarkPairs>
+    <div className="mt-section">
+      <ActionBar aria-label="Reading actions">
+        <Button width="full-on-phone">Copy reading as image</Button>
+        <Button variant="secondary" width="full-on-phone">Read another chart</Button>
+      </ActionBar>
+    </div>
   </main>
 </>
 ```
@@ -61,6 +69,7 @@ Headline block → chart                   block (48px)
 Chart → explanations                     section (64px)
 Between the two explanation columns      column (48px)
 Last content → page bottom               section (64px)
+Explanations → action bar                section (64px)
 Anything smaller, inside a group         a component sets it (item, marker, meta, inline)
 ```
 

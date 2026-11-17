@@ -8,7 +8,7 @@ Tailwind's default radii, shadows, spacing steps and container widths are cleare
 
 - **No containers.** No card fills, no borders around groups, no shadows. To group things, use a spacing role. If the group needs a name, give it a SectionHeader.
 - **Elevation:** `shadow-nav` is the only shadow, used only by `FloatingPill`. Never write `shadow-*`, `drop-shadow-*` or `ring-*` to lift something.
-- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line`. It appears only under a SectionHeader and under each NoteItem, and both components draw it. Don't add it yourself. A Tag's outline and an input's edge belong to those components.
+- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it above. They appear only under a SectionHeader, under each NoteItem and above the ActionBar, and those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
 - **The chart image** sits on the page with `rounded-chart` and no border, outline or frame. ChartFigure does this.
 
 ```tsx
@@ -29,7 +29,7 @@ All are applied inside components. A screen rarely needs one.
 | Utility | Value | For |
 | --- | --- | --- |
 | `rounded-button` | full pill | every button (Button, IconButton) |
-| `rounded-nav` | full pill | floating pills |
+| `rounded-nav` | full pill | floating pills (the name predates the header row) |
 | `rounded-chip` | full pill | status chips |
 | `rounded-tag` | 6px | outlined tags |
 | `rounded-input` | 10px | text inputs |
@@ -56,19 +56,17 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `item` | 16px | a list item's top and bottom padding (NoteItem) |
 | `marker` | 14px | a mark → its note (NoteItem) |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
-| `inline` | 8px | small inline items: nav actions, wrapped meta lines |
+| `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
 | `control-x` | 14px | a primary or secondary button's side padding (Button) |
-| `nav-top` | 12px | the nav bar from the top of the window |
+| `nav-top` | 12px | the header row (NavBar) from the top of the page |
 | `nav-inset` | 6px | a floating pill around its controls |
-| `nav-start` | 18px | the wordmark's inset in the nav |
 | `highlight` | 10px | how far the active note's band reaches past its text |
-| `page-top` | 104px | `nav-top` + `nav-height` + `block`: the top of the page, clearing the fixed nav |
 
 ## Sizes
 
 | Token | Value | For |
 | --- | --- | --- |
-| `nav-height` | 44px | a floating pill's height |
+| `nav-height` | 44px | the header row's height, and a floating pill's |
 | `control` | 32px | buttons and icon buttons (`h-control`, `size-control`) |
 | `input` | 36px | text inputs |
 | `tag` | 24px | tags and status chips |
@@ -82,7 +80,6 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `max-w-headline` | 900px | the headline |
 | `max-w-lede` | 620px | the subheading, paragraphs, a form |
 | `max-w-chart` | 560px | the chart (ChartFigure) |
-| `max-w-nav` | 545px | the nav bar (FloatingPill `bar`) |
 
 `max-w-*` reads spacing names before width names. That's why sizes are named `nav-height` and `control`, never the same as a width, and why `max-w-control` is 32px, not a width. Don't name a new size after a width.
 
@@ -101,4 +98,4 @@ Don't write an arbitrary breakpoint (`min-[900px]:`). The reading screen's two-c
 
 ## Layers
 
-The fixed NavBar uses `z-10`. Nothing else is layered. If something else seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists.) If something seems to need a `z-*`, ask first.

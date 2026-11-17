@@ -98,7 +98,7 @@
   --text-numeral--letter-spacing: 0em;
   --text-numeral--font-weight: 600;
 
-  /* wordmark: "ChartReader" in the nav, in the headline face. */
+  /* wordmark: "ChartReader" in the header row (NavBar), in the headline face. */
   --text-wordmark: 0.9375rem;
   --text-wordmark--line-height: 1.2;
   --text-wordmark--letter-spacing: -0.01em;
@@ -125,7 +125,7 @@
 @theme {
   --color-*: initial;
   --color-page: oklch(0.985 0 0); /* page background (#FAFAFA) */
-  --color-surface: oklch(1 0 0); /* raised surface: floating pills (the nav bar, grouped controls) */
+  --color-surface: oklch(1 0 0); /* raised surface: floating pills (grouped controls, such as the theme switch) */
   --color-ink: oklch(0.21 0 0); /* text */
   --color-ink-muted: oklch(0.52 0 0); /* secondary text: the subheading and overline */
   --color-ink-subtle: oklch(0.62 0 0); /* large text and hints only, never body text */
@@ -140,7 +140,7 @@
   --color-highlight: oklch(0.965 0 0); /* the band behind a note while its mark pair is active */
   --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
   --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
-  --color-nav-shadow: oklch(0 0 0 / 0.04); /* the nav bar's soft shadow (none in dark mode) */
+  --color-nav-shadow: oklch(0 0 0 / 0.04); /* a floating pill's soft shadow (none in dark mode) */
   --color-primary: oklch(0.56 0.146 249); /* primary button fill: deeper than the site's #0099FF so a white label passes */
   --color-primary-hover: oklch(0.52 0.136 249); /* primary button, hovered */
   --color-primary-active: oklch(0.48 0.125 249); /* primary button, pressed */
@@ -162,16 +162,16 @@
   --color-on-question: oklch(0.21 0 0); /* Open question: chip text */
   --color-question-icon: oklch(0.45 0.117 249); /* Open question: icon */
   --color-mark: oklch(1 0 0); /* mark fill at rest (white) */
-  --color-mark-edge: oklch(0 0 0 / 0.06); /* mark edge at rest: the nav's ring */
+  --color-mark-edge: oklch(0 0 0 / 0.06); /* mark edge at rest: the floating pill's ring */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
   --color-mark-edge-active: oklch(0.209 0 0); /* mark edge when active (#181818) */
   --color-mark-pair-1: oklch(0.91 0.062 200); /* active mark pair: aqua 200° */
   --color-mark-pair-2: oklch(0.9 0.05 292); /* active mark pair: lavender 292° */
   --color-mark-pair-3: oklch(0.91 0.054 60); /* active mark pair: apricot 60° */
   --color-mark-pair-4: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
-  --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the nav) */
+  --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
-  --color-mark-list-edge: oklch(0 0 0 / 0.06); /* list marker edge at rest (follows the nav) */
+  --color-mark-list-edge: oklch(0 0 0 / 0.06); /* list marker edge at rest (follows the floating pills) */
 }
 
 @layer base {
@@ -393,8 +393,9 @@
 /*
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
  * Flat: nothing is boxed. No card fills, borders around groups or shadows; space
- * separates sections, and a hairline sits only under section headers and under each list
- * item. Floating pills (the nav bar, grouped controls) are the only elevated elements. Every button is a full pill.
+ * separates sections, and a hairline sits only under section headers, under each list
+ * item and above the action bar. Floating pills (grouped controls such as the theme switch)
+ * are the only elevated elements; the nav is a plain header row. Every button is a full pill.
  * Tailwind's default radii, shadows, spacing steps and container widths are cleared, so
  * only these exist.
  */
@@ -410,7 +411,7 @@
 
   /* Radii, by role. */
   --radius-button: 9999px; /* every button: a full pill */
-  --radius-nav: 9999px; /* the nav bar: a full pill. 44px tall with a 6px inset around
+  --radius-nav: 9999px; /* a floating pill: a full pill. 44px tall with a 6px inset around
                            32px buttons, so its 22px corners and their 16px nest (22 − 6). */
   --radius-chip: 9999px; /* status chips */
   --radius-tag: 6px; /* outlined tags: "Read off chart", "Misleading axis" */
@@ -449,14 +450,12 @@
   --spacing-meta: var(--spacing-2\.5); /* a note → its meta row; between meta items; under a section header */
   --spacing-inline: var(--spacing-2); /* between small inline items: nav actions, meta row lines */
   --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
-  --spacing-nav-top: var(--spacing-3); /* the nav bar from the top of the window */
-  --spacing-nav-inset: var(--spacing-1\.5); /* (44 − 32) / 2: the nav around its buttons */
-  --spacing-nav-start: var(--spacing-4\.5); /* the wordmark's inset */
+  --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
+  --spacing-nav-inset: var(--spacing-1\.5); /* (44 − 32) / 2: a floating pill around its controls */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
-  --spacing-page-top: calc(var(--spacing-nav-top) + var(--spacing-nav-height) + var(--spacing-block)); /* 104px */
 
   /* Heights and sizes. */
-  --spacing-nav-height: 2.75rem; /* 44px */
+  --spacing-nav-height: 2.75rem; /* 44px: the header row and a floating pill */
   --spacing-control: 2rem; /* 32px: buttons */
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
@@ -467,12 +466,11 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
-  --container-nav: 34.0625rem; /* 545px */
 }
 
 /*
- * Elevation: one token, for floating pills only (the nav bar and grouped controls such as
- * the /components theme switch; see FloatingPill). A 1px ring and the faintest shadow; in dark
+ * Elevation: one token, for floating pills only (grouped controls such as the theme switch;
+ * see FloatingPill). A 1px ring and the faintest shadow; in dark
  * mode the ring turns white and the shadow drops out (both via color tokens). Inline, so
  * the colors resolve where the shadow is used and follow a data-theme subtree.
  */
@@ -591,9 +589,14 @@
 }
 
 /*
- * The hairline: under a section header, and under each list item (the last one too). Nowhere else, and
+ * The hairline: under a section header, and under each list item (the last one too).
+ * hairline-above draws the same line above the action bar (ActionBar). Nowhere else, and
  * never around a group.
  */
 @utility hairline {
   border-block-end: var(--line-hairline) solid var(--color-line);
+}
+
+@utility hairline-above {
+  border-block-start: var(--line-hairline) solid var(--color-line);
 }

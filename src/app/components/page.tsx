@@ -1,12 +1,14 @@
 // /components: the living reference for the design system (DESIGN.md links here): every
-// component in every variant and state. A System / Light / Dark switch at the top sets
-// data-theme on <html>; ?theme= in the URL shares a view. Not linked from the app, and noindex.
+// component in every variant and state. The header row at the top is the real NavBar, with
+// the System / Light / Dark switch that sets data-theme on <html>; ?theme= in the URL shares a
+// view. Not linked from the app, and noindex.
 //
 // Hover, pressed and focus are shown forced with data-preview, next to the live control.
 // The chart is sample-chart.svg, drawn for this page with invented data.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
+  ActionBar,
   Button,
   FloatingPill,
   IconButton,
@@ -34,8 +36,7 @@ import {
   type Pastel,
 } from "@/components/ui";
 import chart from "./sample-chart.svg";
-import { ThemeToggle } from "./ThemeToggle";
-import { applyThemeScript } from "./theme";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "Components",
@@ -103,6 +104,19 @@ function Components() {
             ) : null}
           </Row>
         ))}
+        {/* Width: each in a lede-wide parent, so "fills its parent" shows. */}
+        <div className="flex max-w-lede flex-col items-start gap-2">
+          <Button width="full">Copy reading as image</Button>
+          <span className="text-caption text-ink-muted">width=&quot;full&quot;: fills its parent (here, 620px)</span>
+        </div>
+        <div className="flex max-w-lede flex-col items-start gap-2">
+          <Button variant="secondary" width="full-on-phone">
+            Read another chart
+          </Button>
+          <span className="text-caption text-ink-muted">
+            width=&quot;full-on-phone&quot;: fills its parent on a phone (under sm), fits its words above
+          </span>
+        </div>
       </Block>
 
       <Block id="icon-button" title="IconButton" count="unselected or selected">
@@ -141,35 +155,26 @@ function Components() {
         </span>
       </Block>
 
-      <Block id="pill" title="FloatingPill" count="bar or group">
+      <Block id="pill" title="FloatingPill" count="1 layout">
         <Row>
           <Cell label="group: selected, hover, pressed">
-            <FloatingPill layout="group" role="group" aria-label="Example theme switch">
+            <FloatingPill role="group" aria-label="Example theme switch">
               <IconButton icon={<SystemIcon />} label="System theme" pressed />
               <IconButton icon={<SunIcon />} label="Light theme" data-preview="hover" tabIndex={-1} />
               <IconButton icon={<MoonIcon />} label="Dark theme" data-preview="active" tabIndex={-1} />
             </FloatingPill>
           </Cell>
           <Cell label="group: focus">
-            <FloatingPill layout="group" role="group" aria-label="Example theme switch, focused">
+            <FloatingPill role="group" aria-label="Example theme switch, focused">
               <IconButton icon={<SystemIcon />} label="System theme" />
               <IconButton icon={<SunIcon />} label="Light theme" pressed data-preview="focus" tabIndex={-1} />
               <IconButton icon={<MoonIcon />} label="Dark theme" />
             </FloatingPill>
           </Cell>
         </Row>
-        <NavBar position="static" aria-label="Example navigation, hover states">
-          <Button variant="text" data-preview="hover" tabIndex={-1}>
-            Read another chart
-          </Button>
-          <Button variant="text" data-preview="active" tabIndex={-1}>
-            Start over
-          </Button>
-        </NavBar>
-        <span className="text-caption text-ink-muted">bar (the NavBar): a text button hovered, then pressed</span>
         <span className="max-w-lede text-caption text-ink-muted">
-          The only elevated element: the nav bar and grouped controls like the theme switch. 44px tall around 32px
-          controls inset 6px, so the corners stay concentric.
+          The only elevated element: a group of controls that only make sense together, like the theme switch. 44px
+          tall around 32px controls inset 6px, so the corners stay concentric.
         </span>
       </Block>
 
@@ -212,13 +217,24 @@ function Components() {
         </Row>
       </Block>
 
-      <Block id="nav" title="NavBar" count="fixed or static">
-        <NavBar position="static" aria-label="Example navigation">
-          <Button variant="text">Read another chart</Button>
-          <Button variant="secondary">Copy reading as image</Button>
-        </NavBar>
-        <span className="text-caption text-ink-muted">
-          Shown static here; in the app it floats 12px from the top of the window.
+      <Block id="nav" title="NavBar" count="1 variant">
+        <span className="max-w-lede text-caption text-ink-muted">
+          The header row at the top of this page is the NavBar: the wordmark at the content column’s left edge, the theme
+          switch at its right, on the page with no fill or edge. It scrolls with the page. A logo slot before the wordmark
+          (24px, 8px from it) renders nothing until a logo is passed.
+        </span>
+      </Block>
+
+      <Block id="action-bar" title="ActionBar" count="row or stack">
+        <ActionBar aria-label="Example reading actions">
+          <Button width="full-on-phone">Copy reading as image</Button>
+          <Button variant="secondary" width="full-on-phone">
+            Read another chart
+          </Button>
+        </ActionBar>
+        <span className="max-w-lede text-caption text-ink-muted">
+          The bottom of a reading. One row at the right edge from 640px, the primary last; under 640px a full-width stack,
+          the primary on top. One hairline above it, no box.
         </span>
       </Block>
 
@@ -417,16 +433,13 @@ function Components() {
 
 export default function ComponentsPage() {
   return (
+    <>
+    <NavBar>
+      <ThemeToggle />
+    </NavBar>
     <main className="mx-auto flex w-full max-w-page flex-col">
-      {/* Sets the theme before anything below is painted. */}
-      <script dangerouslySetInnerHTML={{ __html: applyThemeScript }} />
       <header className="flex flex-col gap-stack px-gutter py-block">
-        {/* The switch shares the overline's line, at its end; on a narrow screen it wraps
-            below, still at the end. */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Overline>Review page</Overline>
-          <ThemeToggle />
-        </div>
+        <Overline>Review page</Overline>
         <h1 className="text-display">Components</h1>
         <p className="max-w-lede text-lede text-ink-muted">
           Every component in every variant and state. Hover, pressed and focus are shown forced next to the live control;
@@ -435,5 +448,6 @@ export default function ComponentsPage() {
       </header>
       <Components />
     </main>
+    </>
   );
 }

@@ -5,9 +5,14 @@
 // Search this file for the two markers:
 //   OPEN DECISION  built the most reasonable option for a decision gaps.md lists as open
 //   GAP            the system has nothing for this, so it's left out or stood in for
-// ?theme=light or ?theme=dark forces a mode, as on /components.
+// ?theme=light or ?theme=dark forces a mode, as everywhere (the root layout applies it).
+//
+// PROTOTYPE (2026-11-17): the review panel and its section (./review) are page-level
+// overrides for two open questions. Remove them with the folder once Adi picks.
 import type { Metadata } from "next";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
+  ActionBar,
   Button,
   ChartFigure,
   ChartMark,
@@ -25,15 +30,14 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
+import { ReviewPanel } from "./review/ReviewPanel";
+import { ReviewSection } from "./review/ReviewSection";
+import { applyReviewScript, overrideCss } from "./review/options";
 
 export const metadata: Metadata = {
   title: "Test screen",
   robots: { index: false, follow: false },
 };
-
-// Honors ?theme= only. /components' script also reads its stored choice, which would keep
-// this page dark after leaving /components, so it isn't reused here.
-const themeScript = `(function(){try{var t=new URLSearchParams(location.search).get("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -60,25 +64,17 @@ export default function TestScreen() {
   const { claims, limits } = reading;
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      {/* PROTOTYPE: the review choices from the URL, before paint, and their overrides. */}
+      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
+      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
+
       <NavBar>
-        {/* OPEN DECISION (gaps.md, item 1): built as Harbor 3 had it. Under 640px "Read another
-            chart" is hidden and Copy stays; the wordmark still goes home.
-            GAP (item 27): NavBar has no prop for this, so a display-only wrapper does it.
-            GAP (item 26): at 320px Copy alone still overflows the bar by 19px and scrolls.
-            GAP (item 24): a focused marker can scroll under this fixed bar. */}
-        <span className="contents max-sm:hidden">
-          {/* GAP: the paste screen isn't designed, so this does nothing yet. */}
-          <Button variant="text">Read another chart</Button>
-        </span>
-        {/* GAP: Copy reading as image isn't designed (no image render, no "copied"
-            confirmation, no loading state off primary), so this does nothing yet. */}
-        <Button variant="secondary">Copy reading as image</Button>
+        <ThemeToggle />
       </NavBar>
 
-      {/* OPEN DECISION (gaps.md, item 5): page-top stays 104px at every width. Harbor 3's 84px on
-          phones isn't buildable from the spacing steps (84 − 12 − 44 = 28). */}
-      <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-top pb-section">
+      {/* The header row is in the page's flow, so main starts one block (48px) under it:
+          12px + 44px + 48px, the 104px the fixed nav used to need. */}
+      <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-block pb-section">
         <ReadingHeader overline={reading.overline} headline={reading.headline} subheading={reading.subheading} />
 
         {/* GAP (item 25): on touch, a pinned pair stays lit after a second tap unpins it, and
@@ -134,7 +130,25 @@ export default function TestScreen() {
             </section>
           </div>
         </MarkPairs>
+
+        {/* The bottom of the reading. Copy is the screen's one primary. */}
+        <div className="mt-section">
+          <ActionBar aria-label="Reading actions">
+            {/* GAP: Copy reading as image isn't designed (no image render, no "copied"
+                confirmation), so this does nothing yet. */}
+            <Button width="full-on-phone">Copy reading as image</Button>
+            {/* GAP: the paste screen isn't designed, so this does nothing yet. */}
+            <Button variant="secondary" width="full-on-phone">
+              Read another chart
+            </Button>
+          </ActionBar>
+        </div>
+
+        {/* PROTOTYPE */}
+        <ReviewSection />
       </main>
+      {/* PROTOTYPE */}
+      <ReviewPanel />
     </>
   );
 }

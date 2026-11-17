@@ -1,18 +1,24 @@
 "use client";
-// Button: primary, secondary or text. One size (the control height), always a full pill.
+// Button: primary, secondary or text. One height (the control height), always a full pill.
 // Only primary has a loading state. No className or style: the variants are the API.
 //
 //   <Button>Copy reading as image</Button>                 primary
 //   <Button variant="secondary">Starts at 60</Button>
 //   <Button variant="text">Skip</Button>
 //   <Button loading>Copying…</Button>                      primary only
+//   <Button width="full-on-phone">…</Button>               as wide as its parent under 640px
 import { type ButtonHTMLAttributes, type MouseEvent, forwardRef } from "react";
 import { cx } from "./cx";
 import { Spinner } from "./icons";
 
 type Native = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style">;
 
-export type ButtonProps = Native &
+// How wide the button is. "auto" (default) fits its words; "full" fills its parent;
+// "full-on-phone" fills it under 640px (sm) and fits its words from there up, for a stack of
+// actions on a phone (ActionBar).
+export type ButtonWidth = "auto" | "full" | "full-on-phone";
+
+export type ButtonProps = Native & { width?: ButtonWidth } &
   (
     | { variant?: "primary"; loading?: boolean }
     | { variant: "secondary" | "text"; loading?: never }
@@ -23,6 +29,12 @@ const base =
 
 // Hover and pressed only apply to an enabled button; data-preview forces them on the
 // /components review page.
+const widths: Record<ButtonWidth, string> = {
+  auto: "",
+  full: "w-full",
+  "full-on-phone": "max-sm:w-full",
+};
+
 const variants = {
   primary:
     "px-control-x bg-primary text-on-primary enabled:hover:bg-primary-hover enabled:active:bg-primary-active data-[preview=hover]:bg-primary-hover data-[preview=active]:bg-primary-active disabled:bg-disabled disabled:text-on-disabled",
@@ -33,7 +45,7 @@ const variants = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", loading = false, type = "button", onClick, children, ...props },
+  { variant = "primary", width = "auto", loading = false, type = "button", onClick, children, ...props },
   ref,
 ) {
   // A loading button keeps its color and stays focusable, but ignores clicks, so a
@@ -52,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       aria-disabled={loading || undefined}
       onClick={handleClick}
-      className={cx(base, variants[variant], loading && "cursor-progress")}
+      className={cx(base, variants[variant], widths[width], loading && "cursor-progress")}
       {...props}
     >
       {loading ? <Spinner /> : null}

@@ -82,7 +82,7 @@ Is it 18px+ and only a hint?                     → text-ink-subtle is allowed;
 ## Which background?
 
 ```
-Is it a floating pill (nav, grouped controls)?   → <FloatingPill>
+Is it a floating pill (grouped controls)?        → <FloatingPill>
 Is it a button, chip or mark?                    → the component sets it
 Is it the active note?                           → NoteItem sets the highlight band
 Anything else                                    → none. The page shows through.

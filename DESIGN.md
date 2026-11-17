@@ -7,8 +7,8 @@ Read this file before building any UI. Then read the topic file for what you're 
 ## Principles
 
 1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
-2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header and under each list item. Every box drawn around a note adds an edge that competes with the chart's lines.
-3. **Floating pills are the only elevation.** The nav bar and grouped controls, both through `FloatingPill`. They float over content, so they need an edge. Nothing else does.
+2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header, under each list item and above the action bar. Every box drawn around a note adds an edge that competes with the chart's lines.
+3. **Floating pills are the only elevation.** Only a group of controls that belong together, such as the theme switch, through `FloatingPill`. The nav is a plain header row with no fill or edge. Nothing else gets an edge.
 4. **Marks are white at rest.** Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge. Coloring every mark turns the claim list into a second legend for the chart.
 5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
 
@@ -27,11 +27,11 @@ Read this file before building any UI. Then read the topic file for what you're 
 Does it go to another URL or a spot on the page?     → Link (inline, or variant="meta" in a note's meta row)
 Does it do something on this page?                   → Button
   Is it the one action the screen exists for?        →   variant="primary" (one per view)
-  Is it an answer choice, or the nav's main action?  →   variant="secondary"
-  Is it a way out (Skip, Read another chart)?        →   variant="text"
+  Is it an answer choice, or the ActionBar's second? →   variant="secondary"
+  Is it a way out (Skip, Start over)?                →   variant="text"
 ```
 
-- **"Read another chart" is a text Button** while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). Confirmed by Adi on 2026-11-17. If it ever goes to another URL, it becomes a Link, and that needs a decision, because a Link can't sit in the nav as a pill ([gaps](docs/design/gaps.md)).
+- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is the primary, "Read another chart" the secondary. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
 - **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
 - **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
 - **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
@@ -45,9 +45,9 @@ Does it do something on this page?                   → Button
 - Don't add an opacity modifier to a token (`bg-ink/10`, `text-primary/70`). It makes a color the contrast test never checked.
 - Don't write `dark:`. Tokens remap themselves, and `dark:` ignores a forced `data-theme`.
 - Don't render `<Mark>` directly or choose a pastel by hand. Use ChartMark and NoteItem inside `<MarkPairs>`.
-- Don't put a primary Button in the nav, and don't put more than one primary in a view.
+- Don't put a Button in the header row: actions go in the ActionBar. Don't put more than one primary in a view.
 - Don't remove or restyle the focus ring (`outline-none`, `focus:ring-*`).
-- Don't add a hairline anywhere except where SectionHeader and NoteItem already draw it.
+- Don't add a hairline anywhere except where SectionHeader, NoteItem and ActionBar already draw it.
 
 ## Topic files
 
@@ -57,8 +57,8 @@ Does it do something on this page?                   → Button
 | [type](docs/design/type.md) | faces, the role scale, floors, numbers |
 | [space](docs/design/space.md) | surfaces, radii, spacing roles, sizes, widths, breakpoints |
 | [layout](docs/design/layout.md) | the reading screen from Harbor 3 |
-| [actions](docs/design/actions.md) | Button, IconButton, Link |
-| [pills](docs/design/pills.md) | FloatingPill, NavBar |
+| [actions](docs/design/actions.md) | Button (and its width), ActionBar, IconButton, Link |
+| [pills](docs/design/pills.md) | NavBar (the header row), FloatingPill |
 | [text](docs/design/text.md) | ReadingHeader, Overline, SectionHeader, TableNumber |
 | [reading](docs/design/reading.md) | ChartFigure, ChartMark, Mark, MarkPairs, pastelFor, the NoteList parts |
 | [labels](docs/design/labels.md) | StatusChip, Tag |
@@ -66,7 +66,7 @@ Does it do something on this page?                   → Button
 | [accessibility](docs/design/accessibility.md) | focus, hit areas, toggles, motion, input floor |
 | [gaps](docs/design/gaps.md) | known gaps and open decisions |
 
-**Living reference:** `/components` (`src/app/components/page.tsx`, noindex) shows every component in every variant and state. Switch System, Light and Dark there, or add `?theme=dark`. Check every new screen in both modes.
+**Living reference:** `/components` (`src/app/components/page.tsx`, noindex) shows every component in every variant and state. Switch System, Light and Dark with the switch in the header row, or add `?theme=dark` to any page (the root layout applies it). Check every new screen in both modes.
 
 **Why each rule exists:** [type](docs/decisions/type.md), [color](docs/decisions/color.md), [surfaces and spacing](docs/decisions/surfaces.md).
 
