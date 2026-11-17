@@ -142,6 +142,25 @@ The cost: the primary blue is a step deeper than the site's. Hover (L 0.52) and 
 
 **The accent is a blue.** Sky is the most common data-series hue. The accent stays out of the chart except for the open question's spotlight ring, and the primary fill is deeper than typical series blues. Next to a blue chart it can still read as part of the same family.
 
+## 2026-11-17: tokens added with the components
+
+Building the reading-screen components turned up five roles the palette didn't have. Adi chose each one; nothing was hard-coded in the meantime.
+
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--color-link-hover` | `oklch(0.44 0.115 249)` | `oklch(0.835 0.081 249)` | link text, hovered: one step further from the page than `link` |
+| `--color-control-edge` | `oklch(0.62 0 0)` | `oklch(0.69 0 0)` | a text input's edge |
+| `--color-disabled` | `oklch(0.93 0 0)` | `oklch(0.255 0 0)` | a disabled control's fill |
+| `--color-on-disabled` | `oklch(0.62 0 0)` | `oklch(0.69 0 0)` | a disabled control's label |
+| `--color-highlight` | `oklch(0.965 0 0)` | `oklch(0.209 0 0)` | the band behind a list note while its mark pair is active |
+
+- **Input edge, not a filled field.** An input is the one place a visible edge does work: WCAG 1.4.11 needs a field's boundary at 3:1. `control-edge` reaches 3.49:1 on the page (Lc 61) and 6.72:1 in dark mode. Fields have no fill, so they stay inside the no-container rule.
+- **Errors are ink, with an icon.** There is no error hue. Pink belongs to Unreadable and red would be a sixth color fighting the chart. An invalid field's edge darkens to `ink`, and the message is ink text after an alert icon, so the error never rests on color.
+- **Disabled is neutral and exempt.** Disabled controls are exempt from contrast rules (WCAG 1.4.3). `on-disabled` on `disabled` is still about 3:1 (2.96:1 light, 5.68:1 dark), so the label stays legible.
+- **The highlight band is a faint neutral.** It's a background, not an edge, so the rule against boxes isn't broken: it appears only around the active note, and the active pair's pastel marks do the real work. Ink, ink-muted, link and link-hover all pass as text on it in both modes (ink-muted is the lowest at 4.98:1 light).
+
+**Theme scoping.** The generator now also writes `[data-theme="light"]` and `[data-theme="dark"]` blocks, so a subtree can force a mode. The `/components` review page uses it to show both modes side by side. With no attribute, the page still follows `prefers-color-scheme`. The nav shadow moved to `@theme inline` so it reads the nearest subtree's colors.
+
 ## What we rejected, and why
 
 | Direction | What it was | Why not |

@@ -1,0 +1,15 @@
+// The design system's components. Each takes a small, typed set of variants and no
+// className or style: color, type, radius and spacing come only from the tokens.
+export { Button, type ButtonProps } from "./Button";
+export { ChartFigure, ChartMark, type ChartFigureProps, type ChartMarkProps } from "./ChartFigure";
+export { Link, type LinkProps } from "./Link";
+export { Mark, MarkPairs, pastelFor, useMarkPair, type MarkKind, type MarkPlacement, type MarkProps, type Pastel } from "./Mark";
+export { NavBar, type NavBarProps } from "./NavBar";
+export { NoteItem, NoteList, NoteMeta, NoteRange, NoteText, type NoteItemProps, type NoteListProps } from "./NoteList";
+export { Overline, type OverlineProps } from "./Overline";
+export { ReadingHeader, type ReadingHeaderProps } from "./ReadingHeader";
+export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
+export { StatusChip, type StatusChipProps, type StatusKind } from "./StatusChip";
+export { TableNumber } from "./TableNumber";
+export { Tag, type ClaimTagKind, type LimitTagKind, type TagKind } from "./Tag";
+export { TextInput, type TextInputProps } from "./TextInput";

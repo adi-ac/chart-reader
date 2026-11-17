@@ -76,6 +76,14 @@ The headline is fluid from 360px to 1280px wide: 30px on a phone, 44px on a desk
 
 `heading` and `lede` are now both 18px. They're told apart only by face and weight: Stack Sans Headline at 600 against Stack Sans Text at 360. This record already warned that a one-family system goes flat first where headings and text sit at similar sizes. If a chart title ever sits right above a lede, the fix is more size on `heading`, not a second text face.
 
+## 2026-11-17: `field-label`, added with the components
+
+| Role | Value | Used for |
+| --- | --- | --- |
+| `field-label` | 14px / 1.4 / 0 / 460 | the label above a text input |
+
+The scale had no role that fit a form label. `caption` (13px, 360) was too faint to name a field, and `body` (16px) was louder than the 14px input text under it. `field-label` matches `ui` in size and `button` and `label` in weight, so the label reads as part of the control. It stays 14px on phones while the input text grows to 16px, because the 16px rule exists to stop iOS zooming into a focused input, and a label never takes focus.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.
