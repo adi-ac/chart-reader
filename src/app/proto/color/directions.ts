@@ -1,5 +1,5 @@
-// PROTOTYPE /proto/color — throwaway. Six color directions for the reading screen
-// (Harbor 2 is Harbor refined: same palette, plus surfaces and density).
+// PROTOTYPE /proto/color — throwaway. Seven color directions for the reading screen
+// (Harbor 2 and Harbor 3 are refinements of Harbor).
 //
 // Each direction is a handful of fixed hues. Every token is tone(L, H, share): chroma is a
 // share of that hue's sRGB ceiling at that lightness (and the same share of the P3 ceiling
@@ -46,6 +46,8 @@ export type Spec = {
   solidCheck?: Hue & { L: number }; // Confirmed's icon as a solid circle with a check
   surfaceNote?: string; // radii and borders assumed inside the prototype only
   pastelAsk?: boolean; // the open-question chip uses darker same-hue text, like the status chips
+  checkInk?: number; // L of the check on the solid circle (default white); dark for a light circle
+  chipInk?: "text"; // chip words in the text color (only the icon takes the hue)
 };
 
 // One lightness remap for every direction: light-mode L in, dark-mode L out. Monotone and
@@ -223,6 +225,36 @@ export const specs: Spec[] = [
     solidCheck: { H: 150, share: 0.95, label: "green 150°", L: 0.6 },
     pastelAsk: true,
   },
+  {
+    id: "harbor3",
+    name: "Harbor 3",
+    character: "Harbor with the marketing site's flat language: a neutral near-white page, pill controls, pastel states, nothing raised",
+    axis: "Harbor flattened further and laid out like the reading layout, with flat multicolor marks and a floating pill nav",
+    cost:
+      "Against Harbor: more color on the page (four mark hues on the chart and in both lists, plus four pastel states), and nine marks share four hues, so a color narrows a mark to two or three and its shape and label finish the job. The primary blue is deeper than the site's #0099FF so a white label passes. The chart's white rectangle stands out more on #FAFAFA than on Harbor's cooler gray, and the floating nav is the one surface with an edge.",
+    statusNote:
+      "Harbor's states in the site's pastels: Confirmed mint with a lime check circle, Unconfirmed butter, Unreadable pink, the open question sky. Pill chips with near-black words; only the icon takes the hue. Pastel fill means a state, a solid saturated shape means a mark, an outline means a label.",
+    markNote:
+      "Flat solid marks, one hue per mark from the site's saturated colors minus the four that sit on a state (sky, saffron, lime and nothing pink): teal, violet, orange and orchid. Claims are circles, limits rounded squares. On the chart they carry a white ring and a dark hairline.",
+    surfaceNote:
+      "Prototype only. No cards, fills, borders or shadows around sections; a hairline under each section header and between list items. Every button a full pill. The floating nav: 545 × 44px, full pill, 12px from the top, white with a 1px ring at 6% black and a 0 1px 2px shadow at 4%, the least that keeps it readable over content.",
+    neutral: { H: 90, share: 0, label: "neutral (#FAFAFA)" },
+    accent: { H: 249, share: 0.95, label: "sky 249° (#0099FF's hue)" },
+    status: {
+      confirmed: { H: 155, share: 0.8, label: "mint 155°, check circle lime 129°" },
+      unconfirmed: { H: 98, share: 0.9, label: "butter 98°" },
+      unreadable: { H: 344, share: 0.8, label: "pink 344°" },
+    },
+    statusStyle: "chip",
+    L: { bg: 0.985, raised: 1, text: 0.21, muted: 0.52, border: 0.9, accent: 0.5, status: 0.45, tint: 0.93 },
+    marks: { style: "disc-paper", fill: { H: 90, share: 0, label: "white", L: 1 }, ink: 0.2, halo: 0.2 },
+    tint: 0.8,
+    wells: true,
+    solidCheck: { H: 129, share: 0.93, label: "lime 129°", L: 0.84 },
+    checkInk: 0.2,
+    chipInk: "text",
+    pastelAsk: true,
+  },
 ];
 
 export type Tokens = {
@@ -292,7 +324,7 @@ export function tokens(s: Spec, mode: Mode): Tokens {
     askText: s.pastelAsk ? a(s.L.status) : a(s.L.accent),
     status,
     checkSolid: s.solidCheck ? tone(m(s.solidCheck.L), s.solidCheck.H, s.solidCheck.share) : status.confirmed.fg,
-    checkMark: s.solidCheck ? n(1) : status.confirmed.fg,
+    checkMark: s.solidCheck ? n(s.checkInk ?? 1) : status.confirmed.fg,
   };
 }
 
@@ -495,6 +527,112 @@ export function markEvidence(s: Spec) {
   return { rows, edge: round2(worst) };
 }
 
+// ---- Harbor 3: flat pills, a colored overline, flat multicolor marks ----
+
+// The site's saturated colors that stay clear of every state hue. Sky (#0099FF, #38BCF8)
+// is the question and the accent; saffron is Unconfirmed's yellow; lime is Confirmed's
+// check. What's left: teal, violet, orange, orchid. Each keeps the site's hue; its
+// lightness moves until one numeral color passes Lc 60 and 4.5:1 on it.
+export const H3_MARKS: { label: string; site: string; H: number; L: number; share: number; ink: number }[] = [
+  { label: "teal", site: "#0CB4BC", H: 201, L: 0.75, share: 0.97, ink: 0.2 },
+  { label: "violet", site: "#8C5CFC", H: 292, L: 0.54, share: 0.82, ink: 1 },
+  { label: "orange", site: "#F87014", H: 47, L: 0.775, share: 0.97, ink: 0.2 },
+  { label: "orchid", site: "#C084FC", H: 306, L: 0.775, share: 0.96, ink: 0.2 },
+];
+
+// Three ways to put a label on the site's #0099FF, for the button decision.
+export function h3ButtonOptions() {
+  const site = fromHex("#0099FF");
+  const exact = tone(site.L, site.H, 1);
+  const white = tone(1, 0, 0);
+  const ink = tone(0.2, 0, 0);
+  const deep = tone(0.56, site.H, 0.95);
+  const opt = (name: string, fg: Color, bg: Color, note: string) => ({
+    name,
+    fg: fg.css,
+    bg: bg.css,
+    ratio: round2(wcagRatio(fg.rgb, bg.rgb)),
+    lc: round1(Math.abs(apcaLc(fg.rgb, bg.rgb))),
+    note,
+  });
+  return [
+    opt("Deeper blue, white label (chosen)", white, deep, "Passes both tests at any size; the fill is L 0.56 instead of 0.67."),
+    opt("Site blue, near-black label", ink, exact, "Passes WCAG, fails APCA (Lc 60): dark text on a mid-tone blue reads muddy."),
+    opt("Site blue, white large bold label", white, exact, "3.00:1 passes WCAG only as large text (18.66px bold or 24px), and only just."),
+  ];
+}
+
+export type H3 = {
+  primary: Color;
+  onPrimary: Color;
+  secondaryText: Color;
+  overline: Color;
+  nav: Color;
+  lavender: Color; // the site's lavender pastel, for tinted pills that aren't states
+  marks: { fill: Color; ink: Color; label: string; site: string }[];
+  markRing: Color;
+  markHairline: Color;
+  inputEdge: Color;
+};
+
+export function h3(s: Spec, mode: Mode): H3 {
+  const m = (L: number) => (mode === "light" ? L : remap(L));
+  const acc = s.accent!;
+  return {
+    primary: tone(m(0.56), acc.H, acc.share),
+    onPrimary: tone(m(1), acc.H, acc.share),
+    secondaryText: tone(m(s.L.status), acc.H, acc.share),
+    overline: tone(m(0.5), 198, 0.97),
+    nav: mode === "light" ? tone(1, s.neutral.H, 0) : tone(remap(s.L.bg) + 0.07, s.neutral.H, 0),
+    lavender: tone(m(s.L.tint), 290, 0.72),
+    // Marks sit on the chart image, so they keep one set of values in both modes.
+    marks: H3_MARKS.map((k) => ({ fill: tone(k.L, k.H, k.share), ink: tone(k.ink, 0, 0), label: k.label, site: k.site })),
+    markRing: tone(1, 0, 0),
+    markHairline: tone(0.2, 0, 0),
+    inputEdge: tone(m(0.64), s.neutral.H, 0),
+  };
+}
+
+function h3Checks(s: Spec, mode: Mode, t: Tokens): Check[] {
+  const u = h3(s, mode);
+  const out: Check[] = [
+    check("Primary label on primary fill", "text", u.onPrimary, u.primary),
+    check("Secondary pill label on pale blue", "text", u.secondaryText, t.accentTint),
+    check("Colored overline on page", "text", u.overline, t.bg),
+    check("Text on nav", "text", t.text, u.nav),
+    check("Muted text on nav", "text", t.muted, u.nav),
+    check("Check on its lime circle", "ui", t.checkMark, t.checkSolid),
+    check("Text on lavender pill", "text", t.text, u.lavender),
+    check("Input edge on page", "ui", u.inputEdge, t.bg),
+    check("Nav against page (its ring carries it)", "divider", u.nav, t.bg),
+  ];
+  if (mode === "light")
+    u.marks.forEach((k) => out.push(check(`Mark numeral on ${k.label}`, "text", k.ink, k.fill)));
+  return out;
+}
+
+export function h3MarkEvidence(s: Spec) {
+  const t = tokens(s, "light");
+  const u = h3(s, "light");
+  const states = [
+    { name: "Confirmed (mint)", H: s.status.confirmed!.H, c: t.status.confirmed.tint },
+    { name: "Confirmed check (lime)", H: s.solidCheck!.H, c: t.checkSolid },
+    { name: "Unconfirmed (butter)", H: s.status.unconfirmed!.H, c: t.status.unconfirmed.tint },
+    { name: "Unreadable (pink)", H: s.status.unreadable!.H, c: t.status.unreadable.tint },
+    { name: "Question and accent (sky)", H: s.accent!.H, c: t.accent },
+  ];
+  return H3_MARKS.map((k, i) => {
+    const near = states
+      .map((st) => ({ name: st.name, gap: hueGap(k.H, st.H), dE: round2(deltaE(u.marks[i].fill, st.c)) }))
+      .sort((a, b) => a.gap - b.gap)[0];
+    const series = SERIES.map((x) => {
+      const c = fromHex(x.hex);
+      return { name: x.name, gap: c.C > 0.05 ? hueGap(k.H, c.H) : 180 };
+    }).sort((a, b) => a.gap - b.gap)[0];
+    return { label: k.label, site: k.site, css: u.marks[i].fill.css, near, series };
+  });
+}
+
 export function checks(s: Spec, mode: Mode): Check[] {
   const t = tokens(s, mode);
   const out: Check[] = [
@@ -517,14 +655,19 @@ export function checks(s: Spec, mode: Mode): Check[] {
     out.push(check(`${name} on page`, "text", st.fg, t.bg));
     out.push(check(`${name} on raised`, "text", st.fg, t.raised));
     if (s.statusStyle === "chip") out.push(check(`${name} on its tint`, "text", st.fg, st.tint));
+    if (s.chipInk) out.push(check(`Chip words on ${name} tint`, "text", t.text, st.tint));
   }
-  if (s.solidCheck) {
+  if (s.solidCheck && s.checkInk === undefined) {
     out.push(check("Check on its green circle", "ui", t.checkMark, t.checkSolid));
     out.push(check("Green circle on Confirmed tint", "ui", t.checkSolid, t.status.confirmed.tint));
     out.push(check("Green circle on raised", "ui", t.checkSolid, t.raised));
+  } else if (s.solidCheck) {
+    // A light circle with a dark check: the check carries the meaning, the circle is backing.
+    out.push(check("Lime circle on Confirmed tint (the dark check carries it)", "divider", t.checkSolid, t.status.confirmed.tint));
   }
   if (s.id === "harbor2") out.push(...surfaceChecks(s, mode, t));
-  if (s.id === "harbor" || s.id === "harbor2") {
+  if (s.id === "harbor3") out.push(...h3Checks(s, mode, t));
+  if (s.id === "harbor" || s.id === "harbor2" || s.id === "harbor3") {
     // Labelled buttons pass WCAG 1.4.11 through the label; the box itself is reported.
     out.push(check("Secondary button edge on page (label carries it)", "divider", t.border, t.bg));
   }
@@ -627,6 +770,24 @@ export function cssVars(s: Spec, mode: Mode, p3: boolean): Record<string, string
       vars[`--h2-mark-${i + 1}-bottom`] = v(g.bottom);
     });
     if (mode === "dark") vars["--c-raised"] = v(t.raised);
+  }
+  if (s.id === "harbor3") {
+    const u = h3(s, mode);
+    Object.assign(vars, {
+      "--h3-primary": v(u.primary),
+      "--h3-on-primary": v(u.onPrimary),
+      "--h3-secondary-text": v(u.secondaryText),
+      "--h3-overline": v(u.overline),
+      "--h3-nav": v(u.nav),
+      "--h3-lavender": v(u.lavender),
+      "--h3-mark-ring": v(u.markRing),
+      "--h3-mark-hairline": v(u.markHairline),
+      "--h3-input-edge": v(u.inputEdge),
+    });
+    u.marks.forEach((k, i) => {
+      vars[`--h3-mark-${i + 1}`] = v(k.fill);
+      vars[`--h3-mark-${i + 1}-ink`] = v(k.ink);
+    });
   }
   return vars;
 }
