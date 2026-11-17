@@ -1,0 +1,101 @@
+# Color
+
+Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/color.md](../decisions/color.md).
+
+## The layer rule
+
+- Use the role tokens as utilities: `bg-page`, `text-ink`, `border-line`, `bg-primary` and the rest. Tailwind's palette is cleared (`--color-*: initial`), so `bg-gray-100` and `text-blue-600` generate nothing.
+- Never write a color value in a component or screen. The values live in one place, `src/lib/color/palette.ts`. They aren't repeated here because they would drift.
+- To change a color: edit `palette.ts`, run `npm run color:tokens` (it rewrites the block between the BEGIN and END markers in `globals.css`), then `npm run test:color`. The test checks every pair with APCA and WCAG 2 in both modes and fails if `globals.css` differs from the palette. Never edit the generated block by hand.
+- To add a token: Adi chooses it, it gets a contrast pair in `pairs` in `palette.ts`, and its reason goes into `docs/decisions/color.md`. Every token added with the components came in that way, and nothing was hard-coded in the meantime.
+- No opacity modifiers (`bg-ink/10`). The two translucent tokens that exist, `fill-hover` and `fill-pressed`, are tested over both the page and a pill. A modifier makes an untested color.
+- No `dark:` variants. Each token remaps itself in dark mode, and `data-theme="light"` or `data-theme="dark"` on any element forces a mode for its subtree. `dark:` reads only the system setting, so it breaks under a forced theme.
+
+## Tokens
+
+Most of these are used only inside the components listed. A screen normally needs only the text tokens and nothing else.
+
+### Text
+
+| Token | For | Never for |
+| --- | --- | --- |
+| `ink` | all main text: headlines, notes, labels, chip words, error messages | — |
+| `ink-muted` | secondary text: the subheading, the overline above the headline, captions, counts, a note's range, hints, placeholders, quiet controls at rest | the main text of a note or claim |
+| `ink-subtle` | large text (18px+, or 14px+ bold) and hints only. No component uses it yet. | body text, captions, labels: it fails the body-text floor on a pill in dark mode |
+| `link`, `link-hover` | link text, through `Link` | anything that isn't a link |
+
+### Surfaces and lines
+
+| Token | For | Never for |
+| --- | --- | --- |
+| `page` | the page background, already set on `body` | setting again on a section |
+| `surface` | floating pills, through `FloatingPill`. In dark mode it sits below the page. | cards, panels, popovers, a "raised" section |
+| `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
+| `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |
+| `control-edge` | a text input's edge (3:1), through `TextInput` | dividers, outlines around groups |
+| `nav-edge`, `nav-shadow` | inside `shadow-nav` only | anything directly |
+| `focus` | the global focus ring | anything else |
+
+### Controls
+
+| Token | For | Never for |
+| --- | --- | --- |
+| `primary`, `primary-hover`, `primary-active`, `on-primary` | the primary Button | any other fill or text |
+| `secondary`, `secondary-hover`, `secondary-active`, `on-secondary` | the secondary Button, and a pressed IconButton | backgrounds, tinted sections |
+| `fill-hover`, `fill-pressed` | quiet controls (text Button, unpressed IconButton) while hovered and pressed | a resting fill, a row or panel background |
+| `disabled`, `on-disabled` | disabled controls only: they're exempt from contrast | "muted" text: use `ink-muted` |
+
+### Statuses (reserved)
+
+| Tokens | Status |
+| --- | --- |
+| `confirmed`, `on-confirmed`, `confirmed-icon` | Confirmed (mint 155°) |
+| `unconfirmed`, `on-unconfirmed`, `unconfirmed-icon` | Unconfirmed (butter 98°) |
+| `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
+| `question`, `on-question`, `question-icon` | the open question (sky 249°) |
+
+Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
+
+### Marks
+
+| Token | For |
+| --- | --- |
+| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, a faint edge, a `#181818` numeral |
+| `mark-edge-active` | the edge of either mark in the active pair |
+| `mark-pair-1` … `mark-pair-4` | the active pair's pastel (aqua, lavender, apricot, coral) |
+| `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest; it follows the theme like a floating pill |
+
+Chart marks and the four pastels keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
+
+## Which text color?
+
+```
+Is it a link?                                    → <Link> (it applies link and link-hover)
+Is it on a button, chip, tag or mark?            → the component sets it
+Is it the main text (headline, note, label)?     → text-ink
+Is it secondary (subheading, caption, count,
+  a note's range, a hint)?                       → text-ink-muted
+Is it an error?                                  → text-ink plus an icon (TextInput does it)
+Is it 18px+ and only a hint?                     → text-ink-subtle is allowed; text-ink-muted is safer
+```
+
+## Which background?
+
+```
+Is it a floating pill (nav, grouped controls)?   → <FloatingPill>
+Is it a button, chip or mark?                    → the component sets it
+Is it the active note?                           → NoteItem sets the highlight band
+Anything else                                    → none. The page shows through.
+```
+
+## Contrast floors
+
+`npm run test:color` holds these in both modes:
+
+| Kind | APCA | WCAG 2 |
+| --- | --- | --- |
+| Body text, button labels, chip words, mark numerals | Lc 60 | 4.5:1 |
+| Large text (18px+, or 14px+ bold) | Lc 45 | 3:1 |
+| Focus ring, icons, the active mark edge, the primary button's shape | Lc 30 | 3:1 |
+
+Lines, the pill and mark edges, the secondary button's shape and the hover fills are reported, not required: a label or a shape already carries them.

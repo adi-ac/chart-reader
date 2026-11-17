@@ -1,6 +1,6 @@
-// /components: a review page for the design system's components, every variant and state.
-// A System / Light / Dark switch at the top sets data-theme on <html>; ?theme= in the URL
-// shares a view. Not linked from the app; whether it stays is decided later.
+// /components: the living reference for the design system (DESIGN.md links here): every
+// component in every variant and state. A System / Light / Dark switch at the top sets
+// data-theme on <html>; ?theme= in the URL shares a view. Not linked from the app, and noindex.
 //
 // Hover, pressed and focus are shown forced with data-preview, next to the live control.
 // The chart is sample-chart.svg, drawn for this page with invented data.

@@ -1,5 +1,5 @@
 // StatusChip: one of the four states, always with its icon and words, never color alone.
-// The status hues are reserved for these (CLAUDE.md, Color).
+// The status hues are reserved for these (DESIGN.md, docs/design/color.md).
 //
 //   <StatusChip kind="confirmed">Confirmed: starts at 60</StatusChip>
 //   <StatusChip kind="question" />            "Waiting on your answer"
