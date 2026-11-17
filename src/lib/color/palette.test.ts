@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { inGamut } from "./oklch";
-import { BEGIN, END, NEED, PASTELS, STATUS_HUES, contrast, css, hueGap, ramps, tokens, value } from "./palette";
+import { BEGIN, END, NEED, PASTELS, STATUSES, STATUS_HUES, contrast, css, hueGap, ramps, tokens, value } from "./palette";
 
 for (const mode of ["light", "dark"] as const) {
   for (const r of contrast(mode)) {
@@ -32,6 +32,24 @@ test("mark pastels stay at least 30° of hue from every status hue", () => {
     for (const s of STATUS_HUES) {
       const gap = hueGap(ramps[p].H, ramps[s].H);
       assert.ok(gap >= 30, `${p} (${ramps[p].H}°) is ${gap}° from ${s} (${ramps[s].H}°)`);
+    }
+  }
+});
+
+// Fill, icon and text of one status sit on one hue. The text is near-black with no chroma,
+// so it has no hue to drift; if it ever takes chroma, it must take the status's hue.
+test("each status's fill, text and icon share one hue (within 1°)", () => {
+  for (const mode of ["light", "dark"] as const) {
+    for (const s of STATUSES) {
+      const fill = value(s, mode);
+      assert.ok(fill.C > 0, `${mode} ${s} has no hue`);
+      for (const name of [`${s}-icon`, `on-${s}`]) {
+        const t = value(name, mode);
+        if (name.startsWith("on-") && t.C === 0) continue;
+        assert.ok(t.C > 0, `${mode} ${name} has no chroma, so no hue to match ${s}`);
+        const gap = hueGap(t.H, fill.H);
+        assert.ok(gap <= 1, `${mode} ${name} (${t.H}°) is ${gap}° from ${s} (${fill.H}°)`);
+      }
     }
   }
 });

@@ -24,7 +24,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - Decided 2026-11-17; the reasons and rejected options are in `docs/decisions/color.md`.
 - Use only the color tokens in `src/app/globals.css` (`bg-page`, `text-ink`, `text-ink-muted`, `border-line`, `bg-primary` …). Tailwind's default palette is removed. Never write a hex, `rgb()`, `hsl()` or `oklch()` value in a component.
 - The tokens are generated from `src/lib/color/palette.ts`. Change the palette, then run `npm run color:tokens` and `npm run test:color`; the test checks every pair with APCA and WCAG 2 in both modes.
-- The status hues are reserved for statuses: mint and lime for Confirmed, butter for Unconfirmed, pink for Unreadable, sky for the open question (sky is also the accent for buttons, links and focus). Don't use them for anything else.
+- The status hues are reserved for statuses: mint for Confirmed, butter for Unconfirmed, pink for Unreadable, sky for the open question (sky is also the accent for buttons, links and focus). Don't use them for anything else.
 - Body text is `ink` or `ink-muted`. `ink-subtle` is for large text and hints only.
 - Marks are white at rest (`mark`, `mark-edge`, `mark-ink`). Only the active pair, a chart mark and its list marker together, takes a pastel (`mark-pair-1`–`4`) and the `mark-edge-active` edge.
 - There is no error color. Errors are `ink` text with an icon, and an invalid input's edge goes from `control-edge` to `ink`. Disabled controls use `disabled` and `on-disabled`.

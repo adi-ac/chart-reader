@@ -16,7 +16,6 @@ export const ramps = {
   neutral: { H: 90, share: 0 }, // #FAFAFA page, near-black ink: no hue
   sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
   mint: { H: 155, share: 0.8 }, // Confirmed
-  lime: { H: 129, share: 0.93 }, // Confirmed's check circle
   butter: { H: 98, share: 0.9 }, // Unconfirmed
   pink: { H: 344, share: 0.8 }, // Unreadable
   // Mark pastels: only on an active mark pair, each 30°+ from every status hue.
@@ -107,8 +106,10 @@ export const tokens: Record<string, Spec> = {
   "on-secondary": { ramp: "sky", L: 0.45, note: "secondary button label" },
 
   confirmed: { ramp: "mint", L: 0.93, k: TINT, note: "Confirmed: chip fill" },
-  "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text, and the check on its circle" },
-  "confirmed-icon": { ramp: "lime", L: 0.84, note: "Confirmed: the solid check circle" },
+  // Each status icon: its status's hue at full share, L 0.45 (remapped in dark mode).
+  // Confirmed's is a solid circle; the check on it takes the chip fill's color.
+  "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text" },
+  "confirmed-icon": { ramp: "mint", L: 0.45, note: "Confirmed: the solid check circle" },
   unconfirmed: { ramp: "butter", L: 0.93, k: TINT, note: "Unconfirmed: chip fill" },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
   "unconfirmed-icon": { ramp: "butter", L: 0.45, note: "Unconfirmed: icon" },
@@ -195,7 +196,8 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["focus", "page", "ui"],
   ["focus", "surface", "ui"],
   ["primary", "page", "ui"],
-  ["on-confirmed", "confirmed-icon", "ui"],
+  ["confirmed-icon", "confirmed", "ui"],
+  ["confirmed", "confirmed-icon", "ui"], // the check, cut out of the circle in the chip's color
   ["unconfirmed-icon", "unconfirmed", "ui"],
   ["unreadable-icon", "unreadable", "ui"],
   ["question-icon", "question", "ui"],
@@ -215,7 +217,6 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["nav-edge", "page", "decorative"],
   ["mark-edge", "page", "decorative"],
   ["secondary", "page", "decorative"],
-  ["confirmed-icon", "confirmed", "decorative"],
   ["on-disabled", "disabled", "decorative"],
   ["highlight", "page", "decorative"],
 ];
@@ -236,7 +237,8 @@ export function contrast(mode: Mode): Result[] {
 }
 
 // Hue distance from each mark pastel to each status hue (they must stay 30°+ apart).
-export const STATUS_HUES: Ramp[] = ["mint", "lime", "butter", "pink", "sky"];
+export const STATUS_HUES: Ramp[] = ["mint", "butter", "pink", "sky"];
+export const STATUSES = ["confirmed", "unconfirmed", "unreadable", "question"] as const;
 export const PASTELS: Ramp[] = ["aqua", "lavender", "apricot", "coral"];
 export function hueGap(a: number, b: number) {
   const d = Math.abs(a - b) % 360;
