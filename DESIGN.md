@@ -8,7 +8,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 
 1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
 2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header, under each list item and above the action bar. Every box drawn around a note adds an edge that competes with the chart's lines.
-3. **Floating pills are the only elevation.** Only a group of controls that belong together, such as the theme switch, through `FloatingPill`. The nav is a plain header row with no fill or edge. Nothing else gets an edge.
+3. **Floating pills are the only elevation.** Only a group of icon buttons that belong together, such as the theme switch, through `FloatingPill` (36px, on its own `pill-*` size tokens). The nav is a plain header row with no fill or edge. Nothing else gets an edge.
 4. **Marks are white at rest,** with an ink edge at 60% so they keep their shape on a white chart. Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge. Coloring every mark turns the claim list into a second legend for the chart.
 5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
 
