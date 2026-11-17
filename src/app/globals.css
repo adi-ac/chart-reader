@@ -48,13 +48,13 @@
 
   /* lede: the subheading under the headline. */
   --text-lede: 1.125rem;
-  --text-lede--line-height: 1.55;
+  --text-lede--line-height: 1.7;
   --text-lede--letter-spacing: 0em;
   --text-lede--font-weight: 360;
 
   /* body: claims, limits, questions and running text. Never smaller. */
   --text-body: 1rem;
-  --text-body--line-height: 1.55;
+  --text-body--line-height: 1.75;
   --text-body--letter-spacing: 0em;
   --text-body--font-weight: 360;
 

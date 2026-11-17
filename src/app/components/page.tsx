@@ -35,9 +35,6 @@ import {
 } from "@/components/ui";
 import chart from "./sample-chart.svg";
 import { ThemeToggle } from "./ThemeToggle";
-// PROTOTYPE (2026-11-17): review options, page-level only. Remove with ./review.
-import { ReviewPanel } from "./review/ReviewPanel";
-import { applyReviewScript, overrideCss } from "./review/options";
 import { applyThemeScript } from "./theme";
 
 export const metadata: Metadata = {
@@ -418,27 +415,11 @@ function Components() {
   );
 }
 
-// PROTOTYPE (2026-11-17): what the review panel switches.
-function ReviewOptions() {
-  return (
-    <section aria-labelledby="review" className="flex flex-col gap-4 px-gutter pb-section">
-      <SectionHeader id="review" title="Under review" count="panel at the bottom-right" />
-      <p className="max-w-lede text-body text-ink-muted">
-        Body and lede line height. Body covers the claims, limits, notes and any 16px reading text; the lede is the 18px
-        subheading under a headline. Both are 1.55 today. The gap shown is line height minus type size.
-      </p>
-    </section>
-  );
-}
-
 export default function ComponentsPage() {
   return (
     <main className="mx-auto flex w-full max-w-page flex-col">
       {/* Sets the theme before anything below is painted. */}
       <script dangerouslySetInnerHTML={{ __html: applyThemeScript }} />
-      {/* PROTOTYPE: review overrides and their pre-paint script. */}
-      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
-      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
       <header className="flex flex-col gap-stack px-gutter py-block">
         {/* The switch shares the overline's line, at its end; on a narrow screen it wraps
             below, still at the end. */}
@@ -452,13 +433,7 @@ export default function ComponentsPage() {
           the chart and its notes are live.
         </p>
       </header>
-      <ReviewOptions />
       <Components />
-      {/* PROTOTYPE: room to scroll the last section clear of the review panel (four rows
-          of pills on a phone). */}
-      <div aria-hidden className="h-page-top" />
-      <div aria-hidden className="h-page-top" />
-      <ReviewPanel />
     </main>
   );
 }
