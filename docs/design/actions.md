@@ -23,6 +23,8 @@ Variants: `primary`, `secondary`, `text`. Nothing else exists. Two sizes, `defau
 - `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", in the ActionBar.
 - `text`: ways out and quiet actions: "Read another chart", "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. At the default size its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
 
+**Pressed.** Every variant takes its pressed fill. A button that fits its words also scales to 0.98, and the scale and the colors move together, 150ms `ease-out`. A full-width button doesn't scale (`full`, and `full-on-phone` under 640px): at 358px, 0.98 is a 7px jump, and the fill already confirms the press. Under reduced motion nothing transitions and nothing scales. Decided 2026-11-17 (`decisions/reading.md`).
+
 ```
 Is it the one action this screen exists for?       → primary (and nothing else on the screen is)
 Is it a choice the person answers with,
@@ -34,7 +36,7 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 | --- | --- | --- |
 | `variant` | `"primary"` (default), `"secondary"`, `"text"` | |
 | `size` | `"default"` (default), `"action"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 38px (`control-action`), 16px side padding on every variant (`control-action-x`), for the ActionBar only. The label is 14px at both. |
-| `width` | `"auto"` (default), `"full"`, `"full-on-phone"` | `auto` fits the words. `full` fills the parent. `full-on-phone` fills the parent under 640px (`sm`) and fits the words from there up: the ActionBar's buttons take it. Nothing else exists; never widen a button with a wrapper or a class. |
+| `width` | `"auto"` (default), `"full"`, `"full-on-phone"` | `auto` fits the words. `full` fills the parent. `full-on-phone` fills the parent under 640px (`sm`) and fits the words from there up: the ActionBar's buttons take it. Nothing else exists; never widen a button with a wrapper or a class. The width also sets the press scale (Pressed, above). |
 | `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). A secondary or text button that takes time has no loading state yet ([gaps](gaps.md)). |
 | `type` | defaults to `"button"` | Set `type="submit"` in a form. |
 | `disabled` | boolean | `disabled` fill, `on-disabled` label |
@@ -56,35 +58,38 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 
 The row of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Copy reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17 (`decisions/reading.md`).
 
-- No fill and no box. It sits one `section` (64px) below the notes, with one hairline above it (`hairline-above`), like a section header's, and 16px from the hairline to the buttons.
+- No fill, no box and no line. It sits one `section` (64px) below the notes; the last note's hairline is the only rule between them.
 - Both buttons take `size="action"` (38px) and `width="full-on-phone"`.
-- From 640px: one row at the right edge, "Read another chart" first and Copy last, 8px apart (`inline`).
-- Under 640px: a full-width stack, Copy on top, 8px apart. The text button's hover and pressed fills span the row.
-- Put Copy, the main action, first in the code. It's then first for a keyboard and a screen reader at every width; on a wide screen the row draws it last (`flex-row-reverse`), so Tab moves right to left there.
+- It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Read another chart, then Copy**.
+- From 640px: one row at the right edge, Read another chart first and Copy last, 8px apart (`inline`).
+- Under 640px: a full-width stack in the same order, Copy at the bottom, nearest the thumb, 8px apart. The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
+- Below 900px the reading wraps it, like the notes, in `max-w-lede reading:max-w-none`, so its buttons end where the notes end ([layout](layout.md)).
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `aria-label` | string, **required** | names the group: "Reading actions" |
-| `children` | Buttons | the main action first, then at most one more |
+| `children` | Buttons | at most two, the main action last |
 
 ```tsx
 // Correct
-<div className="mt-section">
+<div className="mt-section max-w-lede reading:max-w-none">
   <ActionBar aria-label="Reading actions">
-    <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
     <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
+    <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
   </ActionBar>
 </div>
 
-// Incorrect: Read another chart first (it would end up on top on a phone), the default
+// Incorrect: Copy first (it would start the row and top the phone stack), the default
 // size, a primary, a boxed row
-<ActionBar aria-label="Reading actions"><Button variant="text">Read another chart</Button><Button>Copy reading as image</Button></ActionBar>
+<ActionBar aria-label="Reading actions"><Button>Copy reading as image</Button><Button variant="text">Read another chart</Button></ActionBar>
 <div className="flex justify-end gap-2 border-t border-line bg-surface p-4">…</div>
 ```
 
 ## IconButton
 
 A 28px round button (`size-pill-control`) that shows only an icon, made for a FloatingPill group. Use it only inside a group of options whose icons are conventions, shown together, such as the `/components` theme switch. Any single action gets a Button with words. The tooltip was removed (commit 3d49d1b), so a sighted user sees only the icon, and an icon alone doesn't name an action.
+
+It doesn't scale while pressed (at 28px, 0.98 is half a pixel): its fill changes instead. Its focus ring sits flush with it (`--focus-ring-offset-pill`, 0), inside the pill's 4px inset.
 
 | Prop | Values | Notes |
 | --- | --- | --- |
@@ -113,6 +118,8 @@ Variants: `inline` (default), `meta`. Nothing else exists.
 
 - `inline`: a link inside running text. It takes the size of the text around it.
 - `meta`: the small link in a note's meta row, such as "Not right?". It's caption size, with an invisible box that makes its hit area at least 24px tall.
+
+Both round their focus ring a little (`rounded-link`, 4px), so a link's ring isn't the one square ring on the page.
 
 | Prop | Values |
 | --- | --- |

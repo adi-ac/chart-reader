@@ -21,7 +21,7 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 
 **The logo slot.** Left out, the wordmark starts at the column's edge. A logo goes in a 24px box (`size-6`), 8px (`gap-2`) before the wordmark, inside the home link. The row stays 44px tall whatever the slot holds, so adding a logo moves only the wordmark, 32px to the right. Nothing else on the page shifts.
 
-**The page below it** starts one `block` (48px) under the row: `main` takes `pt-block`. The headline lands 104px from the top, where it was under the fixed nav.
+**The page below it** starts `page-start` under the row: `main` takes `pt-page-start`, 48px from 640px and 24px under it. The overline lands 104px from the top (80px on a phone).
 
 **Actions don't go here.** "Copy reading as image" and "Read another chart" are in the `ActionBar` at the bottom of the reading ([actions](actions.md)).
 
@@ -30,18 +30,18 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 <NavBar>
   <ThemeToggle />
 </NavBar>
-<main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-block pb-section">…</main>
+<main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">…</main>
 
 // Incorrect: actions in the header row, and a hand-made header
 <NavBar><Button>Copy reading as image</Button></NavBar>
 <header className="flex justify-between px-gutter">…</header>
 ```
 
-`ThemeToggle` lives in `src/components/theme/`. It's the System / Light / Dark switch: three IconButtons in a FloatingPill, with D to cycle. The root layout applies the choice (`?theme=`, then the stored one) before the first paint on every page.
+`ThemeToggle` lives in `src/components/theme/`. It's the System / Light / Dark switch: three IconButtons in a FloatingPill. While one of them has focus, D cycles the themes; anywhere else D does nothing (WCAG 2.1.4, character key shortcuts). Each button carries `aria-keyshortcuts="D"`, and the group's description says "While one of these has focus, press D to cycle System, Light and Dark." Don't add a page-wide single-key shortcut. The root layout applies the choice (`?theme=`, then the stored one) before the first paint on every page.
 
 ## FloatingPill
 
-The one elevated surface: `bg-surface`, a full pill (`rounded-nav`), `shadow-nav`, 36px tall (`h-pill-height`) around 28px IconButtons (`size-pill-control`) inset 4px (`pill-inset`), so the corners stay concentric (18 − 4 = 14), with 4px between buttons. As wide as its buttons: 100px for the theme switch. Its own size tokens since 2026-11-17; it no longer shares the header row's height.
+The one elevated surface: `bg-surface`, a full pill (`rounded-nav`), `shadow-nav`, 36px tall (`h-pill-height`) around 28px IconButtons (`size-pill-control`) inset 4px (`pill-inset`), so the corners stay concentric (18 − 4 = 14), with 4px between buttons. A focused button's ring sits flush with it (`--focus-ring-offset-pill`, 0), so the 2px ring stays inside the 4px inset, clear of the pill's edge and its neighbors. As wide as its buttons: 100px for the theme switch. Its own size tokens since 2026-11-17; it no longer shares the header row's height.
 
 **It holds only the theme switch.** That's its one use today: three IconButtons in the header row. Its sizes are made for 28px icon buttons, so a group of Buttons (32px or 38px) doesn't fit, and a new group of icon buttons needs a decision before it gets a pill. Never use it for a single button, a status chip, a note, a toast, a card, a popover, the nav or the action bar. Each pill adds an edge to a page that otherwise has none.
 
@@ -49,15 +49,15 @@ It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` 
 
 | Prop | Values | Notes |
 | --- | --- | --- |
-| `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-keyshortcuts`, `id` | | A group needs `role="group"` and an `aria-label`. |
+| `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, `id` | | A group needs `role="group"` and an `aria-label`. A key shortcut goes on the IconButtons that hear it (`aria-keyshortcuts`), not on the pill. |
 | `children` | IconButtons only (28px) | A 32px Button doesn't fit: it breaks the concentric corners. |
 
 ```tsx
 // Correct
-<FloatingPill role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
-  <IconButton icon={<SystemIcon />} label="System theme" pressed={theme === "system"} onClick={…} />
-  <IconButton icon={<SunIcon />} label="Light theme" pressed={theme === "light"} onClick={…} />
-  <IconButton icon={<MoonIcon />} label="Dark theme" pressed={theme === "dark"} onClick={…} />
+<FloatingPill role="group" aria-label="Theme" aria-describedby={hint}>
+  <IconButton icon={<SystemIcon />} label="System theme" pressed={theme === "system"} aria-keyshortcuts="D" onClick={…} />
+  <IconButton icon={<SunIcon />} label="Light theme" pressed={theme === "light"} aria-keyshortcuts="D" onClick={…} />
+  <IconButton icon={<MoonIcon />} label="Dark theme" pressed={theme === "dark"} aria-keyshortcuts="D" onClick={…} />
 </FloatingPill>
 
 // Incorrect: a pill to make one button stand out, and a container for content

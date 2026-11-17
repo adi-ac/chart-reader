@@ -8,7 +8,7 @@ Tailwind's default radii, shadows, spacing steps and container widths are cleare
 
 - **No containers.** No card fills, no borders around groups, no shadows. To group things, use a spacing role. If the group needs a name, give it a SectionHeader.
 - **Elevation:** `shadow-nav` is the only shadow, used only by `FloatingPill`. Never write `shadow-*`, `drop-shadow-*` or `ring-*` to lift something.
-- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it above. They appear only under a SectionHeader, under each NoteItem and above the ActionBar, and those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
+- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element. It appears only under a SectionHeader and under each NoteItem, and those components draw it. The ActionBar has no line: the last note's hairline and `section` space separate it. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
 - **The chart image** sits on the page with `rounded-chart` and no border, outline or frame. ChartFigure does this.
 
 ```tsx
@@ -37,6 +37,7 @@ All are applied inside components. A screen rarely needs one.
 | `rounded-mark-limit` | 7px | limit marks (rounded squares) |
 | `rounded-chart` | 8px | the chart image |
 | `rounded-highlight` | 10px | the band behind an active note |
+| `rounded-link` | 4px | a link's focus ring (Link) |
 
 `rounded-full` still compiles. Don't use it: pick the role, so a change to a role reaches every use.
 
@@ -76,6 +77,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `input` | 36px | text inputs |
 | `tag` | 24px | tags and status chips |
 | `mark` | 26px | claim and limit marks |
+| `hit` | 44px | a chart mark's invisible hit area on a touch screen (ChartMark) |
 
 ## Widths
 
@@ -83,7 +85,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | --- | --- | --- |
 | `max-w-page` | 1300px | the content column (`main`) |
 | `max-w-headline` | 900px | the headline |
-| `max-w-lede` | 620px | the subheading, paragraphs, a form |
+| `max-w-lede` | 620px | the subheading, paragraphs, a form; the reading's notes and action bar below 900px |
 | `max-w-chart` | 560px | the chart (ChartFigure) |
 
 `max-w-*` reads spacing names before width names. That's why sizes are named `nav-height` and `control`, never the same as a width, and why `max-w-control` is 32px, not a width. Don't name a new size after a width.
@@ -98,7 +100,7 @@ Tailwind's default breakpoints are still on. The system uses two of them and add
 | --- | --- | --- |
 | `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, and the ActionBar goes from a full-width stack to a row |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
-| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
+| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`), and the notes and the action bar lose their 620px cap (`max-w-lede reading:max-w-none`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
 
 Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns, and ask before adding another.
 

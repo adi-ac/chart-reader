@@ -71,7 +71,17 @@ export default function TestScreen() {
             <ChartFigure
               image={reading.image}
               alt={reading.alt}
-              caption="Hover, focus or tap a mark or a note to connect them. Click or tap to pin."
+              caption={
+                <>
+                  {/* Each pointer gets its own instructions: a phone can't hover, a mouse can't tap. */}
+                  <span className="pointer-coarse:hidden">
+                    Hover or focus a mark or a note to connect them. Click it to pin the pair.
+                  </span>
+                  <span className="hidden pointer-coarse:inline">
+                    Tap a mark or a note to connect them. Tap it again to let go.
+                  </span>
+                </>
+              }
             >
               {claims.map((c) => (
                 <ChartMark
@@ -92,8 +102,10 @@ export default function TestScreen() {
             </ChartFigure>
           </div>
 
-          {/* Side by side from the reading breakpoint (900px), as Harbor 3 had it. */}
-          <div className="mt-section grid items-start gap-column reading:grid-cols-2">
+          {/* Side by side from the reading breakpoint (900px), as Harbor 3 had it. Below it, one
+              column held to the lede's measure (620px, about 75 characters), so a note never
+              runs past the subheading's width (decisions/reading.md). */}
+          <div className="mt-section grid max-w-lede items-start gap-x-column gap-y-block reading:max-w-none reading:grid-cols-2">
             <section aria-labelledby="shows" className="min-w-0">
               <SectionHeader id="shows" title="What it shows" count={plural(claims.length, "claim")} />
               <NoteList kind="claim" aria-labelledby="shows">
@@ -124,18 +136,20 @@ export default function TestScreen() {
           </div>
         </MarkPairs>
 
-        {/* The bottom of the reading: Copy, the main action, then Read another chart, as the
-            nav had them. There's no primary on this screen, by design (decisions/reading.md). */}
-        <div className="mt-section">
+        {/* The bottom of the reading: Read another chart, then Copy, the main action, in the
+            same order in the code, in the row and in the phone stack. Held to the notes'
+            measure below 900px, so its right edge meets theirs. There's no primary on this
+            screen, by design (decisions/reading.md). */}
+        <div className="mt-section max-w-lede reading:max-w-none">
           <ActionBar aria-label="Reading actions">
-            {/* GAP: Copy reading as image isn't designed (no image render, no "copied"
-                confirmation), so this does nothing yet. */}
-            <Button variant="secondary" size="action" width="full-on-phone">
-              Copy reading as image
-            </Button>
-            {/* GAP: the paste screen isn't designed, so this does nothing yet. */}
+            {/* GAP: the paste screen isn't designed, so this does nothing yet (gaps.md). */}
             <Button variant="text" size="action" width="full-on-phone">
               Read another chart
+            </Button>
+            {/* GAP: Copy reading as image isn't designed (no image render, no "copied"
+                confirmation), so this does nothing yet (gaps.md). */}
+            <Button variant="secondary" size="action" width="full-on-phone">
+              Copy reading as image
             </Button>
           </ActionBar>
         </div>

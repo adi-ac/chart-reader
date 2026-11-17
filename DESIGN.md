@@ -7,7 +7,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 ## Principles
 
 1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
-2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header, under each list item and above the action bar. Every box drawn around a note adds an edge that competes with the chart's lines.
+2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header and under each list item. Every box drawn around a note adds an edge that competes with the chart's lines.
 3. **Floating pills are the only elevation.** Only a group of icon buttons that belong together, such as the theme switch, through `FloatingPill` (36px, on its own `pill-*` size tokens). The nav is a plain header row with no fill or edge. Nothing else gets an edge.
 4. **Marks are white at rest,** with an ink edge at 60% so they keep their shape on a white chart. Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge. Coloring every mark turns the claim list into a second legend for the chart.
 5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
@@ -18,7 +18,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 - **Undesigned means unbuilt.** Some screens and features have no design yet: the paste screen, the stepper, the spotlight question, Copy reading as image, toasts, and pages that aren't readings ([gaps](docs/design/gaps.md)). Don't design them in code. Ask, or, if you can't ask, leave them out and say so.
 - **Tokens only, as utilities.** Colors, type roles, radii, spacing and widths come from `globals.css`. Never write a raw value: no hex, `rgb()`, `oklch()`, `px`, and no arbitrary value in brackets (`p-[20px]`, `min-[900px]:`, `text-[15px]`). Arbitrary values compile, but `npm run lint` fails on them (below).
 - **Components take no `className` or `style`.** Their props are the whole API, and TypeScript rejects anything else. Never restyle a component from outside (`[&_button]:px-4`, a wrapper that recolors its children). A variant that isn't in the union doesn't exist.
-- **`npm run lint` enforces this.** After ESLint it runs `scripts/design-lint.ts` over `src/`. That script fails on bracketed arbitrary values and variants, `dark:`, `rounded-full`, font-weight utilities, `leading-*`, `tracking-*`, border widths, `italic`, `uppercase`, opacity-modified colors (`bg-ink/10`), and any hex, color function or raw `px` in a string or a CSS declaration. Token definitions in `globals.css`, the generated color block and `src/lib/color/` are exempt. `data-[…]` and `aria-[…]` state variants are allowed, because they select a state and set no value. A line that truly needs a raw value carries `design-lint-allow: <reason>` in a comment on it or the line above. Three lines do now: the 16px iOS input floor, `next/image`'s pixel `sizes`, and Mark's list of properties to transition.
+- **`npm run lint` enforces this.** After ESLint it runs `scripts/design-lint.ts` over `src/`. That script fails on bracketed arbitrary values and variants, `dark:`, `rounded-full`, font-weight utilities, `leading-*`, `tracking-*`, border widths, `italic`, `uppercase`, opacity-modified colors (`bg-ink/10`), and any hex, color function or raw `px` in a string or a CSS declaration. Token definitions in `globals.css`, the generated color block and `src/lib/color/` are exempt. `data-[…]` and `aria-[…]` state variants are allowed, because they select a state and set no value. A line that truly needs a raw value carries `design-lint-allow: <reason>` in a comment on it or the line above. Four lines do now: the 16px iOS input floor, `next/image`'s pixel `sizes`, and the lists of properties Mark and Button transition.
 - **Removed defaults fail silently.** `p-5`, `gap-8`, `rounded-lg`, `shadow-md`, `text-sm` and `max-w-2xl` generate no CSS at all, so the element just looks unstyled. If a class does nothing, it isn't a token.
 
 ## Choosing between look-alikes
@@ -31,7 +31,7 @@ Does it do something on this page?                   → Button
   Is it a way out (Read another chart, Skip)?        →   variant="text"
 ```
 
-- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is secondary and "Read another chart" a text button, as the old nav had them, both at `size="action"` (38px). The reading has no primary, by design. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
+- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is secondary and "Read another chart" a text button, as the old nav had them, both at `size="action"` (38px), drawn in code order: Read another chart, then Copy. The reading has no primary, by design. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
 - **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
 - **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
 - **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
@@ -47,7 +47,9 @@ Does it do something on this page?                   → Button
 - Don't render `<Mark>` directly or choose a pastel by hand. Use ChartMark and NoteItem inside `<MarkPairs>`.
 - Don't put a Button in the header row: actions go in the ActionBar. Don't put more than one primary in a view.
 - Don't remove or restyle the focus ring (`outline-none`, `focus:ring-*`).
-- Don't add a hairline anywhere except where SectionHeader, NoteItem and ActionBar already draw it.
+- Don't add a hairline anywhere except where SectionHeader and NoteItem already draw it.
+- Don't put a mark on what it points at: place it beside the value, label or line, at least 44px from the next mark at 320px ([reading](docs/design/reading.md)).
+- Don't add a page-wide single-key shortcut. A character key acts only while focus is on its control ([accessibility](docs/design/accessibility.md)).
 
 ## Topic files
 

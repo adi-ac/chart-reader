@@ -33,8 +33,9 @@ export function StatusChip({ kind, children }: StatusChipProps) {
   return (
     <span
       className={cx(
-        // 24px tall on one line; a long reason wraps rather than being cut off.
-        "inline-flex min-h-tag max-w-full items-center gap-1.5 rounded-chip ps-2 pe-2.5 text-label",
+        // 24px tall on one line; a long reason wraps rather than being cut off, with the same
+        // space above and below its lines as a one-line chip has (chip-pad-y).
+        "inline-flex min-h-tag max-w-full items-center gap-1.5 rounded-chip chip-pad-y ps-2 pe-2.5 text-label",
         tone[kind],
       )}
     >

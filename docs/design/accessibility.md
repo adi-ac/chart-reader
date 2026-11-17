@@ -4,14 +4,15 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 
 ## Focus
 
-- One focus ring for everything, set globally on `:focus-visible` in `globals.css`: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), in `--color-focus` (sky). The outline follows each element's radius.
+- One focus ring for everything, set globally on `:focus-visible` in `globals.css`: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), in `--color-focus` (sky). The outline follows each element's radius. Every element's `outline-color` is the focus color at rest too, so a control that transitions its colors has nothing to fade: the ring appears at once.
 - Never remove or restyle it: no `outline-none`, `focus:outline-*`, `focus:ring-*` or `focus-visible:*` overrides. Anything focusable you add gets the ring for free.
-- Marks sit further out so the ring clears their dark active edge: list markers use `--focus-ring-offset-mark` (3px), chart marks `--focus-ring-offset-chart-mark` (5px), with the gap filled with `mark` white so the ring reads over blue bars. ChartMark and NoteItem do this.
+- Marks sit further out so the ring clears their dark active edge: list markers use `--focus-ring-offset-mark` (3px), chart marks `--focus-ring-offset-chart-mark` (5px), with the gap filled with `mark` white so the ring reads over blue bars. ChartMark and NoteItem do this. Icon buttons in a floating pill sit closer, `--focus-ring-offset-pill` (0), so the ring stays inside the pill. Links round theirs (`rounded-link`).
 - Keep focus visible. Nothing is fixed over the page (the NavBar scrolls with it), so a focused control can't scroll in under a bar. If you ever fix something to an edge, give the page matching scroll padding. Inside a scroller, pad 4px so rings aren't clipped.
 
 ## Hit areas
 
 - Every target is at least 24 × 24px (WCAG 2.5.8). Buttons are 32px (`control`), or 38px in the action bar (`control-action`), icon buttons 28px (`pill-control`), marks 26px (`mark`), and the meta link pads itself to 24px.
+- On a touch screen a chart mark's target is a 44px circle (`size-hit`, `pointer-coarse:`), invisible around the 26px mark. That only works because marks sit at least 44px apart at 320px ([reading](reading.md), Where a mark goes); place them that way.
 - A link inside a sentence is exempt. A standalone small link uses `Link variant="meta"`, never a bare caption-size `<a>`.
 - Never shrink a control below its size token, and never make a non-interactive element (a Tag, a chip, a mark without its button) clickable. The one exception is built in: on touch, tapping a note's text pins its pair, as its list marker (the real button) does. The marker stays the keyboard's way in.
 - Hover only enhances. Mark pairs take hover from a mouse or pen only, and Tailwind's `hover:` applies only where the device can hover, so nothing sticks after a tap.
@@ -19,7 +20,12 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 ## Names and states
 
 - Every control has an accessible name. IconButton's `label`, ChartMark's and NoteItem's `description`, and a FloatingPill group's `aria-label` are required for that reason.
-- Toggles report their state with `aria-pressed`: IconButton's `pressed`, and mark pins (built in). Never show selection by color alone. A plain action leaves `pressed` out.
+- Toggles report their state with `aria-pressed`: IconButton's `pressed`, and mark pins (built in). Never show selection by color alone, and never by `aria-pressed` alone: a pinned pair shows its pin with a 2px edge. A plain action leaves `pressed` out.
+- A chart mark is named by its `description` and described by its note's text (`aria-describedby`, built in).
+
+## Keyboard shortcuts
+
+- No page-wide single-key shortcut (WCAG 2.1.4). A character key acts only while focus is on the control it belongs to: D cycles the theme only from the theme switch's buttons. Put `aria-keyshortcuts` on the focusable control that hears the key, and say so in its description.
 - A status always has an icon and words (StatusChip). An error is an icon and words in `ink` (TextInput). Neither rests on color.
 - A loading Button sets `aria-busy`. Change its words too ("Copying…").
 
@@ -32,7 +38,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 
 ## Motion
 
-- Interactive changes are color, opacity or a small scale, over 150ms with `ease-out`: `transition-colors duration-150 ease-out`. A pressed button scales to 0.98; an active chart mark grows to 1.15; other chart marks fade to 35% while a pair is active.
+- Interactive changes are color, opacity or a small scale, over 150ms with `ease-out`: `transition-colors duration-150 ease-out`. A pressed button that fits its words scales to 0.98, with its colors (Button transitions both); a full-width one and an IconButton don't scale. An active chart mark grows to 1.15; other chart marks fade to 35% while a pair is active. Anything that scales does it only under `motion-safe:` or lets `motion-reduce:transition-none` stop the animation.
 - Every transition carries `motion-reduce:transition-none`, and the loading spinner stops (`motion-reduce:animate-none`). Anything you animate does the same. The planned spotlight glide between questions must respect reduced motion too (`PRODUCT.md`, Where the quality goes).
 - Don't animate layout (width, height, top, margin).
 

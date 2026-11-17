@@ -5,8 +5,8 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 ## What we chose: nothing is boxed
 
 - **No containers.** There are no card fills, no borders around groups and no shadows. Space separates the sections: 48px from the headline block to the chart, 64px from the chart to the explanations, and 48px between the two explanation columns.
-- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item, the last one included, as in the reading layout, and (since 2026-11-17) above the action bar. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities.
-- **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below).
+- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item, the last one included, as in the reading layout. It's 1px, or 0.5px on dense screens, and draws through the `hairline` utility. (From earlier on 2026-11-17 it also sat above the action bar, through `hairline-above`; that line was dropped the same day, below.)
+- **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall at the default size. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below). The action bar's buttons take a second size, 38px with 16px padding (`size="action"`, since 2026-11-17, `reading.md`).
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and no border, outline or frame.
 - **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below).
 
@@ -52,8 +52,9 @@ All of these are in `src/app/globals.css`. Tailwind's default radii, shadows, sp
 | `--radius-mark-limit` | 7px | limit marks (rounded squares) |
 | `--radius-chart` | 8px | the chart image |
 | `--radius-highlight` | 10px | the band behind a list note while its mark is active |
+| `--radius-link` | 4px | a link's focus ring (2026-11-17, `reading.md`) |
 
-Focus rings follow each shape: `outline` takes the element's radius plus its offset. The only real nesting is the nav around its buttons, which is concentric as shown above.
+Focus rings follow each shape: `outline` takes the element's radius plus its offset. The only real nesting is the floating pill around its icon buttons, which is concentric as shown below.
 
 ### Elevation
 
@@ -61,7 +62,7 @@ There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else 
 
 ### Lines
 
-There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item, the last one included, and with `hairline-above` (`border-block-start`) above the action bar.
+There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item, the last one included. Nothing draws a line above the action bar any more (below).
 
 ### Focus
 
@@ -72,8 +73,9 @@ One treatment, set globally on `:focus-visible`:
 | `--focus-ring-width` | 2px |
 | `--focus-ring-offset` | 2px |
 | `--focus-ring-offset-mark` | 3px: list markers, so the ring clears their #181818 active edge |
+| `--focus-ring-offset-pill` | 0: icon buttons in a floating pill, so the ring stays inside the pill's 4px inset (2026-11-17) |
 | `--focus-ring-offset-chart-mark` | 5px: chart marks, which grow 1.15× when active. Fill the gap with `--color-mark` so the ring still reads over blue bars. |
-| Color | `--color-focus` (sky, L 0.5 in light mode) |
+| Color | `--color-focus` (sky, L 0.5 in light mode). Set as every element's `outline-color` at rest too, so a control that transitions its colors never fades its ring in (2026-11-17). |
 
 ### Spacing
 
@@ -95,7 +97,7 @@ Roles, to prefer over bare steps:
 | `item` | 16px | a list item's top and bottom padding |
 | `marker` | 14px | a mark → its note |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
-| `inline` | 8px | small inline items: nav actions, wrapped meta lines |
+| `inline` | 8px | small inline items: the action bar's buttons, wrapped meta lines |
 | `control-x` | 14px | a primary or secondary button's side padding |
 | `nav-top` | 12px | the header row from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons (was `nav-inset`, 6px, until 2026-11-17) |
@@ -115,6 +117,7 @@ Sizes and widths:
 | `input` | 36px |
 | `tag` | 24px (tags and status chips) |
 | `mark` | 26px |
+| `hit` | 44px (a chart mark's invisible hit area on a touch screen; 2026-11-17, `reading.md`) |
 | `max-w-page` | 1300px content column |
 | `max-w-headline` | 900px |
 | `max-w-lede` | 620px |
@@ -149,8 +152,8 @@ Decided by Adi.
 - **Why it scrolls:** a fixed bar covered focused controls when someone tabbed back up the page (WCAG 2.4.11; it was a gap in `docs/design/gaps.md` until then). In the page's flow, nothing covers them.
 - **A logo slot** sits before the wordmark: a 24px box, 8px from it, empty until a logo exists. The row's height doesn't depend on it, so adding a logo moves only the wordmark.
 - **The theme switch's pill is now the only elevated element.** FloatingPill's `bar` layout, its `layout` prop and `as="nav"` are deleted; it has one layout, a group.
-- **The reading's actions moved to an action bar at the bottom** (`ActionBar`), under "What it shows" and "What it can't tell you": "Copy reading as image" is primary, "Read another chart" is secondary. No fill or box: 64px (`section`) of space, one hairline above it (`hairline-above`), 16px to the buttons. From 640px it's one row at the right edge, the secondary first and the primary last. Under 640px it's a full-width stack with the primary on top. Button gained `width` ("auto", "full", "full-on-phone") for it.
-- **Tokens removed:** `nav-start` (the wordmark's inset in the pill), `max-w-nav` (545px) and `page-top` (104px). `main` now starts `pt-block` under the header row, which lands the headline at the same 104px (12 + 44 + 48).
+- **The reading's actions moved to an action bar at the bottom** (`ActionBar`), under "What it shows" and "What it can't tell you". *As first built: "Copy reading as image" primary, "Read another chart" secondary. Superseded the same day: Copy is secondary and Read another chart a text button, with no primary on the reading (`reading.md`, "the action bar's buttons"), the code order matches the drawn order, and the line above the bar is gone (below).* No fill or box: 64px (`section`) of space, one hairline above it (`hairline-above`), 16px to the buttons. From 640px it's one row at the right edge, the secondary first and the primary last. Under 640px it's a full-width stack with the primary on top. Button gained `width` ("auto", "full", "full-on-phone") for it.
+- **Tokens removed:** `nav-start` (the wordmark's inset in the pill), `max-w-nav` (545px) and `page-top` (104px). `main` started `pt-block` under the header row, which lands the headline at the same 104px (12 + 44 + 48). *Later the same day that became the `page-start` role, `pt-page-start`: 48px from 640px, 24px under it (`reading.md`, "the page top on phones").*
 - **Kept, under their old names:** `nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`, `nav-edge` and `nav-shadow` now serve the floating pills (and `nav-height` the header row). Renaming them is still open (`gaps.md`, the first open decision). (Later the same day the pill took its own size tokens; see below.)
 
 What it costs: the header has no edge, so as the page scrolls, it scrolls away with it, and the reading's actions are only at the bottom. A person who wants to copy the reading scrolls past the notes to reach it. That's the order the reading asks them to go in anyway.
@@ -181,3 +184,10 @@ Decided by Adi from the `/test-screen` review panel, beside the larger 19px word
 - **A pale secondary button has almost no shape.** The pale-blue secondary pill is 1.17:1 against the page, so its label identifies it.
 - **Floating pills are the exception.** They're the only things with an edge. Each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group. (Until 2026-11-17, content also scrolled under the fixed nav.)
 - ~~**A white mark on a white chart area has no visible shape.**~~ Fixed 2026-11-17: the resting edge is ink at 60% (`docs/decisions/color.md`).
+
+## 2026-11-17: no line above the action bar
+
+Decided by Adi, from the Phase 1 review of `/test-screen` (`reading.md`). The last note already ends on its hairline, so the action bar's `hairline-above` drew a second rule 64px under it with nothing between: on a phone, two parallel lines; at 1440px, three rules at three heights (each column's last note, then the bar's full-width line). The bar now has no line and no padding above its buttons; `section` space alone separates it from the notes. The `hairline-above` utility is gone, and the hairline appears in only two places: under a section header and under each list item.
+
+The cost: at 1440px the bar's buttons float at the right edge with no rule to sit on, 64px under the longer column.
+

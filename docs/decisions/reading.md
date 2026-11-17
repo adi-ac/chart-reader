@@ -10,7 +10,7 @@ Decided by Adi.
 - **The reading has no primary button, by design** (Adi). The reading itself is what the screen is for; both actions are ways onward from it. DESIGN.md's rule is "at most one primary per view", and zero is allowed. The cost: Copy can't show a loading state, which only primary has (`gaps.md`, "No loading state off primary").
 - **A Button size for the action bar: `size="action"`.** 38px tall (`control-action`), 16px side padding on every variant (`control-action-x`), the same 14px label (`text-button`). The default size stays 32px with its 14px (10px on text) padding. Picked from a review of 32, 36, 38, 40 and 44px. The side padding keeps the default's ratio (14px at 32px, 0.4375): 38 × 0.4375 = 16.6px, rounded to the nearest spacing step, 16px.
 - **A size, not a new control height for every button.** `control` (32px) is also the answer choices' height and sets Button's place among the 32px controls, so changing it would move every button on every screen.
-- **Order.** From 640px: one row at the right edge, Read another chart first, then Copy. Under 640px: a full-width stack (`width="full-on-phone"`), Copy on top. Copy comes first in the code, so it's first for a keyboard and a screen reader at every width; the row draws it last with `flex-row-reverse`.
+- **Order.** From 640px: one row at the right edge, Read another chart first, then Copy. Under 640px: a full-width stack (`width="full-on-phone"`), Copy on top. Copy comes first in the code, so it's first for a keyboard and a screen reader at every width; the row draws it last with `flex-row-reverse`. *Superseded later the same day: the code order now matches what's drawn, and Copy sits at the bottom of the phone stack (below, "The action bar after the review").*
 - **The text button at full width.** No fill at rest; `fill-hover` and `fill-pressed` span the whole row on hover and press, checked at 390px in both themes. On touch there's no sticky hover: Tailwind's `hover:` applies only where the device can hover.
 
 Not chosen: 32px (the default), 36px (16px padding), 40px (18px padding) and 44px (20px padding, which isn't a spacing step; at 44px the 14px label also starts to look small).
@@ -36,7 +36,7 @@ Decided by Adi (option C): a new breakpoint token, `--breakpoint-reading: 56.25r
 | 900px | two, 402px each |
 | 1440px | two, 602px each |
 
-Not chosen: Tailwind's `md` (768px, two 336px columns, where status chips wrap onto their own lines) and `lg` (1024px). The cost of 900px: between 640 and 899px the single column runs long, up to 851px, about 105 characters of 16px body text a line.
+Not chosen: Tailwind's `md` (768px, two 336px columns, where status chips wrap onto their own lines) and `lg` (1024px). The cost of 900px: between 640 and 899px the single column runs long, up to 851px, about 105 characters of 16px body text a line. *Fixed after the review below: the single column is held to 620px.*
 
 ## 2026-11-17: the page top on phones
 
@@ -73,3 +73,63 @@ ChartMark has a range variant, `range={{ x, y, width, height }}` (fractions of t
 ## 2026-11-17: "mid-2025" doesn't break at its hyphen
 
 At 320px the overline wrapped "mid-" / "2025". The overline's copy now has a word joiner (U+2060) after the hyphen. The non-breaking hyphen (U+2011) was the first choice, but Chivo Mono has no glyph for it, so the browser drew it from a fallback font (its width changed with the fallback: 53px against 96px for four of them). The word joiner draws nothing and keeps Chivo Mono's own hyphen. At 300 to 340px the overline now wraps before "mid-2025".
+
+## 2026-11-17: fixes from the Phase 1 design review
+
+A design-engineer review of `/test-screen` at 320, 390, 640, 768, 900 and 1440px, in both themes, with the keyboard, touch emulation and reduced motion. Decided by Adi. The tokens are in [surfaces](surfaces.md) and [color](color.md).
+
+### A pinned pair shows it
+
+Before, a pin changed only `aria-pressed`: Enter on a focused chart mark left every pixel the same, and a click on a mark already under the pointer showed nothing until the pointer left. Now **a pinned pair's edge is 2px instead of 1px**, on the chart mark and the list marker together, through `--mark-edge-pinned` (2px). It shows only while the pair is active, so hovering another pair still takes over, and the pin returns, heavier, when the pointer leaves. The color doesn't change (`mark-edge-active`, `#181818`), so no contrast pair is new. On a chart mark the 2px edge grows with the mark to 2.3px and still clears the 5px focus-ring offset; on a list marker it leaves 1px of page between the edge and the 3px-offset ring. Record: [color](color.md).
+
+### The 640–899px column is held to the lede's measure
+
+Below the `reading` breakpoint the two sections and the action bar are capped at `max-w-lede` (620px) and sit at the column's left edge: `max-w-lede reading:max-w-none`. A note's line was 70 characters at 640px, 83–92 at 768, 91–103 at 860 and up to 108 at 899; capped, it's about 75 at most, the subheading's measure right above it. From 900px the two columns fill the page as before.
+
+The cost: between 640 and 899px the notes no longer reach the right gutter, so the right edge of the reading is ragged against the header row's theme switch, and the centered chart sits over a left-aligned column (at 768px the chart spans 104–664px and the notes 24–644px). The action bar takes the same cap, so its buttons end where the notes end.
+
+### The press scale moves with the colors, and only on buttons that fit their words
+
+A pressed Button scaled to 0.98 with no transition: `transition-colors` doesn't include `scale`, so it jumped in and jumped back. On a full-width 358px phone button that jump was 7px (3.6px a side).
+
+- Button transitions its colors and its scale together, 150ms `ease-out` (`transition-[color,background-color,scale]`, with a `design-lint-allow` like Mark's).
+- **Only `width="auto"` scales**, and `full-on-phone` from 640px up, where it fits its words. `full`, and `full-on-phone` under 640px, don't: the pressed fill already confirms the press.
+- **IconButton doesn't scale.** At 28px, 0.98 is half a pixel.
+- Under reduced motion nothing transitions and nothing scales (`motion-safe:`).
+
+This closes the open decision "A pressed full-width button shrinks noticeably".
+
+### Marks sit beside what they point at, never on it
+
+At 320px the sample chart is drawn at 0.51×, but marks stay 26px, so a mark covers about twice as much of the chart as it does at 560px. Limit B covered the "2.00" label it's about, C covered "2025\*", claim 3 the top of the 2025 bar, and B and C were 1.8px apart.
+
+- **The rule:** place a mark beside the value, label, bar top or line it points at, never on it. A bar's body, a gridline or empty plot are fine. Check at 320px, where a mark is 51 units of the 560-unit drawing across.
+- **At least 44px apart, center to center, at 320px.** That's 86 units of a 560-unit drawing.
+- **The fixture follows it** (`ferry-reading.ts`): claim 1 just above the 2019 bar, claim 2 in the empty space inside its range, claim 3 beside the 2025 bar's top, claim 4 above the line's last stretch, limit A on the 2022 bar under where the line crosses it, and B and C in the right axis's gaps: B right under "2.00", C beside the lighter 2025 bar. The closest pair, 3 and C, is 44.7px apart at 320px.
+- **A 44px hit area on touch.** On a touch screen (`pointer-coarse:`) each chart mark takes an invisible 44px circle (`size-hit`) around its 26px mark. Because marks are 44px apart, the circles never overlap. A mouse keeps the 26px target.
+
+### No line above the action bar
+
+The last note already ends on a hairline, so the action bar's own line drew a second rule 64px under it with nothing between (and at 1440px, three rules at three heights). The action bar now has no line, only `section` space above it. Record: [surfaces](surfaces.md).
+
+### The action bar after the review
+
+The action bar draws its buttons in code order at every width: **Read another chart, then Copy reading as image**. From 640px that's the row at the right edge, Copy last; under 640px it's a full-width stack with Copy at the bottom, nearest the thumb. The `flex-row-reverse` is gone, so Tab, a screen reader and the eye agree everywhere. Before, Tab moved right to left across the row.
+
+The cost: a screen reader meets Read another chart before Copy, the main action. This closes the open decision about the action bar's Tab order.
+
+### The phone off-screen pair is logged, not built
+
+On a phone the chart sits above the notes, so a pinned pair often lights a chart mark about 1,000px above the screen. Adi logged it as an open decision ([gaps](../design/gaps.md)): a sticky chart, scrolling to the mark, or a smaller chart. `PRODUCT.md` leaves mobile beyond "it works" for later.
+
+### Smaller fixes
+
+- **D changes the theme only while the theme switch has focus.** A page-wide D failed WCAG 2.1.4 (character key shortcuts), and fired from any focused mark. Each IconButton in the switch carries `aria-keyshortcuts="D"`, and the group's description says "While one of these has focus, press D to cycle System, Light and Dark."
+- **The focus ring never fades in.** Every element's `outline-color` is the focus color at rest, so a control that transitions its colors has nothing to animate when focus arrives. Before, a Button's, IconButton's or Link's ring started in the label's color and turned sky over 150ms.
+- **The ring in the theme switch sits flush** (`--focus-ring-offset-pill`, 0), inside the pill's 4px inset, instead of touching the pill's edge and the next button.
+- **Links round their focus ring** (`rounded-link`, 4px), so "Not right?" isn't the one square ring on the page.
+- **A wrapped status chip keeps its padding.** `chip-pad-y` gives a chip (24px − one line) / 2 above and below its text, so a one-line chip stays 24px and a two-line one at 320px no longer touches its edges.
+- **The vertical gap between the stacked sections is `gap-y-block`** (48px), and `gap-x-column` (48px) between the side-by-side ones: the same values, each under its own role.
+- **The caption no longer names the figure.** A `figcaption` becomes the figure's accessible name, so a screen reader announced the figure as "Hover, focus or tap a mark…". ChartFigure now renders the caption as a paragraph: it's how to use the marks, not the chart's name, and the image's alt describes the chart. The screen's caption now speaks to each pointer: "Hover or focus a mark or a note to connect them. Click it to pin the pair." with a mouse, "Tap a mark or a note to connect them. Tap it again to let go." on a touch screen (`pointer-coarse:`).
+- **A chart mark is described by its note.** ChartMark points `aria-describedby` at its NoteText, so a screen reader hears "Claim 1: 2019, about 24,000 riders a day" and then the note itself.
+

@@ -30,13 +30,20 @@ export type ButtonProps = Native & { width?: ButtonWidth; size?: ButtonSize } &
     | { variant: "secondary" | "text"; loading?: never }
   );
 
+// The colors and the press scale move together, 150ms ease-out. Under reduced motion
+// nothing transitions and the button doesn't scale.
 const base =
-  "relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-button text-button transition-colors duration-150 ease-out motion-reduce:transition-none enabled:active:scale-98 data-[preview=active]:scale-98 disabled:cursor-not-allowed";
+  // design-lint-allow: a list of properties to transition, not a design value
+  "relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-button text-button transition-[color,background-color,scale] duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed";
 
+// Width, and the press scale that goes with it. A button that fits its words scales to 0.98
+// while pressed. A full-width one doesn't: on a 358px phone row, 0.98 is a 7px jump, and the
+// pressed fill already confirms the press (decisions/reading.md).
+const press = "motion-safe:enabled:active:scale-98 data-[preview=active]:scale-98";
 const widths: Record<ButtonWidth, string> = {
-  auto: "",
+  auto: press,
   full: "w-full",
-  "full-on-phone": "max-sm:w-full",
+  "full-on-phone": "max-sm:w-full sm:motion-safe:enabled:active:scale-98 sm:data-[preview=active]:scale-98",
 };
 
 // Height and side padding. The default size keeps each variant's own padding (below).

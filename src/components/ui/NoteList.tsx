@@ -1,6 +1,7 @@
 "use client";
 // NoteList, NoteItem, NoteText, NoteMeta, NoteRange: one compound component, as separate
-// named exports so server components can render them. The claims ("What it shows") or limits ("What it can't tell you"). Each item has
+// named exports so server components can render them. The claims ("What it shows") or
+// limits ("What it can't tell you"). Each item has
 // its mark, the note's text and a meta row. Hovering or focusing an item activates its mark
 // pair; the band behind it and both marks light up together. Wrap in <MarkPairs> with the
 // ChartFigure so the chart mark follows.
@@ -20,6 +21,8 @@ import { cx } from "./cx";
 import { type MarkKind, Mark, pastelFor, useMarkPair } from "./Mark";
 
 const KindContext = createContext<MarkKind | null>(null);
+// The item's pair id, so its NoteText can take the id its chart mark describes itself by.
+const ItemContext = createContext<string | null>(null);
 
 export type NoteListProps = {
   kind: MarkKind;
@@ -92,16 +95,26 @@ export function NoteItem({ id, description, children }: NoteItemProps) {
             kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
           )}
         >
-          <Mark kind={kind} placement="list" label={id} pastel={pastelFor(id)} active={pair.active} />
+          <Mark kind={kind} placement="list" label={id} pastel={pastelFor(id)} active={pair.active} pinned={pair.pinned} />
         </button>
       </span>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        <ItemContext.Provider value={id}>{children}</ItemContext.Provider>
+      </div>
     </li>
   );
 }
 
+// The note. Its id lets the chart mark point aria-describedby at it, so a screen reader
+// hears the whole note on the mark.
 export function NoteText({ children }: { children: ReactNode }) {
-  return <p className="text-body text-ink">{children}</p>;
+  const itemId = useContext(ItemContext);
+  const pair = useMarkPair(itemId ?? "");
+  return (
+    <p id={itemId ? pair.textId : undefined} className="text-body text-ink">
+      {children}
+    </p>
+  );
 }
 
 export function NoteMeta({ children }: { children: ReactNode }) {
