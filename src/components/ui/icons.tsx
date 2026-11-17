@@ -1,0 +1,72 @@
+// Small inline icons. They take their color from currentColor (or a token class on the
+// parent) and their size from the spacing steps; they're always decorative (aria-hidden),
+// so the words beside them carry the meaning.
+import type { StatusKind } from "./StatusChip";
+
+const frame = {
+  viewBox: "0 0 16 16",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.75,
+  "aria-hidden": true,
+  focusable: false,
+} as const;
+
+export function StatusIcon({ kind }: { kind: StatusKind }) {
+  if (kind === "confirmed")
+    return (
+      <svg {...frame} stroke="none" className="size-3.5 shrink-0">
+        <circle cx="8" cy="8" r="7.5" className="fill-confirmed-icon" />
+        <path
+          d="M4.8 8.3l2.2 2.2 4.2-4.4"
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-on-confirmed"
+        />
+      </svg>
+    );
+  if (kind === "unconfirmed")
+    return (
+      <svg {...frame} className="size-3.5 shrink-0 text-unconfirmed-icon">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  if (kind === "unreadable")
+    return (
+      <svg {...frame} className="size-3.5 shrink-0 text-unreadable-icon">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M3.8 12.2l8.4-8.4" />
+      </svg>
+    );
+  return (
+    <svg {...frame} className="size-3.5 shrink-0 text-question-icon">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4" strokeLinecap="round" />
+      <circle cx="8" cy="11.6" r=".4" fill="currentColor" />
+    </svg>
+  );
+}
+
+// A field error's icon. Errors carry no hue (docs/decisions/color.md), so the icon and the
+// words do the work.
+export function AlertIcon() {
+  return (
+    <svg {...frame} className="size-3.5 shrink-0">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 4.8v3.6" strokeLinecap="round" />
+      <circle cx="8" cy="10.9" r=".4" fill="currentColor" />
+    </svg>
+  );
+}
+
+// Spins only when motion is allowed; with reduced motion it's a still arc.
+export function Spinner() {
+  return (
+    <svg {...frame} className="size-4 shrink-0 animate-spin motion-reduce:animate-none">
+      <path d="M14 8a6 6 0 1 1-6-6" strokeLinecap="round" />
+    </svg>
+  );
+}

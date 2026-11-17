@@ -20,8 +20,8 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - Overlines: Chivo Mono, through the `overline` utility only. Keep overline copy in sentence case in the source; the utility uppercases it. Section headers ("What it shows") are overlines too. Mono is used nowhere else.
 - Numbers use the body face, never mono. Running text uses proportional figures (the default, or `nums-prose`). Numbers in table columns go through `<TableNumber>` (`src/components/ui/TableNumber.tsx`), which applies `nums-tabular` and keeps "." and "," narrow with `num-sep`.
 - No serif fonts, anywhere.
-- Sizes come only from the role scale in `src/app/globals.css`, set to Harbor 3's sizes on 2026-11-17: `text-display` (30–44px), `text-heading` (18px), `text-lede` (18px), `text-body` (16px), `text-ui` (14px: table cells, menus, inputs), `text-button` (14px), `text-caption` (13px), `text-label` (12px: tags, chips), `text-numeral` (12px: inside marks), `text-wordmark` (15px), `text-overline` (12.26px). Each carries its own line height, tracking and weight. Tailwind's default sizes and font stacks are removed. Never write a font size, line height or letter spacing outside the scale.
-- Floors: body text, including claims, limits and questions, never goes under 16px. Table cells, menus, input text and button labels (`text-ui`, `text-button`) never go under 14px. Captions are 13px. Tags, status chips, mark numerals and overlines are 12px, which is the floor for any text. Form fields are 16px on phones.
+- Sizes come only from the role scale in `src/app/globals.css`, set to Harbor 3's sizes on 2026-11-17: `text-display` (30–44px), `text-heading` (18px), `text-lede` (18px), `text-body` (16px), `text-ui` (14px: table cells, menus, inputs), `text-button` (14px), `text-field-label` (14px: the label above an input), `text-caption` (13px), `text-label` (12px: tags, chips), `text-numeral` (12px: inside marks), `text-wordmark` (15px), `text-overline` (12.26px). Each carries its own line height, tracking and weight. Tailwind's default sizes and font stacks are removed. Never write a font size, line height or letter spacing outside the scale.
+- Floors: body text, including claims, limits and questions, never goes under 16px. Table cells, menus, input text, button labels and field labels (`text-ui`, `text-button`, `text-field-label`) never go under 14px. Captions are 13px. Tags, status chips, mark numerals and overlines are 12px, which is the floor for any text. Form fields are 16px on phones.
 - Fonts are self-hosted variable woff2 in `src/app/fonts`, loaded with `next/font/local`. `font-synthesis` is off, so a missing weight shows instead of being faked.
 
 ## Color
@@ -32,12 +32,14 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - The status hues are reserved for statuses: mint and lime for Confirmed, butter for Unconfirmed, pink for Unreadable, sky for the open question (sky is also the accent for buttons, links and focus). Don't use them for anything else.
 - Body text is `ink` or `ink-muted`. `ink-subtle` is for large text and hints only.
 - Marks are white at rest (`mark`, `mark-edge`, `mark-ink`). Only the active pair, a chart mark and its list marker together, takes a pastel (`mark-pair-1`–`4`) and the `mark-edge-active` edge.
+- There is no error color. Errors are `ink` text with an icon, and an invalid input's edge goes from `control-edge` to `ink`. Disabled controls use `disabled` and `on-disabled`.
+- Dark mode follows the system. To force a mode on a subtree, set `data-theme="light"` or `data-theme="dark"` on it.
 
 ## Design system
 
 - Use only design-system tokens and components.
 - Don't hard-code colors, spacing, radii, shadows, border widths, font families or font sizes.
-- Don't build one-off components when the design system already has one.
+- Don't build one-off components when the design system already has one. The components are in `src/components/ui` (exported from `index.ts`), and `/components` shows every variant and state in both modes.
 - Surfaces and spacing were decided 2026-11-17; the reasons are in `docs/decisions/surfaces.md`.
 - No containers: no card fills, no borders around groups, no shadows. Space separates sections (`block`, `section`, `column` spacing).
 - The nav bar is the only elevated element (`shadow-nav`). Nothing else gets a shadow.
