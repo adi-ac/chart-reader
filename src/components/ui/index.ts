@@ -1,8 +1,8 @@
 // The design system's components. Each takes a small, typed set of variants and no
 // className or style: color, type, radius and spacing come only from the tokens.
 export { ActionBar, type ActionBarProps } from "./ActionBar";
-export { Button, type ButtonProps, type ButtonWidth } from "./Button";
-export { ChartFigure, ChartMark, type ChartFigureProps, type ChartMarkProps } from "./ChartFigure";
+export { Button, type ButtonProps, type ButtonSize, type ButtonWidth } from "./Button";
+export { ChartFigure, ChartMark, type ChartFigureProps, type ChartMarkProps, type ChartRange } from "./ChartFigure";
 export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { MoonIcon, SunIcon, SystemIcon } from "./icons";

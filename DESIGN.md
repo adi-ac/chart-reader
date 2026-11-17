@@ -26,12 +26,12 @@ Read this file before building any UI. Then read the topic file for what you're 
 ```
 Does it go to another URL or a spot on the page?     → Link (inline, or variant="meta" in a note's meta row)
 Does it do something on this page?                   → Button
-  Is it the one action the screen exists for?        →   variant="primary" (one per view)
-  Is it an answer choice, or the ActionBar's second? →   variant="secondary"
-  Is it a way out (Skip, Start over)?                →   variant="text"
+  Is it the one action the screen exists for?        →   variant="primary" (at most one per view; the reading has none)
+  Is it an answer choice, or the reading's Copy?     →   variant="secondary"
+  Is it a way out (Read another chart, Skip)?        →   variant="text"
 ```
 
-- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is the primary, "Read another chart" the secondary. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
+- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is secondary and "Read another chart" a text button, as the old nav had them, both at `size="action"` (38px). The reading has no primary, by design. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
 - **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
 - **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
 - **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
@@ -57,7 +57,7 @@ Does it do something on this page?                   → Button
 | [type](docs/design/type.md) | faces, the role scale, floors, numbers |
 | [space](docs/design/space.md) | surfaces, radii, spacing roles, sizes, widths, breakpoints |
 | [layout](docs/design/layout.md) | the reading screen from Harbor 3 |
-| [actions](docs/design/actions.md) | Button (and its width), ActionBar, IconButton, Link |
+| [actions](docs/design/actions.md) | Button (its sizes and width), ActionBar, IconButton, Link |
 | [pills](docs/design/pills.md) | NavBar (the header row), FloatingPill |
 | [text](docs/design/text.md) | ReadingHeader, Overline, SectionHeader, TableNumber |
 | [reading](docs/design/reading.md) | ChartFigure, ChartMark, Mark, MarkPairs, pastelFor, the NoteList parts |
@@ -68,7 +68,7 @@ Does it do something on this page?                   → Button
 
 **Living reference:** `/components` (`src/app/components/page.tsx`, noindex) shows every component in every variant and state. Switch System, Light and Dark with the switch in the header row, or add `?theme=dark` to any page (the root layout applies it). Check every new screen in both modes.
 
-**Why each rule exists:** [type](docs/decisions/type.md), [color](docs/decisions/color.md), [surfaces and spacing](docs/decisions/surfaces.md).
+**Why each rule exists:** [type](docs/decisions/type.md), [color](docs/decisions/color.md), [surfaces and spacing](docs/decisions/surfaces.md), [the reading screen](docs/decisions/reading.md).
 
 ## Code that contradicts a decision record
 

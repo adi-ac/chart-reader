@@ -11,9 +11,10 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 
 ## Hit areas
 
-- Every target is at least 24 × 24px (WCAG 2.5.8). Buttons are 32px (`control`), icon buttons 28px (`pill-control`), marks 26px (`mark`), and the meta link pads itself to 24px.
+- Every target is at least 24 × 24px (WCAG 2.5.8). Buttons are 32px (`control`), or 38px in the action bar (`control-action`), icon buttons 28px (`pill-control`), marks 26px (`mark`), and the meta link pads itself to 24px.
 - A link inside a sentence is exempt. A standalone small link uses `Link variant="meta"`, never a bare caption-size `<a>`.
-- Never shrink a control below its size token, and never make a non-interactive element (a Tag, a chip, a mark without its button) clickable.
+- Never shrink a control below its size token, and never make a non-interactive element (a Tag, a chip, a mark without its button) clickable. The one exception is built in: on touch, tapping a note's text pins its pair, as its list marker (the real button) does. The marker stays the keyboard's way in.
+- Hover only enhances. Mark pairs take hover from a mouse or pen only, and Tailwind's `hover:` applies only where the device can hover, so nothing sticks after a tap.
 
 ## Names and states
 

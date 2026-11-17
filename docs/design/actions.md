@@ -15,25 +15,25 @@ Never style a Link as a button or a Button as a link: a screen reader announces 
 
 Use for any action that changes something on this page: answering a question, skipping, copying the reading. Navigation is a Link. An icon alone is an IconButton.
 
-Variants: `primary`, `secondary`, `text`. Nothing else exists. There's one height, 32px (`h-control`), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
+Variants: `primary`, `secondary`, `text`. Nothing else exists. Two sizes, `default` (32px) and `action` (38px), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
 
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
-- `primary`: the one action the screen exists for. One per view. Two primary buttons mean the screen has no hierarchy.
-- `primary`, on the reading screen: "Copy reading as image", in the ActionBar (Adi, 2026-11-17).
-- `secondary`: answer choices ("Starts at 60"), and the second action in the ActionBar ("Read another chart").
-- `text`: ways out and quiet actions: "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. Its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
+- `primary`: the one action the screen exists for. At most one per view; two primary buttons mean the screen has no hierarchy. **The reading screen has none, by design** (`decisions/reading.md`): the reading is the point, and its actions are ways onward.
+- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", in the ActionBar.
+- `text`: ways out and quiet actions: "Read another chart", "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. At the default size its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
 
 ```
 Is it the one action this screen exists for?       → primary (and nothing else on the screen is)
 Is it a choice the person answers with,
-  or the second action in the ActionBar?           → variant="secondary"
-Is it a way out, or something rarely needed?       → variant="text"
+  or the reading's Copy?                           → variant="secondary"
+Is it a way out (Read another chart, Skip)?        → variant="text"
 ```
 
 | Prop | Values | Notes |
 | --- | --- | --- |
 | `variant` | `"primary"` (default), `"secondary"`, `"text"` | |
+| `size` | `"default"` (default), `"action"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 38px (`control-action`), 16px side padding on every variant (`control-action-x`), for the ActionBar only. The label is 14px at both. |
 | `width` | `"auto"` (default), `"full"`, `"full-on-phone"` | `auto` fits the words. `full` fills the parent. `full-on-phone` fills the parent under 640px (`sm`) and fits the words from there up: the ActionBar's buttons take it. Nothing else exists; never widen a button with a wrapper or a class. |
 | `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). A secondary or text button that takes time has no loading state yet ([gaps](gaps.md)). |
 | `type` | defaults to `"button"` | Set `type="submit"` in a form. |
@@ -54,30 +54,31 @@ Is it a way out, or something rarely needed?       → variant="text"
 
 ## ActionBar
 
-The row of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Copy reading as image" (primary) and "Read another chart" (secondary). Decided by Adi on 2026-11-17, moving them out of the nav.
+The row of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Copy reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17 (`decisions/reading.md`).
 
 - No fill and no box. It sits one `section` (64px) below the notes, with one hairline above it (`hairline-above`), like a section header's, and 16px from the hairline to the buttons.
-- From 640px: one row at the right edge, the secondary first and the primary last.
-- Under 640px: a stack, full width, the primary on top, 8px apart (`inline`).
-- Put the primary first in the code. It's then first for a keyboard and a screen reader at every width; on a wide screen the row draws it last (`flex-row-reverse`), so Tab moves right to left there.
-- Each Button takes `width="full-on-phone"`.
+- Both buttons take `size="action"` (38px) and `width="full-on-phone"`.
+- From 640px: one row at the right edge, "Read another chart" first and Copy last, 8px apart (`inline`).
+- Under 640px: a full-width stack, Copy on top, 8px apart. The text button's hover and pressed fills span the row.
+- Put Copy, the main action, first in the code. It's then first for a keyboard and a screen reader at every width; on a wide screen the row draws it last (`flex-row-reverse`), so Tab moves right to left there.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `aria-label` | string, **required** | names the group: "Reading actions" |
-| `children` | Buttons | the primary first, then at most one secondary |
+| `children` | Buttons | the main action first, then at most one more |
 
 ```tsx
 // Correct
 <div className="mt-section">
   <ActionBar aria-label="Reading actions">
-    <Button width="full-on-phone">Copy reading as image</Button>
-    <Button variant="secondary" width="full-on-phone">Read another chart</Button>
+    <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+    <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
   </ActionBar>
 </div>
 
-// Incorrect: the secondary first (it would end up on top on a phone), a second primary, a boxed row
-<ActionBar aria-label="Reading actions"><Button variant="secondary">Read another chart</Button><Button>Copy reading as image</Button></ActionBar>
+// Incorrect: Read another chart first (it would end up on top on a phone), the default
+// size, a primary, a boxed row
+<ActionBar aria-label="Reading actions"><Button variant="text">Read another chart</Button><Button>Copy reading as image</Button></ActionBar>
 <div className="flex justify-end gap-2 border-t border-line bg-surface p-4">…</div>
 ```
 

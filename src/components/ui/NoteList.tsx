@@ -15,7 +15,7 @@
 //       </NoteMeta>
 //     </NoteItem>
 //   </NoteList>
-import { type FocusEvent, type ReactNode, createContext, useContext } from "react";
+import { type FocusEvent, type MouseEvent, type ReactNode, createContext, useContext, useRef } from "react";
 import { cx } from "./cx";
 import { type MarkKind, Mark, pastelFor, useMarkPair } from "./Mark";
 
@@ -55,11 +55,22 @@ export function NoteItem({ id, description, children }: NoteItemProps) {
   const onBlur = (e: FocusEvent<HTMLLIElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) pair.focusProps.onBlur();
   };
+  // On touch there's no hover, so a tap on the note's text pins its pair, as a tap on its
+  // marker does. A mouse click on the text doesn't (it may be selecting), and taps on the
+  // marker or the meta link do their own thing.
+  const pointer = useRef<string>("");
+  const onClick = (e: MouseEvent<HTMLLIElement>) => {
+    if (pointer.current === "touch" && !(e.target as Element).closest("button, a")) pair.togglePin();
+  };
   return (
     <li
       data-active={pair.active || undefined}
       onFocus={pair.focusProps.onFocus}
       onBlur={onBlur}
+      onPointerDown={(e) => {
+        pointer.current = e.pointerType;
+      }}
+      onClick={onClick}
       {...pair.hoverProps}
       className={cx(
         "hairline relative isolate flex gap-marker py-item",

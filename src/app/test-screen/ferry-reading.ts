@@ -9,7 +9,7 @@
 // The shape is the screen's, not the reading contract's (src/lib/reading/contract.ts).
 // The contract has no subheading, no range text, no Confirmed state, no tag for a limit
 // and no single mark point, so a real screen needs a mapping the docs don't define yet
-// (docs/design/gaps.md, item 22).
+// (docs/design/gaps.md, "The reading contract doesn't feed the screen").
 import type { StaticImageData } from "next/image";
 import type { ClaimTagKind, LimitTagKind, StatusKind } from "@/components/ui";
 import chart from "@/app/components/sample-chart.svg";
@@ -19,6 +19,8 @@ type LimitId = "A" | "B" | "C" | "D" | "E";
 
 // A mark's center, as a fraction of the image's width and height (0–1).
 type Point = { x: number; y: number };
+// A span of the image, as fractions of its width and height (0–1, from the top-left).
+type Range = { x: number; y: number; width: number; height: number };
 
 type Status = { kind: StatusKind; words?: string };
 
@@ -31,9 +33,12 @@ type Note<Id, Tag> = {
   status: Status | null;
   // Where the mark sits on the chart. Null for a limit that covers the whole chart.
   mark: Point | null;
+  // The span the note covers, outlined on the chart (ChartMark's range variant).
+  span?: Range;
   // What a screen reader hears on the chart mark: "Claim 1: 2019, about 24,000 riders a day".
   markDescription: string;
-  // Whether the note offers "Not right?". OPEN DECISION (gaps.md, item 8): see page.tsx.
+  // Whether the note offers "Not right?": claims only, and not while a question they depend
+  // on is open (docs/decisions/reading.md).
   correctable: boolean;
 };
 
@@ -53,7 +58,10 @@ export type ReadingFixture = {
 export const ferryReading: ReadingFixture = {
   image: chart,
   alt: "Bar chart titled City ferry: riders and fares. Average daily riders as blue bars on the left axis, 0 to 30 thousand, and average fare as a red line on the right axis, $2.00 to $3.50, from 2019 to 2025. The 2025 bar covers January to June.",
-  overline: "Dual-axis bar chart · 2019 to mid-2025",
+  // A word joiner (U+2060) after the hyphen in "mid-2025", so the overline never breaks
+  // there. Not the non-breaking hyphen (U+2011): Chivo Mono has no glyph for it, so it would
+  // be drawn from a fallback font. The word joiner draws nothing and keeps the font's hyphen.
+  overline: "Dual-axis bar chart · 2019 to mid-\u20602025",
   headline: "The ferry carries about 26,500 riders a day, more than before its 2020 drop.",
   subheading:
     "The average fare rose from $2.50 to about $3.40 over the same years. All values are estimated from the drawing.",
@@ -75,10 +83,11 @@ export const ferryReading: ReadingFixture = {
       tag: "calculated",
       range: "2020 to 2024",
       status: null,
-      // GAP (gaps.md, item 23): this claim covers a span of bars. Harbor 3 outlined the span on
-      // the chart; the system has no range mark, so only a point mark sits in the gap between
-      // the 2021 and 2022 bars.
+      // The mark sits in the gap between the 2021 and 2022 bars; the range outlines the
+      // 2020 to 2024 bars, from 6px outside the outer bars to 4px above the 2024 bar's top
+      // and 6px below the axis.
       mark: { x: 0.443, y: 0.7 },
+      span: { x: 0.225, y: 0.2975, width: 0.55, height: 0.565 },
       markDescription: "Claim 2: 2020 to 2024, riders nearly tripled",
       correctable: true,
     },
@@ -99,7 +108,8 @@ export const ferryReading: ReadingFixture = {
       range: "$2.50 to $3.40",
       // Depends on limit A's open question: which axis the red line uses.
       status: { kind: "question" },
-      mark: { x: 0.671, y: 0.27 },
+      // Above the line between 2023 and 2024, clear of claim 2's range.
+      mark: { x: 0.671, y: 0.255 },
       markDescription: "Claim 4: the fare, about $2.50 to about $3.40",
       correctable: false,
     },

@@ -2,14 +2,10 @@
 // from the design system's components and fed by ferry-reading.ts. No AI call, nothing
 // pasted. Not linked from the app, and noindex.
 //
-// Search this file for the two markers:
-//   OPEN DECISION  built the most reasonable option for a decision gaps.md lists as open
-//   GAP            the system has nothing for this, so it's left out or stood in for
-// ?theme=light or ?theme=dark forces a mode, as everywhere (the root layout applies it).
-//
-// PROTOTYPE (2026-11-17): the review panel and its section (./review) are page-level
-// overrides for one open question (the action bar's button height). Remove them with the
-// folder once Adi picks.
+// Search this file for GAP: something the system has no design for yet, left out or stood
+// in for (docs/design/gaps.md). The decisions it was built on are in
+// docs/decisions/reading.md. ?theme=light or ?theme=dark forces a mode, as everywhere (the
+// root layout applies it).
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -31,9 +27,6 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
-import { ReviewPanel } from "./review/ReviewPanel";
-import { ReviewSection } from "./review/ReviewSection";
-import { applyReviewScript, overrideCss } from "./review/options";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -48,10 +41,9 @@ function Meta({ note }: { note: ClaimNote | LimitNote }) {
       <Tag kind={note.tag} />
       <NoteRange>{note.range}</NoteRange>
       {note.status ? <StatusChip kind={note.status.kind}>{note.status.words}</StatusChip> : null}
-      {/* OPEN DECISION (gaps.md, item 8): built as "a claim can show a status and Not right?
-          together, except while a question it depends on is open", since answering is how
-          that one gets corrected. Claim 3 shows both. Limits never offer it.
-          GAP: where it leads is undecided, so the href points at no target. */}
+      {/* A claim can show a status and "Not right?" together, except while a question it
+          depends on is open; limits never offer it (docs/decisions/reading.md). Claim 3
+          shows both. GAP: where it leads is undecided, so the href points at no target. */}
       {note.correctable ? (
         <Link href={`#correct-${note.id}`} variant="meta">
           Not right?
@@ -65,21 +57,15 @@ export default function TestScreen() {
   const { claims, limits } = reading;
   return (
     <>
-      {/* PROTOTYPE: the review choices from the URL, before paint, and their overrides. */}
-      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
-      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
-
       <NavBar>
         <ThemeToggle />
       </NavBar>
 
-      {/* The header row is in the page's flow, so main starts one block (48px) under it:
-          12px + 44px + 48px, the 104px the fixed nav used to need. */}
-      <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-block pb-section">
+      {/* The header row is in the page's flow; main starts page-start under it: 48px, so the
+          headline sits 104px from the top, and 24px on phones (80px). */}
+      <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
         <ReadingHeader overline={reading.overline} headline={reading.headline} subheading={reading.subheading} />
 
-        {/* GAP (item 25): on touch, a pinned pair stays lit after a second tap unpins it, and
-            tapping a note's text doesn't connect it while another mark has focus. */}
         <MarkPairs>
           <div className="mt-block">
             <ChartFigure
@@ -88,7 +74,15 @@ export default function TestScreen() {
               caption="Hover, focus or tap a mark or a note to connect them. Click or tap to pin."
             >
               {claims.map((c) => (
-                <ChartMark key={c.id} id={c.id} kind="claim" x={c.mark.x} y={c.mark.y} description={c.markDescription} />
+                <ChartMark
+                  key={c.id}
+                  id={c.id}
+                  kind="claim"
+                  x={c.mark.x}
+                  y={c.mark.y}
+                  range={c.span}
+                  description={c.markDescription}
+                />
               ))}
               {limits.map((l) =>
                 l.mark ? (
@@ -98,10 +92,8 @@ export default function TestScreen() {
             </ChartFigure>
           </div>
 
-          {/* OPEN DECISION (gaps.md, item 4): side by side from md (768px). Harbor 3 split at
-              900px, which has no breakpoint. md keeps both the columns (336px at 768) and the
-              single column (up to 720px) nearer a readable line than lg would. */}
-          <div className="mt-section grid items-start gap-column md:grid-cols-2">
+          {/* Side by side from the reading breakpoint (900px), as Harbor 3 had it. */}
+          <div className="mt-section grid items-start gap-column reading:grid-cols-2">
             <section aria-labelledby="shows" className="min-w-0">
               <SectionHeader id="shows" title="What it shows" count={plural(claims.length, "claim")} />
               <NoteList kind="claim" aria-labelledby="shows">
@@ -132,24 +124,22 @@ export default function TestScreen() {
           </div>
         </MarkPairs>
 
-        {/* The bottom of the reading. Copy is the screen's one primary. */}
+        {/* The bottom of the reading: Copy, the main action, then Read another chart, as the
+            nav had them. There's no primary on this screen, by design (decisions/reading.md). */}
         <div className="mt-section">
           <ActionBar aria-label="Reading actions">
             {/* GAP: Copy reading as image isn't designed (no image render, no "copied"
                 confirmation), so this does nothing yet. */}
-            <Button width="full-on-phone">Copy reading as image</Button>
+            <Button variant="secondary" size="action" width="full-on-phone">
+              Copy reading as image
+            </Button>
             {/* GAP: the paste screen isn't designed, so this does nothing yet. */}
-            <Button variant="secondary" width="full-on-phone">
+            <Button variant="text" size="action" width="full-on-phone">
               Read another chart
             </Button>
           </ActionBar>
         </div>
-
-        {/* PROTOTYPE */}
-        <ReviewSection />
       </main>
-      {/* PROTOTYPE */}
-      <ReviewPanel />
     </>
   );
 }

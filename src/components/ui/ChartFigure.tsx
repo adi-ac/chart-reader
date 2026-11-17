@@ -6,6 +6,7 @@
 //   <MarkPairs>
 //     <ChartFigure image={chart} alt="…" caption="Hover, focus or tap a mark…">
 //       <ChartMark id="1" kind="claim" x={0.12} y={0.37} description="Claim 1: 2019 peak" />
+//       <ChartMark id="2" kind="claim" x={0.44} y={0.7} range={{ x: 0.225, y: 0.3, width: 0.55, height: 0.57 }} description="Claim 2: 2020 to 2024" />
 //     </ChartFigure>
 //     …note lists…
 //   </MarkPairs>
@@ -42,6 +43,10 @@ export function ChartFigure({ image, alt, caption, children }: ChartFigureProps)
   );
 }
 
+// A span of the chart, as fractions of the image (0–1, from the top-left), like the reading
+// contract's Region.
+export type ChartRange = { x: number; y: number; width: number; height: number };
+
 export type ChartMarkProps = {
   // The pair's id: "1"–"9" for claims, "A"–"E" for limits. Its list marker uses the same id.
   id: string;
@@ -51,32 +56,57 @@ export type ChartMarkProps = {
   y: number;
   // What a screen reader hears, e.g. "Claim 1: 2019, about 24,000 riders a day".
   description: string;
+  // The range variant: the span the note covers, outlined on the chart behind the mark. A
+  // dashed edge in the mark's resting edge color, turning #181818 when the pair is active,
+  // with a 1px white line either side so it reads over bars and white alike. Decorative:
+  // the mark and its description carry the meaning.
+  range?: ChartRange;
 };
 
-export function ChartMark({ id, kind, x, y, description }: ChartMarkProps) {
+export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps) {
   if (!useContext(FigureContext)) throw new Error("ChartMark must be inside a ChartFigure");
   const pair = useMarkPair(id);
+  const faded = pair.connecting && !pair.active;
   return (
-    <button
-      type="button"
-      aria-label={description}
-      aria-pressed={pair.pinned}
-      onClick={pair.togglePin}
-      {...pair.hoverProps}
-      {...pair.focusProps}
-      // The focus ring sits further out on the chart, with the gap filled white, so it
-      // reads over blue bars and clears the grown active mark.
-      className={cx(
-        "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer",
-        kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
-        "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",
-        "transition-opacity duration-150 ease-out motion-reduce:transition-none",
-        pair.connecting && !pair.active && "opacity-35",
-      )}
-      style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-    >
-      <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} />
-    </button>
+    <>
+      {range ? (
+        <span
+          aria-hidden="true"
+          className={cx(
+            "pointer-events-none absolute border border-dashed ring-1 ring-mark inset-ring-1 inset-ring-mark",
+            "transition duration-150 ease-out motion-reduce:transition-none",
+            pair.active ? "border-mark-edge-active" : "border-mark-edge",
+            faded && "opacity-35",
+          )}
+          style={{
+            left: `${range.x * 100}%`,
+            top: `${range.y * 100}%`,
+            width: `${range.width * 100}%`,
+            height: `${range.height * 100}%`,
+          }}
+        />
+      ) : null}
+      <button
+        type="button"
+        aria-label={description}
+        aria-pressed={pair.pinned}
+        onClick={pair.togglePin}
+        {...pair.hoverProps}
+        {...pair.focusProps}
+        // The focus ring sits further out on the chart, with the gap filled white, so it
+        // reads over blue bars and clears the grown active mark.
+        className={cx(
+          "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer",
+          kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
+          "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",
+          "transition-opacity duration-150 ease-out motion-reduce:transition-none",
+          faded && "opacity-35",
+        )}
+        style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+      >
+        <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} />
+      </button>
+    </>
   );
 }
 

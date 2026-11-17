@@ -5,8 +5,9 @@
 //
 // <Mark> is the visual. <MarkPairs> holds which pair is active, so a chart mark and its
 // list marker light up together; ChartMark and NoteItem read it.
-import { type HTMLAttributes, type ReactNode, createContext, useContext, useMemo, useState } from "react";
+import { type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext, useMemo, useReducer } from "react";
 import { cx } from "./cx";
+import { type PairEvent, activePair, initialPairState, pairReducer } from "./pairState";
 
 export type MarkKind = "claim" | "limit";
 export type MarkPlacement = "chart" | "list";
@@ -64,29 +65,20 @@ export function pastelFor(id: string): Pastel {
   return ((n % 4) + 1) as Pastel;
 }
 
-type PairState = {
+type PairContextValue = {
   active: string | null;
   pinned: string | null;
-  setHover: (id: string | null) => void;
-  togglePin: (id: string) => void;
+  send: (event: PairEvent) => void;
 };
 
-const PairContext = createContext<PairState | null>(null);
+const PairContext = createContext<PairContextValue | null>(null);
 
-// Wrap a chart and its note lists. Hover or focus activates a pair; a click or tap pins it
-// until clicked again.
+// Wrap a chart and its note lists. Hover (mouse or pen) or focus lights a pair; a click or
+// tap on a mark, a list marker or (on touch) a note's text pins it, until clicked or tapped
+// again, which also clears it. The rules are in ./pairState.
 export function MarkPairs({ children }: { children: ReactNode }) {
-  const [hover, setHover] = useState<string | null>(null);
-  const [pinned, setPinned] = useState<string | null>(null);
-  const value = useMemo(
-    () => ({
-      active: hover ?? pinned,
-      pinned,
-      setHover,
-      togglePin: (id: string) => setPinned((p) => (p === id ? null : id)),
-    }),
-    [hover, pinned],
-  );
+  const [state, send] = useReducer(pairReducer, initialPairState);
+  const value = useMemo(() => ({ active: activePair(state), pinned: state.pinned, send }), [state]);
   return <PairContext.Provider value={value}>{children}</PairContext.Provider>;
 }
 
@@ -98,14 +90,20 @@ export function useMarkPair(id: string) {
     active: ctx?.active === id,
     connecting: ctx?.active != null,
     pinned: ctx?.pinned === id,
+    // Hover is a mouse or pen pointer over it. Touch has no hover: a touch pointer enters
+    // and leaves with every tap, so taps go through focus and clicks instead.
     hoverProps: {
-      onMouseEnter: () => ctx?.setHover(id),
-      onMouseLeave: () => ctx?.setHover(null),
+      onPointerEnter: (e: PointerEvent) => {
+        if (e.pointerType !== "touch") ctx?.send({ type: "enter", id });
+      },
+      onPointerLeave: (e: PointerEvent) => {
+        if (e.pointerType !== "touch") ctx?.send({ type: "leave", id });
+      },
     },
     focusProps: {
-      onFocus: () => ctx?.setHover(id),
-      onBlur: () => ctx?.setHover(null),
+      onFocus: () => ctx?.send({ type: "enter", id }),
+      onBlur: () => ctx?.send({ type: "leave", id }),
     },
-    togglePin: () => ctx?.togglePin(id),
+    togglePin: () => ctx?.send({ type: "toggle", id }),
   };
 }
