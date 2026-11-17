@@ -27,56 +27,83 @@
   --default-mono-font-family: var(--font-body);
 
   /*
-   * Role scale, sized for Stack Sans Text. Its x-height is 0.563em (Schibsted's
-   * was 0.531em), so 16px body already reads a little larger than the earlier
-   * rounds; body stays at the 16px floor and gets slightly more leading.
-   * Steps follow a rough 1.25 ratio: 13 / 16 / 20 / 24 / 30–38px.
+   * Role scale. Updated 2026-11-17 to Harbor 3's sizes (/proto/color, ?v=7), which come
+   * from the reading layout; the record is docs/decisions/type.md. Stack Sans Text's
+   * large x-height (0.563em) lets 16px body read like 16.5px in the layout's source face.
    * Each role carries its own line-height, tracking and weight.
    */
 
-  /* display: page headline, 30px at 360px wide up to 38px at 1280px. */
-  --text-display: clamp(1.875rem, 1.6794rem + 0.8696vw, 2.375rem);
+  /* display: page headline, 30px at 360px wide up to 44px at 1280px. */
+  --text-display: clamp(1.875rem, 1.5326rem + 1.5217vw, 2.75rem);
   --text-display--line-height: 1.08;
-  --text-display--letter-spacing: -0.02em;
+  --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
 
-  /* heading: section headings ("What it shows"). */
-  --text-heading: 1.5rem;
-  --text-heading--line-height: 1.2;
-  --text-heading--letter-spacing: -0.015em;
+  /* heading: headline-face titles inside the page, such as a chart's title. */
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.01em;
   --text-heading--font-weight: 600;
 
-  /* lede: the paragraph under the headline. */
-  --text-lede: 1.25rem;
-  --text-lede--line-height: 1.5;
-  --text-lede--letter-spacing: -0.005em;
+  /* lede: the subheading under the headline. */
+  --text-lede: 1.125rem;
+  --text-lede--line-height: 1.55;
+  --text-lede--letter-spacing: 0em;
   --text-lede--font-weight: 360;
 
-  /* body: claims, limits, table cells. */
+  /* body: claims, limits, questions and running text. Never smaller. */
   --text-body: 1rem;
-  --text-body--line-height: 1.6;
+  --text-body--line-height: 1.55;
   --text-body--letter-spacing: 0em;
   --text-body--font-weight: 360;
 
-  /* label: claim types, limit kinds, table column headers. */
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.4;
-  --text-label--letter-spacing: 0.005em;
-  --text-label--font-weight: 460;
+  /* ui: table cells, menus and input text (inputs go to 16px on phones). */
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.4;
+  --text-ui--letter-spacing: 0em;
+  --text-ui--font-weight: 360;
 
-  /* caption: figure and table notes. */
+  /* button: button labels. */
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.2;
+  --text-button--letter-spacing: 0em;
+  --text-button--font-weight: 460;
+
+  /* caption: metadata beside a claim, figure and table notes. */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
 
+  /* label: tags and status chips (24px tall), table column headers. The 12px floor. */
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.005em;
+  --text-label--font-weight: 460;
+
   /*
-   * overline: Chivo Mono, uppercase. 12.26px so its capitals (0.688em) match
-   * Stack Sans Text's capitals (0.703em) at 12px; never under 12px.
+   * numeral: the number or letter inside a 26px mark, in the body face with tabular
+   * figures. (Not "mark": text-mark would collide with the --color-mark token.)
+   */
+  --text-numeral: 0.75rem;
+  --text-numeral--line-height: 1;
+  --text-numeral--letter-spacing: 0em;
+  --text-numeral--font-weight: 600;
+
+  /* wordmark: "ChartReader" in the nav, in the headline face. */
+  --text-wordmark: 0.9375rem;
+  --text-wordmark--line-height: 1.2;
+  --text-wordmark--letter-spacing: -0.01em;
+  --text-wordmark--font-weight: 600;
+
+  /*
+   * overline: Chivo Mono, uppercase: the page overline and the section headers ("What it
+   * shows", with its count). 12.26px so its capitals (0.688em) match Stack Sans Text's
+   * capitals (0.703em) at 12px; never under 12px.
    */
   --text-overline: 0.7663rem;
   --text-overline--line-height: 1.4;
-  --text-overline--letter-spacing: 0.04em;
+  --text-overline--letter-spacing: 0.08em;
   --text-overline--font-weight: 450;
 }
 

@@ -2,6 +2,8 @@
 
 Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
 
+The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes).
+
 ## What we chose
 
 | Role | Face | Size | Line height | Tracking | Weight |
@@ -33,6 +35,46 @@ All three faces are self-hosted as variable woff2 (Fontsource 5.3, latin subset,
 
 - **Separate figure sets:** Stack Sans Text has working proportional and tabular figures.
 - **Narrow period:** its tabular period is already narrow (0.21em), so decimals stay tight without a special glyph. `<TableNumber>` still wraps separators in `num-sep` and pads shorter values with invisible tabular zeros, so a column of "2.55" and "2.7" aligns on the decimal point.
+
+## 2026-11-17: the scale moves to Harbor 3's sizes
+
+Adi chose Harbor 3 on `/proto/color` (`?v=7`) as the visual direction; see `docs/decisions/color.md`. Its sizes come from the earlier ChartReader reading layout that Adi liked. They balance the page better than this record's first scale (24px section headings, a 20px lede) and better than Harbor 2's compact sizes. Of Harbor 2, Adi said: "I like its smaller type scale but it's unbalanced." Harbor 3 is the source of truth for every size below.
+
+The faces, the weights, the number rules and the uppercase Chivo Mono overline are unchanged, and so are the floors: body 16px, nothing under 12px, inputs 16px on phones.
+
+### Old and new, role by role
+
+| Role | Before (2026-11-16) | After (2026-11-17) | Used for |
+| --- | --- | --- | --- |
+| `display` | 30–38px fluid / 1.08 / −0.02em / 600 | **30–44px** fluid / 1.08 / **−0.025em** / 600 | the page headline |
+| `heading` | 24px / 1.2 / −0.015em / 600 | **18px / 1.3 / −0.01em** / 600 | headline-face titles, such as a chart title |
+| `lede` | 20px / 1.5 / −0.005em / 360 | **18px / 1.55 / 0** / 360 | the subheading under the headline |
+| `body` | 16px / 1.6 / 0 / 360 | 16px / **1.55** / 0 / 360 | claims, limits, questions, running text |
+| `ui` (new) | — | 14px / 1.4 / 0 / 360 | table cells, menus, input text |
+| `button` (new) | — | 14px / 1.2 / 0 / 460 | button labels |
+| `caption` | 13px / 1.45 / +0.005em / 360 | unchanged | metadata beside a claim, notes |
+| `label` | 13px / 1.4 / +0.005em / 460 | **12px** / 1.4 / +0.005em / 460 | tags and status chips, column headers |
+| `numeral` (new) | — | 12px / 1 / 0 / 600 | the number or letter inside a mark |
+| `wordmark` (new) | — | 15px / 1.2 / −0.01em / 600 | "ChartReader" in the nav |
+| `overline` | 12.26px / 1.4 / +0.04em / 450 | 12.26px / 1.4 / **+0.08em** / 450 | the page overline and the section headers |
+
+The headline is fluid from 360px to 1280px wide: 30px on a phone, 44px on a desktop. It's the only role whose size changes on a phone. Input text goes to 16px under 768px, as before.
+
+### What was rounded or adjusted
+
+- **Headline tracking:** −0.025em, not the layout's −0.03em. Stack Sans Headline is already a tight, compact face, and at −0.03em its letters start to touch at 44px.
+- **Claim and limit text:** 16px, not the layout's 16.5px. Stack Sans Text's x-height (0.563em) is larger than the layout's source face, so 16px reads like 16.5px there. It also keeps body text on the 16px floor.
+- **Question text:** folded into `body` at 16px, instead of Harbor 3's 15px. It saves a step in the scale, and the spotlight question is the product's key moment, so it shouldn't sit under body size.
+- **Section headers:** no new role. In Harbor 3 they use exactly the overline's values (Chivo Mono 12.26px, uppercase, 0.08em), so they use `overline`. That is also why the overline's tracking doubles to 0.08em.
+- **Overline size:** stays 12.26px, not the layout's 12px. That keeps Chivo Mono's capitals the height of Stack Sans Text's at 12px, and it's above the 12px floor.
+- **Button line-height:** 1.2, not Harbor 3's 1. Labels are meant to sit on one line, but 1.2 keeps a label that wraps from colliding with itself.
+- **Label tracking:** stays +0.005em. Harbor 3 never set tracking on its 12px tags; they inherited 0 from the body.
+- **Numeral role name:** `numeral`, not `mark`. `text-mark` would collide with the `--color-mark` token.
+- **Wordmark line-height:** 1.2. Harbor 3 didn't set one.
+
+### What to watch
+
+`heading` and `lede` are now both 18px. They're told apart only by face and weight: Stack Sans Headline at 600 against Stack Sans Text at 360. This record already warned that a one-family system goes flat first where headings and text sit at similar sizes. If a chart title ever sits right above a lede, the fix is more size on `heading`, not a second text face.
 
 ## The trade-off: headline and body from one family
 
