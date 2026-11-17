@@ -7,7 +7,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/type.md](../decisi
 | Utility | Face | For |
 | --- | --- | --- |
 | `font-body` | Stack Sans Text | everything not listed below, including every number. It's the page default, so you rarely write it. |
-| `font-heading` | Stack Sans Headline | `h1`–`h3` (applied by default) and the nav wordmark |
+| `font-heading` | Stack Sans Headline | `h1`–`h3` (applied by default) and the wordmark in the header row |
 | `overline` utility | Chivo Mono, uppercase | the overline above the headline and section headers. Mono appears nowhere else. |
 
 - Never use `font-overline` directly. Use the `Overline` component, or the `overline` utility, which also sets the size, tracking and uppercase.
@@ -32,7 +32,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |
 | `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers | running text |
 | `text-numeral` | 12px / 1 / 600 | the numeral inside a mark (Mark sets it) | anything else |
-| `text-wordmark` | 15px / 1.2 / 600 | "ChartReader" in the nav (NavBar sets it) | anything else |
+| `text-wordmark` | 15px / 1.2 / 600 | "ChartReader" in the header row (NavBar sets it) | anything else |
 | `text-overline` | 12.26px / 1.4 / 450, +0.08em | only through the `overline` utility | directly |
 
 `heading` and `lede` are both 18px and differ only in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.

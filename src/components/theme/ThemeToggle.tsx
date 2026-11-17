@@ -1,8 +1,8 @@
 "use client";
-// The theme switch for the /components review page: System, Light, Dark as three icon
-// toggle buttons in a floating pill, a group labelled "Theme". The chosen one is filled
-// and pressed. D
-// cycles the themes, except while typing in a field; the group's description says so.
+// The theme switch: System, Light, Dark as three icon toggle buttons in a floating pill, a
+// group labelled "Theme". It sits at the end of the header row (NavBar). The chosen one is
+// filled and pressed. D cycles the themes, except while typing in a field; the group's
+// description says so. The root layout applies the choice before paint (theme.ts).
 import { type ReactElement, useEffect, useId, useSyncExternalStore } from "react";
 import { FloatingPill, IconButton, MoonIcon, SunIcon, SystemIcon } from "@/components/ui";
 import { PARAM, STORAGE_KEY, THEMES, type Theme, initialTheme, isTheme } from "./theme";
@@ -51,14 +51,12 @@ export function ThemeToggle() {
   const hint = useId();
 
   useEffect(() => {
-    // The inline script has already applied the theme; apply it again here in case this
-    // page was reached by client navigation, which doesn't run that script. A remembered
-    // choice also goes into the URL so the address can be shared as it is. On the way out
-    // the attribute is cleared, so other pages follow the system again.
+    // The layout's inline script has already applied the theme; apply it again in case a
+    // ?theme= link was reached by client navigation, which doesn't rerun that script. A
+    // remembered choice also goes into the URL so the address can be shared as it is.
     const current = initialTheme();
     apply(current);
     if (current !== "system" && !new URL(window.location.href).searchParams.has(PARAM)) choose(current);
-    return () => document.documentElement.removeAttribute("data-theme");
   }, []);
 
   useEffect(() => {
@@ -74,8 +72,8 @@ export function ThemeToggle() {
   }, []);
 
   return (
-    <div className="ms-auto">
-      <FloatingPill layout="group" role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
+    <div>
+      <FloatingPill role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
         {THEMES.map((t) => (
           <IconButton
             key={t}

@@ -5,16 +5,16 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 ## What we chose: nothing is boxed
 
 - **No containers.** There are no card fills, no borders around groups and no shadows. Space separates the sections: 48px from the headline block to the chart, 64px from the chart to the explanations, and 48px between the two explanation columns.
-- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count) and under each list item, the last one included, as in the reading layout. It's 1px, or 0.5px on dense screens, and draws through the `hairline` utility.
+- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item, the last one included, as in the reading layout, and (since 2026-11-17) above the action bar. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities.
 - **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below).
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and no border, outline or frame.
-- **Floating pills are the only elevated elements.** The nav bar is one: a white, fully rounded bar, 545 × 44px, 12px from the top of the window, staying put as the page scrolls. Since 2026-11-17, grouped controls such as the theme switch are the other (below).
+- **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below).
 
 **Why.** In Adi's words: "Harbor 2 felt cluttered because of the explicit surface elevations; Harbor and the reading layout breathe because nothing is boxed." A reading is a chart plus its notes. Every box drawn around a note adds an edge that competes with the chart's own lines, so the page uses space instead.
 
-## The nav bar's exception
+## The nav bar's exception (until 2026-11-17)
 
-The nav floats over scrolling content, so without some edge it would vanish into whatever passes under it. It gets the least that keeps it readable. That's `--shadow-nav`, the only shadow token:
+Superseded: see "2026-11-17: the nav becomes a header row" below. The nav floated over scrolling content, so without some edge it would vanish into whatever passes under it. It gets the least that keeps it readable. That's `--shadow-nav`, the only shadow token:
 
 | Mode | `--shadow-nav` |
 | --- | --- |
@@ -44,7 +44,7 @@ All of these are in `src/app/globals.css`. Tailwind's default radii, shadows, sp
 | Token | Value | For |
 | --- | --- | --- |
 | `--radius-button` | full pill | every button |
-| `--radius-nav` | full pill | the nav bar |
+| `--radius-nav` | full pill | floating pills (the nav bar until 2026-11-17) |
 | `--radius-chip` | full pill | status chips |
 | `--radius-tag` | 6px | outlined tags ("Read off chart", "Misleading axis") |
 | `--radius-input` | 10px | inputs |
@@ -61,7 +61,7 @@ There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else 
 
 ### Lines
 
-There is only `--line-hairline`, applied with `hairline` (`border-block-end`), and only under section headers and under each list item, the last one included.
+There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item, the last one included, and with `hairline-above` (`border-block-start`) above the action bar.
 
 ### Focus
 
@@ -97,17 +97,15 @@ Roles, to prefer over bare steps:
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: nav actions, wrapped meta lines |
 | `control-x` | 14px | a primary or secondary button's side padding |
-| `nav-top` | 12px | the nav bar from the top of the window |
-| `nav-inset` | 6px | the nav around its buttons |
-| `nav-start` | 18px | the wordmark's inset |
+| `nav-top` | 12px | the header row from the top of the page |
+| `nav-inset` | 6px | a floating pill around its controls |
 | `highlight` | 10px | how far an active note's band bleeds past its text |
-| `page-top` | 104px | `nav-top` + the nav's height + `block` |
 
 Sizes and widths:
 
 | Token | Value |
 | --- | --- |
-| `nav-height` | 44px |
+| `nav-height` | 44px (the header row and floating pills) |
 | `control` | 32px (buttons) |
 | `input` | 36px |
 | `tag` | 24px (tags and status chips) |
@@ -116,7 +114,6 @@ Sizes and widths:
 | `max-w-headline` | 900px |
 | `max-w-lede` | 620px |
 | `max-w-chart` | 560px |
-| `max-w-nav` | 545px |
 
 ## What was rounded or adjusted
 
@@ -139,10 +136,24 @@ Writing `DESIGN.md` turned up three places where this record and the code disagr
 - **There's no "Trap · dual axes" tag.** Dual axes is covered by the `misleading-axis` limit tag. `Tag` has no trap kinds.
 - **The last list item keeps its hairline**, as in the reading layout (Harbor 3 drew a line under every item). The list ends on a line, the same as every item in it.
 
+## 2026-11-17: the nav becomes a header row, the actions move to the bottom
+
+Decided by Adi.
+
+- **The nav is a plain header row.** No fill, no border, no shadow, no pill. The "ChartReader" wordmark sits at the content column's left edge and the theme switch (its three IconButtons in their pill) at the right. It lives in the content column (`max-w-page`, the gutter), 12px from the top (`nav-top`), 44px tall (`nav-height`), and scrolls with the page instead of staying fixed.
+- **Why it scrolls:** a fixed bar covered focused controls when someone tabbed back up the page (WCAG 2.4.11; `docs/design/gaps.md`, item 24). In the page's flow, nothing covers them.
+- **A logo slot** sits before the wordmark: a 24px box, 8px from it, empty until a logo exists. The row's height doesn't depend on it, so adding a logo moves only the wordmark.
+- **The theme switch's pill is now the only elevated element.** FloatingPill's `bar` layout, its `layout` prop and `as="nav"` are deleted; it has one layout, a group.
+- **The reading's actions moved to an action bar at the bottom** (`ActionBar`), under "What it shows" and "What it can't tell you": "Copy reading as image" is primary, "Read another chart" is secondary. No fill or box: 64px (`section`) of space, one hairline above it (`hairline-above`), 16px to the buttons. From 640px it's one row at the right edge, the secondary first and the primary last. Under 640px it's a full-width stack with the primary on top. Button gained `width` ("auto", "full", "full-on-phone") for it.
+- **Tokens removed:** `nav-start` (the wordmark's inset in the pill), `max-w-nav` (545px) and `page-top` (104px). `main` now starts `pt-block` under the header row, which lands the headline at the same 104px (12 + 44 + 48).
+- **Kept, under their old names:** `nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`, `nav-edge` and `nav-shadow` now serve the floating pills (and `nav-height` the header row). Renaming them is still open (`gaps.md`, item 2).
+
+What it costs: the header has no edge, so as the page scrolls, it scrolls away with it, and the reading's actions are only at the bottom. A person who wants to copy the reading scrolls past the notes to reach it. That's the order the reading asks them to go in anyway.
+
 ## Costs
 
 - **The chart shows as a white block.** The Statista image has its own white background, so on the `#FAFAFA` page it reads as a white rectangle, and as a bright slab in dark mode. It's content, not a container, so it gets no frame to soften it.
 - **Fewer cues for grouping.** Without boxes, a group is only as clear as its spacing and its header's hairline. A dense screen (many claims, a long values table) will need the spacing roles held exactly, or sections run together.
 - **A pale secondary button has almost no shape.** The pale-blue secondary pill is 1.17:1 against the page, so its label identifies it.
-- **Floating pills are the exception.** They're the only things with an edge. Content scrolls under the nav, which costs a little clarity at the top of the page, and each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group.
+- **Floating pills are the exception.** They're the only things with an edge. Each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group. (Until 2026-11-17, content also scrolled under the fixed nav.)
 - **A white mark on a white chart area has no visible shape**, only its numeral (`docs/decisions/color.md`).

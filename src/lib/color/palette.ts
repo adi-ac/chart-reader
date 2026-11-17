@@ -82,11 +82,11 @@ const surfaceDark = { L: SURFACE_DARK_L };
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
   page: { ramp: "neutral", L: PAGE_L, note: "page background (#FAFAFA)" },
-  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (the nav bar, grouped controls)" },
+  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
   ink: { ramp: "neutral", L: 0.21, note: "text" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
-  // than ink-muted falls under Lc 60 on the nav surface. So ink-subtle is for large text
+  // than ink-muted falls under Lc 60 on the pill surface. So ink-subtle is for large text
   // (18px+, or 14px+ bold) and hints only, held to the large-text floor.
   "ink-subtle": { ramp: "neutral", L: 0.62, note: "large text and hints only, never body text" },
   line: { ramp: "neutral", L: 0.9, note: "hairline divider (decorative)" },
@@ -102,7 +102,7 @@ export const tokens: Record<string, Spec> = {
   // press. Translucent, so one value reads on the page and on a floating pill alike.
   "fill-hover": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.1 }, note: "a quiet control, hovered" },
   "fill-pressed": { ramp: "neutral", L: 0, alpha: 0.1, dark: { L: 1, alpha: 0.16 }, note: "a quiet control, pressed" },
-  "nav-shadow": { ramp: "neutral", L: 0, alpha: 0.04, dark: { L: 0, alpha: 0 }, note: "the nav bar's soft shadow (none in dark mode)" },
+  "nav-shadow": { ramp: "neutral", L: 0, alpha: 0.04, dark: { L: 0, alpha: 0 }, note: "a floating pill's soft shadow (none in dark mode)" },
 
   primary: { ramp: "sky", L: 0.56, note: "primary button fill: deeper than the site's #0099FF so a white label passes" },
   "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },
@@ -128,18 +128,18 @@ export const tokens: Record<string, Spec> = {
   "on-question": { ramp: "neutral", L: 0.21, note: "Open question: chip text" },
   "question-icon": { ramp: "sky", L: 0.45, note: "Open question: icon" },
 
-  // Marks on the chart keep one value in both modes; list markers follow the nav.
+  // Marks on the chart keep one value in both modes; list markers follow the floating pills.
   mark: { ramp: "neutral", L: 1, fixed: true, note: "mark fill at rest (white)" },
-  "mark-edge": { ramp: "neutral", L: 0, alpha: 0.06, fixed: true, note: "mark edge at rest: the nav's ring" },
+  "mark-edge": { ramp: "neutral", L: 0, alpha: 0.06, fixed: true, note: "mark edge at rest: the floating pill's ring" },
   "mark-ink": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral (#181818)" },
   "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
   "mark-pair-1": { ramp: "aqua", L: 0.91, fixed: true, note: "active mark pair: aqua 200°" },
   "mark-pair-2": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
   "mark-pair-3": { ramp: "apricot", L: 0.91, fixed: true, note: "active mark pair: apricot 60°" },
   "mark-pair-4": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
-  "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the nav)" },
+  "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
-  "mark-list-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: PILL_EDGE_DARK, note: "list marker edge at rest (follows the nav)" },
+  "mark-list-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: PILL_EDGE_DARK, note: "list marker edge at rest (follows the floating pills)" },
 };
 
 export function value(name: string, mode: Mode): Tone {

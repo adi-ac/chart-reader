@@ -1,7 +1,8 @@
-// The /components page's theme choice: System (follow the OS), Light or Dark. The choice
-// lives on <html> as data-theme (absent for System), which the color tokens already
-// respond to. A shared link carries it as ?theme=; the last choice is also kept in
-// localStorage. The URL wins over storage.
+// The theme choice: System (follow the OS), Light or Dark, set by the switch in the header
+// row (ThemeToggle). The choice lives on <html> as data-theme (absent for System), which the
+// color tokens already respond to. A shared link carries it as ?theme=; the last choice is
+// also kept in localStorage. The URL wins over storage. The root layout runs
+// applyThemeScript on every page.
 
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];

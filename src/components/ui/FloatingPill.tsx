@@ -1,15 +1,13 @@
-// FloatingPill: the one elevated surface. The surface color, a full pill, the nav's 1px
-// edge and faint shadow (shadow-nav), 44px tall around 32px controls inset 6px, so the
-// corners stay concentric (22 − 6 = 16). Only floating pills get elevation: the nav bar
-// and grouped controls such as the /components theme switch.
+// FloatingPill: the one elevated surface, for a group of controls that only make sense
+// together, such as the theme switch. The surface color, a full pill, a 1px edge and a faint
+// shadow (shadow-nav), 44px tall around 32px controls inset 6px, so the corners stay
+// concentric (22 − 6 = 16), with 4px between controls.
 //
-//   <FloatingPill layout="group" role="group" aria-label="Theme">…IconButtons…</FloatingPill>
+//   <FloatingPill role="group" aria-label="Theme">…IconButtons…</FloatingPill>
 //
-// layout "bar": the nav bar, full width up to 545px, with the wordmark's wider start inset
-// and its items pushed to either end. layout "group": as wide as its controls, inset
-// evenly. No className or style.
+// No className or style. (The nav bar's "bar" layout was removed on 2026-11-17, when the
+// nav became a plain header row.)
 import type { HTMLAttributes, ReactNode } from "react";
-import { cx } from "./cx";
 
 type Allowed = Pick<
   HTMLAttributes<HTMLElement>,
@@ -17,26 +15,16 @@ type Allowed = Pick<
 >;
 
 export type FloatingPillProps = Allowed & {
-  as?: "div" | "nav";
-  layout: "bar" | "group";
   children: ReactNode;
 };
 
-const layouts = {
-  bar: "w-full max-w-nav justify-between gap-2 ps-nav-start",
-  group: "gap-1 ps-nav-inset",
-};
-
-export function FloatingPill({ as: Tag = "div", layout, children, ...props }: FloatingPillProps) {
+export function FloatingPill({ children, ...props }: FloatingPillProps) {
   return (
-    <Tag
+    <div
       {...props}
-      className={cx(
-        "flex h-nav-height shrink-0 items-center rounded-nav bg-surface pe-nav-inset shadow-nav",
-        layouts[layout],
-      )}
+      className="flex h-nav-height shrink-0 items-center gap-1 rounded-nav bg-surface px-nav-inset shadow-nav"
     >
       {children}
-    </Tag>
+    </div>
   );
 }

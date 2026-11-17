@@ -1,52 +1,42 @@
-// NavBar: a FloatingPill (layout "bar"). Wordmark on the left, actions (as
-// children) on the right. Fixed at the top of the window by default; "static" puts it in
-// the page flow (the /components review page).
+// NavBar: the header row at the top of a page. Plain, on the page background: no fill,
+// border, shadow or pill. It sits in the content column (max-w-page, the gutter), so the
+// wordmark lines up with the column's left edge and its children (the theme switch) with
+// the right. It scrolls with the page.
 //
 //   <NavBar>
-//     <Button variant="text">Read another chart</Button>
-//     <Button variant="secondary">Copy reading as image</Button>
+//     <ThemeToggle />
 //   </NavBar>
-"use client";
-
+//
+// The logo slot: `logo` renders nothing when left out, so the wordmark starts at the
+// column's edge. A logo goes in a 24px box, 8px before the wordmark, inside the home link.
+// The row is 44px tall whatever the slot holds, so adding a logo moves only the wordmark.
 import type { ReactNode } from "react";
-import { cx } from "./cx";
-import { FloatingPill } from "./FloatingPill";
 
 export type NavBarProps = {
-  position?: "fixed" | "static";
+  // An icon-sized mark before the wordmark, drawn to fit 24px. Decorative: the link is
+  // named by the wordmark.
+  logo?: ReactNode;
   // Where the wordmark goes.
   homeHref?: string;
   "aria-label"?: string;
+  // The end of the row: the theme switch.
   children?: ReactNode;
 };
 
-export function NavBar({ position = "fixed", homeHref = "/", "aria-label": label = "Main", children }: NavBarProps) {
-  const bar = (
-    <FloatingPill as="nav" layout="bar" aria-label={label}>
-      <a href={homeHref} className="inline-flex h-control shrink-0 items-center rounded-button font-heading text-wordmark text-ink">
-        ChartReader
-      </a>
-      {/* On a narrow screen the actions scroll inside the bar instead of widening the page.
-          The 4px padding, taken back by the margin, keeps focus rings inside the scroller. */}
-      <div
-        className="-m-1 flex min-w-0 items-center gap-1 overflow-x-auto p-1"
-        // Chrome leaves a half-visible button where it is on focus; bring all of it in.
-        onFocus={(e) => e.target.scrollIntoView({ block: "nearest", inline: "nearest" })}
-      >
-        {children}
-      </div>
-    </FloatingPill>
-  );
-  // Fixed: centered with the page gutter on either side; the wrapper lets clicks through
-  // outside the bar itself.
+export function NavBar({ logo, homeHref = "/", "aria-label": label = "Main", children }: NavBarProps) {
   return (
-    <div
-      className={cx(
-        "flex justify-center",
-        position === "fixed" && "pointer-events-none fixed inset-x-gutter top-nav-top z-10 *:pointer-events-auto",
-      )}
-    >
-      {bar}
-    </div>
+    <header className="mx-auto mt-nav-top flex h-nav-height w-full max-w-page items-center justify-between gap-6 px-gutter">
+      <nav aria-label={label} className="flex min-w-0 items-center">
+        <a href={homeHref} className="inline-flex h-control shrink-0 items-center gap-2 rounded-button font-heading text-wordmark text-ink">
+          {logo ? (
+            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center">
+              {logo}
+            </span>
+          ) : null}
+          ChartReader
+        </a>
+      </nav>
+      {children}
+    </header>
   );
 }

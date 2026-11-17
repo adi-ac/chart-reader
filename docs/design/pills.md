@@ -1,67 +1,64 @@
-# Floating pills: FloatingPill, NavBar
+# The header row and floating pills: NavBar, FloatingPill
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/surfaces.md](../decisions/surfaces.md).
 
-Floating pills are the only elevated elements on the page. They float over content, so they need an edge; nothing else does.
+The nav is a plain header row on the page. Floating pills are the only elevated elements: a group of controls that only make sense together, such as the theme switch. A pill needs an edge to read as one control; nothing else gets one.
 
-## FloatingPill
+## NavBar
 
-The one elevated surface: `bg-surface`, a full pill (`rounded-nav`), `shadow-nav`, 44px tall (`h-nav-height`) around 32px controls inset 6px, so the corners stay concentric (22 − 6 = 16).
+The header row at the top of every page: the "ChartReader" wordmark at the content column's left edge (a link home), and the theme switch at its right edge. It's plain: no fill, no border, no shadow, no pill. It sits in the content column (`max-w-page`, `px-gutter`), 12px from the top (`nav-top`), 44px tall (`nav-height`), and it scrolls with the page. One per page.
 
-Use it for:
-- the nav bar, always through `NavBar`, never as a bare `layout="bar"`
-- a group of controls that only make sense together, such as the theme switch
-
-Never use it for a single button, a status chip, a note, a toast, a card or a popover. Each pill adds an edge to a page that otherwise has none.
-
-Layouts: `bar`, `group`. There's no default: `layout` is required.
-
-- `bar`: the nav. Full width up to 545px (`max-w-nav`), the wordmark's 18px start inset (`nav-start`), items pushed to either end. Only NavBar uses it.
-- `group`: as wide as its controls, with 6px (`nav-inset`) all round and 4px between controls.
+Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing is fixed at the top, nothing covers a focused control as the page scrolls.
 
 | Prop | Values | Notes |
 | --- | --- | --- |
-| `layout` | `"bar"`, `"group"`, **required** | |
-| `as` | `"div"` (default), `"nav"` | |
+| `logo` | ReactNode, optional | A mark before the wordmark, drawn to fit 24px. Renders nothing when left out. Decorative: the link is named by the wordmark. |
+| `homeHref` | string, default `"/"` | where the wordmark goes |
+| `aria-label` | string, default `"Main"` | names the `nav` around the wordmark |
+| `children` | the theme switch (`ThemeToggle`) | the end of the row |
+
+**The logo slot.** Left out, the wordmark starts at the column's edge. A logo goes in a 24px box (`size-6`), 8px (`gap-2`) before the wordmark, inside the home link. The row stays 44px tall whatever the slot holds, so adding a logo moves only the wordmark, 32px to the right. Nothing else on the page shifts.
+
+**The page below it** starts one `block` (48px) under the row: `main` takes `pt-block`. The headline lands 104px from the top, where it was under the fixed nav.
+
+**Actions don't go here.** "Copy reading as image" and "Read another chart" are in the `ActionBar` at the bottom of the reading ([actions](actions.md)).
+
+```tsx
+// Correct
+<NavBar>
+  <ThemeToggle />
+</NavBar>
+<main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-block pb-section">…</main>
+
+// Incorrect: actions in the header row, and a hand-made header
+<NavBar><Button>Copy reading as image</Button></NavBar>
+<header className="flex justify-between px-gutter">…</header>
+```
+
+`ThemeToggle` lives in `src/components/theme/`. It's the System / Light / Dark switch: three IconButtons in a FloatingPill, with D to cycle. The root layout applies the choice (`?theme=`, then the stored one) before the first paint on every page.
+
+## FloatingPill
+
+The one elevated surface: `bg-surface`, a full pill (`rounded-nav`), `shadow-nav`, 44px tall (`h-nav-height`) around 32px controls inset 6px (`nav-inset`), so the corners stay concentric (22 − 6 = 16), with 4px between controls. As wide as its controls.
+
+Use it for a group of controls that only make sense together, such as the theme switch. Never for a single button, a status chip, a note, a toast, a card, a popover or the nav. Each pill adds an edge to a page that otherwise has none.
+
+It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` were removed on 2026-11-17, when the nav became a header row.
+
+| Prop | Values | Notes |
+| --- | --- | --- |
 | `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-keyshortcuts`, `id` | | A group needs `role="group"` and an `aria-label`. |
 | `children` | 32px controls only: Button, IconButton | Anything taller breaks the concentric corners. |
 
 ```tsx
 // Correct
-<FloatingPill layout="group" role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
+<FloatingPill role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
   <IconButton icon={<SystemIcon />} label="System theme" pressed={theme === "system"} onClick={…} />
   <IconButton icon={<SunIcon />} label="Light theme" pressed={theme === "light"} onClick={…} />
   <IconButton icon={<MoonIcon />} label="Dark theme" pressed={theme === "dark"} onClick={…} />
 </FloatingPill>
 
 // Incorrect: a pill to make one button stand out, and a container for content
-<FloatingPill layout="group"><Button>Copy reading as image</Button></FloatingPill>
-<FloatingPill layout="group"><StatusChip kind="confirmed" /></FloatingPill>
-```
-
-## NavBar
-
-The nav bar: a `FloatingPill` with `layout="bar"`, the "ChartReader" wordmark on the left (a link home) and the actions you pass as children on the right. One per page.
-
-| Prop | Values | Notes |
-| --- | --- | --- |
-| `position` | `"fixed"` (default), `"static"` | Fixed sits 12px from the top of the window, centered inside the gutter, over scrolling content. `static` is for `/components` only. |
-| `homeHref` | string, default `"/"` | where the wordmark goes |
-| `aria-label` | string, default `"Main"` | |
-| `children` | Buttons | at most one `text` and one `secondary` (Harbor 3: "Read another chart", "Copy reading as image"). Never `primary`. |
-
-A fixed NavBar needs the page below it to start at `pt-page-top` (104px), which is the nav's top offset, its height and `block`.
-
-On a narrow screen the actions scroll sideways inside the bar instead of widening the page. Which actions should show on a phone is an open decision ([gaps](gaps.md)).
-
-```tsx
-// Correct
-<NavBar>
-  <Button variant="text">Read another chart</Button>
-  <Button variant="secondary">Copy reading as image</Button>
-</NavBar>
-
-// Incorrect: a primary in the nav, and a hand-made nav
-<NavBar><Button>Copy reading as image</Button></NavBar>
-<FloatingPill as="nav" layout="bar">…</FloatingPill>
+<FloatingPill><Button>Copy reading as image</Button></FloatingPill>
+<FloatingPill><StatusChip kind="confirmed" /></FloatingPill>
 ```
