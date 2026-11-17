@@ -1,0 +1,273 @@
+// The color system, from Harbor 3 (docs/decisions/color.md). Every token is a tone on a
+// fixed hue: lightness by role, chroma as a share of that hue's sRGB ceiling (the same
+// share of the P3 ceiling on wide-gamut screens). Dark mode runs each light-mode
+// lightness through one remap curve, keeping hue and share. A few tokens are fixed in
+// both modes because they sit on the chart image, which doesn't change with the theme.
+//
+// globals.css is generated from this file: `npm run color:tokens`. The contrast test
+// (palette.test.ts) checks every pair below in both modes and that globals.css matches.
+
+import { type RGB, type Tone, apcaLc, fromHex, over, tone, wcagRatio } from "./oklch";
+
+export type Mode = "light" | "dark";
+
+// Ramps: one fixed hue each, with chroma as a share of that hue's ceiling.
+export const ramps = {
+  neutral: { H: 90, share: 0 }, // #FAFAFA page, near-black ink: no hue
+  sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
+  mint: { H: 155, share: 0.8 }, // Confirmed
+  lime: { H: 129, share: 0.93 }, // Confirmed's check circle
+  butter: { H: 98, share: 0.9 }, // Unconfirmed
+  pink: { H: 344, share: 0.8 }, // Unreadable
+  // Mark pastels: only on an active mark pair, each 30°+ from every status hue.
+  aqua: { H: 200, share: 0.55 },
+  lavender: { H: 292, share: 0.95 },
+  apricot: { H: 60, share: 0.95 },
+  coral: { H: 30, share: 0.85 },
+} as const;
+type Ramp = keyof typeof ramps;
+
+// Status fills are washes: this fraction of the hue's share.
+const TINT = 0.8;
+
+// One lightness remap for dark mode: light-mode L in, dark-mode L out. Monotone and
+// steeper in the text range than a straight mirror, because light text on a dark ground
+// needs a bigger lightness gap than dark text on light to score the same APCA Lc.
+export const REMAP: [number, number][] = [
+  [1, 0.17],
+  [0.985, 0.185],
+  [0.97, 0.2],
+  [0.95, 0.235],
+  [0.93, 0.255],
+  [0.9, 0.3],
+  [0.85, 0.35],
+  [0.6, 0.72],
+  [0.5, 0.8],
+  [0.45, 0.83],
+  [0.3, 0.9],
+  [0.2, 0.95],
+  [0, 1],
+];
+
+export function remap(L: number) {
+  for (let i = 0; i < REMAP.length - 1; i++) {
+    const [x0, y0] = REMAP[i];
+    const [x1, y1] = REMAP[i + 1];
+    if (L <= x0 && L >= x1) return y0 + ((L - x0) * (y1 - y0)) / (x1 - x0);
+  }
+  return L;
+}
+
+// #181818: the mark numeral and the active mark edge.
+const MARK_INK_L = fromHex("#181818").L;
+const PAGE_L = 0.985;
+// In dark mode raised surfaces lift off the page instead of following the curve down.
+const SURFACE_LIFT = 0.07;
+
+type Spec = {
+  ramp: Ramp;
+  L: number; // light-mode lightness
+  k?: number; // share multiplier (TINT for washes)
+  alpha?: number;
+  fixed?: boolean; // same value in both modes (sits on the chart image)
+  dark?: { ramp?: Ramp; L: number; alpha?: number }; // an explicit dark value instead of the remap
+  note: string;
+};
+
+const surfaceDark = { L: remap(PAGE_L) + SURFACE_LIFT };
+
+// Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
+export const tokens: Record<string, Spec> = {
+  page: { ramp: "neutral", L: PAGE_L, note: "page background (#FAFAFA)" },
+  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: the nav bar" },
+  ink: { ramp: "neutral", L: 0.21, note: "text" },
+  "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
+  // Body text has no room for a third gray: under the dark-mode curve anything lighter
+  // than ink-muted falls under Lc 60 on the nav surface. So ink-subtle is for large text
+  // (18px+, or 14px+ bold) and hints only, held to the large-text floor.
+  "ink-subtle": { ramp: "neutral", L: 0.62, note: "large text and hints only, never body text" },
+  line: { ramp: "neutral", L: 0.9, note: "hairline divider (decorative)" },
+  link: { ramp: "sky", L: 0.5, note: "link text" },
+  focus: { ramp: "sky", L: 0.5, note: "focus ring" },
+  "nav-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.08 }, note: "the nav bar's 1px ring" },
+
+  primary: { ramp: "sky", L: 0.56, note: "primary button fill: deeper than the site's #0099FF so a white label passes" },
+  "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },
+  "primary-active": { ramp: "sky", L: 0.48, note: "primary button, pressed" },
+  "on-primary": { ramp: "sky", L: 1, note: "primary button label" },
+  secondary: { ramp: "sky", L: 0.93, k: TINT, note: "secondary button fill (pale blue)" },
+  "secondary-hover": { ramp: "sky", L: 0.9, k: TINT, note: "secondary button, hovered" },
+  "secondary-active": { ramp: "sky", L: 0.87, k: TINT, note: "secondary button, pressed" },
+  "on-secondary": { ramp: "sky", L: 0.45, note: "secondary button label" },
+
+  confirmed: { ramp: "mint", L: 0.93, k: TINT, note: "Confirmed: chip fill" },
+  "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text, and the check on its circle" },
+  "confirmed-icon": { ramp: "lime", L: 0.84, note: "Confirmed: the solid check circle" },
+  unconfirmed: { ramp: "butter", L: 0.93, k: TINT, note: "Unconfirmed: chip fill" },
+  "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
+  "unconfirmed-icon": { ramp: "butter", L: 0.45, note: "Unconfirmed: icon" },
+  unreadable: { ramp: "pink", L: 0.93, k: TINT, note: "Unreadable: chip fill" },
+  "on-unreadable": { ramp: "neutral", L: 0.21, note: "Unreadable: chip text" },
+  "unreadable-icon": { ramp: "pink", L: 0.45, note: "Unreadable: icon" },
+  question: { ramp: "sky", L: 0.93, k: TINT, note: "Open question: chip fill" },
+  "on-question": { ramp: "neutral", L: 0.21, note: "Open question: chip text" },
+  "question-icon": { ramp: "sky", L: 0.45, note: "Open question: icon" },
+
+  // Marks on the chart keep one value in both modes; list markers follow the nav.
+  mark: { ramp: "neutral", L: 1, fixed: true, note: "mark fill at rest (white)" },
+  "mark-edge": { ramp: "neutral", L: 0, alpha: 0.06, fixed: true, note: "mark edge at rest: the nav's ring" },
+  "mark-ink": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral (#181818)" },
+  "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
+  "mark-pair-1": { ramp: "aqua", L: 0.91, fixed: true, note: "active mark pair: aqua 200°" },
+  "mark-pair-2": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
+  "mark-pair-3": { ramp: "apricot", L: 0.91, fixed: true, note: "active mark pair: apricot 60°" },
+  "mark-pair-4": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
+  "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the nav)" },
+  "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
+  "mark-list-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.08 }, note: "list marker edge at rest" },
+};
+
+export function value(name: string, mode: Mode): Tone {
+  const s = tokens[name];
+  if (!s) throw new Error(`Unknown color token: ${name}`);
+  const r = ramps[s.ramp];
+  const share = r.share * (s.k ?? 1);
+  if (mode === "light" || s.fixed) return tone(s.L, r.H, share, s.alpha);
+  if (s.dark) {
+    const dr = ramps[s.dark.ramp ?? s.ramp];
+    return tone(s.dark.L, dr.H, dr.share * (s.k ?? 1), s.dark.alpha ?? s.alpha);
+  }
+  return tone(remap(s.L), r.H, share, s.alpha);
+}
+
+// ---- Contrast pairs ----
+
+export type Kind = "text" | "large" | "ui" | "decorative";
+export const NEED = {
+  text: { lc: 60, ratio: 4.5 }, // body text
+  large: { lc: 45, ratio: 3 }, // 18px+ or 14px+ bold
+  ui: { lc: 30, ratio: 3 }, // edges, icons, focus rings
+} as const;
+
+// fg, bg, kind, and the modes a pair applies in (both unless listed). Translucent tokens
+// are composited over the bg first.
+export const pairs: [string, string, Kind, Mode[]?][] = [
+  ["ink", "page", "text"],
+  ["ink", "surface", "text"],
+  ["ink-muted", "page", "text"],
+  ["ink-muted", "surface", "text"],
+  ["ink-subtle", "page", "large"],
+  ["ink-subtle", "surface", "large"],
+  ["link", "page", "text"],
+  ["link", "surface", "text"],
+  ["on-primary", "primary", "text"],
+  ["on-primary", "primary-hover", "text"],
+  ["on-primary", "primary-active", "text"],
+  ["on-secondary", "secondary", "text"],
+  ["on-secondary", "secondary-hover", "text"],
+  ["on-secondary", "secondary-active", "text"],
+  ["on-confirmed", "confirmed", "text"],
+  ["on-unconfirmed", "unconfirmed", "text"],
+  ["on-unreadable", "unreadable", "text"],
+  ["on-question", "question", "text"],
+  ["mark-ink", "mark", "text"],
+  ["mark-ink", "mark-pair-1", "text"],
+  ["mark-ink", "mark-pair-2", "text"],
+  ["mark-ink", "mark-pair-3", "text"],
+  ["mark-ink", "mark-pair-4", "text"],
+  ["mark-list-ink", "mark-list", "text"],
+  ["focus", "page", "ui"],
+  ["focus", "surface", "ui"],
+  ["primary", "page", "ui"],
+  ["on-confirmed", "confirmed-icon", "ui"],
+  ["unconfirmed-icon", "unconfirmed", "ui"],
+  ["unreadable-icon", "unreadable", "ui"],
+  ["question-icon", "question", "ui"],
+  // In light mode the #181818 edge is what outlines an active mark on a pale page; in dark
+  // mode the light pastel fill does that against the dark page.
+  ["mark-edge-active", "page", "ui", ["light"]],
+  ["mark-pair-1", "page", "ui", ["dark"]],
+  ["mark-pair-2", "page", "ui", ["dark"]],
+  ["mark-pair-3", "page", "ui", ["dark"]],
+  ["mark-pair-4", "page", "ui", ["dark"]],
+  ["mark-edge-active", "mark-pair-1", "ui"],
+  ["mark-edge-active", "mark-pair-2", "ui"],
+  ["mark-edge-active", "mark-pair-3", "ui"],
+  ["mark-edge-active", "mark-pair-4", "ui"],
+  // Reported, not required: separation a label, a shape or the shadow already carries.
+  ["line", "page", "decorative"],
+  ["nav-edge", "page", "decorative"],
+  ["mark-edge", "page", "decorative"],
+  ["secondary", "page", "decorative"],
+  ["confirmed-icon", "confirmed", "decorative"],
+];
+
+const rgbOver = (fg: Tone, bg: RGB): RGB => (fg.alpha < 1 ? over(fg.rgb, fg.alpha, bg) : fg.rgb);
+
+export type Result = { fg: string; bg: string; kind: Kind; mode: Mode; lc: number; ratio: number; pass: boolean | null };
+
+export function contrast(mode: Mode): Result[] {
+  return pairs.filter(([, , , modes]) => !modes || modes.includes(mode)).map(([fg, bg, kind]) => {
+    const b = value(bg, mode).rgb;
+    const f = rgbOver(value(fg, mode), b);
+    const lc = Math.round(apcaLc(f, b) * 10) / 10;
+    const ratio = Math.round(wcagRatio(f, b) * 100) / 100;
+    const pass = kind === "decorative" ? null : lc >= NEED[kind].lc && ratio >= NEED[kind].ratio;
+    return { fg, bg, kind, mode, lc, ratio, pass };
+  });
+}
+
+// Hue distance from each mark pastel to each status hue (they must stay 30°+ apart).
+export const STATUS_HUES: Ramp[] = ["mint", "lime", "butter", "pink", "sky"];
+export const PASTELS: Ramp[] = ["aqua", "lavender", "apricot", "coral"];
+export function hueGap(a: number, b: number) {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+// ---- CSS ----
+
+export const BEGIN = "/* BEGIN color tokens: generated by `npm run color:tokens` from src/lib/color/palette.ts. Don't edit by hand. */";
+export const END = "/* END color tokens */";
+
+export function css() {
+  const names = Object.keys(tokens);
+  const decl = (mode: Mode, p3: boolean, only?: (n: string) => boolean) =>
+    names
+      .filter((n) => !only || only(n))
+      .map((n) => {
+        const t = value(n, mode);
+        return `    --color-${n}: ${p3 ? t.p3 : t.srgb};`;
+      })
+      .join("\n");
+  const wide = (mode: Mode) => (n: string) => value(n, mode).p3 !== value(n, mode).srgb;
+  const changesInDark = (n: string) => value(n, "dark").srgb !== value(n, "light").srgb;
+  const lightTheme = names.map((n) => `  --color-${n}: ${value(n, "light").srgb}; /* ${tokens[n].note} */`).join("\n");
+  return `${BEGIN}
+@theme {
+  --color-*: initial;
+${lightTheme}
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  @media (color-gamut: p3) {
+    :root {
+${decl("light", true, wide("light")).replace(/^ {4}/gm, "      ")}
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+${decl("dark", false, changesInDark).replace(/^ {4}/gm, "      ")}
+    }
+  }
+  @media (prefers-color-scheme: dark) and (color-gamut: p3) {
+    :root {
+${decl("dark", true, (n) => changesInDark(n) && wide("dark")(n)).replace(/^ {4}/gm, "      ")}
+    }
+  }
+}
+${END}`;
+}

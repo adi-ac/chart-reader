@@ -1,0 +1,54 @@
+// Contrast guard for the color system. Every text and UI token pair must pass APCA and
+// WCAG 2 in both modes, the mark pastels must stay clear of the status hues, and
+// globals.css must hold exactly what the palette generates, so a hand edit to the CSS
+// can't slip past these checks. Run: npm run test:color
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { inGamut } from "./oklch";
+import { BEGIN, END, NEED, PASTELS, STATUS_HUES, contrast, css, hueGap, ramps, tokens, value } from "./palette";
+
+for (const mode of ["light", "dark"] as const) {
+  for (const r of contrast(mode)) {
+    if (r.pass === null) continue;
+    const need = NEED[r.kind as keyof typeof NEED];
+    test(`${mode}: ${r.fg} on ${r.bg} (${r.kind}) reaches Lc ${need.lc} and ${need.ratio}:1`, () => {
+      assert.ok(r.lc >= need.lc, `APCA Lc ${r.lc} is under ${need.lc}`);
+      assert.ok(r.ratio >= need.ratio, `WCAG ${r.ratio}:1 is under ${need.ratio}:1`);
+    });
+  }
+}
+
+test("#181818 passes body-text contrast on every mark pastel", () => {
+  for (const n of ["mark-pair-1", "mark-pair-2", "mark-pair-3", "mark-pair-4"]) {
+    const r = contrast("light").find((x) => x.fg === "mark-ink" && x.bg === n);
+    assert.ok(r, `no check for mark-ink on ${n}`);
+    assert.ok(r.lc >= 60 && r.ratio >= 4.5, `mark-ink on ${n}: Lc ${r.lc}, ${r.ratio}:1`);
+  }
+});
+
+test("mark pastels stay at least 30° of hue from every status hue", () => {
+  for (const p of PASTELS) {
+    for (const s of STATUS_HUES) {
+      const gap = hueGap(ramps[p].H, ramps[s].H);
+      assert.ok(gap >= 30, `${p} (${ramps[p].H}°) is ${gap}° from ${s} (${ramps[s].H}°)`);
+    }
+  }
+});
+
+test("every token's sRGB value is inside the sRGB gamut", () => {
+  for (const mode of ["light", "dark"] as const) {
+    for (const name of Object.keys(tokens)) {
+      const t = value(name, mode);
+      assert.ok(inGamut(t.L, t.C, t.H, "srgb"), `${mode} ${name} ${t.srgb} is out of sRGB`);
+    }
+  }
+});
+
+test("globals.css holds exactly the generated tokens (run npm run color:tokens)", () => {
+  const file = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+  const start = file.indexOf(BEGIN);
+  const end = file.indexOf(END);
+  assert.ok(start !== -1 && end !== -1, "globals.css has no color token markers");
+  assert.equal(file.slice(start, end + END.length), css());
+});
