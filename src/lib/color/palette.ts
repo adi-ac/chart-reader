@@ -90,6 +90,7 @@ export const tokens: Record<string, Spec> = {
   link: { ramp: "sky", L: 0.5, note: "link text" },
   focus: { ramp: "sky", L: 0.5, note: "focus ring" },
   "nav-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.08 }, note: "the nav bar's 1px ring" },
+  "nav-shadow": { ramp: "neutral", L: 0, alpha: 0.04, dark: { L: 0, alpha: 0 }, note: "the nav bar's soft shadow (none in dark mode)" },
 
   primary: { ramp: "sky", L: 0.56, note: "primary button fill: deeper than the site's #0099FF so a white label passes" },
   "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },

@@ -38,7 +38,7 @@ All three faces are self-hosted as variable woff2 (Fontsource 5.3, latin subset,
 
 ## 2026-11-17: the scale moves to Harbor 3's sizes
 
-Adi chose Harbor 3 on `/proto/color` (`?v=7`) as the visual direction; see `docs/decisions/color.md`. Its sizes come from the earlier ChartReader reading layout that Adi liked. They balance the page better than this record's first scale (24px section headings, a 20px lede) and better than Harbor 2's compact sizes. Of Harbor 2, Adi said: "I like its smaller type scale but it's unbalanced." Harbor 3 is the source of truth for every size below.
+Adi chose Harbor 3 on `/proto/color` (`?v=7`, since deleted; commit 89e32ab) as the visual direction; see `docs/decisions/color.md`. Its sizes come from the earlier ChartReader reading layout that Adi liked. They balance the page better than this record's first scale (24px section headings, a 20px lede) and better than Harbor 2's compact sizes. Of Harbor 2, Adi said: "I like its smaller type scale but it's unbalanced." Harbor 3 is the source of truth for every size below.
 
 The faces, the weights, the number rules and the uppercase Chivo Mono overline are unchanged, and so are the floors: body 16px, nothing under 12px, inputs 16px on phones.
 
