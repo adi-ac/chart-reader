@@ -1,7 +1,7 @@
-// FloatingPill: the one elevated surface, for a group of controls that only make sense
+// FloatingPill: the one elevated surface, for a group of icon buttons that only make sense
 // together, such as the theme switch. The surface color, a full pill, a 1px edge and a faint
-// shadow (shadow-nav), 44px tall around 32px controls inset 6px, so the corners stay
-// concentric (22 − 6 = 16), with 4px between controls.
+// shadow (shadow-nav), 36px tall (pill-height) around 28px IconButtons (pill-control) inset
+// 4px (pill-inset), so the corners stay concentric (18 − 4 = 14), with 4px between them.
 //
 //   <FloatingPill role="group" aria-label="Theme">…IconButtons…</FloatingPill>
 //
@@ -22,7 +22,7 @@ export function FloatingPill({ children, ...props }: FloatingPillProps) {
   return (
     <div
       {...props}
-      className="flex h-nav-height shrink-0 items-center gap-1 rounded-nav bg-surface px-nav-inset shadow-nav"
+      className="flex h-pill-height shrink-0 items-center gap-1 rounded-nav bg-surface px-pill-inset shadow-nav"
     >
       {children}
     </div>

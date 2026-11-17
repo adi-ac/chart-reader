@@ -99,8 +99,9 @@
   --text-numeral--letter-spacing: 0em;
   --text-numeral--font-weight: 600;
 
-  /* wordmark: "ChartReader" in the header row (NavBar), in the headline face. */
-  --text-wordmark: 0.9375rem;
+  /* wordmark: "ChartReader" in the header row (NavBar), in the headline face. 19px
+     (2026-11-17, was 15). */
+  --text-wordmark: 1.1875rem;
   --text-wordmark--line-height: 1.2;
   --text-wordmark--letter-spacing: -0.01em;
   --text-wordmark--font-weight: 600;
@@ -412,8 +413,8 @@
 
   /* Radii, by role. */
   --radius-button: 9999px; /* every button: a full pill */
-  --radius-nav: 9999px; /* a floating pill: a full pill. 44px tall with a 6px inset around
-                           32px buttons, so its 22px corners and their 16px nest (22 − 6). */
+  --radius-nav: 9999px; /* a floating pill: a full pill. 36px tall with a 4px inset around
+                           28px icon buttons, so its 18px corners and their 14px nest (18 − 4). */
   --radius-chip: 9999px; /* status chips */
   --radius-tag: 6px; /* outlined tags: "Read off chart", "Misleading axis" */
   --radius-input: 10px;
@@ -452,11 +453,16 @@
   --spacing-inline: var(--spacing-2); /* between small inline items: nav actions, meta row lines */
   --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
-  --spacing-nav-inset: var(--spacing-1\.5); /* (44 − 32) / 2: a floating pill around its controls */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
 
   /* Heights and sizes. */
-  --spacing-nav-height: 2.75rem; /* 44px: the header row and a floating pill */
+  --spacing-nav-height: 2.75rem; /* 44px: the header row (NavBar) */
+
+  /* The floating pill (the theme switch), on its own tokens since 2026-11-17: 36px tall
+     around 28px icon buttons, inset 4px, so its 18px corners and theirs nest (18 − 4 = 14). */
+  --spacing-pill-height: 2.25rem; /* 36px */
+  --spacing-pill-control: 1.75rem; /* 28px: an icon button in the pill */
+  --spacing-pill-inset: var(--spacing-1); /* 4px: (36 − 28) / 2 */
   --spacing-control: 2rem; /* 32px: buttons */
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
@@ -596,6 +602,16 @@
  */
 @utility hairline {
   border-block-end: var(--line-hairline) solid var(--color-line);
+}
+
+/*
+ * text-box-cap: trims a line box to its capitals (cap height to baseline), so centering it
+ * centers the capitals, not the font's ascent and descent. The wordmark uses it to sit
+ * optically centered with the theme switch. Browsers without text-box keep the full box,
+ * 1.4px higher at 19px.
+ */
+@utility text-box-cap {
+  text-box: trim-both cap alphabetic;
 }
 
 @utility hairline-above {

@@ -134,6 +134,28 @@ The headline is still fluid between 360px and 1280px windows: 28px on a phone, 4
 
 **What to watch:** `heading` (18px) is now 1px larger than `lede` (17px), and still differs mainly by face and weight. The note above about a chart title over a lede still stands.
 
+## 2026-11-17: the wordmark grows to 19px
+
+Decided by Adi from the `/test-screen` review panel, with the smaller 36px theme switch.
+
+| Role | Was | Now |
+| --- | --- | --- |
+| `wordmark` | 15px / 1.2 / −0.01em / 600 | **19px** (`1.1875rem`) / 1.2 / −0.01em / 600 |
+
+**Why** (as recorded; Adi to correct): in the plain header row the 15px wordmark was the smallest thing at the top of the page, lighter than the switch beside it. At 19px it anchors the row. It stays its own role, so no new role was needed.
+
+**Centered on its capitals.** The wordmark is wrapped in a span trimmed to its cap height (`text-box: trim-both cap alphabetic`, the `text-box-cap` utility), so the row centers the capitals and not the font's ascent and descent. Measured in the real face at 19px against the 36px switch:
+
+| | Untrimmed text box | Trimmed to the capitals |
+| --- | --- | --- |
+| Text box against the switch's center | 0.0px | 0.0px |
+| Capitals' center | 1.41px above | **0.36px above** |
+| x-height's center | 0.09px below | 1.14px below |
+
+Browsers without `text-box` (Firefox, as of this writing) keep the untrimmed box, 1.4px high.
+
+**Not chosen:** 16px and 17px (+1 and +2).
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

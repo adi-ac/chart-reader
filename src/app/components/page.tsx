@@ -173,8 +173,8 @@ function Components() {
           </Cell>
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
-          The only elevated element: a group of controls that only make sense together, like the theme switch. 44px
-          tall around 32px controls inset 6px, so the corners stay concentric.
+          The only elevated element: a group of icon buttons that only make sense together, like the theme switch. 36px
+          tall around 28px icon buttons inset 4px, so the corners stay concentric (18 − 4 = 14).
         </span>
       </Block>
 
