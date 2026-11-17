@@ -229,13 +229,13 @@ export const specs: Spec[] = [
     id: "harbor3",
     name: "Harbor 3",
     character: "Harbor with the marketing site's flat language: a neutral near-white page, pill controls, pastel states, nothing raised",
-    axis: "Harbor flattened further and laid out like the reading layout, with flat multicolor marks and a floating pill nav",
+    axis: "Harbor flattened further: one centered chart, the claims and limits below it, white marks that take a pastel only when connected",
     cost:
-      "Against Harbor: more color on the page (four mark hues on the chart and in both lists, plus four pastel states), and nine marks share four hues, so a color narrows a mark to two or three and its shape and label finish the job. The primary blue is deeper than the site's #0099FF so a white label passes. The chart's white rectangle stands out more on #FAFAFA than on Harbor's cooler gray, and the floating nav is the one surface with an edge.",
+      "Against Harbor: the values table and the questions are gone from the reading, so answering and checking numbers happens elsewhere. White marks with the nav's faint edge disappear as shapes on white chart areas and read as bare numerals, which can be mistaken for the chart's own labels. Nine marks share four pastels, so a pastel shows which pair you're on but doesn't name a mark. The primary blue is deeper than the site's #0099FF so a white label passes.",
     statusNote:
       "Harbor's states in the site's pastels: Confirmed mint with a lime check circle, Unconfirmed butter, Unreadable pink, the open question sky. Pill chips with near-black words; only the icon takes the hue. Pastel fill means a state, a solid saturated shape means a mark, an outline means a label.",
     markNote:
-      "Flat solid marks, one hue per mark from the site's saturated colors minus the four that sit on a state (sky, saffron, lime and nothing pink): teal, violet, orange and orchid. Claims are circles, limits rounded squares. On the chart they carry a white ring and a dark hairline.",
+      "White marks with the nav's edge and #181818 numerals; claims circles, limits rounded squares. On hover, focus or tap a mark and its partner take one of four pastels kept at least 38° from every state hue (aqua, lavender, apricot, coral). List markers follow the nav into dark mode; chart marks stay white.",
     surfaceNote:
       "Prototype only. No cards, fills, borders or shadows around sections; a hairline under each section header and between list items. Every button a full pill. The floating nav: 545 × 44px, full pill, 12px from the top, white with a 1px ring at 6% black and a 0 1px 2px shadow at 4%, the least that keeps it readable over content.",
     neutral: { H: 90, share: 0, label: "neutral (#FAFAFA)" },
@@ -527,18 +527,30 @@ export function markEvidence(s: Spec) {
   return { rows, edge: round2(worst) };
 }
 
-// ---- Harbor 3: flat pills, a colored overline, flat multicolor marks ----
+// ---- Harbor 3: flat pills, white marks that take a pastel on hover ----
 
-// The site's saturated colors that stay clear of every state hue. Sky (#0099FF, #38BCF8)
-// is the question and the accent; saffron is Unconfirmed's yellow; lime is Confirmed's
-// check. What's left: teal, violet, orange, orchid. Each keeps the site's hue; its
-// lightness moves until one numeral color passes Lc 60 and 4.5:1 on it.
-export const H3_MARKS: { label: string; site: string; H: number; L: number; share: number; ink: number }[] = [
-  { label: "teal", site: "#0CB4BC", H: 201, L: 0.75, share: 0.97, ink: 0.2 },
-  { label: "violet", site: "#8C5CFC", H: 292, L: 0.54, share: 0.82, ink: 1 },
-  { label: "orange", site: "#F87014", H: 47, L: 0.775, share: 0.97, ink: 0.2 },
-  { label: "orchid", site: "#C084FC", H: 306, L: 0.775, share: 0.96, ink: 0.2 },
+// Marks rest white with #181818 numerals and the nav's edge. On hover, focus or tap, a
+// mark and its partner (chart mark and list marker) take one pastel together.
+// Five state hues are off limits, ±30°: mint 155° and the lime check 129° (Confirmed),
+// butter 98° (Unconfirmed), pink 344° (Unreadable), sky 249° (Waiting on your answer).
+// That leaves 14–68°, 185–219° and 279–314°, room for four clearly different pastels.
+// Nine marks share them; only the active pair is ever colored, so a shared pastel never
+// shows on two pairs at once.
+export const H3_STATE_HUES: { name: string; H: number }[] = [
+  { name: "Confirmed (mint)", H: 155 },
+  { name: "Confirmed check (lime)", H: 129 },
+  { name: "Unconfirmed (butter)", H: 98 },
+  { name: "Unreadable (pink)", H: 344 },
+  { name: "Waiting on your answer (sky)", H: 249 },
 ];
+export const H3_PASTELS: { label: string; H: number; L: number; share: number }[] = [
+  { label: "aqua", H: 200, L: 0.91, share: 0.55 },
+  { label: "lavender", H: 292, L: 0.9, share: 0.95 },
+  { label: "apricot", H: 60, L: 0.91, share: 0.95 },
+  { label: "coral", H: 30, L: 0.9, share: 0.85 },
+];
+// #181818, the mark numeral, as an oklch token.
+const H3_INK_L = fromHex("#181818").L;
 
 // Three ways to put a label on the site's #0099FF, for the button decision.
 export function h3ButtonOptions() {
@@ -566,29 +578,30 @@ export type H3 = {
   primary: Color;
   onPrimary: Color;
   secondaryText: Color;
-  overline: Color;
   nav: Color;
   lavender: Color; // the site's lavender pastel, for tinted pills that aren't states
-  marks: { fill: Color; ink: Color; label: string; site: string }[];
-  markRing: Color;
-  markHairline: Color;
+  markInk: Color; // #181818: numerals on white marks and on every pastel
+  listFill: Color; // a list marker at rest: white, or the nav's dark surface in dark mode
+  listInk: Color;
+  pastels: { fill: Color; label: string; H: number }[];
   inputEdge: Color;
 };
 
 export function h3(s: Spec, mode: Mode): H3 {
   const m = (L: number) => (mode === "light" ? L : remap(L));
   const acc = s.accent!;
+  const nav = mode === "light" ? tone(1, s.neutral.H, 0) : tone(remap(s.L.bg) + 0.07, s.neutral.H, 0);
   return {
     primary: tone(m(0.56), acc.H, acc.share),
     onPrimary: tone(m(1), acc.H, acc.share),
     secondaryText: tone(m(s.L.status), acc.H, acc.share),
-    overline: tone(m(0.5), 198, 0.97),
-    nav: mode === "light" ? tone(1, s.neutral.H, 0) : tone(remap(s.L.bg) + 0.07, s.neutral.H, 0),
+    nav,
     lavender: tone(m(s.L.tint), 290, 0.72),
-    // Marks sit on the chart image, so they keep one set of values in both modes.
-    marks: H3_MARKS.map((k) => ({ fill: tone(k.L, k.H, k.share), ink: tone(k.ink, 0, 0), label: k.label, site: k.site })),
-    markRing: tone(1, 0, 0),
-    markHairline: tone(0.2, 0, 0),
+    markInk: tone(H3_INK_L, 0, 0),
+    listFill: nav,
+    listInk: tone(m(H3_INK_L), 0, 0),
+    // Pastels keep one value in both modes: a chart mark and its list partner match exactly.
+    pastels: H3_PASTELS.map((p) => ({ fill: tone(p.L, p.H, p.share), label: p.label, H: p.H })),
     inputEdge: tone(m(0.64), s.neutral.H, 0),
   };
 }
@@ -598,39 +611,30 @@ function h3Checks(s: Spec, mode: Mode, t: Tokens): Check[] {
   const out: Check[] = [
     check("Primary label on primary fill", "text", u.onPrimary, u.primary),
     check("Secondary pill label on pale blue", "text", u.secondaryText, t.accentTint),
-    check("Colored overline on page", "text", u.overline, t.bg),
     check("Text on nav", "text", t.text, u.nav),
     check("Muted text on nav", "text", t.muted, u.nav),
     check("Check on its lime circle", "ui", t.checkMark, t.checkSolid),
     check("Text on lavender pill", "text", t.text, u.lavender),
     check("Input edge on page", "ui", u.inputEdge, t.bg),
     check("Nav against page (its ring carries it)", "divider", u.nav, t.bg),
+    check("List marker numeral at rest", "text", u.listInk, u.listFill),
+    check("Focus ring on page", "ui", t.accent, t.bg),
   ];
-  if (mode === "light")
-    u.marks.forEach((k) => out.push(check(`Mark numeral on ${k.label}`, "text", k.ink, k.fill)));
+  for (const p of u.pastels) out.push(check(`#181818 on ${p.label} pastel`, "text", u.markInk, p.fill));
   return out;
 }
 
-export function h3MarkEvidence(s: Spec) {
-  const t = tokens(s, "light");
+export function h3PastelEvidence(s: Spec) {
   const u = h3(s, "light");
-  const states = [
-    { name: "Confirmed (mint)", H: s.status.confirmed!.H, c: t.status.confirmed.tint },
-    { name: "Confirmed check (lime)", H: s.solidCheck!.H, c: t.checkSolid },
-    { name: "Unconfirmed (butter)", H: s.status.unconfirmed!.H, c: t.status.unconfirmed.tint },
-    { name: "Unreadable (pink)", H: s.status.unreadable!.H, c: t.status.unreadable.tint },
-    { name: "Question and accent (sky)", H: s.accent!.H, c: t.accent },
-  ];
-  return H3_MARKS.map((k, i) => {
-    const near = states
-      .map((st) => ({ name: st.name, gap: hueGap(k.H, st.H), dE: round2(deltaE(u.marks[i].fill, st.c)) }))
-      .sort((a, b) => a.gap - b.gap)[0];
-    const series = SERIES.map((x) => {
-      const c = fromHex(x.hex);
-      return { name: x.name, gap: c.C > 0.05 ? hueGap(k.H, c.H) : 180 };
-    }).sort((a, b) => a.gap - b.gap)[0];
-    return { label: k.label, site: k.site, css: u.marks[i].fill.css, near, series };
-  });
+  return u.pastels.map((p) => ({
+    label: p.label,
+    H: p.H,
+    css: p.fill.css,
+    hex: p.fill.hex,
+    gaps: H3_STATE_HUES.map((st) => ({ name: st.name, gap: hueGap(p.H, st.H) })),
+    ratio: round2(wcagRatio(u.markInk.rgb, p.fill.rgb)),
+    lc: round1(Math.abs(apcaLc(u.markInk.rgb, p.fill.rgb))),
+  }));
 }
 
 export function checks(s: Spec, mode: Mode): Check[] {
@@ -679,6 +683,33 @@ export function checks(s: Spec, mode: Mode): Check[] {
 // fully saturated sRGB primaries and secondaries. Contrast with a backdrop is
 // luminance-only, so the gray sweep covers every color's luminance.
 export function markChecks(s: Spec): Check[] {
+  if (s.id === "harbor3") {
+    // White marks with the nav's edge (a 1px ring at 6% black). The numeral always sits on
+    // its own white fill; the shape itself has no edge to speak of on a white chart area.
+    const u = h3(s, "light");
+    const white = tone(1, 0, 0);
+    let worst = Infinity;
+    let worstAt = 0;
+    for (let i = 0; i <= 100; i++) {
+      const g = tone(i / 100, 0, 0);
+      const r = wcagRatio(white.rgb, g.rgb);
+      if (r < worst) {
+        worst = r;
+        worstAt = i / 100;
+      }
+    }
+    return [
+      check("Numeral (#181818) on its white fill", "text", u.markInk, white),
+      {
+        pair: `White mark against the chart (worst at L ${worstAt}: the shape disappears, the numeral stays)`,
+        kind: "ui",
+        lc: 0,
+        ratio: round2(worst),
+        pass: worst >= 3,
+        need: NEED.ui,
+      },
+    ];
+  }
   const k = marks(s);
   const out: Check[] = [];
   if (s.marks.style === "halo") {
@@ -777,16 +808,15 @@ export function cssVars(s: Spec, mode: Mode, p3: boolean): Record<string, string
       "--h3-primary": v(u.primary),
       "--h3-on-primary": v(u.onPrimary),
       "--h3-secondary-text": v(u.secondaryText),
-      "--h3-overline": v(u.overline),
       "--h3-nav": v(u.nav),
       "--h3-lavender": v(u.lavender),
-      "--h3-mark-ring": v(u.markRing),
-      "--h3-mark-hairline": v(u.markHairline),
+      "--h3-mark-ink": v(u.markInk),
+      "--h3-list-fill": v(u.listFill),
+      "--h3-list-ink": v(u.listInk),
       "--h3-input-edge": v(u.inputEdge),
     });
-    u.marks.forEach((k, i) => {
-      vars[`--h3-mark-${i + 1}`] = v(k.fill);
-      vars[`--h3-mark-${i + 1}-ink`] = v(k.ink);
+    u.pastels.forEach((p, i) => {
+      vars[`--h3-pastel-${i + 1}`] = v(p.fill);
     });
   }
   return vars;
