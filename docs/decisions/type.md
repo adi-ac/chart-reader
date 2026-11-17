@@ -97,7 +97,18 @@ At 1.08 the ReadingHeader headline ("The ferry carries about 26,500 riders a day
 | 30px (phone) | 37.8px | **7.8px** (was 2.4px) |
 | 44px (desktop) | 55.44px | **11.4px** (was 3.5px) |
 
-A headline is usually two lines, so this adds about 7.8px to 11.4px per break; the 48px gap to the chart is unchanged. Body and lede line height are under review next, on the same page.
+A headline is usually two lines, so this adds about 7.8px to 11.4px per break; the 48px gap to the chart is unchanged.
+
+## 2026-11-17: body and lede open up to 1.75 and 1.70
+
+| Role | Before | After | Gap between lines (line height − size) |
+| --- | --- | --- | --- |
+| `body` (16px: claims, limits, notes, running text) | 1.55 | **1.75** | **12.0px** (was 8.8px) |
+| `lede` (18px: the subheading) | 1.55 | **1.70** | **12.6px** (was 9.9px) |
+
+After the headline moved to 1.26, the body and lede felt tight next to it. Adi tried both on a `/components` review panel (presets from 1.55 to 1.75 and sliders from 1.45 to 1.85, set separately) and picked these. The lede stays a little tighter than body in ratio, but its gap is slightly larger in pixels because the type is 2px bigger.
+
+Claims and limits run longer: a three-line note grows by about 9.6px. The list marks stay centered on each note's first line at any body line height, because each mark sits in a box one body line tall (`h-lh`).
 
 ## The trade-off: headline and body from one family
 
