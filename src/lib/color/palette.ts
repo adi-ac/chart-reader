@@ -78,7 +78,7 @@ const surfaceDark = { L: remap(PAGE_L) + SURFACE_LIFT };
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
   page: { ramp: "neutral", L: PAGE_L, note: "page background (#FAFAFA)" },
-  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: the nav bar" },
+  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (the nav bar, grouped controls)" },
   ink: { ramp: "neutral", L: 0.21, note: "text" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
@@ -94,6 +94,10 @@ export const tokens: Record<string, Spec> = {
   disabled: { ramp: "neutral", L: 0.93, note: "disabled control fill" },
   "on-disabled": { ramp: "neutral", L: 0.62, note: "disabled control label (exempt from contrast)" },
   highlight: { ramp: "neutral", L: 0.965, note: "the band behind a note while its mark pair is active" },
+  // Quiet controls (text buttons, unselected icon buttons) take these fills on hover and
+  // press. Translucent, so one value reads on the page and on a floating pill alike.
+  "fill-hover": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.1 }, note: "a quiet control, hovered" },
+  "fill-pressed": { ramp: "neutral", L: 0, alpha: 0.1, dark: { L: 1, alpha: 0.16 }, note: "a quiet control, pressed" },
   "nav-shadow": { ramp: "neutral", L: 0, alpha: 0.04, dark: { L: 0, alpha: 0 }, note: "the nav bar's soft shadow (none in dark mode)" },
 
   primary: { ramp: "sky", L: 0.56, note: "primary button fill: deeper than the site's #0099FF so a white label passes" },
@@ -176,7 +180,12 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["control-edge", "page", "ui"],
   ["control-edge", "surface", "ui"],
   ["ink", "page", "ui"],
-  ["page", "ink", "text"], // an icon button's tooltip
+  // Text and icons on the quiet-control fills, over the page and over a pill. A bg written
+  // "fill@base" is the translucent fill composited over the base.
+  ["ink", "fill-hover@page", "text"],
+  ["ink", "fill-pressed@page", "text"],
+  ["ink", "fill-hover@surface", "text"],
+  ["ink", "fill-pressed@surface", "text"],
   ["on-primary", "primary", "text"],
   ["on-primary", "primary-hover", "text"],
   ["on-primary", "primary-active", "text"],
@@ -219,6 +228,10 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["secondary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],
   ["highlight", "page", "decorative"],
+  ["fill-hover", "page", "decorative"],
+  ["fill-hover", "surface", "decorative"],
+  ["fill-pressed", "page", "decorative"],
+  ["fill-pressed", "surface", "decorative"],
 ];
 
 const rgbOver = (fg: Tone, bg: RGB): RGB => (fg.alpha < 1 ? over(fg.rgb, fg.alpha, bg) : fg.rgb);
@@ -227,7 +240,8 @@ export type Result = { fg: string; bg: string; kind: Kind; mode: Mode; lc: numbe
 
 export function contrast(mode: Mode): Result[] {
   return pairs.filter(([, , , modes]) => !modes || modes.includes(mode)).map(([fg, bg, kind]) => {
-    const b = value(bg, mode).rgb;
+    const [top, base] = bg.split("@");
+    const b = base ? rgbOver(value(top, mode), value(base, mode).rgb) : value(bg, mode).rgb;
     const f = rgbOver(value(fg, mode), b);
     const lc = Math.round(apcaLc(f, b) * 10) / 10;
     const ratio = Math.round(wcagRatio(f, b) * 100) / 100;

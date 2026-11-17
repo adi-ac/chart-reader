@@ -27,6 +27,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - The status hues are reserved for statuses: mint for Confirmed, butter for Unconfirmed, pink for Unreadable, sky for the open question (sky is also the accent for buttons, links and focus). Don't use them for anything else.
 - Body text is `ink` or `ink-muted`. `ink-subtle` is for large text and hints only.
 - Marks are white at rest (`mark`, `mark-edge`, `mark-ink`). Only the active pair, a chart mark and its list marker together, takes a pastel (`mark-pair-1`–`4`) and the `mark-edge-active` edge.
+- Quiet controls (text buttons, unselected icon buttons) take `fill-hover` on hover and `fill-pressed` while pressed. They're translucent, so they work on the page and on a floating pill.
 - There is no error color. Errors are `ink` text with an icon, and an invalid input's edge goes from `control-edge` to `ink`. Disabled controls use `disabled` and `on-disabled`.
 - Dark mode follows the system. To force a mode on a subtree, set `data-theme="light"` or `data-theme="dark"` on it.
 
@@ -37,7 +38,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - Don't build one-off components when the design system already has one. The components are in `src/components/ui` (exported from `index.ts`), and `/components` shows every variant and state, with a System / Light / Dark switch (`?theme=`).
 - Surfaces and spacing were decided 2026-11-17; the reasons are in `docs/decisions/surfaces.md`.
 - No containers: no card fills, no borders around groups, no shadows. Space separates sections (`block`, `section`, `column` spacing).
-- The nav bar is the only elevated element (`shadow-nav`). Nothing else gets a shadow.
+- Floating pills are the only elevated elements: the nav bar and grouped controls like the /components theme switch, both through `FloatingPill` (`shadow-nav`). Decided 2026-11-17: a group of quiet buttons reads as one control only when held together. Nothing else gets a shadow.
 - Hairlines (`hairline`) appear only under section headers and between list items.
 - Every button is fully rounded (`rounded-button`).
 - The chart image sits directly on the page with a small radius (`rounded-chart`) and no border.

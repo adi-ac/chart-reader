@@ -8,7 +8,7 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 - **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count) and between list items. It's 1px, or 0.5px on dense screens, and draws through the `hairline` utility.
 - **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button`, 32px tall with 14px side padding.
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and no border, outline or frame.
-- **The nav bar is the one elevated element.** It's a white, fully rounded bar, 545 × 44px, 12px from the top of the window, staying put as the page scrolls.
+- **Floating pills are the only elevated elements.** The nav bar is one: a white, fully rounded bar, 545 × 44px, 12px from the top of the window, staying put as the page scrolls. Since 2026-11-17, grouped controls such as the theme switch are the other (below).
 
 **Why.** In Adi's words: "Harbor 2 felt cluttered because of the explicit surface elevations; Harbor and the reading layout breathe because nothing is boxed." A reading is a chart plus its notes. Every box drawn around a note adds an edge that competes with the chart's own lines, so the page uses space instead.
 
@@ -22,6 +22,16 @@ The nav floats over scrolling content, so without some edge it would vanish into
 | Dark | a 1px ring at 8% white; the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
 
 The nav is a full pill, 44px tall, with 32px pill buttons inset 6px. Its 22px corners and the buttons' 16px corners stay concentric (22 − 6 = 16).
+
+### 2026-11-17: floating pills, not just the nav bar
+
+The `/components` theme switch groups three icon buttons. Loose on the page, three quiet round buttons read as stray icons; held in a pill they read as one control with three settings, and the selected one reads against the group. So the exception widens from "the nav bar" to **floating pills**: the nav bar and grouped controls like the theme switch. Both are the same component, `FloatingPill` (`src/components/ui/FloatingPill.tsx`), so they can't drift apart:
+
+- the surface color, a full pill and `shadow-nav`
+- 44px tall around 32px controls, inset 6px, so the corners stay concentric
+- layout `bar` (the nav: full width up to 545px, the wordmark's 18px start inset) or `group` (as wide as its controls, 6px all round)
+
+It reuses the nav's tokens (`nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`) rather than renaming them. Anything else that wants a pill — a single button, a status chip, a note — is still not a floating pill, and still has no shadow.
 
 ## Tokens
 
@@ -45,7 +55,7 @@ Focus rings follow each shape: `outline` takes the element's radius plus its off
 
 ### Elevation
 
-There is only `--shadow-nav` (above). Nothing else gets a shadow, inset shadow or drop shadow.
+There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else gets a shadow, inset shadow or drop shadow.
 
 ### Lines
 
@@ -118,5 +128,5 @@ Sizes and widths:
 - **The chart shows as a white block.** The Statista image has its own white background, so on the `#FAFAFA` page it reads as a white rectangle, and as a bright slab in dark mode. It's content, not a container, so it gets no frame to soften it.
 - **Fewer cues for grouping.** Without boxes, a group is only as clear as its spacing and its header's hairline. A dense screen (many claims, a long values table) will need the spacing roles held exactly, or sections run together.
 - **A pale secondary button has almost no shape.** The pale-blue secondary pill is 1.17:1 against the page, so its label identifies it.
-- **The nav is the exception.** It's the only thing with an edge, and content scrolls under it, which costs a little clarity at the top of the page.
+- **Floating pills are the exception.** They're the only things with an edge. Content scrolls under the nav, which costs a little clarity at the top of the page, and each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group.
 - **A white mark on a white chart area has no visible shape**, only its numeral (`docs/decisions/color.md`).

@@ -1,4 +1,4 @@
-// NavBar: the floating pill, the one elevated element. Wordmark on the left, actions (as
+// NavBar: a FloatingPill (layout "bar"). Wordmark on the left, actions (as
 // children) on the right. Fixed at the top of the window by default; "static" puts it in
 // the page flow (the /components review page).
 //
@@ -10,6 +10,7 @@
 
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { FloatingPill } from "./FloatingPill";
 
 export type NavBarProps = {
   position?: "fixed" | "static";
@@ -21,10 +22,7 @@ export type NavBarProps = {
 
 export function NavBar({ position = "fixed", homeHref = "/", "aria-label": label = "Main", children }: NavBarProps) {
   const bar = (
-    <nav
-      aria-label={label}
-      className="flex h-nav-height w-full max-w-nav items-center justify-between gap-2 rounded-nav bg-surface ps-nav-start pe-nav-inset shadow-nav"
-    >
+    <FloatingPill as="nav" layout="bar" aria-label={label}>
       <a href={homeHref} className="inline-flex h-control shrink-0 items-center rounded-button font-heading text-wordmark text-ink">
         ChartReader
       </a>
@@ -37,7 +35,7 @@ export function NavBar({ position = "fixed", homeHref = "/", "aria-label": label
       >
         {children}
       </div>
-    </nav>
+    </FloatingPill>
   );
   // Fixed: centered with the page gutter on either side; the wrapper lets clicks through
   // outside the bar itself.

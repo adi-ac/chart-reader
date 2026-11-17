@@ -124,7 +124,7 @@
 @theme {
   --color-*: initial;
   --color-page: oklch(0.985 0 0); /* page background (#FAFAFA) */
-  --color-surface: oklch(1 0 0); /* raised surface: the nav bar */
+  --color-surface: oklch(1 0 0); /* raised surface: floating pills (the nav bar, grouped controls) */
   --color-ink: oklch(0.21 0 0); /* text */
   --color-ink-muted: oklch(0.52 0 0); /* secondary text: the subheading and overline */
   --color-ink-subtle: oklch(0.62 0 0); /* large text and hints only, never body text */
@@ -137,6 +137,8 @@
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
   --color-highlight: oklch(0.965 0 0); /* the band behind a note while its mark pair is active */
+  --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
+  --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
   --color-nav-shadow: oklch(0 0 0 / 0.04); /* the nav bar's soft shadow (none in dark mode) */
   --color-primary: oklch(0.56 0.146 249); /* primary button fill: deeper than the site's #0099FF so a white label passes */
   --color-primary-hover: oklch(0.52 0.136 249); /* primary button, hovered */
@@ -191,6 +193,8 @@
     --color-disabled: oklch(0.93 0 0);
     --color-on-disabled: oklch(0.62 0 0);
     --color-highlight: oklch(0.965 0 0);
+    --color-fill-hover: oklch(0 0 0 / 0.06);
+    --color-fill-pressed: oklch(0 0 0 / 0.1);
     --color-nav-shadow: oklch(0 0 0 / 0.04);
     --color-primary: oklch(0.56 0.146 249);
     --color-primary-hover: oklch(0.52 0.136 249);
@@ -240,6 +244,8 @@
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
     --color-highlight: oklch(0.209 0 0);
+    --color-fill-hover: oklch(1 0 0 / 0.1);
+    --color-fill-pressed: oklch(1 0 0 / 0.16);
     --color-nav-shadow: oklch(0 0 0 / 0);
     --color-primary: oklch(0.752 0.126 249);
     --color-primary-hover: oklch(0.784 0.108 249);
@@ -281,6 +287,8 @@
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
       --color-highlight: oklch(0.209 0 0);
+      --color-fill-hover: oklch(1 0 0 / 0.1);
+      --color-fill-pressed: oklch(1 0 0 / 0.16);
       --color-nav-shadow: oklch(0 0 0 / 0);
       --color-primary: oklch(0.752 0.126 249);
       --color-primary-hover: oklch(0.784 0.108 249);
@@ -385,7 +393,7 @@
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
  * Flat: nothing is boxed. No card fills, borders around groups or shadows; space
  * separates sections, and a hairline sits only under section headers and between list
- * items. The nav bar is the one elevated element. Every button is a full pill.
+ * items. Floating pills (the nav bar, grouped controls) are the only elevated elements. Every button is a full pill.
  * Tailwind's default radii, shadows, spacing steps and container widths are cleared, so
  * only these exist.
  */
@@ -462,7 +470,8 @@
 }
 
 /*
- * Elevation: one token, for the nav bar only. A 1px ring and the faintest shadow; in dark
+ * Elevation: one token, for floating pills only (the nav bar and grouped controls such as
+ * the /components theme switch; see FloatingPill). A 1px ring and the faintest shadow; in dark
  * mode the ring turns white and the shadow drops out (both via color tokens). Inline, so
  * the colors resolve where the shadow is used and follow a data-theme subtree.
  */
