@@ -43,7 +43,7 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 
 The one elevated surface: `bg-surface`, a full pill (`rounded-nav`), `shadow-nav`, 36px tall (`h-pill-height`) around 28px IconButtons (`size-pill-control`) inset 4px (`pill-inset`), so the corners stay concentric (18 − 4 = 14), with 4px between buttons. As wide as its buttons: 100px for the theme switch. Its own size tokens since 2026-11-17; it no longer shares the header row's height.
 
-Use it for a group of icon buttons that only make sense together, such as the theme switch. Never for a single button, a status chip, a note, a toast, a card, a popover or the nav. Each pill adds an edge to a page that otherwise has none.
+**It holds only the theme switch.** That's its one use today: three IconButtons in the header row. Its sizes are made for 28px icon buttons, so a group of Buttons (32px or 38px) doesn't fit, and a new group of icon buttons needs a decision before it gets a pill. Never use it for a single button, a status chip, a note, a toast, a card, a popover, the nav or the action bar. Each pill adds an edge to a page that otherwise has none.
 
 It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` were removed on 2026-11-17, when the nav became a header row.
 

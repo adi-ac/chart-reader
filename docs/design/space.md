@@ -57,7 +57,9 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `marker` | 14px | a mark → its note (NoteItem) |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
-| `control-x` | 14px | a primary or secondary button's side padding (Button) |
+| `control-x` | 14px | a primary or secondary button's side padding at the default size (Button) |
+| `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
+| `page-start` | 48px, 24px under 640px | the header row → the page's first content (`pt-page-start` on `main`) |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons |
 | `highlight` | 10px | how far the active note's band reaches past its text |
@@ -69,7 +71,8 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `nav-height` | 44px | the header row's height (NavBar) |
 | `pill-height` | 36px | a floating pill's height |
 | `pill-control` | 28px | an icon button in a floating pill (`size-pill-control`) |
-| `control` | 32px | buttons (`h-control`) |
+| `control` | 32px | buttons at the default size (`h-control`) |
+| `control-action` | 38px | buttons at the action size, the action bar (`h-control-action`) |
 | `input` | 36px | text inputs |
 | `tag` | 24px | tags and status chips |
 | `mark` | 26px | claim and limit marks |
@@ -89,14 +92,15 @@ Container-query variants (`@sm:`, `@md:`) don't exist, because the container nam
 
 ## Breakpoints
 
-Tailwind's default breakpoints are still on. The system uses two of them:
+Tailwind's default breakpoints are still on. The system uses two of them and adds one:
 
 | Breakpoint | Width | What changes |
 | --- | --- | --- |
-| `sm` | 640px | `gutter` goes from 16px to 24px |
+| `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, and the ActionBar goes from a full-width stack to a row |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
+| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
 
-Don't write an arbitrary breakpoint (`min-[900px]:`). The reading screen's two-column split has no breakpoint yet ([layout](layout.md), [gaps](gaps.md)).
+Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns, and ask before adding another.
 
 ## Layers
 

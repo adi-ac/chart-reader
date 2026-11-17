@@ -452,6 +452,8 @@
   --spacing-meta: var(--spacing-2\.5); /* a note → its meta row; between meta items; under a section header */
   --spacing-inline: var(--spacing-2); /* between small inline items: nav actions, meta row lines */
   --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
+  --spacing-control-action-x: var(--spacing-4); /* 16px: an action-size button's side padding, every variant */
+  --spacing-page-start: var(--spacing-block); /* the header row → the page's first content; 24px on phones (below) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
 
@@ -464,6 +466,7 @@
   --spacing-pill-control: 1.75rem; /* 28px: an icon button in the pill */
   --spacing-pill-inset: var(--spacing-1); /* 4px: (36 − 28) / 2 */
   --spacing-control: 2rem; /* 32px: buttons */
+  --spacing-control-action: 2.375rem; /* 38px: action-size buttons (the action bar) */
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
   --spacing-mark: 1.625rem; /* 26px: claim and limit marks */
@@ -473,6 +476,10 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
+
+  /* Breakpoints: Tailwind's defaults stay on; this one is added. reading: puts the two
+     explanation columns side by side, from 900px (Harbor 3's split; 2026-11-17). */
+  --breakpoint-reading: 56.25rem; /* 900px */
 }
 
 /*
@@ -507,6 +514,7 @@
   @media (width < 40rem) {
     :root {
       --spacing-gutter: var(--spacing-4);
+      --spacing-page-start: var(--spacing-6);
     }
   }
 

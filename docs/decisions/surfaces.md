@@ -100,6 +100,8 @@ Roles, to prefer over bare steps:
 | `nav-top` | 12px | the header row from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons (was `nav-inset`, 6px, until 2026-11-17) |
 | `highlight` | 10px | how far an active note's band bleeds past its text |
+| `control-action-x` | 16px | an action-size button's side padding (2026-11-17, `reading.md`) |
+| `page-start` | 48px, 24px under 640px | the header row → the page's first content (2026-11-17, `reading.md`) |
 
 Sizes and widths:
 
@@ -109,6 +111,7 @@ Sizes and widths:
 | `pill-height` | 36px (a floating pill, since 2026-11-17) |
 | `pill-control` | 28px (an icon button in a floating pill, since 2026-11-17) |
 | `control` | 32px (buttons) |
+| `control-action` | 38px (action-size buttons, the action bar; 2026-11-17, `reading.md`) |
 | `input` | 36px |
 | `tag` | 24px (tags and status chips) |
 | `mark` | 26px |
@@ -143,12 +146,12 @@ Writing `DESIGN.md` turned up three places where this record and the code disagr
 Decided by Adi.
 
 - **The nav is a plain header row.** No fill, no border, no shadow, no pill. The "ChartReader" wordmark sits at the content column's left edge and the theme switch (its three IconButtons in their pill) at the right. It lives in the content column (`max-w-page`, the gutter), 12px from the top (`nav-top`), 44px tall (`nav-height`), and scrolls with the page instead of staying fixed.
-- **Why it scrolls:** a fixed bar covered focused controls when someone tabbed back up the page (WCAG 2.4.11; `docs/design/gaps.md`, item 24). In the page's flow, nothing covers them.
+- **Why it scrolls:** a fixed bar covered focused controls when someone tabbed back up the page (WCAG 2.4.11; it was a gap in `docs/design/gaps.md` until then). In the page's flow, nothing covers them.
 - **A logo slot** sits before the wordmark: a 24px box, 8px from it, empty until a logo exists. The row's height doesn't depend on it, so adding a logo moves only the wordmark.
 - **The theme switch's pill is now the only elevated element.** FloatingPill's `bar` layout, its `layout` prop and `as="nav"` are deleted; it has one layout, a group.
 - **The reading's actions moved to an action bar at the bottom** (`ActionBar`), under "What it shows" and "What it can't tell you": "Copy reading as image" is primary, "Read another chart" is secondary. No fill or box: 64px (`section`) of space, one hairline above it (`hairline-above`), 16px to the buttons. From 640px it's one row at the right edge, the secondary first and the primary last. Under 640px it's a full-width stack with the primary on top. Button gained `width` ("auto", "full", "full-on-phone") for it.
 - **Tokens removed:** `nav-start` (the wordmark's inset in the pill), `max-w-nav` (545px) and `page-top` (104px). `main` now starts `pt-block` under the header row, which lands the headline at the same 104px (12 + 44 + 48).
-- **Kept, under their old names:** `nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`, `nav-edge` and `nav-shadow` now serve the floating pills (and `nav-height` the header row). Renaming them is still open (`gaps.md`, item 2). (Later the same day the pill took its own size tokens; see below.)
+- **Kept, under their old names:** `nav-height`, `nav-inset`, `radius-nav`, `shadow-nav`, `nav-edge` and `nav-shadow` now serve the floating pills (and `nav-height` the header row). Renaming them is still open (`gaps.md`, the first open decision). (Later the same day the pill took its own size tokens; see below.)
 
 What it costs: the header has no edge, so as the page scrolls, it scrolls away with it, and the reading's actions are only at the bottom. A person who wants to copy the reading scrolls past the notes to reach it. That's the order the reading asks them to go in anyway.
 
@@ -167,7 +170,7 @@ Decided by Adi from the `/test-screen` review panel, beside the larger 19px word
 
 **Why** (as recorded; Adi to correct): at 44px the switch was as tall as the header row and outweighed the wordmark beside it. At 36px it reads as a control that sits in the row, not a second bar. The header row stays 44px (`nav-height`), with the pill centered in it.
 
-**What holds.** Each button is still a 28px target, above WCAG's 24px. The icons are exactly centered in their buttons, and the gap between buttons stays 4px. FloatingPill now takes only IconButtons: a 32px Button doesn't fit a 36px pill with a 4px inset. `nav-inset` is gone. `radius-nav`, `shadow-nav`, `nav-edge` and `nav-shadow` still carry the nav's name (`gaps.md`, item 2).
+**What holds.** Each button is still a 28px target, above WCAG's 24px. The icons are exactly centered in their buttons, and the gap between buttons stays 4px. FloatingPill now takes only IconButtons: a 32px Button doesn't fit a 36px pill with a 4px inset. `nav-inset` is gone. `radius-nav`, `shadow-nav`, `nav-edge` and `nav-shadow` still carry the nav's name (`gaps.md`, the first open decision).
 
 **Not chosen:** 40/30 (inset 5, 13px icons), the smallest step down, and 38/28 (inset 5), the same buttons as the pick in a taller pill with more padding around them.
 

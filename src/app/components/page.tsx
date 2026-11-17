@@ -71,7 +71,7 @@ const pastels: Pastel[] = [1, 2, 3, 4];
 function Components() {
   return (
     <div className="flex min-w-0 flex-col gap-section px-gutter pb-section">
-      <Block id="button" title="Button" count="3 variants">
+      <Block id="button" title="Button" count="3 variants × 2 sizes">
         {(["primary", "secondary", "text"] as const).map((variant) => (
           <Row key={variant}>
             <Cell label={`${variant}`}>
@@ -104,6 +104,31 @@ function Components() {
             ) : null}
           </Row>
         ))}
+        {/* size="action": 38px, 16px side padding, for the action bar. */}
+        {(["secondary", "text"] as const).map((variant) => (
+          <Row key={`action-${variant}`}>
+            <Cell label={`size="action", ${variant}`}>
+              <Button variant={variant} size="action">
+                {variant === "text" ? "Read another chart" : "Copy reading as image"}
+              </Button>
+            </Cell>
+            <Cell label="hover">
+              <Button variant={variant} size="action" data-preview="hover" tabIndex={-1}>
+                Hover
+              </Button>
+            </Cell>
+            <Cell label="pressed">
+              <Button variant={variant} size="action" data-preview="active" tabIndex={-1}>
+                Pressed
+              </Button>
+            </Cell>
+            <Cell label="focus">
+              <Button variant={variant} size="action" data-preview="focus" tabIndex={-1}>
+                Focus
+              </Button>
+            </Cell>
+          </Row>
+        ))}
         {/* Width: each in a lede-wide parent, so "fills its parent" shows. */}
         <div className="flex max-w-lede flex-col items-start gap-2">
           <Button width="full">Copy reading as image</Button>
@@ -115,6 +140,17 @@ function Components() {
           </Button>
           <span className="text-caption text-ink-muted">
             width=&quot;full-on-phone&quot;: fills its parent on a phone (under sm), fits its words above
+          </span>
+        </div>
+        <div className="flex max-w-lede flex-col items-start gap-2">
+          <Button variant="text" size="action" width="full" data-preview="hover" tabIndex={-1}>
+            Read another chart
+          </Button>
+          <Button variant="text" size="action" width="full" data-preview="active" tabIndex={-1}>
+            Read another chart
+          </Button>
+          <span className="text-caption text-ink-muted">
+            A full-width text button, hovered then pressed: the fill spans the row, as on a phone&apos;s action bar
           </span>
         </div>
       </Block>
@@ -227,14 +263,16 @@ function Components() {
 
       <Block id="action-bar" title="ActionBar" count="row or stack">
         <ActionBar aria-label="Example reading actions">
-          <Button width="full-on-phone">Copy reading as image</Button>
-          <Button variant="secondary" width="full-on-phone">
+          <Button variant="secondary" size="action" width="full-on-phone">
+            Copy reading as image
+          </Button>
+          <Button variant="text" size="action" width="full-on-phone">
             Read another chart
           </Button>
         </ActionBar>
         <span className="max-w-lede text-caption text-ink-muted">
-          The bottom of a reading. One row at the right edge from 640px, the primary last; under 640px a full-width stack,
-          the primary on top. One hairline above it, no box.
+          The bottom of a reading, at size=&quot;action&quot;. One row at the right edge from 640px, Copy last; under
+          640px a full-width stack, Copy on top. One hairline above it, no box, and no primary on the reading.
         </span>
       </Block>
 
@@ -291,9 +329,16 @@ function Components() {
           <ChartFigure
             image={chart}
             alt="Bar chart titled City ferry: riders and fares. Average daily riders as blue bars on the left axis, 0 to 30 thousand, and average fare as a red line on the right axis, $2.00 to $3.50, from 2019 to 2025. The 2025 bar covers January to June."
-            caption="A sample chart drawn for this page, with invented data. Marks match the notes below."
+            caption="A sample chart drawn for this page, with invented data. Marks match the notes below; claim 1 is a range mark, outlining 2019 to 2020."
           >
-            <ChartMark id="1" kind="claim" x={0.157} y={0.295} description="Claim 1: 2019, about 24,000 riders a day" />
+            <ChartMark
+              id="1"
+              kind="claim"
+              x={0.157}
+              y={0.27}
+              range={{ x: 0.1107, y: 0.32, width: 0.207, height: 0.545 }}
+              description="Claim 1: 2019 to 2020, about 24,000 then 9,000 riders a day"
+            />
             <ChartMark id="2" kind="claim" x={0.843} y={0.34} description="Claim 2: 2025, about 26,500 riders a day" />
             <ChartMark id="A" kind="limit" x={0.557} y={0.417} description="Limit A: two axes share one plot" />
             <ChartMark id="B" kind="limit" x={0.936} y={0.795} description="Limit B: the fare axis starts at $2.00" />
