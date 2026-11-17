@@ -22,9 +22,9 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 
 | Utility | Size / line height / weight | For | Never for |
 | --- | --- | --- | --- |
-| `text-display` | 30–44px fluid / 1.26 / 600 | the page headline: one `h1` per page, through ReadingHeader | any other heading |
+| `text-display` | 28–40px fluid / 1.26 / 600 | the page headline: one `h1` per page, through ReadingHeader | any other heading |
 | `text-heading` | 18px / 1.3 / 600 | headline-face titles inside the page, such as a chart's title. Use it on an `h2`/`h3`, or add `font-heading`: the role sets the weight, not the face. No component uses it yet. | section headers (those are overlines) |
-| `text-lede` | 18px / 1.70 / 360 | the subheading under the headline, in `ink-muted` | body copy |
+| `text-lede` | 17px / 1.70 / 360 | the subheading under the headline, in `ink-muted` | body copy |
 | `text-body` | 16px / 1.75 / 360 | claims, limits, questions, running text. It's the page default. | — |
 | `text-ui` | 14px / 1.4 / 360 | table cells, menus, input text | sentences someone reads as content |
 | `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
@@ -35,7 +35,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-wordmark` | 15px / 1.2 / 600 | "ChartReader" in the header row (NavBar sets it) | anything else |
 | `text-overline` | 12.26px / 1.4 / 450, +0.08em | only through the `overline` utility | directly |
 
-`heading` and `lede` are both 18px and differ only in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.
+`heading` (18px) and `lede` (17px) are 1px apart and differ mostly in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.
 
 ## Floors
 

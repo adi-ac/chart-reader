@@ -74,7 +74,7 @@ The headline is fluid from 360px to 1280px wide: 30px on a phone, 44px on a desk
 
 ### What to watch
 
-`heading` and `lede` are now both 18px. They're told apart only by face and weight: Stack Sans Headline at 600 against Stack Sans Text at 360. This record already warned that a one-family system goes flat first where headings and text sit at similar sizes. If a chart title ever sits right above a lede, the fix is more size on `heading`, not a second text face.
+`heading` and `lede` are now both 18px. (Since 2026-11-17 the lede is 17px; see below.) They're told apart only by face and weight: Stack Sans Headline at 600 against Stack Sans Text at 360. This record already warned that a one-family system goes flat first where headings and text sit at similar sizes. If a chart title ever sits right above a lede, the fix is more size on `heading`, not a second text face.
 
 ## 2026-11-17: `field-label`, added with the components
 
@@ -109,6 +109,30 @@ A headline is usually two lines, so this adds about 7.8px to 11.4px per break; t
 After the headline moved to 1.26, the body and lede felt tight next to it. Adi tried both on a `/components` review panel (presets from 1.55 to 1.75 and sliders from 1.45 to 1.85, set separately) and picked these. The lede stays a little tighter than body in ratio, but its gap is slightly larger in pixels because the type is 2px bigger.
 
 Claims and limits run longer: a three-line note grows by about 9.6px. The list marks stay centered on each note's first line at any body line height, because each mark sits in a box one body line tall (`h-lh`).
+
+## 2026-11-17: the headline and subheading step down
+
+Decided by Adi from the `/test-screen` review panel, on the full reading screen.
+
+| Role | Was | Now | Line height | Max width |
+| --- | --- | --- | --- | --- |
+| `display` (the headline) | 30–44px fluid | **28–40px** fluid: `clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem)` | 1.26, unchanged | 900px, unchanged |
+| `lede` (the subheading) | 18px | **17px** (`1.0625rem`) | 1.70, unchanged | 620px, unchanged |
+
+The headline is still fluid between 360px and 1280px windows: 28px on a phone, 40px on a desktop.
+
+**Why.** At 44px the headline dominated a screen whose real content is the chart and its notes, and the 18px subheading sat close to the headline's weight. One step down on each keeps the hierarchy with less shouting.
+
+**The numbers.**
+- **Against body text (16px):** the headline goes from 2.75× to **2.50×** on a desktop and from 1.88× to **1.75×** on a phone. The subheading goes from 1.13× to **1.06×**.
+- **Line gaps at 1.26:** 10.4px at 40px and 7.3px at 28px (they were 11.4px and 7.8px).
+- **Characters per line**, measured in the real faces: the headline's 900px holds about 51 characters at 40px (47 at 44px). The subheading's 620px holds about 75 at 17px (71 at 18px). Both widths still work, so neither changed.
+
+**Rejected:**
+- **Headline 36/26 and 32/24.** At 32px it would fit about 64 characters in 900px, a line that reads like a paragraph, and it falls to 2× body.
+- **Subheading 16px.** It matches body size, so the subheading would be set apart only by its color, and 620px would hold about 80 characters, past a comfortable line. It would have needed a narrower width.
+
+**What to watch:** `heading` (18px) is now 1px larger than `lede` (17px), and still differs mainly by face and weight. The note above about a chart title over a lede still stands.
 
 ## The trade-off: headline and body from one family
 

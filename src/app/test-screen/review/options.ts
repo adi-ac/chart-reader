@@ -1,149 +1,88 @@
-// PROTOTYPE (2026-11-17): the /test-screen review options, applied as page-level overrides
-// until Adi picks. Only src/app/test-screen imports this; delete the review folder once the
-// decisions are written down. The real tokens are unchanged.
+// PROTOTYPE (2026-11-17, round 2): the /test-screen review options, applied as page-level
+// overrides until Adi picks. Only src/app/test-screen imports this; delete the review folder
+// once the decisions are written down. The real tokens are unchanged.
 //
-// a) The chart marks' resting edge (--color-mark-edge), today the floating pill's 6% ring.
-// b) The headline's and subheading's sizes on the reading header. Line heights (1.26, 1.70)
-//    and max widths are unchanged.
+// a) The theme switch: a smaller pill and buttons, corners kept concentric.
+// b) The "ChartReader" wordmark: a little larger, same weight.
+// c) The action bar's buttons: taller, both always one height.
 //
-// Colors come from the palette's own oklch math, so the contrast numbers match the color
-// test's.
-import { over, tone, wcagRatio, type RGB, type Tone } from "@/lib/color/oklch";
-import { value } from "@/lib/color/palette";
+// Round 1 (the marks' resting edge, the headline and subheading sizes) was decided and is
+// now in the tokens: docs/decisions/color.md and type.md.
 
-export const EDGE_PARAM = "edge";
-export const HEAD_PARAM = "head";
-export const SUB_PARAM = "sub";
+export const SWITCH_PARAM = "switch";
+export const WORD_PARAM = "word";
+export const ACT_PARAM = "act";
 
-// ---- a) The resting edge ----
+const rem = (px: number) => `${Math.round((px / 16) * 1e4) / 1e4}rem`;
 
-export const EDGES = ["current", "ink-24", "ink-40", "ink-60", "solid"] as const;
-export type Edge = (typeof EDGES)[number];
+// ---- a) The theme switch ----
 
-const ink = value("ink", "light");
-const solid = value("mark-edge-active", "light"); // #181818
-const currentEdge = value("mark-edge", "light");
-
-// Chart marks keep one value in both modes (the chart doesn't change), so these do too.
-const edgeTone: Record<Edge, Tone> = {
-  current: currentEdge,
-  "ink-24": tone(ink.L, 0, 0, 0.24),
-  "ink-40": tone(ink.L, 0, 0, 0.4),
-  "ink-60": tone(ink.L, 0, 0, 0.6),
-  solid,
-};
-
-export const EDGE_LABELS: Record<Edge, string> = {
-  current: "Now",
-  "ink-24": "24%",
-  "ink-40": "40%",
-  "ink-60": "60%",
-  solid: "Solid",
-};
-
-const EDGE_NAMES: Record<Edge, string> = {
-  current: "Current: the pill’s ring, black at 6%",
-  "ink-24": "Ink at 24%",
-  "ink-40": "Ink at 40%",
-  "ink-60": "Ink at 60%",
-  // design-lint-allow: a label naming the preset, as Adi named it; the value is mark-edge-active
-  solid: "Solid #181818",
-};
-
-// The sample chart's own colors (sample-chart.svg): its white plot and its blue bars.
-const CHART_WHITE: RGB = [1, 1, 1];
-const hexRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB;
-// design-lint-allow: the sample chart's two bar fills, read from sample-chart.svg to measure against
-const [BAR, BAR_PART] = ["#3d6fb4", "#7f9fcf"].map(hexRgb);
-const ACTIVE_EDGE = solid.rgb;
-
-const round = (n: number) => Math.round(n * 100) / 100;
-
-export type EdgeRow = {
-  id: Edge;
-  name: string;
-  value: string;
-  onWhite: number;
-  onBar: number;
-  onPartBar: number;
-  // How far the resting edge sits from the active edge, on white: 1.00 means the same line.
-  toActive: number;
-};
-
-export const EDGE_ROWS: EdgeRow[] = EDGES.map((id) => {
-  const t = edgeTone[id];
-  const fg = (bg: RGB) => over(t.rgb, t.alpha, bg);
-  return {
-    id,
-    name: EDGE_NAMES[id],
-    value: t.srgb,
-    onWhite: round(wcagRatio(fg(CHART_WHITE), CHART_WHITE)),
-    onBar: round(wcagRatio(fg(BAR), BAR)),
-    onPartBar: round(wcagRatio(fg(BAR_PART), BAR_PART)),
-    toActive: round(wcagRatio(fg(CHART_WHITE), ACTIVE_EDGE)),
-  };
-});
-
-// The white mark itself against a bar, for comparison: on a bar the fill draws the shape.
-export const MARK_ON_BAR = round(wcagRatio(CHART_WHITE, BAR));
-
-// ---- b) Headline and subheading sizes ----
-
-// Desktop / phone sizes in px. The display role is fluid between 360px and 1280px windows,
-// as text-display is today (30px at 360, 44px at 1280).
-export const HEADS = [
-  [44, 30],
-  [40, 28],
-  [36, 26],
-  [32, 24],
+// Pill height, button size, and the icon size I'd use. The inset is (pill − button) / 2, so
+// the pill's radius minus the inset is the button's radius: the corners stay concentric.
+export const SWITCHES = [
+  { id: "44-32", pill: 44, button: 32, icon: 14 },
+  { id: "40-30", pill: 40, button: 30, icon: 13 },
+  { id: "38-28", pill: 38, button: 28, icon: 12 },
+  { id: "36-28", pill: 36, button: 28, icon: 12 },
 ] as const;
-export const SUBS = [18, 17, 16] as const;
-export type Head = (typeof HEADS)[number];
+export type SwitchSpec = (typeof SWITCHES)[number];
+export const inset = (s: SwitchSpec) => (s.pill - s.button) / 2;
 
-export const headId = ([d, p]: Head) => `${d}-${p}`;
-export const HEAD_DEFAULT = headId(HEADS[0]);
-export const SUB_DEFAULT = String(SUBS[0]);
+// ---- b) The wordmark ----
 
-const rem = (px: number) => `${round(px / 16 * 1e4) / 1e4}rem`;
+// text-wordmark is 15px today; the presets add 1, 2 and 4px. Weight (600), tracking
+// (−0.01em) and line height (1.2) stay the role's.
+export const WORDS = [15, 16, 17, 19] as const;
 
-// The same fluid formula as --text-display: min at a 360px window, max at 1280px.
-export function fluid([max, min]: Head) {
-  const slope = (max - min) / (1280 - 360);
-  const intercept = min - 360 * slope;
-  return `clamp(${rem(min)}, ${rem(intercept)} + ${round(slope * 100 * 1e4) / 1e4}vw, ${rem(max)})`;
-}
+// ---- c) The action bar's buttons ----
 
-export const subSize = (px: number) => rem(px);
+// Height, and side padding in proportion to today's 14px at 32px (0.4375), rounded to the
+// nearest even px. 16 and 18 are spacing steps; 20 isn't.
+export const ACTS = [
+  { id: "32", height: 32, padding: 14 },
+  { id: "36", height: 36, padding: 16 },
+  { id: "40", height: 40, padding: 18 },
+  { id: "44", height: 44, padding: 20 },
+] as const;
+
+export const SWITCH_IDS = SWITCHES.map((s) => s.id);
+export const WORD_IDS = WORDS.map(String);
+export const ACT_IDS = ACTS.map((a) => a.id);
 
 // ---- The CSS and the before-paint script ----
 
-function edgeRules(gamut: "srgb" | "p3") {
-  return EDGES.filter((e) => e !== "current")
-    .map((e) => `:root[data-review-edge="${e}"] { --color-mark-edge: ${gamut === "p3" ? edgeTone[e].p3 : edgeTone[e].srgb}; }`)
-    .join("\n");
-}
+const THEME = `[role="group"][aria-label="Theme"]`;
 
-// Only the reading header's h1 and subheading; the specimens in the review section set their
-// own sizes inline.
-const headRules = HEADS.slice(1)
-  .map((h) => `:root[data-review-head="${headId(h)}"] header > h1.text-display { font-size: ${fluid(h)}; }`)
-  .join("\n");
-const subRules = SUBS.slice(1)
-  .map((s) => `:root[data-review-sub="${s}"] header > p.text-lede { font-size: ${subSize(s)}; }`)
+const switchRules = SWITCHES.slice(1)
+  .map((s) => {
+    const root = `:root[data-review-switch="${s.id}"] ${THEME}`;
+    return [
+      `${root} { height: ${rem(s.pill)}; padding-inline: ${rem(inset(s))}; }`,
+      `${root} button { width: ${rem(s.button)}; height: ${rem(s.button)}; }`,
+      `${root} svg { width: ${rem(s.icon)}; height: ${rem(s.icon)}; }`,
+    ].join("\n");
+  })
   .join("\n");
 
-// Unlayered, after the generated tokens, so they win; the P3 block keeps wide-gamut screens
-// on the same values.
-export const overrideCss = `${edgeRules("srgb")}\n@media (color-gamut: p3) {\n${edgeRules("p3")}\n}\n${headRules}\n${subRules}`;
+const wordRules = WORDS.slice(1)
+  .map((w) => `:root[data-review-word="${w}"] body > header nav a { font-size: ${rem(w)}; }`)
+  .join("\n");
 
-export const HEAD_IDS = HEADS.map(headId);
-export const SUB_IDS = SUBS.map(String);
+const actRules = ACTS.slice(1)
+  .map(
+    (a) =>
+      `:root[data-review-act="${a.id}"] [aria-label="Reading actions"] button { height: ${rem(a.height)}; padding-inline: ${rem(a.padding)}; }`,
+  )
+  .join("\n");
 
-// Runs inline before paint: puts ?edge=, ?head= and ?sub= on <html>.
+// Unlayered, so they beat the utilities.
+export const overrideCss = `${switchRules}\n${wordRules}\n${actRules}`;
+
+// Runs inline before paint: puts ?switch=, ?word= and ?act= on <html>.
 export const applyReviewScript = `(function(){
 var d=document.documentElement,q;try{q=new URLSearchParams(location.search)}catch(e){return}
 function set(k,a,ok){var v=q.get(k);if(ok.indexOf(v)>0)d.setAttribute(a,v)}
-set(${JSON.stringify(EDGE_PARAM)},"data-review-edge",${JSON.stringify(EDGES)});
-set(${JSON.stringify(HEAD_PARAM)},"data-review-head",${JSON.stringify(HEAD_IDS)});
-set(${JSON.stringify(SUB_PARAM)},"data-review-sub",${JSON.stringify(SUB_IDS)});
+set(${JSON.stringify(SWITCH_PARAM)},"data-review-switch",${JSON.stringify(SWITCH_IDS)});
+set(${JSON.stringify(WORD_PARAM)},"data-review-word",${JSON.stringify(WORD_IDS)});
+set(${JSON.stringify(ACT_PARAM)},"data-review-act",${JSON.stringify(ACT_IDS)});
 })()`;

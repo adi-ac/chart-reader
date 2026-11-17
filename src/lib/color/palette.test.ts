@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { inGamut } from "./oklch";
+import { inGamut, over, wcagRatio } from "./oklch";
 import { BEGIN, END, NEED, PASTELS, STATUSES, STATUS_HUES, contrast, css, hueGap, ramps, tokens, value } from "./palette";
 
 for (const mode of ["light", "dark"] as const) {
@@ -56,10 +56,23 @@ test("each status's fill, text and icon share one hue (within 1°)", () => {
 
 // Floating pills sit below the dark page, so their ring is what separates them from it.
 test("dark mode: a floating pill's ring reaches 1.5:1 against the page", () => {
-  for (const edge of ["nav-edge", "mark-list-edge"]) {
-    const r = contrast("dark").find((x) => x.fg === edge && x.bg === "page");
-    assert.ok(r, `no check for ${edge} on page`);
-    assert.ok(r.ratio >= 1.5, `${edge} on page: ${r.ratio}:1`);
+  const r = contrast("dark").find((x) => x.fg === "nav-edge" && x.bg === "page");
+  assert.ok(r, "no check for nav-edge on page");
+  assert.ok(r.ratio >= 1.5, `nav-edge on page: ${r.ratio}:1`);
+});
+
+// A resting mark's edge must stay clearly apart from the active pair's #181818 edge, so rest
+// and active never differ by the pastel alone. Chart marks sit on the chart's white; list
+// markers on the page.
+test("a resting mark's edge stays 3:1 from the active edge", () => {
+  for (const mode of ["light", "dark"] as const) {
+    for (const [edge, bg] of [["mark-edge", "mark"], ["mark-list-edge", "page"]] as const) {
+      const base = value(bg, mode).rgb;
+      const e = value(edge, mode);
+      const resting = over(e.rgb, e.alpha, base);
+      const ratio = wcagRatio(resting, value("mark-edge-active", mode).rgb);
+      assert.ok(ratio >= 3, `${mode} ${edge}: ${ratio.toFixed(2)}:1 from the active edge`);
+    }
   }
 });
 

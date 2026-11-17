@@ -1,28 +1,17 @@
 "use client";
-// PROTOTYPE (2026-11-17): the /test-screen review panel. Three floating pills fixed at the
-// bottom-right: the chart marks' resting edge, the headline size and the subheading size.
-// Each choice goes into the URL (?edge=, ?head=, ?sub=) so a combination can be shared; the
-// inline script in page.tsx applies them before paint. Delete with ./options.ts.
+// PROTOTYPE (2026-11-17, round 2): the /test-screen review panel. Three floating pills fixed
+// at the bottom-right: the theme switch's size, the wordmark's size and the action bar's
+// button height. Each choice goes into the URL (?switch=, ?word=, ?act=) so a combination can
+// be shared; the inline script in page.tsx applies them before paint. Delete with ./options.ts.
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { Button, FloatingPill } from "@/components/ui";
-import {
-  EDGES,
-  EDGE_LABELS,
-  EDGE_PARAM,
-  HEADS,
-  HEAD_DEFAULT,
-  HEAD_PARAM,
-  SUBS,
-  SUB_DEFAULT,
-  SUB_PARAM,
-  headId,
-} from "./options";
+import { ACTS, ACT_PARAM, SWITCHES, SWITCH_PARAM, WORDS, WORD_PARAM } from "./options";
 
 type Key = { param: string; attr: string; fallback: string };
-const EDGE: Key = { param: EDGE_PARAM, attr: "data-review-edge", fallback: "current" };
-const HEAD: Key = { param: HEAD_PARAM, attr: "data-review-head", fallback: HEAD_DEFAULT };
-const SUB: Key = { param: SUB_PARAM, attr: "data-review-sub", fallback: SUB_DEFAULT };
-const KEYS = [EDGE, HEAD, SUB];
+const SWITCH: Key = { param: SWITCH_PARAM, attr: "data-review-switch", fallback: SWITCHES[0].id };
+const WORD: Key = { param: WORD_PARAM, attr: "data-review-word", fallback: String(WORDS[0]) };
+const ACT: Key = { param: ACT_PARAM, attr: "data-review-act", fallback: ACTS[0].id };
+const KEYS = [SWITCH, WORD, ACT];
 
 // Every choice lives on <html> as an attribute; no attribute is the current value.
 function subscribe(onChange: () => void) {
@@ -106,9 +95,9 @@ export function ReviewPanel(): ReactNode {
       aria-label="Review panel"
       className="pointer-events-none fixed inset-x-gutter bottom-gutter z-10 flex flex-wrap items-end justify-end gap-2 *:pointer-events-auto"
     >
-      <Group label="Mark edge" k={EDGE} options={EDGES.map((e) => ({ id: e, text: EDGE_LABELS[e] }))} />
-      <Group label="Headline" k={HEAD} options={HEADS.map((h) => ({ id: headId(h), text: `${h[0]}/${h[1]}` }))} />
-      <Group label="Subheading" k={SUB} options={SUBS.map((s) => ({ id: String(s), text: String(s) }))} />
+      <Group label="Switch" k={SWITCH} options={SWITCHES.map((x) => ({ id: x.id, text: `${x.pill}/${x.button}` }))} />
+      <Group label="Wordmark" k={WORD} options={WORDS.map((w, i) => ({ id: String(w), text: i ? `+${w - WORDS[0]} · ${w}` : `${w}` }))} />
+      <Group label="Actions" k={ACT} options={ACTS.map((a) => ({ id: a.id, text: a.id }))} />
     </div>
   );
 }

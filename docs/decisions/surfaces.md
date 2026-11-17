@@ -156,4 +156,4 @@ What it costs: the header has no edge, so as the page scrolls, it scrolls away w
 - **Fewer cues for grouping.** Without boxes, a group is only as clear as its spacing and its header's hairline. A dense screen (many claims, a long values table) will need the spacing roles held exactly, or sections run together.
 - **A pale secondary button has almost no shape.** The pale-blue secondary pill is 1.17:1 against the page, so its label identifies it.
 - **Floating pills are the exception.** They're the only things with an edge. Each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group. (Until 2026-11-17, content also scrolled under the fixed nav.)
-- **A white mark on a white chart area has no visible shape**, only its numeral (`docs/decisions/color.md`).
+- ~~**A white mark on a white chart area has no visible shape.**~~ Fixed 2026-11-17: the resting edge is ink at 60% (`docs/decisions/color.md`).

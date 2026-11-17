@@ -59,6 +59,11 @@ export function remap(L: number) {
 
 // #181818: the mark numeral and the active mark edge.
 const MARK_INK_L = fromHex("#181818").L;
+// Ink's light-mode lightness: text, and (at 60%) a mark's resting edge.
+const INK_L = 0.21;
+// A mark's resting edge: ink at this alpha. Chosen 2026-11-17 from the /test-screen review
+// (docs/decisions/color.md): 4.64:1 on the chart's white, 3.83:1 from the active edge.
+const MARK_EDGE_ALPHA = 0.6;
 const PAGE_L = 0.985;
 // In dark mode floating pills sit below the page (L 0.12 against 0.185), so the sky-wash
 // selected button reads against them; their edge ring carries them against the page.
@@ -83,7 +88,7 @@ const surfaceDark = { L: SURFACE_DARK_L };
 export const tokens: Record<string, Spec> = {
   page: { ramp: "neutral", L: PAGE_L, note: "page background (#FAFAFA)" },
   surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
-  ink: { ramp: "neutral", L: 0.21, note: "text" },
+  ink: { ramp: "neutral", L: INK_L, note: "text" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
   // than ink-muted falls under Lc 60 on the pill surface. So ink-subtle is for large text
@@ -130,7 +135,7 @@ export const tokens: Record<string, Spec> = {
 
   // Marks on the chart keep one value in both modes; list markers follow the floating pills.
   mark: { ramp: "neutral", L: 1, fixed: true, note: "mark fill at rest (white)" },
-  "mark-edge": { ramp: "neutral", L: 0, alpha: 0.06, fixed: true, note: "mark edge at rest: the floating pill's ring" },
+  "mark-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, fixed: true, note: "chart mark edge at rest: ink at 60%" },
   "mark-ink": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral (#181818)" },
   "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
   "mark-pair-1": { ramp: "aqua", L: 0.91, fixed: true, note: "active mark pair: aqua 200°" },
@@ -139,7 +144,7 @@ export const tokens: Record<string, Spec> = {
   "mark-pair-4": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
-  "mark-list-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: PILL_EDGE_DARK, note: "list marker edge at rest (follows the floating pills)" },
+  "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
 };
 
 export function value(name: string, mode: Mode): Tone {
@@ -225,11 +230,13 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["mark-edge-active", "mark-pair-2", "ui"],
   ["mark-edge-active", "mark-pair-3", "ui"],
   ["mark-edge-active", "mark-pair-4", "ui"],
+  // A mark's resting edge, ink at 60%: on the chart's white (the mark fill, which chart marks
+  // sit on), and a list marker's on the page in either theme.
+  ["mark-edge", "mark", "ui"],
+  ["mark-list-edge", "page", "ui"],
   // Reported, not required: separation a label, a shape or the shadow already carries.
   ["line", "page", "decorative"],
   ["nav-edge", "page", "decorative"],
-  ["mark-edge", "page", "decorative"],
-  ["mark-list-edge", "page", "decorative"],
   ["secondary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],
   ["highlight", "page", "decorative"],

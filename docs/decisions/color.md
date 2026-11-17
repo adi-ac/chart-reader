@@ -11,7 +11,7 @@ Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototy
   - **Unconfirmed:** butter 98°.
   - **Unreadable:** pink 344°.
   - **The open question:** sky 249°.
-- **Marks are white at rest.** They have a `#181818` numeral and the nav's faint edge. Only the active pair (a chart mark and its list marker) takes a pastel and a `#181818` edge.
+- **Marks are white at rest.** They have a `#181818` numeral and, since 2026-11-17, an edge of ink at 60% (it was the nav's faint 6% ring). Only the active pair (a chart mark and its list marker) takes a pastel and a solid `#181818` edge.
 
 **Why:** people bring charts in every palette, so the interface has to step back. Harbor 3 puts almost all of its color into small pills and into the one pair you're looking at, and none into surfaces.
 
@@ -74,7 +74,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-on-question` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Open question: chip text |
 | `--color-question-icon` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | Open question: icon |
 | `--color-mark` | `oklch(1 0 0)` | same | mark fill at rest (white) |
-| `--color-mark-edge` | `oklch(0 0 0 / 0.06)` | same | mark edge at rest: the nav's ring |
+| `--color-mark-edge` | `oklch(0.21 0 0 / 0.6)` | same | chart mark edge at rest: ink at 60% (was `oklch(0 0 0 / 0.06)` until 2026-11-17) |
 | `--color-mark-ink` | `oklch(0.209 0 0)` | same | mark numeral (#181818) |
 | `--color-mark-edge-active` | `oklch(0.209 0 0)` | same | mark edge when active (#181818) |
 | `--color-mark-pair-1` | `oklch(0.91 0.062 200)` | same | active mark pair: aqua 200° |
@@ -83,7 +83,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-mark-pair-4` | `oklch(0.9 0.044 30)` | same | active mark pair: coral 30° |
 | `--color-mark-list` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | list marker fill at rest (follows the nav) |
 | `--color-mark-list-ink` | `oklch(0.209 0 0)` | `oklch(0.946 0 0)` | list marker numeral at rest |
-| `--color-mark-list-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.16)` | list marker edge at rest (follows the nav) |
+| `--color-mark-list-edge` | `oklch(0.21 0 0 / 0.6)` | `oklch(0.945 0 0 / 0.6)` | list marker edge at rest: ink at 60%, following the theme (was the pill's ring until 2026-11-17) |
 
 ## Contrast
 
@@ -109,7 +109,7 @@ The closest calls:
 
 **Reported, not required.** These are separations that a label, a shape or a shadow already carries:
 - the hairline `line` (1.29:1)
-- the nav and resting mark edges (1.14:1)
+- the floating pill's edge (1.14:1). The resting mark edges were reported here at 1.14:1 too, until 2026-11-17, when they became ink at 60% and a required pair (below).
 - the secondary button's shape against the page (1.17:1); its label carries it
 
 The test also checks four more things:
@@ -137,7 +137,7 @@ The cost: the primary blue is a step deeper than the site's. Hover (L 0.52) and 
 - Coral and apricot are 30° apart, the tightest pair.
 - A reading has more marks than pastels (the test reading has nine), so marks share them. That stays unambiguous because only the active pair is ever colored; every other mark is white. A pastel shows which pair you're on; it doesn't name a mark.
 
-**White marks on white chart areas.** With the nav's faint edge, a white mark has no visible shape on a white part of a chart. Only its numeral shows (17.8:1), and it can look like one of the chart's own labels. This is a known cost. If it becomes a problem, the fix is a stronger edge on chart marks only.
+**White marks on white chart areas.** With the nav's faint edge, a white mark had no visible shape on a white part of a chart. Only its numeral showed (17.8:1), and it could look like one of the chart's own labels. Fixed on 2026-11-17 with a stronger resting edge, ink at 60% (below).
 
 **The accent is a blue.** Sky is the most common data-series hue. The accent stays out of the chart except for the open question's spotlight ring, and the primary fill is deeper than typical series blues. Next to a blue chart it can still read as part of the same family.
 
@@ -193,6 +193,36 @@ On hover and press the text or icon turns `ink`, which stays at 8.04:1 or better
 The circle stays solid, and the check on it now takes the chip fill's color (`confirmed`), so it cuts through to the chip at the same contrast in both modes. The dark `on-confirmed` check would have failed on the darker circle. The `lime` ramp is gone, and a test now holds each status's fill, icon and text to one hue.
 
 **Theme scoping.** The generator now also writes `[data-theme="light"]` and `[data-theme="dark"]` blocks, so a subtree can force a mode. The `/components` review page sets it on `<html>` from a System / Light / Dark switch. With no attribute, the page still follows `prefers-color-scheme`. The nav shadow moved to `@theme inline` so it reads the nearest subtree's colors.
+
+## 2026-11-17: the marks' resting edge darkens to ink at 60%
+
+Decided by Adi from the `/test-screen` review panel, on the ferry sample chart.
+
+**Why.** At rest a mark's edge was the floating pill's ring, black at 6%: 1.14:1 on the chart's white. On a white part of a chart the mark had no shape, only a numeral that could pass for one of the chart's own labels. The review compared five resting edges, measured where the edge is drawn (on the chart's white, and over its blue bars, `#3d6fb4` and the half-year `#7f9fcf`), and against the active edge, `#181818`:
+
+| Resting edge | On white | Over a bar | Over the 2025 bar | Against the active edge |
+| --- | --- | --- | --- | --- |
+| Black at 6% (was) | 1.14:1 | 1.10:1 | 1.12:1 | 15.54:1 |
+| Ink at 24% | 1.68:1 | 1.37:1 | 1.52:1 | 10.57:1 |
+| Ink at 40% | 2.53:1 | 1.71:1 | 2.06:1 | 7.01:1 |
+| **Ink at 60% (chosen)** | **4.64:1** | 2.24:1 | 3.11:1 | **3.83:1** |
+| Solid `#181818` | 17.76:1 | 3.49:1 | 6.56:1 | 1.00:1 |
+
+- **Chosen: ink at 60%.** It clears 3:1 on white, so the mark reads as a shape and not as a stray label, and it stays 3.83:1 from the active edge, so rest and active never differ by the pastel alone.
+- **Rejected: solid `#181818`.** Resting and active marks would share one edge and differ only by the pastel, the active mark's 1.15× size and the other marks fading.
+- **Rejected: 24% and 40%.** Both stay under 3:1 on white.
+- Over a bar the edge matters less: the white fill already draws the mark at 5.08:1 against the blue.
+
+**Tokens.** Both are ink (L 0.21) at 60%:
+
+| Token | Light | Dark | Where it's drawn | Against it | Against the active edge |
+| --- | --- | --- | --- | --- | --- |
+| `mark-edge` (chart marks, fixed) | `oklch(0.21 0 0 / 0.6)` | same | the chart's white | 4.64:1, Lc 72 | 3.83:1 |
+| `mark-list-edge` (list markers) | `oklch(0.21 0 0 / 0.6)` | `oklch(0.945 0 0 / 0.6)` | the page | 4.57:1, Lc 70 (dark: 6.26:1, Lc 45) | 3.72:1 (dark: 5.96:1) |
+
+**List markers too.** They take the same edge, ink at 60%, in their own theme: dark ink on the light page, light ink on the dark one. Nothing broke: the active list marker keeps its pastel and `#181818` edge, the focus ring's 3px offset still clears it, and the list marker's fill still follows the floating pills' surface. The cost: nine ringed markers make the note lists a little heavier than the faint rings did.
+
+**Tests.** The contrast test now requires both edges as UI pairs (3:1 and Lc 30): `mark-edge` on `mark`, `mark-list-edge` on `page`, in both modes. A new test holds each resting edge at least 3:1 from the active edge, in both modes. Before this, both edges were only reported.
 
 ## What we rejected, and why
 
