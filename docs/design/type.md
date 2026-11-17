@@ -1,0 +1,72 @@
+# Type
+
+Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/type.md](../decisions/type.md).
+
+## Faces
+
+| Utility | Face | For |
+| --- | --- | --- |
+| `font-body` | Stack Sans Text | everything not listed below, including every number. It's the page default, so you rarely write it. |
+| `font-heading` | Stack Sans Headline | `h1`–`h3` (applied by default) and the nav wordmark |
+| `overline` utility | Chivo Mono, uppercase | the overline above the headline and section headers. Mono appears nowhere else. |
+
+- Never use `font-overline` directly. Use the `Overline` component, or the `overline` utility, which also sets the size, tracking and uppercase.
+- Write overline copy in sentence case ("What it shows"). The utility uppercases it. Don't use `uppercase` anywhere else.
+- No serif, and no other face. Tailwind's font stacks are cleared.
+- Don't use italic. No italic files are loaded and `font-synthesis` is off, so `italic` draws upright text.
+- Fonts are self-hosted variable woff2 in `src/app/fonts`, loaded with `next/font/local`.
+
+## The role scale
+
+Each `text-*` role sets size, line height, tracking and weight together. Tailwind's sizes are cleared (`text-sm` generates nothing). Never add `leading-*`, `tracking-*` or `font-bold`/`font-medium`/`font-[…]`: those defaults still compile and would break the role.
+
+| Utility | Size / line height / weight | For | Never for |
+| --- | --- | --- | --- |
+| `text-display` | 30–44px fluid / 1.26 / 600 | the page headline: one `h1` per page, through ReadingHeader | any other heading |
+| `text-heading` | 18px / 1.3 / 600 | headline-face titles inside the page, such as a chart's title. Use it on an `h2`/`h3`, or add `font-heading`: the role sets the weight, not the face. No component uses it yet. | section headers (those are overlines) |
+| `text-lede` | 18px / 1.70 / 360 | the subheading under the headline, in `ink-muted` | body copy |
+| `text-body` | 16px / 1.75 / 360 | claims, limits, questions, running text. It's the page default. | — |
+| `text-ui` | 14px / 1.4 / 360 | table cells, menus, input text | sentences someone reads as content |
+| `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
+| `text-button` | 14px / 1.2 / 460 | button labels (Button sets it) | anything else |
+| `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |
+| `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers | running text |
+| `text-numeral` | 12px / 1 / 600 | the numeral inside a mark (Mark sets it) | anything else |
+| `text-wordmark` | 15px / 1.2 / 600 | "ChartReader" in the nav (NavBar sets it) | anything else |
+| `text-overline` | 12.26px / 1.4 / 450, +0.08em | only through the `overline` utility | directly |
+
+`heading` and `lede` are both 18px and differ only in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.
+
+## Floors
+
+| Text | Floor |
+| --- | --- |
+| Body text, including claims, limits and questions | 16px, never smaller |
+| Table cells, menus, input text, button labels, field labels | 14px |
+| Captions | 13px |
+| Tags, status chips, mark numerals, overlines | 12px: the floor for any text |
+| Form fields on phones (under 768px) | 16px, set in `globals.css` (see [accessibility](accessibility.md)) |
+
+## Which role?
+
+```
+Is it the page's main statement?                    → ReadingHeader (text-display)
+Is it a section's heading?                          → SectionHeader (overline)
+Is it a title inside the page, like a chart's?      → h2/h3 with text-heading
+Is it the sentence under the headline?              → ReadingHeader's subheading (text-lede)
+Is it a claim, limit, question or paragraph?        → text-body (the default)
+Is it in a table cell, a menu or an input?          → text-ui
+Is it a small note beside content (range, caption)? → text-caption
+Is it a tag, chip or column header?                 → text-label
+```
+
+## Numbers
+
+- Numbers use the body face, never mono.
+- Running text uses proportional figures. That's the page default; `nums-prose` restores it inside something that changed it.
+- Numbers in a table column go through `<TableNumber>` ([text](text.md)). It applies `nums-tabular`, keeps "." and "," narrow with `num-sep`, and pads shorter decimals so the column aligns. Don't write `tabular-nums` or `nums-tabular` yourself in prose.
+
+## Line length and wrapping
+
+- Headline: `max-w-headline` (900px). Subheading and paragraphs: `max-w-lede` (620px). ReadingHeader applies both.
+- `h1`–`h3` get `text-wrap: balance` by default. The subheading uses `text-pretty`.

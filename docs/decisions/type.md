@@ -200,7 +200,7 @@ These families, and their mono versions, are off the table: Bricolage Grotesque,
 - `src/app/globals.css`: the face tokens, the role scale, base styles and the `overline`, `nums-prose`, `nums-tabular` and `num-sep` utilities
 - `src/app/fonts/`: the three woff2 files and their `next/font/local` setup
 - `src/components/ui/TableNumber.tsx`: numbers in table columns
-- `CLAUDE.md`, Typography: the rules for agents
+- `DESIGN.md` and `docs/design/type.md`: the rules for agents
 
 ## Prototype history
 

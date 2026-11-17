@@ -220,7 +220,7 @@ They were replaced by white marks that take a pastel only when active: no color 
 - `src/lib/color/oklch.ts`: the oklch, gamut, APCA and WCAG math
 - `src/lib/color/palette.test.ts`: the contrast guard (`npm run test:color`, also part of `npm test`)
 - `scripts/color-tokens.ts`: writes the tokens into `src/app/globals.css` (`npm run color:tokens`)
-- `CLAUDE.md`, Color: the rules for agents
+- `DESIGN.md` and `docs/design/color.md`: the rules for agents
 
 ## Prototype history
 

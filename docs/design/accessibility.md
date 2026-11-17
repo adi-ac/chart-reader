@@ -1,0 +1,46 @@
+# Accessibility
+
+Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The components already do; these rules are for what you put around them.
+
+## Focus
+
+- One focus ring for everything, set globally on `:focus-visible` in `globals.css`: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), in `--color-focus` (sky). The outline follows each element's radius.
+- Never remove or restyle it: no `outline-none`, `focus:outline-*`, `focus:ring-*` or `focus-visible:*` overrides. Anything focusable you add gets the ring for free.
+- Marks sit further out so the ring clears their dark active edge: list markers use `--focus-ring-offset-mark` (3px), chart marks `--focus-ring-offset-chart-mark` (5px), with the gap filled with `mark` white so the ring reads over blue bars. ChartMark and NoteItem do this.
+- Keep focus visible inside anything that scrolls. NavBar's action row pads 4px and scrolls a focused button into view; copy that if you build another scroller.
+
+## Hit areas
+
+- Every target is at least 24 × 24px (WCAG 2.5.8). Buttons and icon buttons are 32px (`control`), marks 26px (`mark`), and the meta link pads itself to 24px.
+- A link inside a sentence is exempt. A standalone small link uses `Link variant="meta"`, never a bare caption-size `<a>`.
+- Never shrink a control below its size token, and never make a non-interactive element (a Tag, a chip, a mark without its button) clickable.
+
+## Names and states
+
+- Every control has an accessible name. IconButton's `label`, ChartMark's and NoteItem's `description`, and a FloatingPill group's `aria-label` are required for that reason.
+- Toggles report their state with `aria-pressed`: IconButton's `pressed`, and mark pins (built in). Never show selection by color alone. A plain action leaves `pressed` out.
+- A status always has an icon and words (StatusChip). An error is an icon and words in `ink` (TextInput). Neither rests on color.
+- A loading Button sets `aria-busy`. Change its words too ("Copying…").
+
+## Structure
+
+- One `h1` per page (ReadingHeader). Section headers are `h2` (SectionHeader), or `h3` when nested.
+- `main` around the content; the NavBar is a `nav` labelled "Main". Give a second nav its own `aria-label`.
+- Each section is a `<section aria-labelledby>` pointing at its SectionHeader's id. The NoteList inside points at the same id.
+- Charts need `alt` text that names the type, title, axes and ranges.
+
+## Motion
+
+- Interactive changes are color, opacity or a small scale, over 150ms with `ease-out`: `transition-colors duration-150 ease-out`. A pressed button scales to 0.98; an active chart mark grows to 1.15; other chart marks fade to 35% while a pair is active.
+- Every transition carries `motion-reduce:transition-none`, and the loading spinner stops (`motion-reduce:animate-none`). Anything you animate does the same. The planned spotlight glide between questions must respect reduced motion too (`PRODUCT.md`, Where the quality goes).
+- Don't animate layout (width, height, top, margin).
+
+## Text size
+
+- The floors in [type](type.md): body 16px, controls 14px, captions 13px, nothing under 12px.
+- **Form fields are 16px on phones.** Under 768px, `globals.css` sets `input`, `select` and `textarea` to at least 16px, unlayered so it beats `text-ui`. That stops iOS zooming into a focused field. Never override it with an `!` utility or an inline `style`.
+
+## Color and contrast
+
+- Check new screens in light and dark: `/components?theme=dark`, or `data-theme` on a subtree.
+- `npm run test:color` checks every token pair. It can't check a combination a token table doesn't list, which is why opacity modifiers and new pairings are off limits ([color](color.md)).

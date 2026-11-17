@@ -1,0 +1,77 @@
+# ChartReader design system
+
+People bring charts in every palette, so the interface steps back: a flat neutral page, one sky accent, and color only in small status pills and in the one mark pair you're looking at. Nothing is boxed. Space does the grouping.
+
+Read this file before building any UI. Then read the topic file for what you're building. Every rule below traces to `src/app/globals.css`, `src/lib/color/palette.ts` or `src/components/ui/`; the reasons are in the decision records.
+
+## Principles
+
+1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
+2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header and between list items. Every box drawn around a note adds an edge that competes with the chart's lines.
+3. **Floating pills are the only elevation.** The nav bar and grouped controls, both through `FloatingPill`. They float over content, so they need an edge. Nothing else does.
+4. **Marks are white at rest.** Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge. Coloring every mark turns the claim list into a second legend for the chart.
+5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
+
+## The layer rule
+
+- **Components first.** Build from `@/components/ui` (`src/components/ui/index.ts`). If what you need isn't there, stop and ask. Don't build a one-off.
+- **Tokens only, as utilities.** Colors, type roles, radii, spacing and widths come from `globals.css`. Never write a raw value: no hex, `rgb()`, `oklch()`, `px`, and no arbitrary value in brackets (`p-[20px]`, `min-[900px]:`, `text-[15px]`). Arbitrary values compile, so nothing stops them but you.
+- **Components take no `className` or `style`.** Their props are the whole API, and TypeScript rejects anything else. Never restyle a component from outside (`[&_button]:px-4`, a wrapper that recolors its children). A variant that isn't in the union doesn't exist.
+- **Removed defaults fail silently.** `p-5`, `gap-8`, `rounded-lg`, `shadow-md`, `text-sm` and `max-w-2xl` generate no CSS at all, so the element just looks unstyled. If a class does nothing, it isn't a token.
+
+## Choosing between look-alikes
+
+```
+Does it go to another URL or a spot on the page?     → Link (inline, or variant="meta" in a note's meta row)
+Does it do something on this page?                   → Button
+  Is it the one action the screen exists for?        →   variant="primary" (one per view)
+  Is it an answer choice, or the nav's main action?  →   variant="secondary"
+  Is it a way out (Skip, Read another chart)?        →   variant="text"
+```
+
+- **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
+- **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
+- **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
+
+## Don'ts
+
+- Don't hard-code a value, and don't use Tailwind defaults that still compile: `rounded-full`, `font-bold`, `leading-*`, `tracking-*`, `border-2`, `italic`, `uppercase`. The role utilities carry size, line height, tracking and weight. Italic is never drawn, because no italic files are loaded and synthesis is off.
+- Don't add a container: no `bg-surface` panel, no `border` around a group, no `shadow-*` besides FloatingPill's.
+- Don't use a status token (`bg-confirmed`, `text-unreadable-icon`, `bg-question` …) outside StatusChip. Not for decoration, a success toast or a highlight.
+- Don't add a red, or any error color. An error is `ink` text after an icon, and the field's edge turns `ink`. TextInput does this for you.
+- Don't add an opacity modifier to a token (`bg-ink/10`, `text-primary/70`). It makes a color the contrast test never checked.
+- Don't write `dark:`. Tokens remap themselves, and `dark:` ignores a forced `data-theme`.
+- Don't render `<Mark>` directly or choose a pastel by hand. Use ChartMark and NoteItem inside `<MarkPairs>`.
+- Don't put a primary Button in the nav, and don't put more than one primary in a view.
+- Don't remove or restyle the focus ring (`outline-none`, `focus:ring-*`).
+- Don't add a hairline anywhere except where SectionHeader and NoteItem already draw it.
+
+## Topic files
+
+| File | What's in it |
+| --- | --- |
+| [color](docs/design/color.md) | every color token, what it's for, where it must not go |
+| [type](docs/design/type.md) | faces, the role scale, floors, numbers |
+| [space](docs/design/space.md) | surfaces, radii, spacing roles, sizes, widths, breakpoints |
+| [layout](docs/design/layout.md) | the reading screen from Harbor 3 |
+| [actions](docs/design/actions.md) | Button, IconButton, Link |
+| [pills](docs/design/pills.md) | FloatingPill, NavBar |
+| [text](docs/design/text.md) | ReadingHeader, Overline, SectionHeader, TableNumber |
+| [reading](docs/design/reading.md) | ChartFigure, ChartMark, Mark, MarkPairs, pastelFor, the NoteList parts |
+| [labels](docs/design/labels.md) | StatusChip, Tag |
+| [forms](docs/design/forms.md) | TextInput |
+| [accessibility](docs/design/accessibility.md) | focus, hit areas, toggles, motion, input floor |
+| [gaps](docs/design/gaps.md) | known gaps and open decisions |
+
+**Living reference:** `/components` (`src/app/components/page.tsx`, noindex) shows every component in every variant and state. Switch System, Light and Dark there, or add `?theme=dark`. Check every new screen in both modes.
+
+**Why each rule exists:** [type](docs/decisions/type.md), [color](docs/decisions/color.md), [surfaces and spacing](docs/decisions/surfaces.md).
+
+## Code that contradicts a decision record
+
+Found while writing these docs. Listed, not fixed.
+
+1. **Text button padding.** `surfaces.md` says primary, secondary and text buttons all have 14px side padding. The text Button uses `px-2.5`, 10px (`Button.tsx`, from Harbor 3).
+2. **"Trap · dual axes" tag.** `surfaces.md` and the `--radius-tag` comment in `globals.css` give it as a tag. `Tag` has no trap kinds. Its limit tags are Misleading axis, Gap in data, Missing context and Unchecked value.
+3. **Hairlines "between" list items.** `surfaces.md` puts hairlines between list items. `NoteItem` draws one under every item, the last one included. The `/components` TableNumber example also puts one under each table row, which no record mentions.
+4. **"Every number at 360."** `type.md` says everything but headings, every number included, is Stack Sans Text at 360. Its own role table sets `label`, `button` and `field-label` at 460 and `numeral` (the number inside a mark) at 600, and the code follows the table.
