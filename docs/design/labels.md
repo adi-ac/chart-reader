@@ -11,7 +11,7 @@ A chip is a filled pastel pill with an icon. A tag is an outline. A tag is never
 
 ## StatusChip
 
-One of the four states, always with its icon and its words, so the state never rests on color. It's 24px tall on one line, and a long reason wraps instead of being cut off. The status hues are reserved for this component.
+One of the four states, always with its icon and its words, so the state never rests on color. It's 24px tall on one line, and a long reason wraps instead of being cut off, with the same space above and below its lines as a one-line chip has (`chip-pad-y`: (24px − one line) / 2). The status hues are reserved for this component.
 
 Kinds: `confirmed`, `unconfirmed`, `unreadable`, `question`. Nothing else exists.
 

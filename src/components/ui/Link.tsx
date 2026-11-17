@@ -11,10 +11,11 @@ export type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className
 };
 
 const base =
-  "text-link underline decoration-from-font underline-offset-2 transition-colors duration-150 ease-out motion-reduce:transition-none hover:text-link-hover hover:decoration-2 data-[preview=hover]:text-link-hover data-[preview=hover]:decoration-2";
+  "rounded-link text-link underline decoration-from-font underline-offset-2 transition-colors duration-150 ease-out motion-reduce:transition-none hover:text-link-hover hover:decoration-2 data-[preview=hover]:text-link-hover data-[preview=hover]:decoration-2";
 
 // The meta link is 13px text (about 19px tall); an invisible box 4px above and below
-// gives it a hit area of at least 24px without moving anything.
+// gives it a hit area of at least 24px without moving anything. Every link rounds its focus
+// ring a little (rounded-link), so it isn't the one square ring on the page.
 const variants = {
   inline: "",
   meta: "relative text-caption after:absolute after:inset-x-0 after:-inset-y-1",

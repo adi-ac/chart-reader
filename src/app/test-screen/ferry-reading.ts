@@ -73,7 +73,8 @@ export const ferryReading: ReadingFixture = {
       tag: "read-off-chart",
       range: "2019 to 2020",
       status: null,
-      mark: { x: 0.157, y: 0.295 },
+      // Just above the 2019 bar's top, clear of it.
+      mark: { x: 0.157, y: 0.255 },
       markDescription: "Claim 1: 2019, about 24,000 riders a day",
       correctable: true,
     },
@@ -83,10 +84,10 @@ export const ferryReading: ReadingFixture = {
       tag: "calculated",
       range: "2020 to 2024",
       status: null,
-      // The mark sits in the gap between the 2021 and 2022 bars; the range outlines the
-      // 2020 to 2024 bars, from 6px outside the outer bars to 4px above the 2024 bar's top
-      // and 6px below the axis.
-      mark: { x: 0.443, y: 0.7 },
+      // The mark sits inside the range, in the empty space over the low 2020 bar and left of
+      // the 2021 bar, clear of the range's edges. The range outlines the 2020 to 2024 bars,
+      // from 6px outside the outer bars to 4px above the 2024 bar's top and 6px below the axis.
+      mark: { x: 0.3214, y: 0.475 },
       span: { x: 0.225, y: 0.2975, width: 0.55, height: 0.565 },
       markDescription: "Claim 2: 2020 to 2024, riders nearly tripled",
       correctable: true,
@@ -97,7 +98,8 @@ export const ferryReading: ReadingFixture = {
       tag: "read-off-chart",
       range: "2025, first half",
       status: { kind: "unconfirmed", words: "Unconfirmed: a half year against full years" },
-      mark: { x: 0.843, y: 0.34 },
+      // Beside the 2025 bar's top, in the right axis's gap between 3.50 and 3.00.
+      mark: { x: 0.9464, y: 0.31 },
       markDescription: "Claim 3: 2025, about 26,500 riders a day",
       correctable: true,
     },
@@ -108,8 +110,8 @@ export const ferryReading: ReadingFixture = {
       range: "$2.50 to $3.40",
       // Depends on limit A's open question: which axis the red line uses.
       status: { kind: "question" },
-      // Above the line between 2023 and 2024, clear of claim 2's range.
-      mark: { x: 0.671, y: 0.255 },
+      // Above the line's last stretch (2024 to 2025), clear of claim 2's range.
+      mark: { x: 0.7571, y: 0.215 },
       markDescription: "Claim 4: the fare, about $2.50 to about $3.40",
       correctable: false,
     },
@@ -122,7 +124,8 @@ export const ferryReading: ReadingFixture = {
       tag: "misleading-axis",
       range: "Bars: left axis · line: right axis",
       status: { kind: "question" },
-      mark: { x: 0.557, y: 0.417 },
+      // On the 2022 bar, just under where the line crosses its top.
+      mark: { x: 0.5179, y: 0.53 },
       markDescription: "Limit A: two axes share one plot",
       correctable: false,
     },
@@ -132,7 +135,8 @@ export const ferryReading: ReadingFixture = {
       tag: "misleading-axis",
       range: "Fare axis $2.00–$3.50",
       status: { kind: "confirmed", words: "Confirmed: the fare axis starts at $2.00" },
-      mark: { x: 0.936, y: 0.795 },
+      // Right under the "2.00" label, the value the limit is about.
+      mark: { x: 0.9464, y: 0.9325 },
       markDescription: "Limit B: the fare axis starts at $2.00",
       correctable: false,
     },
@@ -142,7 +146,8 @@ export const ferryReading: ReadingFixture = {
       tag: "gap-in-data",
       range: "2025, first half",
       status: null,
-      mark: { x: 0.9, y: 0.93 },
+      // Beside the lighter 2025 bar, in the right axis's gap between 3.00 and 2.50.
+      mark: { x: 0.9464, y: 0.5275 },
       markDescription: "Limit C: 2025 is January to June only",
       correctable: false,
     },

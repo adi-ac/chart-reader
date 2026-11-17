@@ -1,11 +1,12 @@
 "use client";
 // Mark: the numbered circle (a claim) or lettered rounded square (a limit) that ties a
 // note to a spot on the chart. White at rest; when active, the pair (the chart mark and
-// its list marker) takes one pastel and a #181818 edge together (docs/decisions/color.md).
+// its list marker) takes one pastel and a #181818 edge together, and the edge doubles to
+// 2px while the pair is pinned (docs/decisions/color.md).
 //
 // <Mark> is the visual. <MarkPairs> holds which pair is active, so a chart mark and its
 // list marker light up together; ChartMark and NoteItem read it.
-import { type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext, useMemo, useReducer } from "react";
+import { type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext, useId, useMemo, useReducer } from "react";
 import { cx } from "./cx";
 import { type PairEvent, activePair, initialPairState, pairReducer } from "./pairState";
 
@@ -21,12 +22,15 @@ export type MarkProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "sty
   // Which of the four pastels this pair takes when active.
   pastel: Pastel;
   active?: boolean;
+  // Pinned (clicked or tapped, not just hovered or focused). Shows only while active: the
+  // edge is 2px (--mark-edge-pinned) instead of 1px.
+  pinned?: boolean;
 };
 
 const shape: Record<MarkKind, string> = { claim: "rounded-mark", limit: "rounded-mark-limit" };
 
 // Chart marks keep one value in both modes (the chart image doesn't change); list markers
-// follow the nav into dark mode.
+// follow the theme.
 const rest: Record<MarkPlacement, string> = {
   chart: "bg-mark text-mark-ink ring-1 ring-mark-edge",
   list: "bg-mark-list text-mark-list-ink ring-1 ring-mark-list-edge",
@@ -39,7 +43,7 @@ const pastels: Record<Pastel, string> = {
   4: "bg-mark-pair-4",
 };
 
-export function Mark({ kind, placement, label, pastel, active = false, ...props }: MarkProps) {
+export function Mark({ kind, placement, label, pastel, active = false, pinned = false, ...props }: MarkProps) {
   return (
     <span
       className={cx(
@@ -47,7 +51,9 @@ export function Mark({ kind, placement, label, pastel, active = false, ...props 
         // design-lint-allow: a list of properties to transition, not a design value
         "transition-[background-color,color,box-shadow,scale] duration-150 ease-out motion-reduce:transition-none",
         shape[kind],
-        active ? cx(pastels[pastel], "text-mark-ink ring-1 ring-mark-edge-active") : rest[placement],
+        active
+          ? cx(pastels[pastel], "text-mark-ink ring-mark-edge-active", pinned ? "ring-(length:--mark-edge-pinned)" : "ring-1")
+          : rest[placement],
         active && placement === "chart" && "scale-115",
       )}
       {...props}
@@ -69,6 +75,8 @@ type PairContextValue = {
   active: string | null;
   pinned: string | null;
   send: (event: PairEvent) => void;
+  // Prefixes the ids of the notes' text, so a chart mark can point at its note.
+  idPrefix: string;
 };
 
 const PairContext = createContext<PairContextValue | null>(null);
@@ -78,11 +86,13 @@ const PairContext = createContext<PairContextValue | null>(null);
 // again, which also clears it. The rules are in ./pairState.
 export function MarkPairs({ children }: { children: ReactNode }) {
   const [state, send] = useReducer(pairReducer, initialPairState);
-  const value = useMemo(() => ({ active: activePair(state), pinned: state.pinned, send }), [state]);
+  const idPrefix = useId();
+  const value = useMemo(() => ({ active: activePair(state), pinned: state.pinned, send, idPrefix }), [state, idPrefix]);
   return <PairContext.Provider value={value}>{children}</PairContext.Provider>;
 }
 
-// One mark's place in its pair: whether it's active, whether any pair is, and the handlers
+// One mark's place in its pair: whether it's active, whether any pair is, the id of its
+// note's text (NoteText sets it; ChartMark points aria-describedby at it), and the handlers
 // a mark's button (or a note) spreads to connect it.
 export function useMarkPair(id: string) {
   const ctx = useContext(PairContext);
@@ -90,6 +100,7 @@ export function useMarkPair(id: string) {
     active: ctx?.active === id,
     connecting: ctx?.active != null,
     pinned: ctx?.pinned === id,
+    textId: ctx ? `${ctx.idPrefix}note-${id}` : undefined,
     // Hover is a mouse or pen pointer over it. Touch has no hover: a touch pointer enters
     // and leaves with every tap, so taps go through focus and clicks instead.
     hoverProps: {

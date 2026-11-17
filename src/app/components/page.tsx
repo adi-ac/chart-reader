@@ -263,16 +263,17 @@ function Components() {
 
       <Block id="action-bar" title="ActionBar" count="row or stack">
         <ActionBar aria-label="Example reading actions">
-          <Button variant="secondary" size="action" width="full-on-phone">
-            Copy reading as image
-          </Button>
           <Button variant="text" size="action" width="full-on-phone">
             Read another chart
+          </Button>
+          <Button variant="secondary" size="action" width="full-on-phone">
+            Copy reading as image
           </Button>
         </ActionBar>
         <span className="max-w-lede text-caption text-ink-muted">
           The bottom of a reading, at size=&quot;action&quot;. One row at the right edge from 640px, Copy last; under
-          640px a full-width stack, Copy on top. One hairline above it, no box, and no primary on the reading.
+          640px a full-width stack, Copy at the bottom. The same order in the code, so Tab follows it. No line, no box,
+          and no primary on the reading.
         </span>
       </Block>
 
@@ -312,12 +313,16 @@ function Components() {
                   <Mark kind={kind} placement={placement} label={kind === "claim" ? String(n) : "ABCD"[n - 1]} pastel={n} active />
                 </Cell>
               ))}
+              <Cell label="active and pinned">
+                <Mark kind={kind} placement={placement} label={kind === "claim" ? "1" : "A"} pastel={1} active pinned />
+              </Cell>
             </Row>
           )),
         )}
         <span className="max-w-lede text-caption text-ink-muted">
           Chart marks keep the same white in both themes, because the chart image doesn’t change; list markers follow
-          the page. A chart mark grows when active.
+          the page. A chart mark grows when active. A pinned pair’s edge doubles to 2px, so a click, a tap or Enter
+          shows.
         </span>
       </Block>
 
@@ -335,13 +340,13 @@ function Components() {
               id="1"
               kind="claim"
               x={0.157}
-              y={0.27}
+              y={0.255}
               range={{ x: 0.1107, y: 0.32, width: 0.207, height: 0.545 }}
               description="Claim 1: 2019 to 2020, about 24,000 then 9,000 riders a day"
             />
-            <ChartMark id="2" kind="claim" x={0.843} y={0.34} description="Claim 2: 2025, about 26,500 riders a day" />
-            <ChartMark id="A" kind="limit" x={0.557} y={0.417} description="Limit A: two axes share one plot" />
-            <ChartMark id="B" kind="limit" x={0.936} y={0.795} description="Limit B: the fare axis starts at $2.00" />
+            <ChartMark id="2" kind="claim" x={0.9464} y={0.31} description="Claim 2: 2025, about 26,500 riders a day" />
+            <ChartMark id="A" kind="limit" x={0.5179} y={0.53} description="Limit A: two axes share one plot" />
+            <ChartMark id="B" kind="limit" x={0.9464} y={0.9325} description="Limit B: the fare axis starts at $2.00" />
           </ChartFigure>
           <div className="grid gap-column">
             <section aria-labelledby="shows" className="min-w-0">

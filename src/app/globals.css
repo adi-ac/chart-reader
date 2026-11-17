@@ -395,8 +395,8 @@
 /*
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
  * Flat: nothing is boxed. No card fills, borders around groups or shadows; space
- * separates sections, and a hairline sits only under section headers, under each list
- * item and above the action bar. Floating pills (grouped controls such as the theme switch)
+ * separates sections, and a hairline sits only under section headers and under each list
+ * item. Floating pills (grouped controls such as the theme switch)
  * are the only elevated elements; the nav is a plain header row. Every button is a full pill.
  * Tailwind's default radii, shadows, spacing steps and container widths are cleared, so
  * only these exist.
@@ -422,6 +422,7 @@
   --radius-mark-limit: 7px; /* limit marks: rounded squares */
   --radius-chart: 8px; /* the chart image, straight on the page */
   --radius-highlight: 10px; /* the band behind a list note while its mark is active */
+  --radius-link: 4px; /* a link's focus ring, so it isn't the only square ring */
 
 
   /*
@@ -450,7 +451,7 @@
   --spacing-item: var(--spacing-4); /* a list item's top and bottom padding */
   --spacing-marker: var(--spacing-3\.5); /* a mark → its note */
   --spacing-meta: var(--spacing-2\.5); /* a note → its meta row; between meta items; under a section header */
-  --spacing-inline: var(--spacing-2); /* between small inline items: nav actions, meta row lines */
+  --spacing-inline: var(--spacing-2); /* between small inline items: the action bar's buttons, meta row lines */
   --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
   --spacing-control-action-x: var(--spacing-4); /* 16px: an action-size button's side padding, every variant */
   --spacing-page-start: var(--spacing-block); /* the header row → the page's first content; 24px on phones (below) */
@@ -470,6 +471,7 @@
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
   --spacing-mark: 1.625rem; /* 26px: claim and limit marks */
+  --spacing-hit: 2.75rem; /* 44px: a chart mark's invisible hit area on touch screens */
 
   /* Widths. (Names differ from every spacing name: max-w-* reads both.) */
   --container-page: 81.25rem; /* 1300px content column */
@@ -503,6 +505,13 @@
     --focus-ring-offset: 2px;
     --focus-ring-offset-mark: 3px;
     --focus-ring-offset-chart-mark: 5px;
+    /* Inside a floating pill: the ring stays within the pill's 4px inset, clear of the
+       pill's edge and the next button. */
+    --focus-ring-offset-pill: 0px;
+
+    /* A mark's edge: 1px (ring-1) at rest and while its pair is active; 2px while its pair
+       is pinned, so a pin shows (docs/decisions/color.md). */
+    --mark-edge-pinned: 2px;
   }
 
   @media (min-resolution: 2dppx) {
@@ -516,6 +525,14 @@
       --spacing-gutter: var(--spacing-4);
       --spacing-page-start: var(--spacing-6);
     }
+  }
+
+  /* The ring's color is set at rest too, so a control that transitions its colors has
+     nothing to fade when it gains focus: the ring appears at once, in the focus color. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-focus);
   }
 
   /* data-preview="focus" shows the same ring on the /components review page. */
@@ -605,8 +622,7 @@
 
 /*
  * The hairline: under a section header, and under each list item (the last one too).
- * hairline-above draws the same line above the action bar (ActionBar). Nowhere else, and
- * never around a group.
+ * Nowhere else, and never around a group.
  */
 @utility hairline {
   border-block-end: var(--line-hairline) solid var(--color-line);
@@ -622,6 +638,10 @@
   text-box: trim-both cap alphabetic;
 }
 
-@utility hairline-above {
-  border-block-start: var(--line-hairline) solid var(--color-line);
+/*
+ * chip-pad-y: a status chip's block padding, (24px − one line) / 2, so a one-line chip
+ * stays exactly 24px (tag) and a wrapped one keeps the same space above and below its text.
+ */
+@utility chip-pad-y {
+  padding-block: calc((var(--spacing-tag) - 1lh) / 2);
 }

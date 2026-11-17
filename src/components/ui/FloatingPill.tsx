@@ -11,7 +11,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 type Allowed = Pick<
   HTMLAttributes<HTMLElement>,
-  "id" | "role" | "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-keyshortcuts"
+  "id" | "role" | "aria-label" | "aria-labelledby" | "aria-describedby"
 >;
 
 export type FloatingPillProps = Allowed & {

@@ -1,9 +1,11 @@
 "use client";
 // The theme switch: System, Light, Dark as three icon toggle buttons in a floating pill, a
 // group labelled "Theme". It sits at the end of the header row (NavBar). The chosen one is
-// filled and pressed. D cycles the themes, except while typing in a field; the group's
-// description says so. The root layout applies the choice before paint (theme.ts).
-import { type ReactElement, useEffect, useId, useSyncExternalStore } from "react";
+// filled and pressed. While focus is on one of its buttons, D cycles the themes; anywhere
+// else D does nothing, so the key never fires by accident (WCAG 2.1.4). Each button carries
+// aria-keyshortcuts="D" and the group's description says so. The root layout applies the
+// choice before paint (theme.ts).
+import { type KeyboardEvent, type ReactElement, useEffect, useId, useSyncExternalStore } from "react";
 import { FloatingPill, IconButton, MoonIcon, SunIcon, SystemIcon } from "@/components/ui";
 import { PARAM, STORAGE_KEY, THEMES, type Theme, initialTheme, isTheme } from "./theme";
 
@@ -59,33 +61,30 @@ export function ThemeToggle() {
     if (current !== "system" && !new URL(window.location.href).searchParams.has(PARAM)) choose(current);
   }, []);
 
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== "d" && e.key !== "D") return;
-      if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement;
-      if (target.isContentEditable || target.closest("input, textarea, select")) return;
-      choose(THEMES[(THEMES.indexOf(read()) + 1) % THEMES.length]);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  // Only the theme switch's own buttons hear D: the key bubbles here from the focused one.
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "d" && e.key !== "D") return;
+    if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    choose(THEMES[(THEMES.indexOf(read()) + 1) % THEMES.length]);
+  }
 
   return (
-    <div>
-      <FloatingPill role="group" aria-label="Theme" aria-describedby={hint} aria-keyshortcuts="D">
+    <div onKeyDown={onKeyDown}>
+      <FloatingPill role="group" aria-label="Theme" aria-describedby={hint}>
         {THEMES.map((t) => (
           <IconButton
             key={t}
             icon={buttons[t].icon}
             label={buttons[t].label}
             pressed={t === theme}
+            aria-keyshortcuts="D"
             onClick={() => choose(t)}
           />
         ))}
       </FloatingPill>
       <span id={hint} hidden>
-        Press D to cycle System, Light and Dark.
+        While one of these has focus, press D to cycle System, Light and Dark.
       </span>
     </div>
   );

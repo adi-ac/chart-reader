@@ -224,6 +224,15 @@ Decided by Adi from the `/test-screen` review panel, on the ferry sample chart.
 
 **Tests.** The contrast test now requires both edges as UI pairs (3:1 and Lc 30): `mark-edge` on `mark`, `mark-list-edge` on `page`, in both modes. A new test holds each resting edge at least 3:1 from the active edge, in both modes. Before this, both edges were only reported.
 
+## 2026-11-17: a pinned pair's edge doubles to 2px
+
+Decided by Adi, from the Phase 1 review of `/test-screen` (`reading.md`). A pin used to change nothing you could see: the active look is the same whether the pair is hovered, focused or pinned, so Enter on a focused mark, or a click on a mark already under the pointer, showed no change at all.
+
+- **While a pair is active and pinned, both of its marks take a 2px edge** in `mark-edge-active` (`#181818`), instead of 1px. The width is a token, `--mark-edge-pinned` (2px, in `globals.css` beside the focus tokens), applied by `Mark` as `ring-(length:--mark-edge-pinned)` when `active` and `pinned` are both set.
+- **No new color.** The edge keeps `mark-edge-active` on the same pastels, so every contrast pair holds as tested. The pin shows by weight, and `aria-pressed` carries it for a screen reader.
+- **Not the color of the pastel, and not a second ring.** A deeper pastel would have meant four new fills to test against the numeral; a ring outside the edge would have crowded the 3px focus offset on list markers.
+- **What holds.** A chart mark's 2px edge grows with it to 2.3px at 1.15×, and still clears the 5px focus-ring offset. A list marker's 2px edge leaves 1px of page before its 3px-offset ring.
+
 ## What we rejected, and why
 
 | Direction | What it was | Why not |

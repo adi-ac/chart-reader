@@ -4,7 +4,9 @@
 // required: it is the accessible name. Pass `pressed` to make it a toggle: pressed is
 // filled with the sky wash and sets aria-pressed, so the state never rests on color
 // alone. Unpressed, it is quiet: no fill at rest, a neutral fill on hover and a stronger
-// one while pressed. No className or style.
+// one while pressed. It doesn't scale when pressed: at 28px, 0.98 is half a pixel. Its
+// focus ring sits flush (--focus-ring-offset-pill), inside the pill's 4px inset. No
+// className or style.
 //
 //   <IconButton icon={<SunIcon />} label="Light theme" pressed={theme === "light"} onClick={…} />
 import { type ButtonHTMLAttributes, type ReactElement, forwardRef } from "react";
@@ -21,7 +23,7 @@ export type IconButtonProps = Omit<
 };
 
 const base =
-  "inline-flex size-pill-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none enabled:active:scale-98 data-[preview=active]:scale-98 disabled:cursor-not-allowed disabled:text-on-disabled";
+  "inline-flex size-pill-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed focus-visible:outline-offset-(--focus-ring-offset-pill) data-[preview=focus]:outline-offset-(--focus-ring-offset-pill) disabled:text-on-disabled";
 
 const tone = {
   pressed:

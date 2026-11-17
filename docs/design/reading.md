@@ -2,15 +2,15 @@
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/color.md](../decisions/color.md) (marks), [docs/decisions/surfaces.md](../decisions/surfaces.md).
 
-A reading ties each note to a spot on the chart through a mark pair: a mark on the chart and a marker beside the note, with the same id. Claims ("What it shows") are numbered circles, "1" to "9". Limits ("What it can't tell you") are lettered rounded squares, "A" to "E". Hovering (with a mouse or pen) or focusing either one lights up both. Clicking or tapping a mark or a list marker pins the pair; clicking or tapping it again unpins it and clears it.
+A reading ties each note to a spot on the chart through a mark pair: a mark on the chart and a marker beside the note, with the same id. Claims ("What it shows") are numbered circles, "1" to "9". Limits ("What it can't tell you") are lettered rounded squares, "A" to "E". Hovering (with a mouse or pen) or focusing either one lights up both. Clicking or tapping a mark or a list marker (or Enter or Space on it) pins the pair; doing it again unpins it and clears it. A pinned pair's edge is 2px instead of 1px, so the pin shows.
 
 **On touch** there's no hover: a tap is what connects. Tapping a mark, a list marker or a note's text pins and lights its pair, even while another mark has focus, and tapping it again unpins and clears it. Tapping "Not right?" lights its note while it has focus and leaves the pin alone. A mouse click on a note's text doesn't pin (it may be selecting text). The rules are a tested reducer, `src/components/ui/pairState.ts` (`docs/decisions/reading.md`).
 
 ```tsx
 <MarkPairs>
-  <ChartFigure image={chart} alt="…" caption="Hover, focus or tap a mark or a note to connect them. Click or tap to pin.">
-    <ChartMark id="1" kind="claim" x={0.157} y={0.295} description="Claim 1: 2019, about 24,000 riders a day" />
-    <ChartMark id="A" kind="limit" x={0.557} y={0.417} description="Limit A: two axes share one plot" />
+  <ChartFigure image={chart} alt="…" caption="Hover or focus a mark or a note to connect them. Click it to pin the pair.">
+    <ChartMark id="1" kind="claim" x={0.157} y={0.255} description="Claim 1: 2019, about 24,000 riders a day" />
+    <ChartMark id="A" kind="limit" x={0.5179} y={0.53} description="Limit A: two axes share one plot" />
   </ChartFigure>
   <NoteList kind="claim" aria-labelledby="shows">
     <NoteItem id="1" description="Show claim 1 on the chart">…</NoteItem>
@@ -27,36 +27,40 @@ Holds which pair is active. Wrap the ChartFigure and both NoteLists of one readi
 
 Ids must be unique across one reading: "1"–"9" for claims, "A"–"E" for limits. The chart mark and its note share the id.
 
-`useMarkPair(id)` is exported for a new component that has to join a pair. It returns `active`, `connecting` (some pair is active), `pinned`, `hoverProps` (pointer enter and leave, ignored for touch), `focusProps` and `togglePin`. ChartMark and NoteItem are built on it. Don't re-implement pairing.
+`useMarkPair(id)` is exported for a new component that has to join a pair. It returns `active`, `connecting` (some pair is active), `pinned`, `textId` (the id NoteText gives the note, for `aria-describedby`), `hoverProps` (pointer enter and leave, ignored for touch), `focusProps` and `togglePin`. ChartMark and NoteItem are built on it. Don't re-implement pairing.
 
 ## ChartFigure and ChartMark
 
 `ChartFigure` puts the chart image on the page: up to 560px wide (`max-w-chart`), centered, `rounded-chart`, no border, with an optional caption below in `text-caption ink-muted`. Use it for the one chart in a reading. Never put the image in a frame, a card or a shadow.
 
+The caption is how to use the marks, so it renders as a paragraph, not a `figcaption`: a `figcaption` would become the figure's accessible name, and a screen reader would announce the figure as its instructions. Write it for each pointer when the words differ: the reading shows "Hover or focus a mark or a note to connect them. Click it to pin the pair." with `pointer-coarse:hidden`, and "Tap a mark or a note to connect them. Tap it again to let go." with `hidden pointer-coarse:inline`.
+
 | ChartFigure prop | Type | Notes |
 | --- | --- | --- |
 | `image` | `StaticImageData`, required | a static import, for now ([gaps](gaps.md)) |
 | `alt` | string, required | the chart's type, title, axes and ranges, as a sentence or two |
-| `caption` | ReactNode | how to use the marks |
+| `caption` | ReactNode | how to use the marks (a paragraph, not the figure's name) |
 | `children` | ChartMarks | |
 
-`ChartMark` is one mark on the chart, positioned by fractions of the image. It must be inside a ChartFigure (it throws otherwise). It renders a Mark inside a button with the larger chart-mark focus ring.
+`ChartMark` is one mark on the chart, positioned by fractions of the image. It must be inside a ChartFigure (it throws otherwise). It renders a Mark inside a button with the larger chart-mark focus ring. Its description is its name; its note's text, from the NoteText with the same id, is its `aria-describedby`, so a screen reader hears the claim after the mark. On a touch screen (`pointer-coarse:`) the button takes an invisible 44px circle around the 26px mark (`size-hit`); a mouse keeps the 26px target.
 
 | ChartMark prop | Type | Notes |
 | --- | --- | --- |
 | `id` | string | the pair's id, the same as its NoteItem's |
 | `kind` | `"claim"`, `"limit"` | |
 | `x`, `y` | 0–1 | the mark's center, as a fraction of the image's width and height |
-| `description` | string | what a screen reader hears: "Claim 1: 2019, about 24,000 riders a day" |
+| `description` | string | the mark's name: "Claim 1: 2019, about 24,000 riders a day". The note's text follows as its description. |
 | `range` | `{ x, y, width, height }`, 0–1, optional | the range variant: the span the note covers, from the image's top-left (like the reading contract's Region) |
 
 **The range variant** outlines a span behind the mark, for a claim that covers several bars or a stretch of a line ("2020 to 2024"). It's a 1px dashed edge with a 1px white line either side, so it reads over bars and white alike, with square corners. At rest the edge is ink at 60% (`mark-edge`); while its pair is active it's `#181818` (`mark-edge-active`); while another pair is active it fades with the marks. It's decorative and takes no pointer events. Keep the mark itself clear of the outline's edges. Use it only when the claim is about a span; a claim about one value gets a point mark.
+
+**Where a mark goes.** Beside what it points at, never on it: next to the value, label, bar top or line it's about, not covering it. A bar's body, a gridline or empty plot are fine to sit on. Check at 320px, where the chart is drawn at about half size but a mark stays 26px, so it covers twice as much of the chart: on a 560-unit drawing a mark is 51 units across there. Keep marks **at least 44px apart, center to center, at 320px** (86 units of a 560-unit drawing), so their touch hit areas never overlap. `/test-screen`'s fixture (`ferry-reading.ts`) follows both, with a comment on each mark saying where it sits (`docs/decisions/reading.md`).
 
 A limit that covers the whole chart (missing units, say) has no ChartMark. Its NoteItem says so instead.
 
 ## Mark and pastelFor
 
-`Mark` is the visual only: a 26px circle (claim) or rounded square (limit) with a 12px numeral. It's white with an edge of ink at 60% at rest (4.64:1 on the chart's white, 3.83:1 from the active edge). When active it takes its pastel and a `#181818` edge, and a chart mark grows to 1.15×. Chart marks keep one value in both modes, because the chart image doesn't change. List markers follow the theme.
+`Mark` is the visual only: a 26px circle (claim) or rounded square (limit) with a 12px numeral. It's white with an edge of ink at 60% at rest (4.64:1 on the chart's white, 3.83:1 from the active edge). When active it takes its pastel and a `#181818` edge, and a chart mark grows to 1.15×. While its pair is also pinned, the edge is 2px (`--mark-edge-pinned`) instead of 1px. Chart marks keep one value in both modes, because the chart image doesn't change. List markers follow the theme.
 
 **Don't render `<Mark>` in a screen.** ChartMark and NoteItem render it with the right placement, pastel and state. `/components` is the only place it's used bare.
 
@@ -67,6 +71,7 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 | `label` | the numeral or letter |
 | `pastel` | `1`–`4`, from `pastelFor` |
 | `active` | boolean |
+| `pinned` | boolean: a 2px edge, shown only while `active` |
 
 `pastelFor(id)` picks the pastel for a pair. Claims take the four in order (1→1, 2→2, 3→3, 4→4, 5→1 …). Limits start from the third (A→3, B→4, C→1, D→2, E→3), so claim 1 and limit A never match. Pastels are shared because only the active pair is ever colored. A pastel shows which pair you're on; it doesn't mean anything. Never choose one by meaning or by hand.
 
@@ -76,7 +81,7 @@ One compound component, as separate named exports so server components can rende
 
 - `NoteList`: `kind="claim"` renders an `ol`, `kind="limit"` a `ul`. Point `aria-labelledby` at the SectionHeader's id.
 - `NoteItem`: one note. It renders the list marker as a button, the hairline under the note, 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
-- `NoteText`: the note, in `text-body ink`. One per item.
+- `NoteText`: the note, in `text-body ink`. One per item. It takes the id its chart mark points `aria-describedby` at.
 - `NoteMeta`: the row under the note, 10px below it, wrapping with 10px across and 8px down.
 - `NoteRange`: the span of the chart the note covers ("2019 to 2020", "Fare axis $2.00–$3.50"), in `text-caption ink-muted`.
 

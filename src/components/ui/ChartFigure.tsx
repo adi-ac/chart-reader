@@ -1,10 +1,15 @@
 "use client";
-// ChartFigure and ChartMark: the chart image at its fixed size (560px, the chart width token), straight on
-// the page with a small radius and no border, with marks positioned on it. The parts are
-// separate named exports (not ChartFigure.Mark) so server components can render them.
+// ChartFigure and ChartMark: the chart image, up to 560px wide (max-w-chart) and filling the
+// column below that, straight on the page with a small radius and no border, with marks
+// positioned on it. The parts are separate named exports (not ChartFigure.Mark) so server
+// components can render them.
+//
+// The caption is how to use the marks, not the chart's name, so it's a plain paragraph
+// rather than a figcaption: a screen reader names the figure by the image's alt, not by
+// "Hover or focus a mark…".
 //
 //   <MarkPairs>
-//     <ChartFigure image={chart} alt="…" caption="Hover, focus or tap a mark…">
+//     <ChartFigure image={chart} alt="…" caption="Hover or focus a mark…">
 //       <ChartMark id="1" kind="claim" x={0.12} y={0.37} description="Claim 1: 2019 peak" />
 //       <ChartMark id="2" kind="claim" x={0.44} y={0.7} range={{ x: 0.225, y: 0.3, width: 0.55, height: 0.57 }} description="Claim 2: 2020 to 2024" />
 //     </ChartFigure>
@@ -38,7 +43,7 @@ export function ChartFigure({ image, alt, caption, children }: ChartFigureProps)
         />
         <FigureContext.Provider value>{children}</FigureContext.Provider>
       </div>
-      {caption ? <figcaption className="mt-3 text-caption text-ink-muted">{caption}</figcaption> : null}
+      {caption ? <p className="mt-3 text-caption text-ink-muted">{caption}</p> : null}
     </figure>
   );
 }
@@ -54,7 +59,8 @@ export type ChartMarkProps = {
   // Position on the image, as a fraction of its width and height (0–1).
   x: number;
   y: number;
-  // What a screen reader hears, e.g. "Claim 1: 2019, about 24,000 riders a day".
+  // What a screen reader hears, e.g. "Claim 1: 2019, about 24,000 riders a day". The note's
+  // full text follows as the mark's description (aria-describedby), from its NoteText.
   description: string;
   // The range variant: the span the note covers, outlined on the chart behind the mark. A
   // dashed edge in the mark's resting edge color, turning #181818 when the pair is active,
@@ -89,14 +95,18 @@ export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps
       <button
         type="button"
         aria-label={description}
+        aria-describedby={pair.textId}
         aria-pressed={pair.pinned}
         onClick={pair.togglePin}
         {...pair.hoverProps}
         {...pair.focusProps}
         // The focus ring sits further out on the chart, with the gap filled white, so it
-        // reads over blue bars and clears the grown active mark.
+        // reads over blue bars and clears the grown active mark. On a touch screen an
+        // invisible 44px circle (size-hit) around the 26px mark takes the tap; marks are
+        // placed at least 44px apart at 320px, so these never overlap (docs/design/reading.md).
         className={cx(
           "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer",
+          "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-mark",
           kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
           "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",
           "transition-opacity duration-150 ease-out motion-reduce:transition-none",
@@ -104,7 +114,7 @@ export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps
         )}
         style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
       >
-        <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} />
+        <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} pinned={pair.pinned} />
       </button>
     </>
   );
