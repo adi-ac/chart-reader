@@ -1,0 +1,185 @@
+# Color system
+
+Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototype stays on that route for now: the next two steps (surfaces, then layout) still use Harbor 3 as their reference. Every round is in git history (commits listed at the end).
+
+## What we chose: Harbor 3
+
+- **A flat, neutral page.** The page is `#FAFAFA` (`oklch(0.985 0 0)`) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
+- **One accent hue, sky 249°.** It comes from the marketing site's `#0099FF` and is used for primary and secondary buttons, links, focus and the open question. Nothing else in the interface is blue.
+- **States are pastel pills.** Each has near-black words and an icon in the state's hue:
+  - **Confirmed:** mint 155°, with a solid lime 129° check circle.
+  - **Unconfirmed:** butter 98°.
+  - **Unreadable:** pink 344°.
+  - **The open question:** sky 249°.
+- **Marks are white at rest.** They have a `#181818` numeral and the nav's faint edge. Only the active pair (a chart mark and its list marker) takes a pastel and a `#181818` edge.
+
+**Why:** people bring charts in every palette, so the interface has to step back. Harbor 3 puts almost all of its color into small pills and into the one pair you're looking at, and none into surfaces.
+
+## How the tokens are built
+
+All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run color:tokens` writes them into `src/app/globals.css` between the BEGIN and END markers. Don't edit that block by hand; the contrast test fails if it differs from the palette.
+
+**Ramps.** Each token is a tone on one fixed hue, with chroma as a share of that hue's sRGB ceiling at the token's lightness. That makes sibling hues look equally vivid without sharing one absolute chroma.
+
+| Ramp | Hue | Share of ceiling | Used for |
+| --- | --- | --- | --- |
+| neutral | — | 0 | page, surface, ink, lines, mark fill and ink |
+| sky | 249° | 0.95 | primary, secondary, link, focus, open question |
+| mint | 155° | 0.80 | Confirmed |
+| lime | 129° | 0.93 | Confirmed's check circle |
+| butter | 98° | 0.90 | Unconfirmed |
+| pink | 344° | 0.80 | Unreadable |
+| aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
+
+Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
+
+**Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are two deliberate exceptions:
+- **Raised surfaces** (the nav and the list markers) lift 0.07 above the dark page instead of sinking with the curve.
+- **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
+
+**Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
+
+**Tailwind's default palette is cleared** (`--color-*: initial`), so only these tokens exist as utilities: `bg-page`, `text-ink`, `text-ink-muted`, `border-line`, `bg-primary` and so on.
+
+## The tokens
+
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--color-page` | `oklch(0.985 0 0)` | `oklch(0.185 0 0)` | page background (#FAFAFA) |
+| `--color-surface` | `oklch(1 0 0)` | `oklch(0.255 0 0)` | raised surface: the nav bar |
+| `--color-ink` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | text |
+| `--color-ink-muted` | `oklch(0.52 0 0)` | `oklch(0.784 0 0)` | secondary text: the subheading and overline |
+| `--color-ink-subtle` | `oklch(0.62 0 0)` | `oklch(0.69 0 0)` | large text and hints only, never body text |
+| `--color-line` | `oklch(0.9 0 0)` | `oklch(0.3 0 0)` | hairline divider (decorative) |
+| `--color-link` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | link text |
+| `--color-focus` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | focus ring |
+| `--color-nav-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.08)` | the nav bar's 1px ring |
+| `--color-primary` | `oklch(0.56 0.146 249)` | `oklch(0.752 0.126 249)` | primary button fill: deeper than the site's #0099FF so a white label passes |
+| `--color-primary-hover` | `oklch(0.52 0.136 249)` | `oklch(0.784 0.108 249)` | primary button, hovered |
+| `--color-primary-active` | `oklch(0.48 0.125 249)` | `oklch(0.812 0.093 249)` | primary button, pressed |
+| `--color-on-primary` | `oklch(1 0 0)` | `oklch(0.17 0.044 249)` | primary button label |
+| `--color-secondary` | `oklch(0.93 0.026 249)` | `oklch(0.255 0.053 249)` | secondary button fill (pale blue) |
+| `--color-secondary-hover` | `oklch(0.9 0.038 249)` | `oklch(0.3 0.062 249)` | secondary button, hovered |
+| `--color-secondary-active` | `oklch(0.87 0.05 249)` | `oklch(0.33 0.069 249)` | secondary button, pressed |
+| `--color-on-secondary` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | secondary button label |
+| `--color-confirmed` | `oklch(0.93 0.073 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
+| `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text, and the check on its circle |
+| `--color-confirmed-icon` | `oklch(0.84 0.207 129)` | `oklch(0.365 0.09 129)` | Confirmed: the solid check circle |
+| `--color-unconfirmed` | `oklch(0.93 0.094 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
+| `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
+| `--color-unconfirmed-icon` | `oklch(0.45 0.083 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
+| `--color-unreadable` | `oklch(0.93 0.028 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
+| `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
+| `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
+| `--color-question` | `oklch(0.93 0.026 249)` | `oklch(0.255 0.053 249)` | Open question: chip fill |
+| `--color-on-question` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Open question: chip text |
+| `--color-question-icon` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | Open question: icon |
+| `--color-mark` | `oklch(1 0 0)` | same | mark fill at rest (white) |
+| `--color-mark-edge` | `oklch(0 0 0 / 0.06)` | same | mark edge at rest: the nav's ring |
+| `--color-mark-ink` | `oklch(0.209 0 0)` | same | mark numeral (#181818) |
+| `--color-mark-edge-active` | `oklch(0.209 0 0)` | same | mark edge when active (#181818) |
+| `--color-mark-pair-1` | `oklch(0.91 0.062 200)` | same | active mark pair: aqua 200° |
+| `--color-mark-pair-2` | `oklch(0.9 0.05 292)` | same | active mark pair: lavender 292° |
+| `--color-mark-pair-3` | `oklch(0.91 0.054 60)` | same | active mark pair: apricot 60° |
+| `--color-mark-pair-4` | `oklch(0.9 0.044 30)` | same | active mark pair: coral 30° |
+| `--color-mark-list` | `oklch(1 0 0)` | `oklch(0.255 0 0)` | list marker fill at rest (follows the nav) |
+| `--color-mark-list-ink` | `oklch(0.209 0 0)` | `oklch(0.946 0 0)` | list marker numeral at rest |
+| `--color-mark-list-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.08)` | list marker edge at rest |
+
+## Contrast
+
+The rules, checked in both modes by `npm run test:color` (`src/lib/color/palette.test.ts`) with APCA and WCAG 2:
+
+| Kind | APCA | WCAG 2 |
+| --- | --- | --- |
+| Body text, button labels, chip words, mark numerals | Lc 60 | 4.5:1 |
+| Large text (18px+, or 14px+ bold) | Lc 45 | 3:1 |
+| UI: focus ring, icons, the active mark edge, the primary button's shape | Lc 30 | 3:1 |
+
+**Results at decision time:** all 36 required pairs pass in light mode and all 39 in dark.
+
+The closest calls:
+- **Light mode:**
+  - `on-secondary` on `secondary-active` (a pressed pale-blue button), Lc 60.5 and 5.03:1.
+  - `on-primary` on `primary`, 4.64:1 and Lc 77.2.
+- **Dark mode:**
+  - `ink-subtle` on `surface`, Lc 45.8, which is large-text only.
+  - `on-primary` on `primary`, Lc 60.3.
+
+`#181818` on the four pastels is 12.98:1 to 13.89:1.
+
+**Reported, not required.** These are separations that a label, a shape or a shadow already carries:
+- the hairline `line` (1.29:1)
+- the nav and resting mark edges (1.14:1)
+- the secondary button's shape against the page (1.17:1); its label carries it
+- the lime circle against the mint chip; the dark check carries that
+
+The test also checks three more things:
+- every mark pastel stays at least 30° from every status hue
+- every token sits inside sRGB
+- `globals.css` matches the palette
+
+## Trade-offs
+
+**The primary button's label.** A white label on the site's `#0099FF` is 3.00:1, which fails WCAG for normal text. We darkened the fill instead of changing the label:
+
+| Option | WCAG 2 | APCA | Result |
+| --- | --- | --- | --- |
+| Deeper sky `oklch(0.56 0.146 249)`, white label (chosen) | 4.64:1 | Lc 77 | Passes both at any size |
+| `#0099FF`, near-black label | 6.03:1 | Lc 47 | Passes WCAG, fails APCA |
+| `#0099FF`, white large bold label | 3.00:1 | Lc 61 | Passes WCAG only as large text (18.66px bold), and only just |
+
+The cost: the primary blue is a step deeper than the site's. Hover (L 0.52) and pressed (L 0.48) go deeper still in light mode and lighter in dark.
+
+**No third grey for body text.** Under the dark-mode curve, anything lighter than `ink-muted` (L 0.52) drops under Lc 60 on the nav surface. So `ink-subtle` (L 0.62) is for large text and hints only, and is checked against the large-text floor.
+
+**Pastels stay clear of the states.** Keeping every pastel 30° from the five status hues leaves only 14–68°, 185–219° and 279–314°. Those gaps hold four pastels you can tell apart: aqua 200°, lavender 292°, apricot 60° and coral 30°.
+- Apricot is the closest to a state, 38° from Unconfirmed's butter.
+- Coral and apricot are 30° apart, the tightest pair.
+- A reading has more marks than pastels (the test reading has nine), so marks share them. That stays unambiguous because only the active pair is ever colored; every other mark is white. A pastel shows which pair you're on; it doesn't name a mark.
+
+**White marks on white chart areas.** With the nav's faint edge, a white mark has no visible shape on a white part of a chart. Only its numeral shows (17.8:1), and it can look like one of the chart's own labels. This is a known cost. If it becomes a problem, the fix is a stronger edge on chart marks only.
+
+**The accent is a blue.** Sky is the most common data-series hue. The accent stays out of the chart except for the open question's spotlight ring, and the primary fill is deeper than typical series blues. Next to a blue chart it can still read as part of the same family.
+
+## What we rejected, and why
+
+| Direction | What it was | Why not |
+| --- | --- | --- |
+| Graphite | Achromatic neutrals, an ink accent, one status hue (amber) | Not chosen. The prototype's costs: links and buttons can't lean on color, the single amber status shouts, and it reads as austere and unbranded. |
+| Ledger | Warm paper, a deep teal-ink accent, statuses as colored text with a dot | Not chosen. Costs: a white chart reads as a pasted-in card on warm paper, teal sits near a common series hue, and there are three status hues to keep apart. |
+| Slate | Cool blue-gray, a violet accent, tinted status chips, highlighter-yellow marks | Not chosen. Costs: the most color in the interface of the first four, a clinical feel next to warm charts, and the loudest marks, which land on yellow series. |
+| Gallery | A gray mat page with white panels, plum doubling as accent and Confirmed, halo numerals | Not chosen. Costs: the mat dims the page and forces panels, a confirmed value looks clickable, and halo numerals are hard to find on busy charts. |
+| Harbor | Cool gray page, white bordered cards, a sky accent, pastel status chips | Adi's favorite of the first five, and the base Harbor 3 grew from. Harbor 3 kept its lack of elevation and its pastel states, and replaced its bordered cards, cooler page and accent with the marketing site's flat page, pill controls and palette. Harbor's accent (L 0.52) was also near-identical to matplotlib's default blue (ΔE 0.03). |
+| Harbor 2 | Harbor, compact, with raised cards, soft shadows and gradient buttons | In Adi's words: "Harbor 2 felt cluttered because of the explicit surface elevations." Its smaller type scale was liked, but the layout was unbalanced. |
+
+### Multicolor marks
+
+Two rounds tried coloring every mark:
+
+- **Harbor 2: gradient squares.** One hue per claim, or one accent gradient for all. The hues that clear the statuses (teal, violet, orange) still sat only 40–55° from them, and teal and orange were within 11° and 4° of series in the test charts. A colored claim list also read as a legend for the chart.
+- **Harbor 3, first version: flat saturated marks.** Teal, violet, orange and orchid, taken from the site's saturated colors minus the ones the statuses own. Adi found them "too saturated and dark". Each hue had to move in lightness before its numeral passed, and orange sat 1° from the stacked chart's orange band.
+
+They were replaced by white marks that take a pastel only when active: no color at rest, and one pastel pair at a time.
+
+## Where it lives
+
+- `src/lib/color/palette.ts`: ramps, roles, the dark-mode curve, the contrast pairs and the CSS generator
+- `src/lib/color/oklch.ts`: the oklch, gamut, APCA and WCAG math
+- `src/lib/color/palette.test.ts`: the contrast guard (`npm run test:color`, also part of `npm test`)
+- `scripts/color-tokens.ts`: writes the tokens into `src/app/globals.css` (`npm run color:tokens`)
+- `CLAUDE.md`, Color: the rules for agents
+
+## Prototype history
+
+On branch `claude/charming-johnson-8qe5vq`:
+
+| Commit | Round |
+| --- | --- |
+| 0e0fdf4 | Graphite, Ledger, Slate, Gallery |
+| 530c3ba | Harbor |
+| 6c1863d | Harbor 2 |
+| c7cf919 | Harbor 3 with flat multicolor marks |
+| 622e7c8 | Harbor 3: one centered chart, white marks with hover pastels |
+| ac868d0 | Harbor 3: dark edge on the active pair |
+| 89e32ab | Harbor 3: the chart fixed at 560px |
