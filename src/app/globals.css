@@ -5,7 +5,8 @@
  *
  * Faces (self-hosted variable woff2, loaded in src/app/fonts):
  *   heading  Stack Sans Headline, weight 600: display and heading roles
- *   body     Stack Sans Text, weight 360: body, lede, labels, captions, every number
+ *   body     Stack Sans Text: body, lede, labels, captions, every number. Weight by role:
+ *            360 for reading text, 460 for labels and buttons, 600 for mark numerals
  *   overline Chivo Mono: uppercase overlines only. Mono is used nowhere else.
  * No serif anywhere.
  *
@@ -392,8 +393,8 @@
 /*
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
  * Flat: nothing is boxed. No card fills, borders around groups or shadows; space
- * separates sections, and a hairline sits only under section headers and between list
- * items. Floating pills (the nav bar, grouped controls) are the only elevated elements. Every button is a full pill.
+ * separates sections, and a hairline sits only under section headers and under each list
+ * item. Floating pills (the nav bar, grouped controls) are the only elevated elements. Every button is a full pill.
  * Tailwind's default radii, shadows, spacing steps and container widths are cleared, so
  * only these exist.
  */
@@ -412,7 +413,7 @@
   --radius-nav: 9999px; /* the nav bar: a full pill. 44px tall with a 6px inset around
                            32px buttons, so its 22px corners and their 16px nest (22 − 6). */
   --radius-chip: 9999px; /* status chips */
-  --radius-tag: 6px; /* outlined tags: "Read off chart", "Trap · dual axes" */
+  --radius-tag: 6px; /* outlined tags: "Read off chart", "Misleading axis" */
   --radius-input: 10px;
   --radius-mark: 9999px; /* claim marks: circles */
   --radius-mark-limit: 7px; /* limit marks: rounded squares */
@@ -447,7 +448,7 @@
   --spacing-marker: var(--spacing-3\.5); /* a mark → its note */
   --spacing-meta: var(--spacing-2\.5); /* a note → its meta row; between meta items; under a section header */
   --spacing-inline: var(--spacing-2); /* between small inline items: nav actions, meta row lines */
-  --spacing-control-x: var(--spacing-3\.5); /* a button's side padding */
+  --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
   --spacing-nav-top: var(--spacing-3); /* the nav bar from the top of the window */
   --spacing-nav-inset: var(--spacing-1\.5); /* (44 − 32) / 2: the nav around its buttons */
   --spacing-nav-start: var(--spacing-4\.5); /* the wordmark's inset */
@@ -481,7 +482,7 @@
 
 @layer base {
   :root {
-    /* The one line: under section headers and between list items. 0.5px on dense screens. */
+    /* The one line: under section headers and under each list item. 0.5px on dense screens. */
     --line-hairline: 1px;
 
     /* Focus: one treatment for every control. Marks sit further out so the ring clears
@@ -543,6 +544,7 @@
   input,
   select,
   textarea {
+    /* design-lint-allow: iOS zooms on anything under 16px, whatever the root size */
     font-size: max(1rem, 16px);
   }
 }
@@ -589,7 +591,7 @@
 }
 
 /*
- * The hairline: under a section header, and between list items. Nowhere else, and
+ * The hairline: under a section header, and under each list item (the last one too). Nowhere else, and
  * never around a group.
  */
 @utility hairline {

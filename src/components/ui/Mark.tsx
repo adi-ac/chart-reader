@@ -43,6 +43,7 @@ export function Mark({ kind, placement, label, pastel, active = false, ...props 
     <span
       className={cx(
         "inline-grid size-mark shrink-0 place-items-center text-numeral nums-tabular",
+        // design-lint-allow: a list of properties to transition, not a design value
         "transition-[background-color,color,box-shadow,scale] duration-150 ease-out motion-reduce:transition-none",
         shape[kind],
         active ? cx(pastels[pastel], "text-mark-ink ring-1 ring-mark-edge-active") : rest[placement],

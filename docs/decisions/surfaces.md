@@ -5,8 +5,8 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 ## What we chose: nothing is boxed
 
 - **No containers.** There are no card fills, no borders around groups and no shadows. Space separates the sections: 48px from the headline block to the chart, 64px from the chart to the explanations, and 48px between the two explanation columns.
-- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count) and between list items. It's 1px, or 0.5px on dense screens, and draws through the `hairline` utility.
-- **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button`, 32px tall with 14px side padding.
+- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count) and under each list item, the last one included, as in the reading layout. It's 1px, or 0.5px on dense screens, and draws through the `hairline` utility.
+- **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below).
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and no border, outline or frame.
 - **Floating pills are the only elevated elements.** The nav bar is one: a white, fully rounded bar, 545 × 44px, 12px from the top of the window, staying put as the page scrolls. Since 2026-11-17, grouped controls such as the theme switch are the other (below).
 
@@ -46,7 +46,7 @@ All of these are in `src/app/globals.css`. Tailwind's default radii, shadows, sp
 | `--radius-button` | full pill | every button |
 | `--radius-nav` | full pill | the nav bar |
 | `--radius-chip` | full pill | status chips |
-| `--radius-tag` | 6px | outlined tags ("Read off chart", "Trap · dual axes") |
+| `--radius-tag` | 6px | outlined tags ("Read off chart", "Misleading axis") |
 | `--radius-input` | 10px | inputs |
 | `--radius-mark` | full pill | claim marks (circles) |
 | `--radius-mark-limit` | 7px | limit marks (rounded squares) |
@@ -61,7 +61,7 @@ There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else 
 
 ### Lines
 
-There is only `--line-hairline`, applied with `hairline` (`border-block-end`), and only under section headers and between list items.
+There is only `--line-hairline`, applied with `hairline` (`border-block-end`), and only under section headers and under each list item, the last one included.
 
 ### Focus
 
@@ -96,7 +96,7 @@ Roles, to prefer over bare steps:
 | `marker` | 14px | a mark → its note |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: nav actions, wrapped meta lines |
-| `control-x` | 14px | a button's side padding |
+| `control-x` | 14px | a primary or secondary button's side padding |
 | `nav-top` | 12px | the nav bar from the top of the window |
 | `nav-inset` | 6px | the nav around its buttons |
 | `nav-start` | 18px | the wordmark's inset |
@@ -124,6 +124,20 @@ Sizes and widths:
 - **Tag padding.** Harbor 3 used 9px; tags should use `meta` (10px).
 - **Page bottom.** Harbor 3 had 160px, but only to clear the prototype's picker. The page bottom is `section` (64px).
 - **Size names.** Sizes like the nav's height are named `nav-height`, `control` and so on, never the same as a width. Tailwind's `max-w-*` reads spacing names before container names, so a spacing token called `nav` made `max-w-nav` 44px wide.
+
+## 2026-11-17: the record follows the code in three places
+
+Writing `DESIGN.md` turned up three places where this record and the code disagreed. Adi chose the code each time, so the record above now says what the code does.
+
+| What | The record said | The code does, and now the record too |
+| --- | --- | --- |
+| The text button's side padding | 14px, like every button | **10px** (`px-2.5`), as in Harbor 3 |
+| The tag example | "Trap · dual axes" | **"Misleading axis"** |
+| Where hairlines go | under section headers and between list items | under section headers and **under each list item, the last one included** |
+
+- **The text button stays at 10px.** Widening it to 14px makes it 8px wider and shifts the nav's buttons. It uses the bare `2.5` step: there's no spacing role for it.
+- **There's no "Trap · dual axes" tag.** Dual axes is covered by the `misleading-axis` limit tag. `Tag` has no trap kinds.
+- **The last list item keeps its hairline**, as in the reading layout (Harbor 3 drew a line under every item). The list ends on a line, the same as every item in it.
 
 ## Costs
 

@@ -7,7 +7,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 ## Principles
 
 1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
-2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header and between list items. Every box drawn around a note adds an edge that competes with the chart's lines.
+2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header and under each list item. Every box drawn around a note adds an edge that competes with the chart's lines.
 3. **Floating pills are the only elevation.** The nav bar and grouped controls, both through `FloatingPill`. They float over content, so they need an edge. Nothing else does.
 4. **Marks are white at rest.** Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge. Coloring every mark turns the claim list into a second legend for the chart.
 5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
@@ -16,8 +16,9 @@ Read this file before building any UI. Then read the topic file for what you're 
 
 - **Components first.** Build from `@/components/ui` (`src/components/ui/index.ts`). If what you need isn't there, stop and ask. Don't build a one-off.
 - **Undesigned means unbuilt.** Some screens and features have no design yet: the paste screen, the stepper, the spotlight question, Copy reading as image, toasts, and pages that aren't readings ([gaps](docs/design/gaps.md)). Don't design them in code. Ask, or, if you can't ask, leave them out and say so.
-- **Tokens only, as utilities.** Colors, type roles, radii, spacing and widths come from `globals.css`. Never write a raw value: no hex, `rgb()`, `oklch()`, `px`, and no arbitrary value in brackets (`p-[20px]`, `min-[900px]:`, `text-[15px]`). Arbitrary values compile, so nothing stops them but you.
+- **Tokens only, as utilities.** Colors, type roles, radii, spacing and widths come from `globals.css`. Never write a raw value: no hex, `rgb()`, `oklch()`, `px`, and no arbitrary value in brackets (`p-[20px]`, `min-[900px]:`, `text-[15px]`). Arbitrary values compile, but `npm run lint` fails on them (below).
 - **Components take no `className` or `style`.** Their props are the whole API, and TypeScript rejects anything else. Never restyle a component from outside (`[&_button]:px-4`, a wrapper that recolors its children). A variant that isn't in the union doesn't exist.
+- **`npm run lint` enforces this.** After ESLint it runs `scripts/design-lint.ts` over `src/`. That script fails on bracketed arbitrary values and variants, `dark:`, `rounded-full`, font-weight utilities, `leading-*`, `tracking-*`, border widths, `italic`, `uppercase`, opacity-modified colors (`bg-ink/10`), and any hex, color function or raw `px` in a string or a CSS declaration. Token definitions in `globals.css`, the generated color block and `src/lib/color/` are exempt. `data-[…]` and `aria-[…]` state variants are allowed, because they select a state and set no value. A line that truly needs a raw value carries `design-lint-allow: <reason>` in a comment on it or the line above. Three lines do now: the 16px iOS input floor, `next/image`'s pixel `sizes`, and Mark's list of properties to transition.
 - **Removed defaults fail silently.** `p-5`, `gap-8`, `rounded-lg`, `shadow-md`, `text-sm` and `max-w-2xl` generate no CSS at all, so the element just looks unstyled. If a class does nothing, it isn't a token.
 
 ## Choosing between look-alikes
@@ -30,7 +31,7 @@ Does it do something on this page?                   → Button
   Is it a way out (Skip, Read another chart)?        →   variant="text"
 ```
 
-- **"Read another chart" is a Button.** It starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow), so it doesn't go to a URL. If it ever does, it becomes a Link, and that needs a decision, because a Link can't sit in the nav as a pill ([gaps](docs/design/gaps.md)).
+- **"Read another chart" is a text Button** while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). Confirmed by Adi on 2026-11-17. If it ever goes to another URL, it becomes a Link, and that needs a decision, because a Link can't sit in the nav as a pill ([gaps](docs/design/gaps.md)).
 - **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
 - **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
 - **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
@@ -71,9 +72,6 @@ Does it do something on this page?                   → Button
 
 ## Code that contradicts a decision record
 
-Found while writing these docs. Listed, not fixed.
+None open. When you find one, list it here instead of fixing it silently.
 
-1. **Text button padding.** `surfaces.md` says primary, secondary and text buttons all have 14px side padding. The text Button uses `px-2.5`, 10px (`Button.tsx`, from Harbor 3).
-2. **"Trap · dual axes" tag.** `surfaces.md` and the `--radius-tag` comment in `globals.css` give it as a tag. `Tag` has no trap kinds. Its limit tags are Misleading axis, Gap in data, Missing context and Unchecked value.
-3. **Hairlines "between" list items.** `surfaces.md` puts hairlines between list items. `NoteItem` draws one under every item, the last one included. The `/components` TableNumber example also puts one under each table row, which no record mentions.
-4. **"Every number at 360."** `type.md` says everything but headings, every number included, is Stack Sans Text at 360. Its own role table sets `label`, `button` and `field-label` at 460 and `numeral` (the number inside a mark) at 600, and the code follows the table.
+The four found while writing these docs were resolved on 2026-11-17 by updating the records to match the code: the text button's 10px padding, the removed "Trap · dual axes" tag example, the hairline under the last list item ([surfaces.md](docs/decisions/surfaces.md)), and the weight of numbers, which follows the role table ([type.md](docs/decisions/type.md)).
