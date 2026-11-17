@@ -2,7 +2,7 @@
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/surfaces.md](../decisions/surfaces.md).
 
-The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at commit 89e32ab). Every component it needs exists, but the screen itself isn't built yet. The `/components` page shows its parts live.
+The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at commit 89e32ab). Every component it needs exists. `/test-screen` (`src/app/test-screen/`, noindex) builds the whole screen from them, fed by a hand-written reading of the ferry sample chart, with its open decisions and gaps marked in the code ([gaps](gaps.md), items 22–28). The `/components` page shows the parts one by one.
 
 ## Rows
 
