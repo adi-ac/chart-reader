@@ -35,6 +35,9 @@ import {
 } from "@/components/ui";
 import chart from "./sample-chart.svg";
 import { ThemeToggle } from "./ThemeToggle";
+// PROTOTYPE (2026-11-17): review options, page-level only. Remove with ./review.
+import { ReviewPanel } from "./review/ReviewPanel";
+import { FILL_ROWS, applyReviewScript, overrideCss } from "./review/options";
 import { applyThemeScript } from "./theme";
 
 export const metadata: Metadata = {
@@ -415,11 +418,68 @@ function Components() {
   );
 }
 
+// PROTOTYPE (2026-11-17): what the review panel switches, with the numbers per option.
+function ReviewOptions() {
+  return (
+    <section aria-labelledby="review" className="flex flex-col gap-4 px-gutter pb-section">
+      <SectionHeader id="review" title="Under review" count="panel at the bottom-right" />
+      <p className="max-w-lede text-body text-ink-muted">
+        Dark mode: the selected pill against its floating pill. The options apply in dark mode only; switch the theme to
+        dark to see them. WCAG asks 3:1 for a selected state against what it sits on.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-max border-collapse text-ui">
+          <thead>
+            <tr className="hairline text-start">
+              {["Option", "Selected fill", "Icon", "Pill surface", "Fill on surface", "Icon on fill", "Pill on page (ring)"].map(
+                (h) => (
+                  <th key={h} scope="col" className="py-2 pe-6 text-start text-ui text-ink-muted">
+                    {h}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {FILL_ROWS.map((r) => (
+              <tr key={r.id} className="hairline">
+                <th scope="row" className="py-2 pe-6 text-start text-ui">
+                  {r.name}: {r.axis}
+                </th>
+                <td className="py-2 pe-6">{r.fill}</td>
+                <td className="py-2 pe-6">{r.icon}</td>
+                <td className="py-2 pe-6">{r.surface}</td>
+                <td className="py-2 pe-6">
+                  <TableNumber value={String(r.fillOnSurface)} decimals={2} />:1 {r.fillOnSurface >= 3 ? "passes 3:1" : "under 3:1"}
+                </td>
+                <td className="py-2 pe-6">
+                  <TableNumber value={String(r.iconOnFill)} decimals={2} />:1, Lc {r.iconOnFillLc}
+                </td>
+                <td className="py-2 pe-6">
+                  <TableNumber value={String(r.surfaceOnPage)} decimals={2} />:1 (<TableNumber value={String(r.ringOnPage)} decimals={2} />
+                  :1)
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="max-w-lede text-body text-ink-muted">
+        Headline line height: applies to the display role everywhere on this page, phone and desktop. The panel shows the
+        gap between lines (line height minus type size) at 30px (phone) and 44px (desktop).
+      </p>
+    </section>
+  );
+}
+
 export default function ComponentsPage() {
   return (
     <main className="mx-auto flex w-full max-w-page flex-col">
       {/* Sets the theme before anything below is painted. */}
       <script dangerouslySetInnerHTML={{ __html: applyThemeScript }} />
+      {/* PROTOTYPE: review overrides and their pre-paint script. */}
+      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
+      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
       <header className="flex flex-col gap-stack px-gutter py-block">
         {/* The switch shares the overline's line, at its end; on a narrow screen it wraps
             below, still at the end. */}
@@ -433,7 +493,11 @@ export default function ComponentsPage() {
           the chart and its notes are live.
         </p>
       </header>
+      <ReviewOptions />
       <Components />
+      {/* PROTOTYPE: room to scroll the last section clear of the review panel. */}
+      <div aria-hidden className="h-page-top" />
+      <ReviewPanel />
     </main>
   );
 }
