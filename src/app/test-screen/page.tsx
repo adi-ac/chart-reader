@@ -12,9 +12,9 @@
 // headline and subheading on the left, as wide as "What it shows", the chart filling the
 // right (docs/design/layout.md).
 //
-// PROTOTYPE (2026-11-18): ?psize=, ?ptrack= and ?plh= set the headline's size at 360, its
-// letter spacing and its line height under 640px, and ?headline= swaps in a real headline,
-// from the review panel (./review). Page-level overrides only; remove the
+// PROTOTYPE (2026-11-18): ?ohd= and ?hsd= set the header's two gaps from 1024px (overline →
+// headline, headline → subheading), and ?headline= swaps in a real headline, from the review
+// panel (./review). Page-level overrides only; remove the
 // blocks marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";

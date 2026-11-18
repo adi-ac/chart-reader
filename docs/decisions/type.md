@@ -2,7 +2,7 @@
 
 Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
 
-The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones), then [the headline on phones: 22px and −0.01em](#2026-11-18-the-headline-on-phones-22px-and-001em), then [the header on tablet and desktop](#2026-11-18-the-header-on-tablet-and-desktop-a-29px-headline-and-the-bodys-subheading), then [the headline on tablet and desktop: 24 to 28px](#2026-11-18-the-headline-on-tablet-and-desktop-24-to-28px).
+The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones), then [the headline on phones: 22px and −0.01em](#2026-11-18-the-headline-on-phones-22px-and-001em), then [the header on tablet and desktop](#2026-11-18-the-header-on-tablet-and-desktop-a-29px-headline-and-the-bodys-subheading), then [the headline on tablet and desktop: 24 to 28px](#2026-11-18-the-headline-on-tablet-and-desktop-24-to-28px), then [the headline's tracking is −0.005em on phones too](#2026-11-18-the-headlines-tracking-is-0005em-on-phones-too).
 
 ## What we chose
 
@@ -519,7 +519,7 @@ Decided by Adi on `/test-screen`'s review panel (in git at commits a145b4c and 8
 
 **In the tokens:**
 - `--display-size` is `clamp(1.375rem, 1.21429rem + 0.71429vw, 1.5rem)` under 640px (22 to 24px) and `clamp(1.5rem, 1.25rem + 0.625vw, 1.75rem)` from 640px (24 to 28px). At 639 it's 23.99px, so the size doesn't jump at 640.
-- **Tracking splits at `sm` again:** `--text-display--letter-spacing` reads `--display-tracking`, which is −0.01em on phones and −0.005em from 640px. `--display-leading` is 1.4 on phones and 1.38 from 640px. At 640 the line height goes from 1.40 to 1.38 and the tracking from −0.01 to −0.005em.
+- **Tracking splits at `sm` again:** `--text-display--letter-spacing` reads `--display-tracking`, which is −0.01em on phones and −0.005em from 640px. *Superseded later the same day: phones went to −0.005em too, so the split and `--display-tracking` are gone (below).* `--display-leading` is 1.4 on phones and 1.38 from 640px. At 640 the line height goes from 1.40 to 1.38 and the tracking from −0.01 to −0.005em.
 
 **The headline's size by width:** 24px at 640, 24.8 at 768, 26.4 at 1024, 27.9 at 1264, 28 from 1280.
 
@@ -543,6 +543,26 @@ Decided by Adi on `/test-screen`'s review panel (in git at commits a145b4c and 8
 Not chosen: sizes at 1280 of 24 to 27px and 29px (the old one); sizes at 640 of 23, 25, 26 and 27.35px (the old one); tracking −0.025, −0.02, −0.015, −0.01 (the old one) and 0em; line heights 1.20 to 1.36 (1.30 was the old one) and 1.40 to 1.44.
 
 Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a smaller headline makes the header quieter beside the chart and takes a line off real headlines on tablets. The extra line height and the looser tracking keep the smaller size from reading as cramped.
+
+## 2026-11-18: the headline's tracking is −0.005em on phones too
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 783354e). Changes the phone headline's tracking only.
+
+| Under 640px | Was | Now |
+| --- | --- | --- |
+| Tracking | −0.01em | **−0.005em**, the same as from 640px |
+| Size | 22px at 360 to 24px at 640 | unchanged |
+| Line height | 1.40 | unchanged (1.38 from 640px) |
+
+**In the tokens:** with phones and tablet and desktop both at −0.005em, the display role's tracking no longer splits at `sm`. `--text-display--letter-spacing` is one value, −0.005em, and `--display-tracking` is gone. Size and line height still switch at `sm` through `--display-size` and `--display-leading`.
+
+**Presets compared,** under 640px only: the size at 360 and below 18, 19, 20, 21, 22, 23 and 24px (with the curve still ending at 24px at 640); tracking −0.025, −0.02, −0.015, −0.01, −0.005 and 0em; line height 1.40, 1.42, 1.44, 1.46, 1.48, 1.50, 1.52 and 1.54.
+
+**Measured** at 320, 360, 390, 600 and 639, in light and dark: the ferry's headline and the median one (187 characters) keep their line counts (3 and 7 at 320 and 360, 3 and 6 at 390, 2 and 4 at 600 and 639) and their heights, and the chart doesn't move. The 235-character headline is 9 lines at 360 (was 8), which moves the chart and the notes down 31px there; at 320, 390 and 600 it doesn't change (9, 8 and 5 lines).
+
+Not chosen: sizes at 360 of 18 to 21, 23 and 24px (22 stays); tracking −0.025, −0.02, −0.015, −0.01 (the old one) and 0em; line heights 1.42 to 1.54 (1.40 stays).
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: the headline's letters sit the same distance apart on every screen, and one tracking value is one less thing that changes at 640.
 
 ## The trade-off: headline and body from one family
 
