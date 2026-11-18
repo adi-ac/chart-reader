@@ -11,7 +11,6 @@ export type Here = {
   lineHeightPx: number;
   headline: Line[];
   headlineHeight: number; // the h1's box, in px
-  ledeWidest: number; // the subheading's widest line, in px
   chartTop: number; // the chart's top, from the top of the page, in px
 };
 
@@ -61,7 +60,6 @@ export function measure(): Here {
     lineHeightPx: round(parseFloat(style.lineHeight)),
     headline: lines(h1),
     headlineHeight: round(h1.getBoundingClientRect().height),
-    ledeWidest: Math.max(0, ...lines(lede).map((l) => l.width)),
     chartTop: round(figure.getBoundingClientRect().top + window.scrollY),
   };
 }

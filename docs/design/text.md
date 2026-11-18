@@ -4,7 +4,7 @@ Rules: [DESIGN.md](../../DESIGN.md), [type](type.md).
 
 ## ReadingHeader
 
-The top of a reading: the muted overline, the headline (the page's only `h1`, `text-display`, up to 900px) and an optional subheading (`text-lede`, `ink-muted`, up to 620px; 480px beside the chart from 1024px, with `layout="side"`), 16px apart (`gap-stack`). The headline wraps `pretty` under 640px, so it fills the column on a phone, and balances its lines from 640px. Use it once per reading, at the top of `main`. For a section further down, use SectionHeader.
+The top of a reading: the muted overline, the headline (the page's only `h1`, `text-display`, up to 900px) and an optional subheading (`text-lede`, `ink-muted`, up to 620px), 16px apart (`gap-stack`). With `layout="side"`, on the reading, the headline and subheading have no width of their own and fill the column they sit in, the width of "What it shows". The headline wraps `pretty` at every width, so its lines run to the column's edge without ending on one word. Use it once per reading, at the top of `main`. For a section further down, use SectionHeader.
 
 A page that isn't a reading has no header component. Its design is open, so don't reuse ReadingHeader for it. The only existing pages that do it are the placeholder home page and `/components`, which write an `h1` in `text-display` and a `p` in `max-w-lede text-lede text-ink-muted` by hand.
 
@@ -13,7 +13,7 @@ A page that isn't a reading has no header component. Its design is open, so don'
 | `overline` | ReactNode, required | the chart type and time range, in sentence case |
 | `headline` | ReactNode, required | the reading's main claim, as one sentence. Pass a string: a one-sentence headline loses its final period (`dropFinalPeriod`, `src/components/ui/headline.ts`), so "…before its 2020 drop." shows as "…before its 2020 drop". A headline of two or more sentences keeps its punctuation, and "?" and "!" always stay. Other nodes render as given. |
 | `subheading` | ReactNode | the next most important point, plus any caveat about the whole reading |
-| `layout` | `"stacked"` (default), `"side"` | `side` for the reading's header beside its chart: from 1024px (`side:`) the subheading holds to 480px (`max-w-lede-side`), so it ends a little past the headline (at 1024 the column is 464px, so it fills it); below 1024px it's 620px as stacked. The type never changes. Pair it with ChartFigure's `layout="side"` ([layout](layout.md)). |
+| `layout` | `"stacked"` (default), `"side"` | `stacked` holds the headline to 900px and the subheading to 620px. `side` is for the reading's header, on the notes' grid: the headline and subheading set no width and fill the column they're in, the same width as "What it shows" below (the content width under 900px, the left column from 900px, beside the chart from 1024px). The type never changes. Pair it with ChartFigure's `layout="side"` ([layout](layout.md)). |
 
 ```tsx
 // Correct

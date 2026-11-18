@@ -482,7 +482,6 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
-  --container-lede-side: 30rem; /* 480px: the subheading beside the chart, from 1024px (ReadingHeader layout="side") */
 
   /* Breakpoints: Tailwind's defaults stay on; these two are added. reading: puts the two
      explanation columns side by side, from 900px (Harbor 3's split; 2026-11-17). side: puts
