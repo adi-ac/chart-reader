@@ -2,7 +2,7 @@
 // Run: npm run test:ui
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dropFinalPeriod } from "./headline";
+import { dropFinalPeriod, splitFirstSentence } from "./headline";
 
 const drops = (from: string, to: string) => assert.equal(dropFinalPeriod(from), to);
 const keeps = (text: string) => assert.equal(dropFinalPeriod(text), text);
@@ -70,4 +70,18 @@ test("ellipses, quoted endings and headlines without a period are left alone", (
 
 test("trailing space doesn't stop the rule", () => {
   drops("Ridership tripled in four years. ", "Ridership tripled in four years");
+});
+
+test("splitFirstSentence splits after the first sentence, by the same rule", () => {
+  assert.deepEqual(
+    splitFirstSentence("Fares rose 16% since Feb. 2020. Passengers stayed near the highs."),
+    ["Fares rose 16% since Feb. 2020.", "Passengers stayed near the highs."],
+  );
+  assert.deepEqual(splitFirstSentence("Shares fell about 30% from the October high."), [
+    "Shares fell about 30% from the October high.",
+    null,
+  ]);
+  assert.deepEqual(splitFirstSentence("Why did it fall? “Costs,” it says."), ["Why did it fall?", "“Costs,” it says."]);
+  assert.deepEqual(splitFirstSentence("It said “yes.” Then it rose."), ["It said “yes.”", "Then it rose."]);
+  assert.deepEqual(splitFirstSentence("Renewables reached 33.8% in Dec. 2025"), ["Renewables reached 33.8% in Dec. 2025", null]);
 });

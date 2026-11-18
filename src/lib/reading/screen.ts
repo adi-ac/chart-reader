@@ -1,0 +1,419 @@
+/**
+ * The reading screen's shape, and the one function that fills it from a contract reading.
+ *
+ *   const result = toReadingScreen(reading, { image, answers });
+ *   if (result.ok) render(result.screen);
+ *
+ * Every rule here was decided by Adi on 2026-11-18 (docs/decisions/reading.md, "The reading
+ * contract feeds the screen"). The contract (contract.ts) stays the source of truth: nothing
+ * on the screen is invented, and what the contract can't carry is left off.
+ *
+ * - Only the "read" path has a screen. Can't-read, crop and not-supported aren't designed
+ *   (gaps.md), so they come back as `no_screen_for_path`.
+ * - Answers are the person's, so they come in beside the reading: per question, a choice
+ *   or "skipped"; a question with no answer is open. An answer other than the best guess
+ *   would change the claims' values, which only a re-read can do, so it comes back as
+ *   `needs_reread`.
+ *
+ * Run the tests: npm run test:reading
+ */
+import type { ClaimTagKind, LimitTagKind } from "../../components/ui/Tag";
+import type { StatusKind } from "../../components/ui/StatusChip";
+import { splitFirstSentence } from "../../components/ui/headline";
+import type { Chart, Claim, Limit, Question, Reading, Region } from "./contract";
+
+/** A mark's center, as fractions of the image's width and height (0 to 1). */
+export type Point = { x: number; y: number };
+
+export type ScreenStatus = { kind: StatusKind; words?: string };
+
+type Note<Tag> = {
+  /** "1", "2"… for claims, "A", "B"… for limits: what the marks show. */
+  id: string;
+  /** The contract's id ("c1", "l1"). */
+  sourceId: string;
+  text: string;
+  tag: Tag;
+  /** NoteRange's text. Null leaves NoteRange out. */
+  range: string | null;
+  status: ScreenStatus | null;
+  /** Null for a limit with nowhere on the chart to point: it covers the whole chart. */
+  mark: Point | null;
+  /** The span outlined on the chart (ChartMark's range variant). Claims only. */
+  span?: Region;
+  /** What a screen reader hears on the chart mark, or on a limit with no mark. */
+  markDescription: string;
+  /** Whether the note offers "Not right?". */
+  correctable: boolean;
+};
+
+export type ScreenClaim = Note<ClaimTagKind> & { mark: Point };
+export type ScreenLimit = Note<LimitTagKind>;
+
+/** The image needs its size: marks are placed in pixels at the narrowest chart. */
+export type ChartImage = { width: number; height: number };
+
+export type ReadingScreen<I extends ChartImage = ChartImage> = {
+  image: I;
+  alt: string;
+  overline: string;
+  headline: string;
+  subheading: string | null;
+  claims: ScreenClaim[];
+  limits: ScreenLimit[];
+};
+
+export type Answer = { choiceId: string } | "skipped";
+/** By question id. A question that isn't here is still open. */
+export type Answers = Readonly<Record<string, Answer>>;
+
+export type ScreenResult<I extends ChartImage = ChartImage> =
+  | {
+      ok: true;
+      screen: ReadingScreen<I>;
+      /** Rules the mapping couldn't keep, for example marks closer than 44px. Never silent. */
+      warnings: string[];
+    }
+  | { ok: false; reason: "no_screen_for_path" | "needs_reread" | "bad_answer"; message: string };
+
+export function toReadingScreen<I extends ChartImage>(
+  reading: Reading,
+  { image, answers = {} }: { image: I; answers?: Answers },
+): ScreenResult<I> {
+  if (reading.path !== "read") {
+    return {
+      ok: false,
+      reason: "no_screen_for_path",
+      message: `The ${reading.path} path has no designed screen yet (gaps.md).`,
+    };
+  }
+  const { chart, questions, claims, limits } = reading;
+
+  // The answers: each must name a question and one of its choices.
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  for (const [id, answer] of Object.entries(answers)) {
+    const q = byId.get(id);
+    if (!q) return { ok: false, reason: "bad_answer", message: `No question ${id}.` };
+    if (answer !== "skipped" && !q.choices.some((c) => c.id === answer.choiceId)) {
+      return { ok: false, reason: "bad_answer", message: `Question ${id} has no choice ${answer.choiceId}.` };
+    }
+    if (answer !== "skipped" && answer.choiceId !== q.bestGuessChoiceId) {
+      return {
+        ok: false,
+        reason: "needs_reread",
+        message: `Question ${id} was answered with ${answer.choiceId}, not the best guess the claims were written on (${q.bestGuessChoiceId}). Only a re-read can change their values.`,
+      };
+    }
+  }
+  const state = (id: string): QuestionState => {
+    const a = answers[id];
+    if (a === undefined) return { kind: "open" };
+    if (a === "skipped") return { kind: "skipped" };
+    const q = byId.get(id)!;
+    return { kind: "confirmed", label: q.choices.find((c) => c.id === a.choiceId)!.label };
+  };
+
+  const warnings: string[] = [];
+  if (limits.length > 26) warnings.push(`${limits.length} limits; marks run out of letters after Z`);
+
+  const claimIds = claims.map((_, i) => String(i + 1));
+  const limitIds = limits.map((_, i) => String.fromCharCode(65 + (i % 26)));
+
+  // Where each note points: a claim at its first evidence region, a limit at its trap's
+  // first evidence region, else its question's spotlight, else nowhere.
+  const claimAnchors = claims.map((c) => c.evidence[0]?.region ?? null);
+  const limitAnchors = limits.map((l) => limitAnchor(l, chart, questions));
+  claims.forEach((c, i) => {
+    if (!claimAnchors[i]) warnings.push(`claim ${claimIds[i]} (${c.id}) has no evidence; its mark sits at the chart's center`);
+  });
+
+  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings);
+
+  const screenClaims: ScreenClaim[] = claims.map((c, i) => {
+    const id = claimIds[i];
+    const range = c.evidence[0]?.label ?? null;
+    const span = c.evidence.find((e) => e.kind === "range")?.region;
+    const open = c.dependsOnQuestionIds.some((q) => state(q).kind === "open");
+    return {
+      id,
+      sourceId: c.id,
+      text: c.text,
+      tag: CLAIM_TAG[c.basis],
+      range,
+      status: claimStatus(c, state),
+      mark: placed[i] ?? { x: 0.5, y: 0.5 },
+      ...(span ? { span } : {}),
+      markDescription: range ? `Claim ${id}: ${range}` : `Claim ${id}`,
+      correctable: !open,
+    };
+  });
+
+  const screenLimits: ScreenLimit[] = limits.map((l, i) => {
+    const id = limitIds[i];
+    const mark = placed[claims.length + i];
+    return {
+      id,
+      sourceId: l.id,
+      text: l.text,
+      tag: limitTag(l),
+      range: mark ? null : "Whole chart",
+      status: limitStatus(l, state),
+      mark,
+      markDescription: mark ? `Limit ${id}` : `Limit ${id} covers the whole chart`,
+      correctable: false,
+    };
+  });
+
+  const [headline, subheading] = splitFirstSentence(reading.headline);
+  return {
+    ok: true,
+    screen: {
+      image,
+      alt: chartAlt(chart),
+      overline: overline(chart),
+      headline,
+      subheading,
+      claims: screenClaims,
+      limits: screenLimits,
+    },
+    warnings,
+  };
+}
+
+// ── Tags ────────────────────────────────────────────────────────────────────
+
+const CLAIM_TAG: Record<Claim["basis"], ClaimTagKind> = {
+  read: "read-off-chart",
+  calculated: "calculated",
+  interpretation: "interpretation",
+};
+
+/**
+ * A limit's kind to its tag. Nothing maps to "gap-in-data": data caveats are mostly about
+ * definitions and scope, so they're Missing context (gaps.md, "Gap in data has no source").
+ */
+const LIMIT_TAG: Record<Exclude<Limit["kind"], "trap">, LimitTagKind> = {
+  missing_units: "missing-context",
+  missing_time_range: "missing-context",
+  causation: "missing-context",
+  data_caveat: "missing-context",
+  assumption: "unchecked-value",
+  unreadable: "unchecked-value",
+};
+
+export function limitTag(l: Pick<Limit, "kind" | "trap">): LimitTagKind {
+  if (l.kind !== "trap") return LIMIT_TAG[l.kind];
+  // Missing units or a missing axis is context the chart leaves out; every other trap is
+  // about how an axis or a stack is drawn.
+  return l.trap === "missing_axis_or_units" ? "missing-context" : "misleading-axis";
+}
+
+// ── Statuses ────────────────────────────────────────────────────────────────
+
+type QuestionState = { kind: "open" } | { kind: "skipped" } | { kind: "confirmed"; label: string };
+
+/** "Assumes the axis starts at 0." → "assumes the axis starts at 0", for a chip after "Unconfirmed: ". */
+export function chipWords(text: string): string {
+  const t = text.trim().replace(/(?<!\.)\.$/, "");
+  // Lowercase the first letter only for a common opening word ("The" → "the"). A name
+  // ("Amazon", "UK") can't be told from an ordinary word by its letters, so when unsure the
+  // capital stays: a stray capital is a smaller slip than "amazon". The list covers every
+  // opening word of an assumption in the eval runs of 2026-11-15.
+  const first = /^[A-Za-z]+/.exec(t)?.[0] ?? "";
+  return OPENING_WORDS.has(first) ? first.toLowerCase() + t.slice(first.length) : t;
+}
+
+const OPENING_WORDS = new Set(
+  [
+    "A", "An", "The", "This", "These", "That", "Those", "It", "Its", "They", "Each", "Every",
+    "All", "Both", "Most", "Some", "Only", "No", "If", "Without", "Assumes", "Assumed",
+    "Assuming", "Mixes", "Line", "Lines", "Bar", "Bars", "Value", "Values", "Point", "Points",
+  ],
+);
+
+function claimStatus(c: Claim, state: (id: string) => QuestionState): ScreenStatus | null {
+  const states = c.dependsOnQuestionIds.map(state);
+  if (states.some((s) => s.kind === "open")) return { kind: "question" };
+  if (c.status === "unreadable") return { kind: "unreadable" };
+  const confirmed = states.filter((s) => s.kind === "confirmed");
+  if (states.length > 0 && confirmed.length === states.length) {
+    return { kind: "confirmed", words: `Confirmed: ${chipWords(confirmed[0].label)}` };
+  }
+  // No question, or one was skipped: the contract's own status stands.
+  if (c.status === "unconfirmed") {
+    return c.assumption
+      ? { kind: "unconfirmed", words: `Unconfirmed: ${chipWords(c.assumption)}` }
+      : { kind: "unconfirmed" };
+  }
+  return null;
+}
+
+function limitStatus(l: Limit, state: (id: string) => QuestionState): ScreenStatus | null {
+  if (!l.questionId) return null;
+  const s = state(l.questionId);
+  if (s.kind === "open") return { kind: "question" };
+  if (s.kind === "confirmed") return { kind: "confirmed", words: `Confirmed: ${chipWords(s.label)}` };
+  // A limit has no status of its own in the contract, so a skipped question leaves none.
+  return null;
+}
+
+// ── The overline and the alt text ───────────────────────────────────────────
+
+const TYPE_NAME: Record<Chart["type"], string> = {
+  line: "line chart",
+  bar: "bar chart",
+  area: "area chart",
+  donut: "donut chart",
+  histogram: "histogram",
+  scatter: "scatter plot",
+};
+
+const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+function chartKind(chart: Chart): string {
+  const has = (t: string) => chart.traps.some((x) => x.type === t);
+  const words = [
+    chart.stacked || has("stacked") ? "stacked" : null,
+    has("dual_axes") ? "dual-axis" : null,
+    has("log_scale") ? "log-scale" : null,
+    TYPE_NAME[chart.type],
+  ].filter(Boolean);
+  return capitalize(words.join(" "));
+}
+
+/**
+ * "Dual-axis bar chart · 2019 to mid-2025". A word joiner (U+2060) follows each hyphen in
+ * the time range, so "mid-2025" never breaks there (decisions/reading.md, 2026-11-17).
+ */
+export function overline(chart: Chart): string {
+  const kind = chartKind(chart);
+  if (!chart.timeRange) return kind;
+  return `${kind} · ${chart.timeRange.replace(/-(?=\S)/g, "-⁠")}`;
+}
+
+/** The chart described from what was read: its kind and title, each series, its time range. */
+export function chartAlt(chart: Chart): string {
+  const sentences = [chart.title ? `${chartKind(chart)} titled ${chart.title}.` : `${chartKind(chart)}.`];
+  const twoAxes = chart.axes.filter((a) => a.id !== "x" && a.shown).length > 1;
+  for (const s of chart.series) {
+    const parts = [s.name ?? "An unnamed series"];
+    if (s.color) parts.push(s.color);
+    const axis = chart.axes.find((a) => a.id === s.axis && a.shown);
+    if (axis) {
+      const span =
+        axis.ticks.length > 1
+          ? `, ${axis.ticks[0]} to ${axis.ticks[axis.ticks.length - 1]}${axis.unit ? ` ${axis.unit}` : ""}`
+          : "";
+      parts.push(`${twoAxes ? `on the ${axis.side} axis` : "against the axis"}${span}`);
+    }
+    sentences.push(`${parts.join(", ")}.`);
+  }
+  if (chart.timeRange) sentences.push(`${capitalize(chart.timeRange)}.`);
+  return sentences.join(" ");
+}
+
+// ── Marks ───────────────────────────────────────────────────────────────────
+
+/** Where a limit points: its trap's first evidence region, else its question's spotlight. */
+export function limitAnchor(l: Limit, chart: Chart, questions: Question[]): Region | null {
+  if (l.trap) {
+    const traps = chart.traps.filter((t) => t.type === l.trap && t.evidence.length > 0);
+    // Two traps of one type (a truncated left and right axis, say): take the one the
+    // limit's question is about.
+    const trap = traps.find((t) => l.questionId && t.questionId === l.questionId) ?? traps[0];
+    if (trap) return trap.evidence[0];
+  }
+  if (l.questionId) {
+    const q = questions.find((x) => x.id === l.questionId);
+    if (q) return q.spotlight;
+  }
+  return null;
+}
+
+/**
+ * Marks are checked where they're most crowded: a 320px window, where the chart is 288px
+ * wide and a mark is still 26px (decisions/reading.md, "Marks sit beside what they point
+ * at, never on it").
+ */
+export const MARK_LAYOUT = {
+  chartWidth: 288,
+  markSize: 26,
+  /** Between a mark's edge and the region it points at, as on the hand-placed ferry marks. */
+  gap: 2,
+  /** Center to center. */
+  minApart: 44,
+} as const;
+
+type Px = { x: number; y: number };
+type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * Places one mark per anchor: just above its region, or just below when there's no room
+ * above, centered on it. A mark too close to one placed before it moves to the nearest
+ * spot that's 44px from every other mark and off its own region. Null anchors get no mark.
+ */
+export function placeMarks(
+  anchors: (Region | null)[],
+  image: ChartImage,
+  labels: string[],
+  warnings: string[],
+): (Point | null)[] {
+  const W = MARK_LAYOUT.chartWidth;
+  const H = (W * image.height) / image.width;
+  const r = MARK_LAYOUT.markSize / 2;
+  const off = r + MARK_LAYOUT.gap;
+  const inside = (p: Px) => p.x >= r && p.x <= W - r && p.y >= r && p.y <= H - r;
+  const clampX = (x: number) => Math.min(Math.max(x, r), W - r);
+  const clampY = (y: number) => Math.min(Math.max(y, r), H - r);
+  const placed: Px[] = [];
+
+  return anchors.map((region, i) => {
+    if (!region) return null;
+    const box: Box = { x: region.x * W, y: region.y * H, width: region.width * W, height: region.height * H };
+    const cx = clampX(box.x + box.width / 2);
+        const above = { x: cx, y: box.y - off };
+    const below = { x: cx, y: box.y + box.height + off };
+    const preferred = inside(above) ? above : inside(below) ? below : { x: cx, y: clampY(above.y) };
+
+    const offRegion = (p: Px) => distanceToBox(p, box) >= r;
+    const apart = (p: Px) => placed.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= MARK_LAYOUT.minApart - 1e-6);
+    const candidates = [preferred, above, below, ...spiral(preferred, Math.max(W, H))].filter(inside);
+
+    let spot = candidates.find((p) => offRegion(p) && apart(p));
+    if (!spot) {
+      spot = candidates.find(apart);
+      if (spot) warnings.push(`mark ${labels[i]}: no room beside its region; it sits on it`);
+    }
+    if (!spot) {
+      spot = candidates.reduce((best, p) => (nearest(p, placed) > nearest(best, placed) ? p : best), preferred);
+      warnings.push(
+        `mark ${labels[i]}: no spot ${MARK_LAYOUT.minApart} pixels from the others in a 320-pixel window; ${nearest(spot, placed).toFixed(0)} pixels from the nearest`,
+      );
+    }
+    placed.push(spot);
+    return { x: round(spot.x / W), y: round(spot.y / H) };
+  });
+}
+
+function* spiral(from: Px, max: number): Generator<Px> {
+  for (let radius = 4; radius <= max; radius += 4) {
+    // Straight up first, then 15° either way, 30° either way… round to straight down, so a
+    // nudge stays as close to "above" as it can.
+    for (let k = 0; k < 24; k++) {
+      const turn = (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * 15;
+      const a = (turn - 90) * (Math.PI / 180);
+      yield { x: from.x + radius * Math.cos(a), y: from.y + radius * Math.sin(a) };
+    }
+  }
+}
+
+function distanceToBox(p: Px, b: Box): number {
+  const dx = Math.max(b.x - p.x, 0, p.x - (b.x + b.width));
+  const dy = Math.max(b.y - p.y, 0, p.y - (b.y + b.height));
+  return Math.hypot(dx, dy);
+}
+
+const nearest = (p: Px, others: Px[]) =>
+  others.reduce((m, q) => Math.min(m, Math.hypot(p.x - q.x, p.y - q.y)), Number.POSITIVE_INFINITY);
+
+const round = (n: number) => Math.round(n * 10000) / 10000;

@@ -1,6 +1,8 @@
 // /test-screen: the full reading screen from Harbor 3 (docs/design/layout.md), built only
-// from the design system's components and fed by ferry-reading.ts. No AI call, nothing
-// pasted. Not linked from the app, and noindex.
+// from the design system's components. ferry-reading.ts is a contract reading, written by
+// hand; toReadingScreen (src/lib/reading/screen.ts) turns it into what the screen renders,
+// the path any reading takes. No AI call, nothing pasted. Not linked from the app, and
+// noindex.
 //
 // Search this file for GAP: something the system has no design for yet, left out or stood
 // in for (docs/design/gaps.md). The decisions it was built on are in
@@ -32,7 +34,9 @@ import {
   StatusChip,
   Tag,
 } from "@/components/ui";
-import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
+import { type ScreenClaim, type ScreenLimit, toReadingScreen } from "@/lib/reading/screen";
+import chart from "@/app/components/sample-chart.svg";
+import { ferryAnswers, ferryReading } from "./ferry-reading";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -41,11 +45,11 @@ export const metadata: Metadata = {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-function Meta({ note }: { note: ClaimNote | LimitNote }) {
+function Meta({ note }: { note: ScreenClaim | ScreenLimit }) {
   return (
     <NoteMeta>
       <Tag kind={note.tag} />
-      <NoteRange>{note.range}</NoteRange>
+      {note.range ? <NoteRange>{note.range}</NoteRange> : null}
       {note.status ? <StatusChip kind={note.status.kind}>{note.status.words}</StatusChip> : null}
       {/* A claim can show a status and "Not right?" together, except while a question it
           depends on is open; limits never offer it (docs/decisions/reading.md). Claim 3
@@ -60,6 +64,9 @@ function Meta({ note }: { note: ClaimNote | LimitNote }) {
 }
 
 export default function TestScreen() {
+  const result = toReadingScreen(ferryReading, { image: chart, answers: ferryAnswers });
+  if (!result.ok) throw new Error(`The ferry reading has no screen: ${result.message}`);
+  const reading = result.screen;
   const { claims, limits } = reading;
   return (
     <>
@@ -86,7 +93,7 @@ export default function TestScreen() {
                   layout="side"
                   overline={reading.overline}
                   headline={reading.headline}
-                  subheading={reading.subheading}
+                  subheading={reading.subheading ?? undefined}
                 />
               </div>
               <div className="min-w-0">

@@ -15,6 +15,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 ## The layer rule
 
 - **Components first.** Build from `@/components/ui` (`src/components/ui/index.ts`). If what you need isn't there, stop and ask. Don't build a one-off.
+- **A reading reaches the screen through `toReadingScreen`** (`src/lib/reading/screen.ts`, 2026-11-18). It turns a contract reading and the person's answers into what the reading screen renders: the subheading, each note's tag, range, status and mark. Don't map contract fields onto components by hand on a page. A rule it follows changes there, with its record in [the reading screen](docs/decisions/reading.md).
 - **Undesigned means unbuilt.** Some screens and features have no design yet: the paste screen, the stepper, the spotlight question, Copy reading as image, toasts, and pages that aren't readings ([gaps](docs/design/gaps.md)). Don't design them in code. Ask, or, if you can't ask, leave them out and say so.
 - **Tokens only, as utilities.** Colors, type roles, radii, spacing and widths come from `globals.css`. Never write a raw value: no hex, `rgb()`, `oklch()`, `px`, and no arbitrary value in brackets (`p-[20px]`, `min-[900px]:`, `text-[15px]`). Arbitrary values compile, but `npm run lint` fails on them (below).
 - **Components take no `className` or `style`.** Their props are the whole API, and TypeScript rejects anything else. Never restyle a component from outside (`[&_button]:px-4`, a wrapper that recolors its children). A variant that isn't in the union doesn't exist.
