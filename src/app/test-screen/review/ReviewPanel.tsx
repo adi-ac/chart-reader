@@ -66,15 +66,17 @@ function useHere() {
 
 function Group({ label, name, k, options, current }: { label: string; name: string; k: Key; options: readonly Option[]; current: string }) {
   return (
-    <div role="group" aria-label={name} className="flex flex-wrap items-center gap-1">
-      <span aria-hidden="true" className="w-16 text-label text-ink-muted">
+    // On a phone: no row label, short words, and one row that scrolls sideways if it must.
+    <div role="group" aria-label={name} className="flex flex-wrap items-center gap-1 max-md:flex-nowrap max-md:overflow-x-auto">
+      <span aria-hidden="true" className="w-16 text-label text-ink-muted max-md:hidden">
         {label}
       </span>
       {options.map((o) => {
         const on = o.id === current;
         return (
           <Button key={o.id} variant={on ? "secondary" : "text"} aria-pressed={on} onClick={() => choose(k, o.id)}>
-            {o.id === k.fallback ? `${o.label} now` : o.label}
+            <span className="max-md:hidden">{o.id === k.fallback ? `${o.label} now` : o.label}</span>
+            <span className="md:hidden">{o.short ?? o.label}</span>
           </Button>
         );
       })}
@@ -85,7 +87,7 @@ function Group({ label, name, k, options, current }: { label: string; name: stri
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-label text-ink">{title}</h2>
+      <h2 className="text-label text-ink max-md:hidden">{title}</h2>
       {children}
     </section>
   );
@@ -95,12 +97,12 @@ const th = "pe-3 text-start text-label text-ink-muted last:pe-0";
 const td = (on: boolean) => `whitespace-nowrap pe-3 text-label nums-tabular last:pe-0 ${on ? "text-ink" : "text-ink-muted"}`;
 
 function Note({ children }: { children: ReactNode }) {
-  return <p className="text-label text-ink-muted">{children}</p>;
+  return <p className="text-label text-ink-muted max-md:hidden">{children}</p>;
 }
 
 function Table({ caption, head, children }: { caption: string; head: ReactNode; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto max-md:hidden">
       <table className="w-full border-collapse">
         <caption className="pb-1 text-start text-label text-ink-muted">{caption}</caption>
         <thead>
@@ -161,6 +163,29 @@ export function ReviewPanel() {
     window.dispatchEvent(new Event("resize"));
   }, [headline]);
 
+  // Under 768px the page gets bottom padding as tall as the panel plus a gutter, open or
+  // closed, so the action bar can scroll clear of it (options.ts reads --review-panel-space).
+  useEffect(() => {
+    const el = details.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () => {
+      const space = window.innerHeight - el.getBoundingClientRect().top;
+      root.style.setProperty("--review-panel-space", `${Math.ceil(space)}px`);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener("resize", update);
+    el.addEventListener("toggle", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      el.removeEventListener("toggle", update);
+      root.style.removeProperty("--review-panel-space");
+    };
+  }, []);
+
   const hasData = Object.keys(HEADLINE).length > 0;
   const label = (opts: readonly Option[], id: string) => opts.find((o) => o.id === id)!.label;
 
@@ -168,17 +193,17 @@ export function ReviewPanel() {
     <details
       ref={details}
       aria-label="Review panel"
-      className="review-panel fixed top-gutter right-gutter z-10 max-md:left-gutter md:top-auto md:bottom-gutter"
+      className="review-panel fixed right-gutter z-10 max-md:left-gutter"
     >
-      <summary className="px-3 py-2 text-label text-ink max-md:px-2">
+      <summary className="px-3 py-2 text-label text-ink max-md:px-2 max-md:py-1.5">
         <span className="md:hidden">Review</span>
         <span className="max-md:hidden">
           Review: headline line height {label(LINE_HEIGHTS, mlh)} on phones, {headline} headline
         </span>
       </summary>
-      <div className="flex flex-col gap-4 px-3 pb-3">
+      <div className="flex flex-col gap-4 px-3 pb-3 max-md:gap-2 max-md:pb-2">
         {here ? (
-          <p className="text-label text-ink">
+          <p className="text-label text-ink max-md:hidden">
             Here, {here.width}px. Headline {here.headlinePx}px on a {here.lineHeightPx}px line, {here.headline.length}{" "}
             {here.headline.length === 1 ? "line" : "lines"}, {here.headlineHeight}px tall. The chart starts {here.chartTop}px from
             the top of the page.
