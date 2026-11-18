@@ -11,7 +11,7 @@ A page that isn't a reading has no header component. Its design is open, so don'
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `overline` | ReactNode, required | the chart type and time range, in sentence case |
-| `headline` | ReactNode, required | the reading's main claim, as one sentence |
+| `headline` | ReactNode, required | the reading's main claim, as one sentence. Pass a string: a one-sentence headline loses its final period (`dropFinalPeriod`, `src/components/ui/headline.ts`), so "…before its 2020 drop." shows as "…before its 2020 drop". A headline of two or more sentences keeps its punctuation, and "?" and "!" always stay. Other nodes render as given. |
 | `subheading` | ReactNode | the next most important point, plus any caveat about the whole reading |
 | `layout` | `"stacked"` (default), `"side"` | `side` for the reading's header beside its chart: from 1024px (`side:`) the subheading holds to 480px (`max-w-lede-side`), so it ends a little past the headline (at 1024 the column is 464px, so it fills it); below 1024px it's 620px as stacked. The type never changes. Pair it with ChartFigure's `layout="side"` ([layout](layout.md)). |
 
