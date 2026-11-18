@@ -86,7 +86,7 @@ Before, a pin changed only `aria-pressed`: Enter on a focused chart mark left ev
 
 Below the `reading` breakpoint the two sections and the action bar are capped at `max-w-lede` (620px) and sit at the column's left edge: `max-w-lede reading:max-w-none`. A note's line was 70 characters at 640px, 83–92 at 768, 91–103 at 860 and up to 108 at 899; capped, it's about 75 at most, the subheading's measure right above it. From 900px the two columns fill the page as before.
 
-The cost: between 640 and 899px the notes no longer reach the right gutter, so the right edge of the reading is ragged against the header row's theme switch, and the centered chart sits over a left-aligned column (at 768px the chart spans 104–664px and the notes 24–644px). The action bar takes the same cap, so its buttons end where the notes end. *The action bar's cap was dropped on 2026-11-18: its buttons start at the column's left edge, so the cap no longer moved them (below). The notes keep it.*
+The cost: between 640 and 899px the notes no longer reach the right gutter, so the right edge of the reading is ragged against the header row's theme switch, and the centered chart sits over a left-aligned column (at 768px the chart spans 104–664px and the notes 24–644px). The action bar takes the same cap, so its buttons end where the notes end. *The action bar's cap was dropped on 2026-11-18: its buttons start at the column's left edge, so the cap no longer moved them (below). The notes' cap was dropped later the same day: below 900px they run the full width inside the gutter ("The notes run the full width below 900px", below).*
 
 ### The press scale moves with the colors, and only on buttons that fit their words
 
@@ -175,3 +175,15 @@ Why (Adi): the subheading should end only a little past the headline instead of 
 
 Measured on the way (Claude): the headline goes from 4 lines to 3 at 1090px, and 1280px was the first existing breakpoint after it; a breakpoint between them would need a new token. Vertically centering the header against the chart was tried and not used: it pushed the overline from 104px to about 198px from the top. As first built, the chart kept 560px and the header's column took the rest (624–644px).
 
+## 2026-11-18: the notes run the full width below 900px
+
+Decided by Adi. Replaces "The 640–899px column is held to the lede's measure" (2026-11-17), the 620px single-column cap.
+
+- **Below the `reading` breakpoint (900px), "What it shows" and "What it can't tell you" run the full width of the content column,** edge to edge inside the page gutter: 16px a side under 640px, 24px from 640px. NoteColumns' grid lost `max-w-lede reading:max-w-none`; nothing else changed. From 900px the two columns are as before.
+- **What made them narrower, measured on `/test-screen`:** only the 620px cap. It took effect from a 662px window (620 + 2 × 24) and held the notes to 24–644px up to 899px. The lists have no indent or padding of their own (Tailwind's preflight clears `ol` and `ul`), and each section, list item and hairline already spanned the column. The 40px between a note's left edge and its text is the list marker (26px) and its gap (`marker`, 14px), which is the mark pair's half on the list, not an indent, so it stays.
+- **The action bar's content already ran the full width:** its row has used the content column (`max-w-page`, the gutter) since its cap was dropped earlier on 2026-11-18, the buttons fill it under 640px and start at its left edge from 640px. Nothing changed there.
+- **Widths of a note's text now** (the column less the 40px marker): 248px at 320, 318px at 390, 552px at 640 (as before: the cap didn't reach it), 680px at 768 (was 580) and 811px at 899 (was 580).
+
+The cost: at 768–899px lines run long. Measured in the real face at 16px and weight 360, across every full line of the ferry reading's nine notes: **82–91 characters a line at 768px** and **100–107 at 899px**, against about 75 under the cap and the 45–75 usually held comfortable. From 900px the two columns bring it back to 41–49. Under 662px nothing changed (64–73 at 640, 35–42 at 390).
+
+Why (Adi): the notes should run edge to edge on phones and smaller tablets. Inferred by Claude, not stated by Adi: the cap left the notes' right edge ragged against the header row's theme switch and the full-width action bar's line, the cost recorded on 2026-11-17, and a phone-to-tablet reader reads in short bursts, note by note, more than in long runs.

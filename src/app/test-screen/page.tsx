@@ -10,6 +10,11 @@
 // From 1280px (xl) the header and the chart share the notes' two columns: the overline,
 // headline and subheading on the left, the chart filling the right. Below 1280px they stack
 // (docs/design/layout.md).
+//
+// PROTOTYPE (2026-11-18): ?hsize=, ?hweight=, ?bsize=, ?bweight=, ?side= and ?action= set the
+// headline and body type, where the header goes side by side, and the action buttons' height
+// on phones, from the review panel (./review). Page-level overrides only; remove the blocks
+// marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -32,6 +37,9 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
+// PROTOTYPE: the review panel.
+import { applyReviewScript, overrideCss } from "./review/options";
+import { ReviewPanel } from "./review/ReviewPanel";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -62,6 +70,9 @@ export default function TestScreen() {
   const { claims, limits } = reading;
   return (
     <>
+      {/* PROTOTYPE: the review choices from the URL, before paint, and their overrides. */}
+      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
+      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
       <NavBar>
         <ThemeToggle />
       </NavBar>
@@ -77,8 +88,9 @@ export default function TestScreen() {
                 column (48px) apart, top-aligned: the header on the left, its subheading held
                 to 480px, and the chart filling the right column, so its edges meet "What it
                 can't tell you" below. Under 1280px they stack, block (48px) apart, with the
-                chart up to 560px and centered. */}
-            <div className="flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column">
+                chart up to 560px and centered. PROTOTYPE: data-review-hero lets ?side= move
+                the breakpoint. */}
+            <div data-review-hero className="flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column">
               <div className="min-w-0">
                 <ReadingHeader
                   layout="side"
@@ -125,9 +137,9 @@ export default function TestScreen() {
             </div>
 
             {/* Side by side from the reading breakpoint (900px), as Harbor 3 had it. Below it,
-                one column held to the lede's measure (620px, about 75 characters), so a note
-                never runs past the subheading's width (decisions/reading.md). The note that
-                ends lowest has no line under it; NoteColumns works out which. */}
+                one column the full width of the content column, inside the gutter
+                (decisions/reading.md). The note that ends lowest has no line under it;
+                NoteColumns works out which. */}
             <div className="mt-section">
               <NoteColumns>
                 <section aria-labelledby="shows" className="min-w-0">
@@ -178,6 +190,8 @@ export default function TestScreen() {
           </Button>
         </ActionBar>
       </main>
+      {/* PROTOTYPE: the review panel. */}
+      <ReviewPanel />
     </>
   );
 }

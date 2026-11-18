@@ -78,7 +78,7 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 
 ## NoteColumns
 
-Lays out "What it shows" and "What it can't tell you": one column held to 620px (`max-w-lede`) below 900px, two equal columns from 900px (`reading:grid-cols-2`), 48px apart either way (`gap-y-block`, `gap-x-column`). Give it the two `<section>`s as children; it takes no other props. Put the space above it on a wrapper (`mt-section`).
+Lays out "What it shows" and "What it can't tell you": one column the full width of its parent below 900px (on the reading, the content column inside the gutter), two equal columns from 900px (`reading:grid-cols-2`), 48px apart either way (`gap-y-block`, `gap-x-column`). Give it the two `<section>`s as children; it takes no other props. Put the space above it on a wrapper (`mt-section`).
 
 It also decides where the notes end: **the note that ends lowest on the page has no line under it.** Side by side, that's the last note of the taller column (both, if they end level, within 1px); the shorter column keeps its line. Stacked, it's the last note of the last list. A ResizeObserver re-measures on every change of height (a resize, the fonts arriving), and the line turns transparent rather than going away, so nothing moves (`decisions/surfaces.md`, 2026-11-18).
 
