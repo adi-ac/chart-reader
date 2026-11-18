@@ -24,7 +24,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | --- | --- | --- | --- |
 | `text-display` | 22–35px fluid / 1.40 under 640px, 1.26 from 640px / 500 | the page headline: one `h1` per page, through ReadingHeader. On phones 22px at a 360px window to 27.35px at 640px, then 27.35px to 35px at 1280px; tracking −0.01em under 640px, −0.015em from 640px; weight 500, lighter than the 600 every other headline-face role uses. Size, line height and tracking each switch at `sm` through a custom property (2026-11-18) | any other heading |
 | `text-heading` | 18px / 1.3 / 600 | headline-face titles inside the page, such as a chart's title. Use it on an `h2`/`h3`, or add `font-heading`: the role sets the weight, not the face. No component uses it yet. | section headers (those are overlines) |
-| `text-lede` | 17px / 1.70 / 360 | the subheading under the headline, in `ink-muted` | body copy |
+| `text-lede` | 16px / 1.75 under 640px, 17px / 1.70 from 640px / 360 | the subheading under the headline, in `ink-muted`. On phones its values equal the body's but are its own (`--lede-size`, `--lede-leading`, reset at `sm`), so retuning the body doesn't move it (2026-11-18) | body copy |
 | `text-body` | 16px / 1.75 / 360 | claims, limits, questions, running text. It's the page default. | — |
 | `text-ui` | 14px / 1.4 / 360 | table cells, menus, input text | sentences someone reads as content |
 | `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
@@ -35,7 +35,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-wordmark` | 19px / 1.2 / 600 | "ChartReader" in the header row (NavBar sets it, trimmed to its capitals with `text-box-cap`) | anything else |
 | `text-overline` | 12.26px / 1.4 / 450, +0.06em (2026-11-18, was +0.08em) | only through the `overline` utility | directly |
 
-`heading` (18px) and `lede` (17px) are 1px apart and differ mostly in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.
+`heading` (18px) and `lede` (17px from 640px; 16px on phones) are 1–2px apart and differ mostly in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.
 
 ## Floors
 

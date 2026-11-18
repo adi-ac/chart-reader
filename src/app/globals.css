@@ -53,9 +53,11 @@
   --text-heading--letter-spacing: -0.01em;
   --text-heading--font-weight: 600;
 
-  /* lede: the subheading under the headline. 17px (2026-11-17, was 18). */
-  --text-lede: 1.0625rem;
-  --text-lede--line-height: 1.7;
+  /* lede: the subheading under the headline. Its size and line height read custom properties
+     the base layer sets for phones on :root and resets at sm (640px): 16px at 1.75 under
+     640px, the body's values kept as the lede's own (2026-11-18); 17px at 1.70 from 640px. */
+  --text-lede: var(--lede-size);
+  --text-lede--line-height: var(--lede-leading);
   --text-lede--letter-spacing: -0.0075em; /* 2026-11-18, was 0em */
   --text-lede--font-weight: 360;
 
@@ -513,6 +515,16 @@
       --display-size: clamp(1.5rem, 1.231rem + 1.1957vw, 2.1875rem);
       --display-leading: 1.26;
       --display-tracking: -0.015em;
+    }
+
+    /* The subheading (the lede role) on phones: 16px at 1.75, the same as the body today but
+       set here on purpose, so retuning the body for the notes doesn't move the subheading.
+       From 640px (sm) 17px at 1.70. docs/decisions/type.md, 2026-11-18. */
+    --lede-size: 1rem;
+    --lede-leading: 1.75;
+    @variant sm {
+      --lede-size: 1.0625rem;
+      --lede-leading: 1.7;
     }
 
     /* The one line: under section headers and list items, and on top of the action bar.
