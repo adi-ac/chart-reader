@@ -79,9 +79,9 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-mark-edge-active` | `oklch(0.209 0 0)` | same | mark edge when active (#181818) |
 | `--color-chart-edge` | `oklch(0.209 0 0 / 0.12)` | same | the chart image's 1px edge, inside it: #181818 at 12% (2026-11-18, [surfaces](surfaces.md)) |
 | `--color-mark-pair-1` | `oklch(0.91 0.062 200)` | same | active mark pair: aqua 200° |
-| `--color-mark-pair-2` | `oklch(0.9 0.05 292)` | same | active mark pair: lavender 292° |
-| `--color-mark-pair-3` | `oklch(0.91 0.054 60)` | same | active mark pair: apricot 60° |
-| `--color-mark-pair-4` | `oklch(0.9 0.044 30)` | same | active mark pair: coral 30° |
+| `--color-mark-pair-2` | `oklch(0.9 0.044 30)` | same | active mark pair: coral 30° (lavender until 2026-11-18) |
+| `--color-mark-pair-3` | `oklch(0.9 0.05 292)` | same | active mark pair: lavender 292° (apricot until 2026-11-18) |
+| `--color-mark-pair-4` | `oklch(0.91 0.054 60)` | same | active mark pair: apricot 60° (coral until 2026-11-18) |
 | `--color-mark-list` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | list marker fill at rest (follows the nav) |
 | `--color-mark-list-ink` | `oklch(0.209 0 0)` | `oklch(0.946 0 0)` | list marker numeral at rest |
 | `--color-mark-list-edge` | `oklch(0.21 0 0 / 0.6)` | `oklch(0.945 0 0 / 0.6)` | list marker edge at rest: ink at 60%, following the theme (was the pill's ring until 2026-11-17) |
@@ -135,7 +135,7 @@ The cost: the primary blue is a step deeper than the site's. Hover (L 0.52) and 
 
 **Pastels stay clear of the states.** Keeping every pastel 30° from the five status hues leaves only 14–68°, 185–219° and 279–314°. Those gaps hold four pastels you can tell apart: aqua 200°, lavender 292°, apricot 60° and coral 30°.
 - Apricot is the closest to a state, 38° from Unconfirmed's butter.
-- Coral and apricot are 30° apart, the tightest pair.
+- Coral and apricot are 30° apart, the tightest pair, so they're never neighbors in the order pairs take the pastels (2026-11-18, below).
 - A reading has more marks than pastels (the test reading has nine), so marks share them. That stays unambiguous because only the active pair is ever colored; every other mark is white. A pastel shows which pair you're on; it doesn't name a mark.
 
 **White marks on white chart areas.** With the nav's faint edge, a white mark had no visible shape on a white part of a chart. Only its numeral showed (17.8:1), and it could look like one of the chart's own labels. Fixed on 2026-11-17 with a stronger resting edge, ink at 60% (below).
@@ -233,6 +233,16 @@ Decided by Adi, from the Phase 1 review of `/test-screen` (`reading.md`). A pin 
 - **No new color.** The edge keeps `mark-edge-active` on the same pastels, so every contrast pair holds as tested. The pin shows by weight, and `aria-pressed` carries it for a screen reader.
 - **Not the color of the pastel, and not a second ring.** A deeper pastel would have meant four new fills to test against the numeral; a ring outside the edge would have crowded the 3px focus offset on list markers.
 - **What holds.** A chart mark's 2px edge grows with it to 2.3px at 1.15×, and still clears the 5px focus-ring offset. A list marker's 2px edge leaves 1px of page before its 3px-offset ring.
+
+## 2026-11-18: the pastel order keeps apricot and coral apart
+
+Decided by Adi. Only the order changes; the four colors keep their values.
+
+- **Pairs take the pastels in the order aqua, coral, lavender, apricot.** The `mark-pair-1` … `mark-pair-4` tokens are numbered in that order (`palette.ts`, regenerated into `globals.css`), so `pastelFor` is unchanged: claims take them from the first (1 aqua, 2 coral, 3 lavender, 4 apricot, 5 aqua …), limits from the third (A lavender, B apricot, C aqua, D coral, E lavender), and claim 1 and limit A still never match.
+- **Why:** apricot (60°) and coral (30°) are the closest pair, 30° apart, and the old order (aqua, lavender, apricot, coral) put them next to each other: claim 3 → 4 and limit A → B went apricot → coral, two orange-pinks a reader moving down the notes could take for one. Now the cycle's neighbors are 98° to 170° apart (aqua–coral 170°, coral–lavender 98°, lavender–apricot 128°, apricot–aqua 140°), wrap-around included.
+- **What holds:** every contrast pair, since the same four fills are tested against the same numeral and edge; each pastel stays 30° or more from every status hue. `npm run test:color` also checks now that the tokens follow `PASTELS` and that no two neighbors in the cycle are the closest pair.
+- `/components` labels each active mark with its pastel and draws the limits' row with the pastels limits actually take (it had drawn A to D with pastels 1 to 4).
+- `pastelFor` moved from `Mark.tsx`, a client module, to `src/components/ui/pastel.ts`, so the `/components` page, a server component, can call it; `pastel.test.ts` (`npm run test:ui`) checks the claims' and limits' sequences.
 
 ## What we rejected, and why
 

@@ -74,7 +74,7 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 | `active` | boolean |
 | `pinned` | boolean: a 2px edge, shown only while `active` |
 
-`pastelFor(id)` picks the pastel for a pair. Claims take the four in order (1→1, 2→2, 3→3, 4→4, 5→1 …). Limits start from the third (A→3, B→4, C→1, D→2, E→3), so claim 1 and limit A never match. Pastels are shared because only the active pair is ever colored. A pastel shows which pair you're on; it doesn't mean anything. Never choose one by meaning or by hand.
+`pastelFor(id)` picks the pastel for a pair. The four run aqua, coral, lavender, apricot (`mark-pair-1` … `-4`), so apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). Claims take them in order (1 aqua, 2 coral, 3 lavender, 4 apricot, 5 aqua …). Limits start from the third (A lavender, B apricot, C aqua, D coral, E lavender), so claim 1 and limit A never match. Pastels are shared because only the active pair is ever colored. A pastel shows which pair you're on; it doesn't mean anything. Never choose one by meaning or by hand.
 
 ## NoteColumns
 

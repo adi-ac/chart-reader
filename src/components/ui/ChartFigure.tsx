@@ -20,7 +20,8 @@
 import Image, { type StaticImageData } from "next/image";
 import { type ReactNode, createContext, useContext } from "react";
 import { cx } from "./cx";
-import { type MarkKind, Mark, pastelFor, useMarkPair } from "./Mark";
+import { type MarkKind, Mark, useMarkPair } from "./Mark";
+import { pastelFor } from "./pastel";
 
 const FigureContext = createContext(false);
 

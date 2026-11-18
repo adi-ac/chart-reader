@@ -7,12 +7,12 @@
 // <Mark> is the visual. <MarkPairs> holds which pair is active, so a chart mark and its
 // list marker light up together; ChartMark and NoteItem read it.
 import { type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext, useId, useMemo, useReducer } from "react";
+import { type Pastel } from "./pastel";
 import { cx } from "./cx";
 import { type PairEvent, activePair, initialPairState, pairReducer } from "./pairState";
 
 export type MarkKind = "claim" | "limit";
 export type MarkPlacement = "chart" | "list";
-export type Pastel = 1 | 2 | 3 | 4;
 
 export type MarkProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "style" | "children"> & {
   kind: MarkKind;
@@ -61,14 +61,6 @@ export function Mark({ kind, placement, label, pastel, active = false, pinned = 
       {label}
     </span>
   );
-}
-
-// Nine marks share four pastels: claims take them in order, limits start from the third,
-// so claim 1 and limit A never match. Only the active pair is colored, so a shared pastel
-// never shows on two pairs at once.
-export function pastelFor(id: string): Pastel {
-  const n = /^\d+$/.test(id) ? Number(id) - 1 : id.toUpperCase().charCodeAt(0) - 65 + 2;
-  return ((n % 4) + 1) as Pastel;
 }
 
 type PairContextValue = {
