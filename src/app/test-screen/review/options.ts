@@ -2,22 +2,24 @@
 // until Adi picks. Only src/app/test-screen imports this; delete the review folder once the
 // decisions are written down. The real tokens are unchanged, and no color changes.
 //
-// Choices in the URL and on <html> as data-review-*. The headline under 640px (40rem) only;
-// tablet and desktop don't change:
-//   ?psize=   its size at 360px and below: 18 to 24px (22 now). The curve still ends at 24px
-//             at 640, where the tablet range starts, so nothing jumps at 639/640.
-//   ?ptrack=  its letter spacing: -0.025 to 0em (-0.01 now)
-//   ?plh=     its line height: 1.40 (now) to 1.54
+// Choices in the URL and on <html> as data-review-*. The header's gaps from 1024px (64rem,
+// side), where the header sits beside the chart; tablets and phones stay at 12px:
+//   ?ohd=  overline → headline: 16 (now), 14, 12, 10 or 8px
+//   ?hsd=  headline → subheading: 16 (now), 14, 12, 10 or 8px
 //   ?headline= the headline's words: the ferry's or two real headlines from the eval runs
 // The current value of each is its fallback and leaves the URL clean.
 
 // short: the button's words on a phone.
 export type Option = { id: string; label: string; short?: string };
 
-const opts = (ids: string[]) => ids.map((id) => ({ id, label: id }));
-export const PSIZES = opts(["18", "19", "20", "21", "22", "23", "24"]);
-export const PTRACKS = opts(["-0.025", "-0.02", "-0.015", "-0.01", "-0.005", "0"]);
-export const PLHS = opts(["1.40", "1.42", "1.44", "1.46", "1.48", "1.50", "1.52", "1.54"]);
+// The gaps, as spacing steps: 16 (4), 14 (3.5), 12 (3), 10 (2.5) and 8px (2).
+export const GAPS = [
+  { id: "16", label: "16", step: "4" },
+  { id: "14", label: "14", step: "3\\.5" },
+  { id: "12", label: "12", step: "3" },
+  { id: "10", label: "10", step: "2\\.5" },
+  { id: "8", label: "8", step: "2" },
+];
 
 export const HEADLINE_TEXTS = [
   { id: "ferry", label: "Ferry, 76", short: "Ferry", text: null },
@@ -43,43 +45,22 @@ const key = (param: string, fallback: string, options: readonly Option[]): Key =
   ids: options.map((o) => o.id),
 });
 
-export const PSIZE = key("psize", "22", PSIZES);
-export const PTRACK = key("ptrack", "-0.01", PTRACKS);
-export const PLH = key("plh", "1.40", PLHS);
+export const OHD = key("ohd", "16", GAPS);
+export const HSD = key("hsd", "16", GAPS);
 export const HEADLINE_TEXT = key("headline", "ferry", HEADLINE_TEXTS);
-export const KEYS = [PSIZE, PTRACK, PLH, HEADLINE_TEXT];
-
-// Where the phone curve ends: 24px at 640px, the tablet range's start.
-const END = 24;
-
-// The phone headline's size at a window width for a pick, as the CSS below computes it:
-// the picked size at 360 and below, then a straight line to 24px at 640.
-export function phoneSizeAt(width: number, at360: string) {
-  const s = Number(at360);
-  const w = Math.min(Math.max(width, 360), 640);
-  return s + ((END - s) * (w - 360)) / 280;
-}
-
-const rem = (px: number) => `${+(px / 16).toFixed(5)}rem`;
-// A line through (360, s) and (640, 24), held between the two sizes, as a CSS clamp.
-function curve(s: number) {
-  if (s === END) return rem(END);
-  const slope = (END - s) / 280;
-  const base = s - slope * 360;
-  const sign = slope < 0 ? "-" : "+";
-  return `clamp(${rem(Math.min(s, END))}, ${rem(base)} ${sign} ${+Math.abs(slope * 100).toFixed(5)}vw, ${rem(Math.max(s, END))})`;
-}
+export const KEYS = [OHD, HSD, HEADLINE_TEXT];
 
 const on = (k: Key, id: string) => `:root[${k.attr}="${id}"]`;
-const phone = (rules: string) => `@media (width < 40rem) { ${rules} }`;
+// ReadingHeader's header: the one whose child is the h1.
+const H = "header:has(> h1)";
 
-// The role reads --display-size, --display-leading and --display-tracking, which the base
-// layer sets for phones; these set them over it, under 640px only.
-const headline = [
-  ...PSIZES.filter((o) => o.id !== PSIZE.fallback).map((o) => phone(`${on(PSIZE, o.id)} { --display-size: ${curve(Number(o.id))}; }`)),
-  ...PTRACKS.filter((o) => o.id !== PTRACK.fallback).map((o) => phone(`${on(PTRACK, o.id)} { --display-tracking: ${o.id}em; }`)),
-  ...PLHS.filter((o) => o.id !== PLH.fallback).map((o) => phone(`${on(PLH, o.id)} { --display-leading: ${o.id}; }`)),
-];
+// Each gap is the header role's 16px (from 1024px) plus a margin: the picked step less the
+// role's, so a smaller gap is a negative margin. From side (64rem, 1024px) only.
+const gap = (k: Key, target: string) =>
+  GAPS.filter((g) => g.id !== k.fallback).map(
+    (g) => `@media (width >= 64rem) { ${on(k, g.id)} ${H} > ${target} { margin-top: calc(var(--spacing-${g.step}) - var(--spacing-header)); } }`,
+  );
+const gaps = [...gap(OHD, "h1"), ...gap(HSD, "h1 + p")];
 
 // The panel's own chrome, from the tokens: a surface with the floating pill's 1px edge, at
 // the bottom-right from 768px, scrolling inside itself. Under 768px it sits at the bottom too,
@@ -107,7 +88,7 @@ const panel = `.review-panel {
 .review-probe { position: fixed; top: 0; left: -200vw; height: 100dvh; border: 0; visibility: hidden; pointer-events: none; }
 .review-panel > summary::-webkit-details-marker { display: none; }`;
 
-export const overrideCss = [...headline, panel].join("\n");
+export const overrideCss = [...gaps, panel].join("\n");
 
 // Runs inline before paint: puts each valid ?param= that isn't the current value on <html>.
 export const applyReviewScript = `(function(){

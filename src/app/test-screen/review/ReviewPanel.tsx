@@ -1,17 +1,16 @@
 "use client";
 // PROTOTYPE (2026-11-18): the /test-screen review panel. A small panel fixed at the
 // bottom-right from 768px; under 768px a "Review" pill at the bottom, closed until opened.
-// The phone headline (under 640px): its size at 360, its letter spacing and its line
-// height; tablet and desktop don't change. Opened, it measures the current combination live
-// at 320, 360, 390 and 600, for the ferry's headline and the median one, in hidden copies of
-// the page, and the same with today's phone values to show how far the chart moves. The
-// choices go into the URL; the inline script in page.tsx applies them before paint. Delete
-// with the rest of ./review.
+// The header's two gaps from 1024px, where it sits beside the chart: overline → headline and
+// headline → subheading. Tablets and phones keep 12px. From 768px it measures the current
+// combination live, in six hidden copies of the page (1024, 1264 and 1440, the ferry's
+// headline and the median one). The choices go into the URL; the inline script in page.tsx
+// applies them before paint. Delete with the rest of ./review.
 import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
 import { dropFinalPeriod } from "@/components/ui/headline";
 import { type Here, measure } from "./measure";
-import { HEADLINE_TEXT, HEADLINE_TEXTS, KEYS, type Key, type Option, PLH, PLHS, PSIZE, PSIZES, PTRACK, PTRACKS, phoneSizeAt } from "./options";
+import { GAPS, HEADLINE_TEXT, HEADLINE_TEXTS, HSD, KEYS, type Key, OHD, type Option } from "./options";
 
 function subscribe(onChange: () => void) {
   const o = new MutationObserver(onChange);
@@ -64,10 +63,25 @@ function useHere() {
   return here;
 }
 
-// Each group is one row; on a phone, short words, and the row scrolls sideways if it's too
-// long for the panel.
-function Group({ label, short, name, k, options, current }: { label: string; short?: string; name: string; k: Key; options: readonly Option[]; current: string }) {
+function Group({
+  label,
+  short,
+  name,
+  k,
+  options,
+  current,
+  after,
+}: {
+  label: string;
+  short?: string;
+  name: string;
+  k: Key;
+  options: readonly Option[];
+  current: string;
+  after?: string | null;
+}) {
   return (
+    // On a phone: short words, and the row scrolls sideways if it's too long for the panel.
     <div role="group" aria-label={name} className="flex flex-wrap items-center gap-1 max-md:flex-nowrap max-md:overflow-x-auto">
       <span aria-hidden="true" className="w-16 shrink-0 text-label text-ink-muted max-md:w-auto max-md:pe-1">
         <span className="max-md:hidden">{label}</span>
@@ -82,6 +96,7 @@ function Group({ label, short, name, k, options, current }: { label: string; sho
           </Button>
         );
       })}
+      {after ? <span className="whitespace-nowrap ps-1 text-label text-ink nums-tabular">{after}</span> : null}
     </div>
   );
 }
@@ -96,14 +111,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const th = "whitespace-nowrap pe-3 text-start text-label text-ink-muted last:pe-0";
-const td = "whitespace-nowrap pe-3 text-label text-ink nums-tabular last:pe-0";
+const td = (on: boolean) => `whitespace-nowrap pe-3 text-label nums-tabular last:pe-0 ${on ? "text-ink" : "text-ink-muted"}`;
 
 function Note({ children }: { children: ReactNode }) {
   return <p className="text-label text-ink-muted max-md:hidden">{children}</p>;
 }
 
-// Shown on a phone too; the table scrolls sideways if it's wider than the panel, while its
-// caption, above it and outside the scroll, wraps to the panel's width.
+// The table scrolls sideways if it's wider than the panel; its caption, above it and outside
+// the scroll, wraps to the panel's width.
 function Table({ caption, head, children }: { caption: string; head: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
@@ -125,32 +140,33 @@ function Table({ caption, head, children }: { caption: string; head: ReactNode; 
 
 // Copy that names widths in words, not a style.
 // design-lint-allow: panel copy, not a style
-const SUMMARY = "Review: the headline under 640px";
+const SUMMARY = "Review: the header's gaps from 1024px";
 // design-lint-allow: panel copy, not a style
-const TITLE = "Headline, under 640px";
+const TITLE = "Header gaps, 1024px and up";
 // design-lint-allow: panel copy, not a style
-const N_PSIZE = "Headline size at 360px and below";
+const N_OHD = "Overline to headline, 1024px and up";
 // design-lint-allow: panel copy, not a style
-const N_PTRACK = "Headline letter spacing under 640px";
+const N_HSD = "Headline to subheading, 1024px and up";
 // design-lint-allow: panel copy, not a style
-const N_PLH = "Headline line height under 640px";
+const ONLY_WIDE = "These gaps apply from 1024px, where the header sits beside the chart; under 1024px they stay 12px.";
 // design-lint-allow: panel copy, not a style
-const CAPTION = "This combination, measured live: the headline's size, lines and height (ferry / median), its size over the subheading's 16px, and how far the chart moves from today, in px";
+const STACKED = ", stacked, where these gaps stay 12px";
 // design-lint-allow: panel copy, not a style
-const NOTE = "Under 640px the size holds at the picked one up to 360px, then runs in a straight line to 24px at 640, where the tablet range starts, so nothing jumps at 639/640. Tablet and desktop keep 24 to 28px, -0.005em and 1.38. The subheading is 16px. Measured live in hidden copies of the page; the chart's move is against the same copy with today's phone values (22px, -0.01em, 1.40).";
+const CAP_GAPS = "Visible gap for each preset, from the baseline to the top of the next line's capitals, measured with the ferry's headline, in px; the pick in ink";
+// design-lint-allow: panel copy, not a style
+const CAP_HEADER = "This combination, measured live: the header's height (headline lines), and where the notes start, in px, ferry / median";
+// design-lint-allow: panel copy, not a style
+const NOTE = "Beside the chart, the chart starts level with the header's top at every setting, and the notes start under whichever ends lower, the header or the chart (caption included), so a smaller gap moves the notes only when the header is the taller of the two. Line heights: the headline 1.38, the subheading 1.75, the overline 1.40.";
 
-const WIDTHS = [320, 360, 390, 600];
+const WIDTHS = [1024, 1264, 1440];
 const WORDS = ["ferry", "median"];
-const PHONE_KEYS = [PSIZE, PTRACK, PLH];
 const probeKey = (w: number, words: string) => `${w}-${words}`;
-const fmt = (n: number, places = 1) => `${Math.round(n * 10 ** places) / 10 ** places}`;
-const signed = (n: number) => (Math.abs(n) < 0.05 ? "0" : `${n > 0 ? "+" : "−"}${fmt(Math.abs(n))}`);
+const fmt = (n: number) => `${Math.round(n * 10) / 10}`;
 
-// The readout: the page at four widths with two headlines, each in a hidden iframe of this
+// The readout: the page at three widths with two headlines, each in a hidden iframe of this
 // URL with its words, measured once it has loaded, its fonts are in and its own panel has
-// applied the choices. With today set, the copies drop the phone picks, for the comparison.
-// Only the top page runs it, so a copy never opens copies of its own.
-function useProbe(enabled: boolean, version: string, today: boolean) {
+// applied the choices. Only the top page runs it, so a copy never opens copies of its own.
+function useProbe(enabled: boolean, version: string) {
   const frames = useRef<Record<string, HTMLIFrameElement | null>>({});
   // Keyed by the combination, so a new one starts empty without a reset.
   const [byVersion, setByVersion] = useState<Record<string, Record<string, Here>>>({});
@@ -175,44 +191,32 @@ function useProbe(enabled: boolean, version: string, today: boolean) {
         const url = new URL(window.location.href);
         if (words === HEADLINE_TEXT.fallback) url.searchParams.delete(HEADLINE_TEXT.param);
         else url.searchParams.set(HEADLINE_TEXT.param, words);
-        if (today) for (const k of PHONE_KEYS) url.searchParams.delete(k.param);
         frame.src = url.toString();
       }
     return () => {
       cancelled = true;
     };
-  }, [enabled, version, today]);
+  }, [enabled, version]);
   return { frames, rows: byVersion[version] ?? {} };
 }
 
-function Probes({ probe, label }: { probe: ReturnType<typeof useProbe>; label: string }) {
-  return WIDTHS.flatMap((w) =>
-    WORDS.map((words) => (
-      <iframe
-        key={probeKey(w, words)}
-        ref={(el) => {
-          probe.frames.current[probeKey(w, words)] = el;
-        }}
-        title={`Measuring copy, ${label}, at ${w}, ${words}`}
-        aria-hidden="true"
-        tabIndex={-1}
-        className="review-probe"
-        style={{ width: w }}
-      />
-    )),
-  );
-}
-
 export function ReviewPanel() {
-  const psize = useChoice(PSIZE);
-  const ptrack = useChoice(PTRACK);
-  const plh = useChoice(PLH);
+  const ohd = useChoice(OHD);
+  const hsd = useChoice(HSD);
   const headline = useChoice(HEADLINE_TEXT);
   const here = useHere();
   const details = useRef<HTMLDetailsElement>(null);
   const isTop = useSyncExternalStore(
     () => () => {},
     () => window.self === window.top,
+    () => false,
+  );
+  const wide = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("resize", onChange);
+      return () => window.removeEventListener("resize", onChange);
+    },
+    () => window.innerWidth >= 768,
     () => false,
   );
   const [open, setOpen] = useState(false);
@@ -270,11 +274,15 @@ export function ReviewPanel() {
     };
   }, []);
 
-  const version = [psize, ptrack, plh].join("|");
-  const probing = isTop && open;
-  const probe = useProbe(probing, version, false);
-  const today = useProbe(probing, "today", true);
-  const curve = [320, 360, 390, 600, 639].map((w) => `${fmt(phoneSizeAt(w, psize), 2)} at ${w}`).join(", ");
+  const version = [ohd, hsd].join("|");
+  const probe = useProbe(isTop && wide && open, version);
+  const at = (w: number, words = "ferry") => probe.rows[probeKey(w, words)];
+  // The visible gap for the pick: here when this window is 1024px or wider, else at 1024.
+  const visible = (which: "oh" | "hs") => {
+    const r = here && here.width >= 1024 ? here : at(1024);
+    if (!r) return null;
+    return `${fmt(which === "oh" ? r.ohVisible : r.hsVisible)} visible${r === here ? " here" : " at 1024"}`;
+  };
 
   return (
     <>
@@ -286,10 +294,10 @@ export function ReviewPanel() {
         <div className="flex flex-col gap-4 px-3 pb-3 max-md:gap-2 max-md:pb-2">
           {here ? (
             <p className="text-label text-ink max-md:hidden">
-              Here, {here.width}px{here.width >= 640 ? ", where these controls change nothing" : ""}. Headline{" "}
-              {fmt(here.headlinePx, 2)}px, {here.tracking}em, {fmt(here.lineHeight, 2)} line height: {here.headlineLines}{" "}
-              {here.headlineLines === 1 ? "line" : "lines"}, {here.headlineHeight}px tall;{" "}
-              {fmt(here.headlinePx / here.ledePx, 2)} times the subheading. Chart at {here.chartTop}px.
+              Here, {here.width}px{here.side ? ", side by side" : STACKED}. Overline to
+              headline {fmt(here.ohBox)} set, {fmt(here.ohVisible)} visible; headline to subheading {fmt(here.hsBox)} set,{" "}
+              {fmt(here.hsVisible)} visible. Header {fmt(here.headerHeight)} tall ({here.headlineLines}-line headline); notes at{" "}
+              {fmt(here.notesTop)}.
             </p>
           ) : null}
 
@@ -297,54 +305,107 @@ export function ReviewPanel() {
             <Group label="Words" name="Headline words" k={HEADLINE_TEXT} options={HEADLINE_TEXTS} current={headline} />
           </Section>
 
-          <Section title={TITLE}>
-            <Group label="At 360" short="360" name={N_PSIZE} k={PSIZE} options={PSIZES} current={psize} />
-            <Group label="Track" name={N_PTRACK} k={PTRACK} options={PTRACKS} current={ptrack} />
-            <Group label="Line" name={N_PLH} k={PLH} options={PLHS} current={plh} />
-          </Section>
+          {/* Under 1024px the gaps stay 12px, so a narrower window gets the note instead. */}
+          <p className="text-label text-ink-muted side:hidden max-md:hidden">{ONLY_WIDE}</p>
+          <div className="max-side:hidden">
+            <Section title={TITLE}>
+              <Group label="O → H" name={N_OHD} k={OHD} options={GAPS} current={ohd} after={visible("oh")} />
+              <Group label="H → S" name={N_HSD} k={HSD} options={GAPS} current={hsd} after={visible("hs")} />
+            </Section>
+          </div>
 
-          {isTop ? (
-            <Table
-              caption={CAPTION}
-              head={
-                <>
-                  {["Width", "Size", "Lines", "Height", "Ratio", "Chart moves"].map((h) => (
-                    <th key={h} scope="col" className={th}>
-                      {h}
+          {isTop && wide ? (
+            <>
+              <Table
+                caption={CAP_GAPS}
+                head={
+                  <>
+                    <th scope="col" className={th}>
+                      Width
                     </th>
-                  ))}
-                </>
-              }
-            >
-              {WIDTHS.map((w) => {
-                const [f, m] = WORDS.map((words) => probe.rows[probeKey(w, words)]);
-                const [tf, tm] = WORDS.map((words) => today.rows[probeKey(w, words)]);
-                return (
-                  <tr key={w}>
-                    <th scope="row" className={th}>
-                      {w}
+                    <th scope="col" className={th}>
+                      Gap
                     </th>
-                    <td className={td}>{f ? fmt(f.headlinePx, 2) : "…"}</td>
-                    <td className={td}>{f && m ? `${f.headlineLines} / ${m.headlineLines}` : "…"}</td>
-                    <td className={td}>{f && m ? `${f.headlineHeight} / ${m.headlineHeight}` : "…"}</td>
-                    <td className={td}>{f ? fmt(f.headlinePx / f.ledePx, 2) : "…"}</td>
-                    <td className={td}>{f && m && tf && tm ? `${signed(f.chartTop - tf.chartTop)} / ${signed(m.chartTop - tm.chartTop)}` : "…"}</td>
-                  </tr>
-                );
-              })}
-            </Table>
+                    {GAPS.map((g) => (
+                      <th key={g.id} scope="col" className={th}>
+                        {g.label}
+                      </th>
+                    ))}
+                  </>
+                }
+              >
+                {WIDTHS.flatMap((w) =>
+                  (["oh", "hs"] as const).map((which) => {
+                    const r = at(w);
+                    const pick = which === "oh" ? ohd : hsd;
+                    return (
+                      <tr key={`${w}-${which}`}>
+                        <th scope="row" className={th}>
+                          {which === "oh" ? w : ""}
+                        </th>
+                        <th scope="row" className={th}>
+                          {which === "oh" ? "O → H" : "H → S"}
+                        </th>
+                        {GAPS.map((g) => (
+                          <td key={g.id} className={td(g.id === pick)}>
+                            {r ? fmt(Number(g.id) + (which === "oh" ? r.ohInner : r.hsInner)) : "…"}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  }),
+                )}
+              </Table>
+
+              <Table
+                caption={CAP_HEADER}
+                head={
+                  <>
+                    {["Width", "Header", "Notes at", "Header or chart lower"].map((h) => (
+                      <th key={h} scope="col" className={th}>
+                        {h}
+                      </th>
+                    ))}
+                  </>
+                }
+              >
+                {WIDTHS.map((w) => {
+                  const [f, m] = WORDS.map((words) => at(w, words));
+                  const lower = (r: Here) => (r.headerBottom > r.chartBottom ? "header" : "chart");
+                  return (
+                    <tr key={w}>
+                      <th scope="row" className={th}>
+                        {w}
+                      </th>
+                      <td className={td(true)}>{f && m ? `${fmt(f.headerHeight)} (${f.headlineLines}) / ${fmt(m.headerHeight)} (${m.headlineLines})` : "…"}</td>
+                      <td className={td(true)}>{f && m ? `${fmt(f.notesTop)} / ${fmt(m.notesTop)}` : "…"}</td>
+                      <td className={td(true)}>{f && m ? `${lower(f)} / ${lower(m)}` : "…"}</td>
+                    </tr>
+                  );
+                })}
+              </Table>
+            </>
           ) : null}
-          <Note>
-            The size with this pick: {curve}. {NOTE}
-          </Note>
+          <Note>{NOTE}</Note>
         </div>
       </details>
-      {probing ? (
-        <>
-          <Probes probe={probe} label="this combination" />
-          <Probes probe={today} label="today" />
-        </>
-      ) : null}
+      {isTop && wide && open
+        ? WIDTHS.flatMap((w) =>
+            WORDS.map((words) => (
+              <iframe
+                key={probeKey(w, words)}
+                ref={(el) => {
+                  probe.frames.current[probeKey(w, words)] = el;
+                }}
+                title={`Measuring copy at ${w}, ${words}`}
+                aria-hidden="true"
+                tabIndex={-1}
+                className="review-probe"
+                style={{ width: w }}
+              />
+            )),
+          )
+        : null}
     </>
   );
 }
