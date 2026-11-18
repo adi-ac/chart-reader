@@ -227,3 +227,17 @@ Decided by Adi. Replaces the 44px of "Phone action buttons at 44px" (above), the
 Not chosen this time: 44px (the earlier pick) and 52px (153px bar), from the same review.
 
 Why: Adi gave no reason. Inferred by Claude, not stated by Adi: 48px is the touch target Material recommends (44pt is Apple's minimum), and a little more height sets the two stacked actions apart from the notes above them on a phone.
+
+## 2026-11-18: a one-sentence headline has no final period
+
+Decided by Adi.
+
+- **When the headline is a single sentence, its final period is dropped:** "The ferry carries about 26,500 riders a day, more than before its 2020 drop". A headline of two or more sentences keeps all its punctuation, and a question mark or exclamation mark is never removed.
+- **It's ReadingHeader's rule, not the fixture's,** so real headlines from the reading follow it: a string `headline` goes through `dropFinalPeriod` (`src/components/ui/headline.ts`), tested in `headline.test.ts` (`npm run test:ui`). The ferry fixture keeps its period in `ferry-reading.ts`; the screen drops it.
+- **What counts as a sentence end:** ".", "!" or "?", then a space and a capital or a digit. So a decimal ("$2.50"), a figure ("33.8%") or a lowercase word after an initialism ("U.S. airports") never splits a headline, and a period after a listed abbreviation ("Dec. 2025", "No. 1") doesn't either.
+- **What it leaves alone:** a period that belongs to the last word ("…in the U.S.", "…at Apple Inc.", "…before 9 a.m."), an ellipsis, a period inside closing quotes, and any headline without a final period.
+- **When unsure, the period stays.** An initialism followed by a capital ("…in the U.S. Prices rose…") counts as a sentence end, so such a headline reads as two sentences and keeps its period. Keeping a period on a one-sentence headline is the smaller slip.
+
+**Run over the eval runs' 152 headlines:** 51 are one sentence and lose their final period ("Shares fell about 30% from the October high"); the other 101 are two sentences or more and keep theirs. None of the 101 is split only at an abbreviation. The run found one miss, now fixed and tested: "…in Jun.–Oct. 2023." read "Jun.–Oct." as one word, so its period counted as a sentence end; the helper now takes the last part of a word joined by a dash or slash ("Oct.").
+
+Why (Adi): a single-sentence headline reads as a title, and titles don't end in a period. Inferred by Claude, not stated by Adi: once a headline runs to two sentences it reads as prose, where a missing final period would look like a slip.
