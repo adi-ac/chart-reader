@@ -10,6 +10,7 @@ export type Here = {
   ledePx: number;
   tracking: string; // the h1's letter spacing, in em
   lineHeight: number; // the h1's line height, as a ratio
+  chartTop: number; // where the chart starts, from the top of the page
   notesTop: number; // where "What it shows" starts, from the top of the page
 };
 
@@ -42,8 +43,10 @@ export function measure(): Here {
     headlineLines: Math.round((baseline(h1, "last") - baseline(h1, "first")) / lh) + 1,
     headlineHeight: round(h1.getBoundingClientRect().height),
     ledePx: round(parseFloat(getComputedStyle(lede).fontSize), 2),
-    tracking: `${round(parseFloat(cs.letterSpacing) / size, 4)}`,
+    // Zero letter spacing computes to "normal".
+    tracking: `${cs.letterSpacing === "normal" ? 0 : round(parseFloat(cs.letterSpacing) / size, 4)}`,
     lineHeight: round(lh / size, 3),
+    chartTop: round(figure.getBoundingClientRect().top + window.scrollY),
     notesTop: round(notes.getBoundingClientRect().top + window.scrollY),
   };
 }

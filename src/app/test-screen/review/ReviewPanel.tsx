@@ -1,17 +1,17 @@
 "use client";
 // PROTOTYPE (2026-11-18): the /test-screen review panel. A small panel fixed at the
 // bottom-right from 768px; under 768px a "Review" pill at the bottom, closed until opened.
-// The headline from 640px: its size at 1280 and at 640, its letter spacing and its line
-// height. Phones keep their values, but for the top of their size curve when the 640 size
-// drops below 27.35px. From 768px a table measures the current combination live, in ten
-// hidden copies of the page (640, 768, 1024, 1264 and 1440, the ferry's headline and the
-// median one). The choices go into the URL; the inline script in page.tsx applies them before
-// paint. Delete with the rest of ./review.
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+// The phone headline (under 640px): its size at 360, its letter spacing and its line
+// height; tablet and desktop don't change. Opened, it measures the current combination live
+// at 320, 360, 390 and 600, for the ferry's headline and the median one, in hidden copies of
+// the page, and the same with today's phone values to show how far the chart moves. The
+// choices go into the URL; the inline script in page.tsx applies them before paint. Delete
+// with the rest of ./review.
+import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
 import { dropFinalPeriod } from "@/components/ui/headline";
 import { type Here, measure } from "./measure";
-import { DLH, DLHS, DSIZE, DSIZES, DSTART, DSTARTS, DTRACK, DTRACKS, HEADLINE_TEXT, HEADLINE_TEXTS, KEYS, type Key, type Option, sizeAt } from "./options";
+import { HEADLINE_TEXT, HEADLINE_TEXTS, KEYS, type Key, type Option, PLH, PLHS, PSIZE, PSIZES, PTRACK, PTRACKS, phoneSizeAt } from "./options";
 
 function subscribe(onChange: () => void) {
   const o = new MutationObserver(onChange);
@@ -64,28 +64,11 @@ function useHere() {
   return here;
 }
 
-function Group({
-  label,
-  short,
-  name,
-  k,
-  options,
-  current,
-  after,
-  className = "",
-}: {
-  label: string;
-  short?: string;
-  name: string;
-  k: Key;
-  options: readonly Option[];
-  current: string;
-  after?: { full: string; short: string } | null;
-  className?: string;
-}) {
+// Each group is one row; on a phone, short words, and the row scrolls sideways if it's too
+// long for the panel.
+function Group({ label, short, name, k, options, current }: { label: string; short?: string; name: string; k: Key; options: readonly Option[]; current: string }) {
   return (
-    // On a phone: short words, and one row that scrolls sideways if it must.
-    <div role="group" aria-label={name} className={`flex flex-wrap items-center gap-1 max-md:shrink-0 max-md:flex-nowrap ${className}`}>
+    <div role="group" aria-label={name} className="flex flex-wrap items-center gap-1 max-md:flex-nowrap max-md:overflow-x-auto">
       <span aria-hidden="true" className="w-16 shrink-0 text-label text-ink-muted max-md:w-auto max-md:pe-1">
         <span className="max-md:hidden">{label}</span>
         <span className="md:hidden">{short ?? label}</span>
@@ -99,114 +82,131 @@ function Group({
           </Button>
         );
       })}
-      {after ? (
-        <span className="whitespace-nowrap ps-1 text-label text-ink nums-tabular">
-          <span className="max-md:hidden">{after.full}</span>
-          <span className="md:hidden">{after.short}</span>
-        </span>
-      ) : null}
     </div>
   );
 }
 
-// On a phone a section's groups share one row, which scrolls sideways if they don't fit.
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2 max-md:gap-1">
       <h2 className="text-label text-ink max-md:hidden">{title}</h2>
-      <div className="flex flex-col gap-2 max-md:flex-row max-md:gap-3 max-md:overflow-x-auto">{children}</div>
+      {children}
     </section>
   );
 }
 
-const th = "pe-3 text-start text-label text-ink-muted last:pe-0";
-const td = (on: boolean) => `whitespace-nowrap pe-3 text-label nums-tabular last:pe-0 ${on ? "text-ink" : "text-ink-muted"}`;
+const th = "whitespace-nowrap pe-3 text-start text-label text-ink-muted last:pe-0";
+const td = "whitespace-nowrap pe-3 text-label text-ink nums-tabular last:pe-0";
 
 function Note({ children }: { children: ReactNode }) {
   return <p className="text-label text-ink-muted max-md:hidden">{children}</p>;
 }
 
+// Shown on a phone too; the table scrolls sideways if it's wider than the panel, while its
+// caption, above it and outside the scroll, wraps to the panel's width.
 function Table({ caption, head, children }: { caption: string; head: ReactNode; children: ReactNode }) {
+  const id = useId();
   return (
-    <div className="overflow-x-auto max-md:hidden">
-      <table className="w-full border-collapse">
-        <caption className="pb-1 text-start text-label text-ink-muted">{caption}</caption>
-        <thead>
-          <tr>{head}</tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
+    <div className="flex flex-col gap-1">
+      <p id={id} className="text-label text-ink-muted">
+        {caption}
+      </p>
+      <div className="overflow-x-auto">
+        <table aria-labelledby={id} className="w-full border-collapse">
+          <thead>
+            <tr>{head}</tr>
+          </thead>
+          <tbody>{children}</tbody>
+        </table>
+      </div>
     </div>
   );
 }
 
 // Copy that names widths in words, not a style.
 // design-lint-allow: panel copy, not a style
-const SUMMARY = "Review: the headline, 640px and up";
+const SUMMARY = "Review: the headline under 640px";
 // design-lint-allow: panel copy, not a style
-const TITLE = "Headline, 640px and up";
+const TITLE = "Headline, under 640px";
 // design-lint-allow: panel copy, not a style
-const N_DSIZE = "Headline size at 1280px and up";
+const N_PSIZE = "Headline size at 360px and below";
 // design-lint-allow: panel copy, not a style
-const N_DSTART = "Headline size at 640px";
+const N_PTRACK = "Headline letter spacing under 640px";
 // design-lint-allow: panel copy, not a style
-const N_DTRACK = "Headline letter spacing from 640px";
+const N_PLH = "Headline line height under 640px";
 // design-lint-allow: panel copy, not a style
-const N_DLH = "Headline line height from 640px";
+const CAPTION = "This combination, measured live: the headline's size, lines and height (ferry / median), its size over the subheading's 16px, and how far the chart moves from today, in px";
 // design-lint-allow: panel copy, not a style
-const CAPTION = "This combination, measured live: the headline's size and line height, its lines and height (ferry / median), and its size over the subheading's 16px";
-// design-lint-allow: panel copy, not a style
-const NOTE = "From 640px the size runs in a straight line from the 640 size to the 1280 size, and holds from 1280. Phones keep 22px at 360, their -0.01em and their 1.40; only the top of their curve follows the 640 size, so nothing jumps at 639/640. The subheading is 16px at every width. Measured live in hidden copies of the page.";
+const NOTE = "Under 640px the size holds at the picked one up to 360px, then runs in a straight line to 24px at 640, where the tablet range starts, so nothing jumps at 639/640. Tablet and desktop keep 24 to 28px, -0.005em and 1.38. The subheading is 16px. Measured live in hidden copies of the page; the chart's move is against the same copy with today's phone values (22px, -0.01em, 1.40).";
 
-const WIDTHS = [640, 768, 1024, 1264, 1440];
-const PROBES = WIDTHS.flatMap((w) => [
-  { w, words: "ferry" },
-  { w, words: "median" },
-]);
-const probeKey = (p: { w: number; words: string }) => `${p.w}-${p.words}`;
+const WIDTHS = [320, 360, 390, 600];
+const WORDS = ["ferry", "median"];
+const PHONE_KEYS = [PSIZE, PTRACK, PLH];
+const probeKey = (w: number, words: string) => `${w}-${words}`;
 const fmt = (n: number, places = 1) => `${Math.round(n * 10 ** places) / 10 ** places}`;
+const signed = (n: number) => (Math.abs(n) < 0.05 ? "0" : `${n > 0 ? "+" : "−"}${fmt(Math.abs(n))}`);
 
-// The readout: the page at five widths with two headlines, each in a hidden iframe of this
+// The readout: the page at four widths with two headlines, each in a hidden iframe of this
 // URL with its words, measured once it has loaded, its fonts are in and its own panel has
-// applied the choices. Only the top page runs it, so a copy never opens copies of its own.
-function useProbe(enabled: boolean, version: string) {
+// applied the choices. With today set, the copies drop the phone picks, for the comparison.
+// Only the top page runs it, so a copy never opens copies of its own.
+function useProbe(enabled: boolean, version: string, today: boolean) {
   const frames = useRef<Record<string, HTMLIFrameElement | null>>({});
   // Keyed by the combination, so a new one starts empty without a reset.
   const [byVersion, setByVersion] = useState<Record<string, Record<string, Here>>>({});
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    for (const p of PROBES) {
-      const frame = frames.current[probeKey(p)];
-      if (!frame) continue;
-      frame.onload = async () => {
-        const win = frame.contentWindow as (Window & { __reviewMeasure?: typeof measure }) | null;
-        if (!win) return;
-        for (let tries = 0; tries < 50 && !win.__reviewMeasure; tries++) await new Promise((r) => setTimeout(r, 100));
-        await win.document.fonts.ready;
-        await new Promise((r) => setTimeout(r, 300));
-        if (!cancelled && win.__reviewMeasure) {
-          const m = win.__reviewMeasure();
-          setByVersion((prev) => ({ ...prev, [version]: { ...prev[version], [probeKey(p)]: m } }));
-        }
-      };
-      const url = new URL(window.location.href);
-      if (p.words === HEADLINE_TEXT.fallback) url.searchParams.delete(HEADLINE_TEXT.param);
-      else url.searchParams.set(HEADLINE_TEXT.param, p.words);
-      frame.src = url.toString();
-    }
+    for (const w of WIDTHS)
+      for (const words of WORDS) {
+        const frame = frames.current[probeKey(w, words)];
+        if (!frame) continue;
+        frame.onload = async () => {
+          const win = frame.contentWindow as (Window & { __reviewMeasure?: typeof measure }) | null;
+          if (!win) return;
+          for (let tries = 0; tries < 50 && !win.__reviewMeasure; tries++) await new Promise((r) => setTimeout(r, 100));
+          await win.document.fonts.ready;
+          await new Promise((r) => setTimeout(r, 300));
+          if (!cancelled && win.__reviewMeasure) {
+            const m = win.__reviewMeasure();
+            setByVersion((prev) => ({ ...prev, [version]: { ...prev[version], [probeKey(w, words)]: m } }));
+          }
+        };
+        const url = new URL(window.location.href);
+        if (words === HEADLINE_TEXT.fallback) url.searchParams.delete(HEADLINE_TEXT.param);
+        else url.searchParams.set(HEADLINE_TEXT.param, words);
+        if (today) for (const k of PHONE_KEYS) url.searchParams.delete(k.param);
+        frame.src = url.toString();
+      }
     return () => {
       cancelled = true;
     };
-  }, [enabled, version]);
+  }, [enabled, version, today]);
   return { frames, rows: byVersion[version] ?? {} };
 }
 
+function Probes({ probe, label }: { probe: ReturnType<typeof useProbe>; label: string }) {
+  return WIDTHS.flatMap((w) =>
+    WORDS.map((words) => (
+      <iframe
+        key={probeKey(w, words)}
+        ref={(el) => {
+          probe.frames.current[probeKey(w, words)] = el;
+        }}
+        title={`Measuring copy, ${label}, at ${w}, ${words}`}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="review-probe"
+        style={{ width: w }}
+      />
+    )),
+  );
+}
+
 export function ReviewPanel() {
-  const dsize = useChoice(DSIZE);
-  const dstart = useChoice(DSTART);
-  const dtrack = useChoice(DTRACK);
-  const dlh = useChoice(DLH);
+  const psize = useChoice(PSIZE);
+  const ptrack = useChoice(PTRACK);
+  const plh = useChoice(PLH);
   const headline = useChoice(HEADLINE_TEXT);
   const here = useHere();
   const details = useRef<HTMLDetailsElement>(null);
@@ -215,15 +215,8 @@ export function ReviewPanel() {
     () => window.self === window.top,
     () => false,
   );
-  const wide = useSyncExternalStore(
-    (onChange) => {
-      window.addEventListener("resize", onChange);
-      return () => window.removeEventListener("resize", onChange);
-    },
-    () => window.innerWidth >= 768,
-    () => false,
-  );
   const [open, setOpen] = useState(false);
+
   useEffect(() => {
     // Apply from the URL again in case the page was reached by client navigation, which
     // doesn't run the inline script; leaving the page clears the overrides.
@@ -277,10 +270,11 @@ export function ReviewPanel() {
     };
   }, []);
 
-  const version = [dsize, dstart, dtrack, dlh].join("|");
-  const probe = useProbe(isTop && wide && open, version);
-  const phones = [360, 390, 600, 639].map((w) => `${fmt(sizeAt(w, dstart, dsize), 2)} at ${w}`).join(", ");
-  const phonesNow = [390, 600].map((w) => fmt(sizeAt(w, "27.35", "29"), 2)).join(" and ");
+  const version = [psize, ptrack, plh].join("|");
+  const probing = isTop && open;
+  const probe = useProbe(probing, version, false);
+  const today = useProbe(probing, "today", true);
+  const curve = [320, 360, 390, 600, 639].map((w) => `${fmt(phoneSizeAt(w, psize), 2)} at ${w}`).join(", ");
 
   return (
     <>
@@ -289,14 +283,13 @@ export function ReviewPanel() {
           <span className="md:hidden">Review</span>
           <span className="max-md:hidden">{SUMMARY}</span>
         </summary>
-        <div className="flex flex-col gap-4 px-3 pb-3 max-md:gap-1 max-md:pb-2">
+        <div className="flex flex-col gap-4 px-3 pb-3 max-md:gap-2 max-md:pb-2">
           {here ? (
             <p className="text-label text-ink max-md:hidden">
-              Here, {here.width}px{here.width < 640 ? ", where these controls change only the top of the phone curve" : ""}
-              {here.side ? ", side by side" : ", stacked"}. Headline {fmt(here.headlinePx, 2)}px, {here.tracking}em,{" "}
-              {fmt(here.lineHeight, 2)} line height: {here.headlineLines} {here.headlineLines === 1 ? "line" : "lines"},{" "}
-              {here.headlineHeight}px tall; {fmt(here.headlinePx / here.ledePx, 2)} times the subheading. Notes at{" "}
-              {here.notesTop}px.
+              Here, {here.width}px{here.width >= 640 ? ", where these controls change nothing" : ""}. Headline{" "}
+              {fmt(here.headlinePx, 2)}px, {here.tracking}em, {fmt(here.lineHeight, 2)} line height: {here.headlineLines}{" "}
+              {here.headlineLines === 1 ? "line" : "lines"}, {here.headlineHeight}px tall;{" "}
+              {fmt(here.headlinePx / here.ledePx, 2)} times the subheading. Chart at {here.chartTop}px.
             </p>
           ) : null}
 
@@ -304,81 +297,54 @@ export function ReviewPanel() {
             <Group label="Words" name="Headline words" k={HEADLINE_TEXT} options={HEADLINE_TEXTS} current={headline} />
           </Section>
 
-          {/* Under 640px these change only the phone curve's top, so a phone-sized panel leaves them out. */}
-          <div className="max-sm:hidden">
-            <Section title={TITLE}>
-              <Group label="At 1280" short="1280" name={N_DSIZE} k={DSIZE} options={DSIZES} current={dsize} />
-              <Group label="At 640" short="640" name={N_DSTART} k={DSTART} options={DSTARTS} current={dstart} />
-              <Group label="Track" name={N_DTRACK} k={DTRACK} options={DTRACKS} current={dtrack} />
-              <Group label="Line" name={N_DLH} k={DLH} options={DLHS} current={dlh} />
-            </Section>
-          </div>
+          <Section title={TITLE}>
+            <Group label="At 360" short="360" name={N_PSIZE} k={PSIZE} options={PSIZES} current={psize} />
+            <Group label="Track" name={N_PTRACK} k={PTRACK} options={PTRACKS} current={ptrack} />
+            <Group label="Line" name={N_PLH} k={PLH} options={PLHS} current={plh} />
+          </Section>
 
-          {isTop && wide ? (
+          {isTop ? (
             <Table
               caption={CAPTION}
               head={
                 <>
-                  <th scope="col" className={th}>
-                    Width
-                  </th>
-                  <th scope="col" className={th}>
-                    Size
-                  </th>
-                  <th scope="col" className={th}>
-                    Line height
-                  </th>
-                  <th scope="col" className={th}>
-                    Lines
-                  </th>
-                  <th scope="col" className={th}>
-                    Height
-                  </th>
-                  <th scope="col" className={th}>
-                    Ratio
-                  </th>
+                  {["Width", "Size", "Lines", "Height", "Ratio", "Chart moves"].map((h) => (
+                    <th key={h} scope="col" className={th}>
+                      {h}
+                    </th>
+                  ))}
                 </>
               }
             >
               {WIDTHS.map((w) => {
-                const f = probe.rows[probeKey({ w, words: "ferry" })];
-                const m = probe.rows[probeKey({ w, words: "median" })];
+                const [f, m] = WORDS.map((words) => probe.rows[probeKey(w, words)]);
+                const [tf, tm] = WORDS.map((words) => today.rows[probeKey(w, words)]);
                 return (
                   <tr key={w}>
                     <th scope="row" className={th}>
                       {w}
-                      {f?.side ? ", beside" : ""}
                     </th>
-                    <td className={td(true)}>{f ? fmt(f.headlinePx, 2) : "…"}</td>
-                    <td className={td(true)}>{f ? fmt(f.lineHeight, 2) : "…"}</td>
-                    <td className={td(true)}>{f && m ? `${f.headlineLines} / ${m.headlineLines}` : "…"}</td>
-                    <td className={td(true)}>{f && m ? `${f.headlineHeight} / ${m.headlineHeight}` : "…"}</td>
-                    <td className={td(true)}>{f ? fmt(f.headlinePx / f.ledePx, 2) : "…"}</td>
+                    <td className={td}>{f ? fmt(f.headlinePx, 2) : "…"}</td>
+                    <td className={td}>{f && m ? `${f.headlineLines} / ${m.headlineLines}` : "…"}</td>
+                    <td className={td}>{f && m ? `${f.headlineHeight} / ${m.headlineHeight}` : "…"}</td>
+                    <td className={td}>{f ? fmt(f.headlinePx / f.ledePx, 2) : "…"}</td>
+                    <td className={td}>{f && m && tf && tm ? `${signed(f.chartTop - tf.chartTop)} / ${signed(m.chartTop - tm.chartTop)}` : "…"}</td>
                   </tr>
                 );
               })}
             </Table>
           ) : null}
           <Note>
-            Phones with this 640 size: {phones} (today {phonesNow} at 390 and 600). {NOTE}
+            The size with this pick: {curve}. {NOTE}
           </Note>
         </div>
       </details>
-      {isTop && wide && open
-        ? PROBES.map((p) => (
-            <iframe
-              key={probeKey(p)}
-              ref={(el) => {
-                probe.frames.current[probeKey(p)] = el;
-              }}
-              title={`Measuring copy at ${p.w}, ${p.words}`}
-              aria-hidden="true"
-              tabIndex={-1}
-              className="review-probe"
-              style={{ width: p.w }}
-            />
-          ))
-        : null}
+      {probing ? (
+        <>
+          <Probes probe={probe} label="this combination" />
+          <Probes probe={today} label="today" />
+        </>
+      ) : null}
     </>
   );
 }
