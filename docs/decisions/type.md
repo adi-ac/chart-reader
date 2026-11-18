@@ -2,7 +2,7 @@
 
 Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
 
-The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones), then [the headline on phones: 22px and −0.01em](#2026-11-18-the-headline-on-phones-22px-and-001em).
+The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones), then [the headline on phones: 22px and −0.01em](#2026-11-18-the-headline-on-phones-22px-and-001em), then [the header on tablet and desktop](#2026-11-18-the-header-on-tablet-and-desktop-a-29px-headline-and-the-bodys-subheading).
 
 ## What we chose
 
@@ -462,6 +462,46 @@ The cost: on a phone the subheading is now the body's size, so it's set apart fr
 Not chosen: "Current", 17px at 1.70 on phones.
 
 Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: with the headline at 22px on a phone, a 16px subheading restores the step between them (1.38–1.41, close to the 1.41–1.43 before the headline shrank), for the same line breaks.
+
+## 2026-11-18: the header on tablet and desktop: a 29px headline and the body's subheading
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 7fafd9e, removed after). Changes the header from 640px up; phones are exactly as they were.
+
+| From 640px | Was | Now |
+| --- | --- | --- |
+| Headline size | 27.35px at 640 to 35px at 1280 and above | **27.35px at 640 to 29px at 1280 and above** |
+| Headline line height | 1.26 | **1.30** (phones stay 1.40) |
+| Headline tracking | −0.015em | **−0.01em**, the same as phones |
+| Subheading | 17px, 360, −0.0075em, 1.70 | **16px, 360, −0.0075em, 1.75**, the body's values, as on phones |
+| Side-by-side breakpoint | 1024px | 1024px, unchanged |
+
+**In the tokens:**
+- The headline's size and line height still switch at `sm`: `--display-size` is `clamp(1.70926rem, 1.60602rem + 0.2581vw, 1.8125rem)` from 640px (27.35 to 29px; the phone curve, `clamp(1.375rem, 0.94524rem + 1.91006vw, 1.70926rem)`, is unchanged), and `--display-leading` is 1.3 from 640px.
+- **Tracking no longer splits:** with phones and desktop both at −0.01em, `--text-display--letter-spacing` is one value and `--display-tracking` is gone.
+- **The subheading no longer splits:** 16px and 1.75 at every width, so `--text-lede` and `--text-lede--line-height` are single values and `--lede-size` and `--lede-leading` are gone. They're still the lede's own values, not pointers to the body's tokens, so retuning the body for the notes doesn't move the subheading.
+
+**The headline's size by width:** 27.35px at 640, 27.7 at 768, 28.3 at 1024, 29.0 at 1264, 29 from 1280. At 639 it's 27.33 on the phone curve, so nothing jumps; only the line height switches at 640 (1.40 to 1.30), as before.
+
+**Presets compared,** each from 640px only: side-by-side breakpoint 1024, 1080, 1120, 1160 and 1200; headline tracking −0.035, −0.03, −0.025, −0.02, −0.015, −0.01 and −0.005em, size at 1280 29 to 37px, line height 1.16 to 1.30; subheading "Match body" or its own tracking (−0.02 to −0.0025em), size (16 to 18px) and line height (1.50 to 1.80).
+
+**Measured against the old values** (was → now):
+
+| | 768 | 1024 | 1264 | 1440 |
+| --- | --- | --- | --- | --- |
+| Ferry headline | 2 lines, 73 → 72px | 3, 121 → 111px | 2, 88 → 75px | 2, 88 → 75px |
+| Median real headline | 4, 146 → 144px | **7 → 6**, 282 → 221px | **6 → 5**, 263 → 188px | **6 → 5**, 265 → 188px |
+| Subheading lines (characters) | 2 (83/27 → 83/27) | 3 (47/50/12) → **2 (56/54)** | 2 (68/42 → 72/38) | 2 (72/38 → 72/38) |
+| Notes start, ferry | 827 → 824px | 530 → 530 | 616 → 616 | 629 → 629 |
+| Notes start, median | 899 → 896px | **586 → 530** | 616 → 616 | 629 → 629 |
+
+- Beside the chart the notes start under whichever is taller, the header or the chart: with the ferry headline that's the chart throughout, so they don't move; with the median one at 1024 the header now ends above the chart, and the notes come up 55px. The 235-character headline is 7 lines at 1024 (was 9), ending level with the chart's bottom, and 6 from 1264 (was 7).
+- **Headline to subheading on desktop:** 29 ÷ 16 = **1.81** from 1280 (was 2.06), 1.77 at 1024 (1.88), 1.73 at 768 (1.70), 1.71 at 640 (1.61). On phones it stays 1.38–1.41.
+- **The subheading is the body's size at every width now,** so it's set apart from the notes by its color, its place under the headline and its measure ("Subheading 16px", above, raised this; accepted).
+- No color changed.
+
+Not chosen: breakpoints 1080, 1120, 1160 and 1200; headline tracking −0.035, −0.03, −0.025, −0.02, −0.015 (the old one) and −0.005; sizes at 1280 of 30 to 37px (35 was the old one); line heights 1.16 to 1.28 (1.26 was the old one); the subheading's own values (17px at 1.70 was the old setting).
+
+Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a 29px headline beside the chart reads as the reading's first sentence rather than its title, takes a line or two off real headlines so the header ends near the chart's bottom, and with the subheading at the body's size and the headline's tracking one value, the header's type is the same on every screen but for size.
 
 ## The trade-off: headline and body from one family
 
