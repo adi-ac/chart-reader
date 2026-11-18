@@ -16,8 +16,8 @@
 // (docs/design/layout.md).
 //
 // The overline, headline and subheading are 12px apart while the header stacks over the chart
-// and 14px beside it, from 1024px (gap-header, docs/decisions/surfaces.md, 2026-11-18). The
-// switch follows the window's width, so a "stacked" header is 14px apart from 1024px too.
+// and 16px beside it, from 1024px (gap-header, docs/decisions/surfaces.md, 2026-11-18). The
+// switch follows the window's width, so a "stacked" header is 16px apart from 1024px too.
 //
 // The headline wraps pretty at every width: each line runs to the column's edge, and the last
 // few are reworked so it doesn't end on one word. Balance, the h1 default, would shorten every
