@@ -4,21 +4,26 @@
 //
 // Choices in the URL and on <html> as data-review-*. The header's gaps from 1024px (64rem,
 // side), where the header sits beside the chart; tablets and phones stay at 12px:
-//   ?ohd=  overline → headline: 16 (now), 14, 12, 10 or 8px
-//   ?hsd=  headline → subheading: 16 (now), 14, 12, 10 or 8px
+//   ?ohd=  overline → headline: 16 (now), 15, 14, 12, 10 or 8px
+//   ?hsd=  headline → subheading: 16 (now), 15, 14, 12, 10 or 8px
+// 15px would need a new spacing step (3.75); the rest are existing steps.
 //   ?headline= the headline's words: the ferry's or two real headlines from the eval runs
 // The current value of each is its fallback and leaves the URL clean.
 
 // short: the button's words on a phone.
 export type Option = { id: string; label: string; short?: string };
 
-// The gaps, as spacing steps: 16 (4), 14 (3.5), 12 (3), 10 (2.5) and 8px (2).
+// The gaps, as spacing steps: 16 (4), 14 (3.5), 12 (3), 10 (2.5) and 8px (2). 15px has no
+// step yet (it would be 3.75): marked with an asterisk, and built here halfway between 3.5 and
+// 4 so the panel needs no raw value.
+const step = (s: string) => `var(--spacing-${s})`;
 export const GAPS = [
-  { id: "16", label: "16", step: "4" },
-  { id: "14", label: "14", step: "3\\.5" },
-  { id: "12", label: "12", step: "3" },
-  { id: "10", label: "10", step: "2\\.5" },
-  { id: "8", label: "8", step: "2" },
+  { id: "16", label: "16", size: step("4") },
+  { id: "15", label: "15*", size: `(${step("3\\.5")} + ${step("4")}) / 2`, newStep: true },
+  { id: "14", label: "14", size: step("3\\.5") },
+  { id: "12", label: "12", size: step("3") },
+  { id: "10", label: "10", size: step("2\\.5") },
+  { id: "8", label: "8", size: step("2") },
 ];
 
 export const HEADLINE_TEXTS = [
@@ -58,7 +63,7 @@ const H = "header:has(> h1)";
 // role's, so a smaller gap is a negative margin. From side (64rem, 1024px) only.
 const gap = (k: Key, target: string) =>
   GAPS.filter((g) => g.id !== k.fallback).map(
-    (g) => `@media (width >= 64rem) { ${on(k, g.id)} ${H} > ${target} { margin-top: calc(var(--spacing-${g.step}) - var(--spacing-header)); } }`,
+    (g) => `@media (width >= 64rem) { ${on(k, g.id)} ${H} > ${target} { margin-top: calc(${g.size} - var(--spacing-header)); } }`,
   );
 const gaps = [...gap(OHD, "h1"), ...gap(HSD, "h1 + p")];
 

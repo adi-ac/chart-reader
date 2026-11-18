@@ -148,11 +148,13 @@ const N_OHD = "Overline to headline, 1024px and up";
 // design-lint-allow: panel copy, not a style
 const N_HSD = "Headline to subheading, 1024px and up";
 // design-lint-allow: panel copy, not a style
+const NEW_STEP = "* 15px isn't a spacing step yet: picking it would add one, 3.75";
+// design-lint-allow: panel copy, not a style
 const ONLY_WIDE = "These gaps apply from 1024px, where the header sits beside the chart; under 1024px they stay 12px.";
 // design-lint-allow: panel copy, not a style
 const STACKED = ", stacked, where these gaps stay 12px";
 // design-lint-allow: panel copy, not a style
-const CAP_GAPS = "Visible gap for each preset, from the baseline to the top of the next line's capitals, measured with the ferry's headline, in px; the pick in ink";
+const CAP_GAPS = "Visible gap for each preset, from the baseline to the top of the next line's capitals, measured with the ferry's headline, in px; the pick in ink. 15* isn't a spacing step yet: it would need a new one, 3.75";
 // design-lint-allow: panel copy, not a style
 const CAP_HEADER = "This combination, measured live: the header's height (headline lines), and where the notes start, in px, ferry / median";
 // design-lint-allow: panel copy, not a style
@@ -311,6 +313,7 @@ export function ReviewPanel() {
             <Section title={TITLE}>
               <Group label="O → H" name={N_OHD} k={OHD} options={GAPS} current={ohd} after={visible("oh")} />
               <Group label="H → S" name={N_HSD} k={HSD} options={GAPS} current={hsd} after={visible("hs")} />
+              <p className="text-label text-ink-muted">{NEW_STEP}</p>
             </Section>
           </div>
 
