@@ -23,11 +23,11 @@ A reading ties each note to a spot on the chart through a mark pair: a mark on t
 
 ## MarkPairs
 
-Holds which pair is active. Wrap the ChartFigure and both NoteLists of one reading in exactly one `<MarkPairs>`. Without it, nothing connects and nothing warns you. While a pair is active, every other chart mark (and range) fades to 35% opacity.
+Holds which pair is active. Wrap the ChartFigure and both NoteLists of one reading in exactly one `<MarkPairs>`. Without it, nothing connects and nothing warns you. While a pair is active, every other chart mark (and range) keeps its resting style: nothing fades. The active pair's pastel, dark edge and scale set it apart (`decisions/reading.md`, 2026-11-18).
 
 Ids must be unique across one reading: "1"–"9" for claims, "A"–"E" for limits. The chart mark and its note share the id.
 
-`useMarkPair(id)` is exported for a new component that has to join a pair. It returns `active`, `connecting` (some pair is active), `pinned`, `textId` (the id NoteText gives the note, for `aria-describedby`), `hoverProps` (pointer enter and leave, ignored for touch), `focusProps` and `togglePin`. ChartMark and NoteItem are built on it. Don't re-implement pairing.
+`useMarkPair(id)` is exported for a new component that has to join a pair. It returns `active`, `pinned`, `textId` (the id NoteText gives the note, for `aria-describedby`), `hoverProps` (pointer enter and leave, ignored for touch), `focusProps` and `togglePin`. ChartMark and NoteItem are built on it. Don't re-implement pairing.
 
 ## ChartFigure and ChartMark
 
@@ -52,7 +52,7 @@ The caption is how to use the marks, so it renders as a paragraph, not a `figcap
 | `description` | string | the mark's name: "Claim 1: 2019, about 24,000 riders a day". The note's text follows as its description. |
 | `range` | `{ x, y, width, height }`, 0–1, optional | the range variant: the span the note covers, from the image's top-left (like the reading contract's Region) |
 
-**The range variant** outlines a span behind the mark, for a claim that covers several bars or a stretch of a line ("2020 to 2024"). It's a 1px dashed edge with a 1px white line either side, so it reads over bars and white alike, with square corners. At rest the edge is ink at 60% (`mark-edge`); while its pair is active it's `#181818` (`mark-edge-active`); while another pair is active it fades with the marks. It's decorative and takes no pointer events. Keep the mark itself clear of the outline's edges. Use it only when the claim is about a span; a claim about one value gets a point mark.
+**The range variant** outlines a span behind the mark, for a claim that covers several bars or a stretch of a line ("2020 to 2024"). It's a 1px dashed edge with a 1px white line either side, so it reads over bars and white alike, with square corners. At rest the edge is ink at 60% (`mark-edge`); while its pair is active it's `#181818` (`mark-edge-active`); while another pair is active it keeps its resting edge, like the marks. It's decorative and takes no pointer events. Keep the mark itself clear of the outline's edges. Use it only when the claim is about a span; a claim about one value gets a point mark.
 
 **Where a mark goes.** Beside what it points at, never on it: next to the value, label, bar top or line it's about, not covering it. A bar's body, a gridline or empty plot are fine to sit on. Check at 320px, where the chart is drawn at about half size but a mark stays 26px, so it covers twice as much of the chart: on a 560-unit drawing a mark is 51 units across there. Keep marks **at least 44px apart, center to center, at 320px** (86 units of a 560-unit drawing), so their touch hit areas never overlap. `/test-screen`'s fixture (`ferry-reading.ts`) follows both, with a comment on each mark saying where it sits (`docs/decisions/reading.md`).
 
@@ -75,12 +75,29 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 
 `pastelFor(id)` picks the pastel for a pair. Claims take the four in order (1→1, 2→2, 3→3, 4→4, 5→1 …). Limits start from the third (A→3, B→4, C→1, D→2, E→3), so claim 1 and limit A never match. Pastels are shared because only the active pair is ever colored. A pastel shows which pair you're on; it doesn't mean anything. Never choose one by meaning or by hand.
 
+## NoteColumns
+
+Lays out "What it shows" and "What it can't tell you": one column held to 620px (`max-w-lede`) below 900px, two equal columns from 900px (`reading:grid-cols-2`), 48px apart either way (`gap-y-block`, `gap-x-column`). Give it the two `<section>`s as children; it takes no other props. Put the space above it on a wrapper (`mt-section`).
+
+It also decides where the notes end: **the note that ends lowest on the page has no line under it.** Side by side, that's the last note of the taller column (both, if they end level, within 1px); the shorter column keeps its line. Stacked, it's the last note of the last list. A ResizeObserver re-measures on every change of height (a resize, the fonts arriving), and the line turns transparent rather than going away, so nothing moves (`decisions/surfaces.md`, 2026-11-18).
+
+Don't lay the two lists out by hand, and don't hide a NoteItem's hairline yourself.
+
+```tsx
+<div className="mt-section">
+  <NoteColumns>
+    <section aria-labelledby="shows" className="min-w-0">…</section>
+    <section aria-labelledby="cant" className="min-w-0">…</section>
+  </NoteColumns>
+</div>
+```
+
 ## NoteList, NoteItem, NoteText, NoteMeta, NoteRange
 
 One compound component, as separate named exports so server components can render them.
 
 - `NoteList`: `kind="claim"` renders an `ol`, `kind="limit"` a `ul`. Point `aria-labelledby` at the SectionHeader's id.
-- `NoteItem`: one note. It renders the list marker as a button, the hairline under the note, 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
+- `NoteItem`: one note. It renders the list marker as a button, the hairline under the note (transparent on the note that ends lowest, inside NoteColumns), 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
 - `NoteText`: the note, in `text-body ink`. One per item. It takes the id its chart mark points `aria-describedby` at.
 - `NoteMeta`: the row under the note, 10px below it, wrapping with 10px across and 8px down.
 - `NoteRange`: the span of the chart the note covers ("2019 to 2020", "Fare axis $2.00–$3.50"), in `text-caption ink-muted`.

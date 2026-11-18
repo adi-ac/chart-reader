@@ -38,7 +38,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 
 ## Motion
 
-- Interactive changes are color, opacity or a small scale, over 150ms with `ease-out`: `transition-colors duration-150 ease-out`. A pressed button that fits its words scales to 0.98, with its colors (Button transitions both); a full-width one and an IconButton don't scale. An active chart mark grows to 1.15; other chart marks fade to 35% while a pair is active. Anything that scales does it only under `motion-safe:` or lets `motion-reduce:transition-none` stop the animation.
+- Interactive changes are color, opacity or a small scale, over 150ms with `ease-out`: `transition-colors duration-150 ease-out`. A pressed button that fits its words scales to 0.98, with its colors (Button transitions both); a full-width one and an IconButton don't scale. An active chart mark grows to 1.15; the other chart marks don't change (nothing fades, since 2026-11-18). Anything that scales does it only under `motion-safe:` or lets `motion-reduce:transition-none` stop the animation.
 - Every transition carries `motion-reduce:transition-none`, and the loading spinner stops (`motion-reduce:animate-none`). Anything you animate does the same. The planned spotlight glide between questions must respect reduced motion too (`PRODUCT.md`, Where the quality goes).
 - Don't animate layout (width, height, top, margin).
 

@@ -20,7 +20,7 @@ Variants: `primary`, `secondary`, `text`. Nothing else exists. Two sizes, `defau
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
 - `primary`: the one action the screen exists for. At most one per view; two primary buttons mean the screen has no hierarchy. **The reading screen has none, by design** (`decisions/reading.md`): the reading is the point, and its actions are ways onward.
-- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", in the ActionBar.
+- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", first in the ActionBar.
 - `text`: ways out and quiet actions: "Read another chart", "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. At the default size its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
 
 **Pressed.** Every variant takes its pressed fill. A button that fits its words also scales to 0.98, and the scale and the colors move together, 150ms `ease-out`. A full-width button doesn't scale (`full`, and `full-on-phone` under 640px): at 358px, 0.98 is a 7px jump, and the fill already confirms the press. Under reduced motion nothing transitions and nothing scales. Decided 2026-11-17 (`decisions/reading.md`).
@@ -56,32 +56,34 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 
 ## ActionBar
 
-The row of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Copy reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17 (`decisions/reading.md`).
+The bar of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Copy reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17; the line, spacing and order on 2026-11-18 (`decisions/reading.md`, `decisions/surfaces.md`).
 
-- No fill, no box and no line. It sits one `section` (64px) below the notes; the last note's hairline is the only rule between them.
+- **A hairline on top, the full width of the window**, edge to edge (`hairline-above`). No fill and no box.
+- **It sets its own column.** Inside the line, the buttons sit in the content column (`max-w-page`, `px-gutter`), as NavBar's do. So place it **outside** the content column, as the last thing in a full-width `main`. Never wrap it in `max-w-*` or a gutter.
+- **16px (`bar`) above and below the buttons**, inside the line. The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
 - Both buttons take `size="action"` (38px) and `width="full-on-phone"`.
-- It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Read another chart, then Copy**.
-- From 640px: one row at the right edge, Read another chart first and Copy last, 8px apart (`inline`).
-- Under 640px: a full-width stack in the same order, Copy at the bottom, nearest the thumb, 8px apart. The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
-- Below 900px the reading wraps it, like the notes, in `max-w-lede reading:max-w-none`, so its buttons end where the notes end ([layout](layout.md)).
+- It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Copy, then Read another chart**.
+- From 640px: one row at the content column's left edge, Copy first and Read another chart to its right, 8px apart (`inline`).
+- Under 640px: a full-width stack in the same order, Copy on top, 8px apart. The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `aria-label` | string, **required** | names the group: "Reading actions" |
-| `children` | Buttons | at most two, the main action last |
+| `children` | Buttons | at most two, the main action first |
 
 ```tsx
-// Correct
-<div className="mt-section max-w-lede reading:max-w-none">
+// Correct: the last thing in a full-width main, outside the content column
+<main className="flex w-full flex-col">
+  <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">…the reading…</div>
   <ActionBar aria-label="Reading actions">
-    <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
     <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+    <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
   </ActionBar>
-</div>
+</main>
 
-// Incorrect: Copy first (it would start the row and top the phone stack), the default
-// size, a primary, a boxed row
-<ActionBar aria-label="Reading actions"><Button>Copy reading as image</Button><Button variant="text">Read another chart</Button></ActionBar>
+// Incorrect: inside the content column (the line stops at the gutter and the buttons are
+// inset twice), Read another chart first, the default size, a primary, a boxed row
+<div className="max-w-page px-gutter"><ActionBar aria-label="Reading actions"><Button variant="text">Read another chart</Button><Button>Copy reading as image</Button></ActionBar></div>
 <div className="flex justify-end gap-2 border-t border-line bg-surface p-4">…</div>
 ```
 

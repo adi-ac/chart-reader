@@ -9,6 +9,7 @@ export { MoonIcon, SunIcon, SystemIcon } from "./icons";
 export { Link, type LinkProps } from "./Link";
 export { Mark, MarkPairs, pastelFor, useMarkPair, type MarkKind, type MarkPlacement, type MarkProps, type Pastel } from "./Mark";
 export { NavBar, type NavBarProps } from "./NavBar";
+export { NoteColumns, type NoteColumnsProps } from "./NoteColumns";
 export { NoteItem, NoteList, NoteMeta, NoteRange, NoteText, type NoteItemProps, type NoteListProps } from "./NoteList";
 export { Overline, type OverlineProps } from "./Overline";
 export { ReadingHeader, type ReadingHeaderProps } from "./ReadingHeader";
