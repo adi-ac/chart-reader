@@ -74,7 +74,8 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `pill-height` | 36px | a floating pill's height |
 | `pill-control` | 28px | an icon button in a floating pill (`size-pill-control`) |
 | `control` | 32px | buttons at the default size (`h-control`) |
-| `control-action` | 38px | buttons at the action size, the action bar (`h-control-action`) |
+| `control-action` | 38px | buttons at the action size, the action bar, from 640px (`sm:h-control-action`, inside Button) |
+| `control-action-phone` | 44px | buttons at the action size under 640px, where the action bar stacks them full width (`h-control-action-phone`, inside Button; 2026-11-18) |
 | `input` | 36px | text inputs |
 | `tag` | 24px | tags and status chips |
 | `mark` | 26px | claim and limit marks |
@@ -87,8 +88,8 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `max-w-page` | 1300px | the content column (`main`) |
 | `max-w-headline` | 900px | the headline |
 | `max-w-lede` | 620px | the subheading, paragraphs, a form. Not the reading's notes: below 900px they run the full width (2026-11-18) |
-| `max-w-chart` | 560px | the chart (ChartFigure), stacked; beside the header from 1280px it fills the right column instead (`layout="side"`, `xl:max-w-none`) |
-| `max-w-lede-side` | 480px | the subheading beside the chart, from 1280px (ReadingHeader `layout="side"`) |
+| `max-w-chart` | 560px | the chart (ChartFigure), stacked; beside the header from 1024px it fills the right column instead, 464px at 1024 up to 602px from 1300 (`layout="side"`, `side:max-w-none`) |
+| `max-w-lede-side` | 480px | the subheading beside the chart, from 1024px (ReadingHeader `layout="side"`; the column is narrower up to 1056px) |
 
 `max-w-*` reads spacing names before width names. That's why sizes are named `nav-height` and `control`, never the same as a width, and why `max-w-control` is 32px, not a width. Don't name a new size after a width.
 
@@ -96,16 +97,16 @@ Container-query variants (`@sm:`, `@md:`) don't exist, because the container nam
 
 ## Breakpoints
 
-Tailwind's default breakpoints are still on. The system uses three of them and adds one:
+Tailwind's default breakpoints are still on. The system uses two of them and adds two:
 
 | Breakpoint | Width | What changes |
 | --- | --- | --- |
-| `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, and the ActionBar goes from a full-width stack to a row |
+| `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, the ActionBar goes from a full-width stack to a row, and action-size buttons from 44px to 38px |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
 | `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and below it they run the full width as one column (the 620px cap went on 2026-11-18). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
-| `xl` | 1280px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, the subheading holds to 480px (`layout="side"` on ChartFigure and ReadingHeader; 2026-11-18, `decisions/reading.md`) |
+| `side` | 1024px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, the subheading holds to 480px (`layout="side"` on ChartFigure and ReadingHeader). A token, `--breakpoint-side`, added 2026-11-18 in place of Tailwind's `xl` (1280px) (`decisions/reading.md`). |
 
-Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns, and ask before adding another.
+Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns and `side:` for the header beside the chart, and ask before adding another.
 
 ## Layers
 

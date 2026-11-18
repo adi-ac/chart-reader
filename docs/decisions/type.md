@@ -2,7 +2,7 @@
 
 Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
 
-The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes).
+The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500).
 
 ## What we chose
 
@@ -155,6 +155,29 @@ Decided by Adi from the `/test-screen` review panel, with the smaller 36px theme
 Browsers without `text-box` (Firefox, as of this writing) keep the untrimmed box, 1.4px high.
 
 **Not chosen:** 16px and 17px (+1 and +2).
+
+## 2026-11-18: the headline at 38/27, weight 500
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Replaces the display role's 28–40px at weight 600 (2026-11-17, above).
+
+| | Was | Now |
+| --- | --- | --- |
+| Size | 28px at a 360px window to 40px at 1280px | **27px to 38px**, the same two endpoints |
+| Token | `clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem)` | `clamp(1.6875rem, 1.4185rem + 1.1957vw, 2.375rem)` |
+| Weight | 600 | **500** |
+| Line height, tracking | 1.26, −0.025em | unchanged |
+
+- **Only `display` changes.** `heading` and `wordmark` keep Stack Sans Headline at 600, and `h1`–`h3` still default to 600 in the base layer; `text-display` sets its own 500. The body (16px at 360) was reviewed beside it, at 16 and 17px and 340–420, and stays as it is.
+- **The headline's size by window, measured:** 27px at 320, 27.4 at 390, 30.3 at 640, 31.9 at 768, 33.5 at 900, 34.9 at 1024, 37.8 at 1264, 38 from 1280.
+- **Lines, the ferry headline (76 characters):** the same as at 40/600 at every width measured: 4 at 320, 3 at 390, 2 stacked from 640 to 1023, and 3 beside the chart from 1024. Its widest line beside the chart at 1440 is 432px (456px at 40/600).
+- **Lines, real headlines** from the eval runs (152, median 187 characters): the median-length one is 7 lines beside the chart at 1024 and 1120, and 6 from 1200 (at 40/600: 7 up to 1264, 6 from 1280); 9 at 320, 7 at 390, 4 stacked from 768. The 90th-percentile one (235 characters) is 7 lines at 1440 (8 at 40/600). Weight alone moved a line count by one, in a few places, across 500–650. Real headlines wrapping long beside the chart is open ([gaps](../design/gaps.md)).
+- **Contrast** doesn't move: the headline is `ink` (16.97:1, Lc 101.5 light; 15.87:1, Lc 95.3 dark), and at 27px and up it's large text.
+
+Not chosen: 36/26, 40/28 (the old size), 42/29 (a line more than 40/28 for the median headline at 390, 768 and beside the chart, and a line more beside the chart at 1024 than 38/27); weights 550, 600 (the old weight) and 650.
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: at 500 the headline is closer in weight to the reading's text (360) below it, so it reads as the first sentence of the reading rather than a banner over it, and 38px loses no line against 40 for the ferry headline while saving one in a few places for real ones.
+
+What it moved: the headline's widest line is narrower, so the subheading beside the chart (17px, 480px) now reaches 43px past it at 1440 instead of 11px ("the subheading should end only a little past the headline", `reading.md`, 2026-11-18). The subheading's size and weight are under review on `/test-screen` ([gaps](../design/gaps.md)).
 
 ## The trade-off: headline and body from one family
 

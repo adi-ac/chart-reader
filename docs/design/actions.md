@@ -15,7 +15,7 @@ Never style a Link as a button or a Button as a link: a screen reader announces 
 
 Use for any action that changes something on this page: answering a question, skipping, copying the reading. Navigation is a Link. An icon alone is an IconButton.
 
-Variants: `primary`, `secondary`, `text`. Nothing else exists. Two sizes, `default` (32px) and `action` (38px), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
+Variants: `primary`, `secondary`, `text`. Nothing else exists. Two sizes, `default` (32px) and `action` (44px under 640px, 38px from 640px), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
 
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
@@ -35,7 +35,7 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 | Prop | Values | Notes |
 | --- | --- | --- |
 | `variant` | `"primary"` (default), `"secondary"`, `"text"` | |
-| `size` | `"default"` (default), `"action"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 38px (`control-action`), 16px side padding on every variant (`control-action-x`), for the ActionBar only. The label is 14px at both. |
+| `size` | `"default"` (default), `"action"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 44px under 640px (`control-action-phone`), where the ActionBar stacks its buttons full width, and 38px from 640px (`control-action`), with 16px side padding on every variant (`control-action-x`), for the ActionBar only. The height change is part of the size: don't set it per page. The label is 14px at both. |
 | `width` | `"auto"` (default), `"full"`, `"full-on-phone"` | `auto` fits the words. `full` fills the parent. `full-on-phone` fills the parent under 640px (`sm`) and fits the words from there up: the ActionBar's buttons take it. Nothing else exists; never widen a button with a wrapper or a class. The width also sets the press scale (Pressed, above). |
 | `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). A secondary or text button that takes time has no loading state yet ([gaps](gaps.md)). |
 | `type` | defaults to `"button"` | Set `type="submit"` in a form. |
@@ -61,10 +61,10 @@ The bar of actions at the bottom of a reading, under "What it shows" and "What i
 - **A hairline on top, the full width of the window**, edge to edge (`hairline-above`). No fill and no box.
 - **It sets its own column.** Inside the line, the buttons sit in the content column (`max-w-page`, `px-gutter`), as NavBar's do. So place it **outside** the content column, as the last thing in a full-width `main`. Never wrap it in `max-w-*` or a gutter.
 - **20px (`bar`) above and below the buttons**, inside the line. The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
-- Both buttons take `size="action"` (38px) and `width="full-on-phone"`.
+- Both buttons take `size="action"` (44px under 640px, 38px from 640px) and `width="full-on-phone"`.
 - It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Copy, then Read another chart**.
 - From 640px: one row at the content column's left edge, Copy first and Read another chart to its right, 8px apart (`inline`).
-- Under 640px: a full-width stack in the same order, Copy on top, 8px apart. The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
+- Under 640px: a full-width stack of 44px buttons in the same order, Copy on top, 8px apart; the bar is 137px tall (79px from 640px). The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
 
 | Prop | Type | Notes |
 | --- | --- | --- |

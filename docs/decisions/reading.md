@@ -13,7 +13,7 @@ Decided by Adi.
 - **Order.** From 640px: one row at the right edge, Read another chart first, then Copy. Under 640px: a full-width stack (`width="full-on-phone"`), Copy on top. Copy comes first in the code, so it's first for a keyboard and a screen reader at every width; the row draws it last with `flex-row-reverse`. *Superseded later the same day: the code order now matches what's drawn, and Copy sits at the bottom of the phone stack (below, "The action bar after the review"). Superseded again on 2026-11-18: Copy first, at the column's left edge, and on top of the phone stack (below, "2026-11-18").*
 - **The text button at full width.** No fill at rest; `fill-hover` and `fill-pressed` span the whole row on hover and press, checked at 390px in both themes. On touch there's no sticky hover: Tailwind's `hover:` applies only where the device can hover.
 
-Not chosen: 32px (the default), 36px (16px padding), 40px (18px padding) and 44px (20px padding, which isn't a spacing step; at 44px the 14px label also starts to look small).
+Not chosen: 32px (the default), 36px (16px padding), 40px (18px padding) and 44px (20px padding, which isn't a spacing step; at 44px the 14px label also starts to look small). *Under 640px the action size became 44px on 2026-11-18, with the same 16px padding and 14px label ("Phone action buttons at 44px", below).*
 
 ## 2026-11-17: "Not right?" and a status on one note
 
@@ -162,7 +162,7 @@ Why (Adi): the active mark's pastel fill and edge are what tell it apart from th
 
 ## 2026-11-18: the header beside the chart, from 1280px
 
-Decided by Adi on `/test-screen`, where it was an option behind `?hero=side` (now removed). Replaces "the chart is 560px, centered, never wider" and the stacked header at every width ([layout](../design/layout.md)).
+Decided by Adi on `/test-screen`, where it was an option behind `?hero=side` (now removed). Replaces "the chart is 560px, centered, never wider" and the stacked header at every width ([layout](../design/layout.md)). *The breakpoint moved to 1024px later the same day ("The header beside the chart from 1024px", below); the rest holds.*
 
 - **From 1280px (`xl`) the reading's header and chart share the notes' two columns,** 48px apart (`gap-x-column`), top-aligned: the overline, headline and subheading in the left column, the chart filling the right one. Below 1280px they stack as before: the header, 48px (`block`), then the chart up to 560px, centered.
 - **The chart is 560px stacked; the right column's width beside the header:** 592px at 1280, 602px from 1300, its left and right edges on "What it can't tell you" below. ChartFigure takes `layout="side"` for it (`max-w-chart xl:max-w-none`), and its `next/image` `sizes` hint grows to `(min-width: 1280px) 602px, …` so a pasted raster chart is fetched big enough to stay sharp there. Marks are placed by fractions of the image and stay 26px, so they keep their places and stay legible; a range mark scales with the chart.
@@ -187,3 +187,31 @@ Decided by Adi. Replaces "The 640–899px column is held to the lede's measure" 
 The cost: at 768–899px lines run long. Measured in the real face at 16px and weight 360, across every full line of the ferry reading's nine notes: **82–91 characters a line at 768px** and **100–107 at 899px**, against about 75 under the cap and the 45–75 usually held comfortable. From 900px the two columns bring it back to 41–49. Under 662px nothing changed (64–73 at 640, 35–42 at 390).
 
 Why (Adi): the notes should run edge to edge on phones and smaller tablets. Inferred by Claude, not stated by Adi: the cap left the notes' right edge ragged against the header row's theme switch and the full-width action bar's line, the cost recorded on 2026-11-17, and a phone-to-tablet reader reads in short bursts, note by note, more than in long runs.
+
+## 2026-11-18: the header beside the chart from 1024px
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Replaces the 1280px breakpoint of "The header beside the chart, from 1280px" (above); the layout itself is unchanged.
+
+- **A breakpoint token, `--breakpoint-side` (64rem, 1024px), and its variant `side:`,** in place of Tailwind's `xl` (1280px), the way `reading:` names the notes' split. The reading's grid (`side:grid side:grid-cols-2 side:items-start side:gap-x-column`), ReadingHeader's `layout="side"` (`side:max-w-lede-side`) and ChartFigure's `layout="side"` (`side:max-w-none`) use it, and `/components` shows it. Its value happens to equal Tailwind's `lg`; it's named for its role so the screen's two breakpoints read as `reading:` and `side:`.
+- **The chart is the right column's width beside the header,** (window − 2 × 24 − 48) / 2: **464px at 1024**, 512 at 1120, 552 at 1200, 584 at 1264, 592 at 1280 and 602 from 1300, its edges on "What it can't tell you" below as before. Stacked, below 1024px, it's up to 560px as before.
+- **The image's `sizes` hint follows the column:** `(min-width: 1300px) 602px, (min-width: 1024px) calc((100vw - 96px) / 2), (min-width: 600px) 560px, 100vw`. The old hint said 602px from 1280px, which would fetch a file 30% wider than it is drawn at 1024 (602 against 464px).
+- **The subheading holds to 480px** (`max-w-lede-side`) as before; the column is narrower than that up to 1056px, so at 1024 it fills the column's 464px.
+- **The headline** (38/27 at 500, `type.md`) is 34.9px at 1024 and wraps the ferry headline to 3 lines there, as it does from 1024 to 1440.
+
+The cost: at 1024px the chart is drawn at 464px, 96px narrower than the 560px it has stacked at 1023px, so it shrinks as the window crosses the breakpoint and stays under 560px until 1216px. The sample's marks stay 26px and its 11px axis labels draw at 9.1px. Real headlines wrap long in the 464px column: the median-length one (187 characters) is 7 lines at 1024 and the 90th-percentile one (235) 9 ([gaps](../design/gaps.md)).
+
+Not chosen: 1120 (512px chart), 1200 (552px) and 1280 (592px, the old breakpoint). With the ferry headline none of them took the headline past 3 lines; with real headlines, every one of them did.
+
+Why (Adi): at a 1264px window the header stayed stacked, though the columns beside each other would already be 584px there.
+
+## 2026-11-18: phone action buttons at 44px
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Changes the action size under 640px only.
+
+- **`size="action"` is 44px tall under 640px and 38px from 640px.** A new size token, `control-action-phone` (2.75rem, 44px), beside `control-action` (38px). It's part of the size, not a page's choice: Button's action size is `h-control-action-phone sm:h-control-action`, so every action-size button follows it. Under 640px is where ActionBar stacks its buttons full width.
+- **Nothing else in the button changes:** 16px side padding (`control-action-x`), the 14px label (`text-button`), the pill, the variants. The label stays 14px: on a full-width button the 44px height sits across a 288–358px row, so the label doesn't look lost the way it did on a 44px button that fits its words (the record above).
+- **The action bar under 640px is 137px:** 1px line, 20px, Copy (44px), 8px, Read another chart (44px), 20px. It was 125px. From 640px it stays 79px.
+
+Not chosen: 38px (the old height everywhere; the bar 125px), 48px (145px) and 52px (153px).
+
+Why: Adi picked it and gave no reason beyond the phone. Inferred by Claude, not stated by Adi: 44px is the target size phone platforms recommend, which the bar's buttons fell short of at 38px (gaps.md, "Phone hit areas"), and on a phone the stacked bar is the only place these actions live.

@@ -105,7 +105,7 @@ function Components() {
             ) : null}
           </Row>
         ))}
-        {/* size="action": 38px, 16px side padding, for the action bar. */}
+        {/* size="action": 44px under 640px, 38px from 640px, 16px side padding, for the action bar. */}
         {(["secondary", "text"] as const).map((variant) => (
           <Row key={`action-${variant}`}>
             <Cell label={`size="action", ${variant}`}>
@@ -278,8 +278,8 @@ function Components() {
         <span className="max-w-lede text-caption text-ink-muted">
           The bottom of a reading, at size=&quot;action&quot;: a hairline on top, then the buttons 20px below it and 20px
           above the bar&apos;s end. On a reading the line runs the full width of the window; here it stops at this
-          page&apos;s column. One row at the content column&apos;s left edge from 640px, Copy first; under 640px a
-          full-width stack, Copy on top. The same order in the code, so Tab follows it. No fill, no box, and no primary
+          page&apos;s column. One row of 38px buttons at the content column&apos;s left edge from 640px, Copy first; under
+          640px a full-width stack of 44px buttons, Copy on top. The same order in the code, so Tab follows it. No fill, no box, and no primary
           on the reading.
         </span>
       </Block>
@@ -293,7 +293,7 @@ function Components() {
       </Block>
 
       <Block id="header-side" title="ReadingHeader and ChartFigure, side" count='layout="side"'>
-        <div className="flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column">
+        <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
           <div className="min-w-0">
             <ReadingHeader
               layout="side"
@@ -311,9 +311,10 @@ function Components() {
           </div>
         </div>
         <span className="max-w-lede text-caption text-ink-muted">
-          The reading&apos;s top. From 1280px the header and the chart share the notes&apos; two columns: the subheading
-          holds to 480px, and the chart fills the right column instead of stopping at 560px. Below 1280px they stack, the
-          chart up to 560px and centered. Narrow the window past 1280px to see it switch.
+          The reading&apos;s top. From 1024px the header and the chart share the notes&apos; two columns: the subheading
+          holds to 480px, and the chart fills the right column instead of stopping at 560px (464px at 1024, 602px from
+          1300). Below 1024px they stack, the chart up to 560px and centered. Narrow the window past 1024px to see it
+          switch.
         </span>
       </Block>
 
