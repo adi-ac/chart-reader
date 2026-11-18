@@ -8,7 +8,7 @@ Tailwind's default radii, shadows, spacing steps and container widths are cleare
 
 - **No containers.** No card fills, no borders around groups, no shadows. To group things, use a spacing role. If the group needs a name, give it a SectionHeader.
 - **Elevation:** none. No shadow token exists (since 2026-11-18), so `shadow-*` generates nothing. `FloatingPill` is defined by its 1px edge alone (`ring-1 ring-nav-edge`). Never write `drop-shadow-*` or `ring-*` to lift something.
-- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it on top. They appear only under a SectionHeader, under each NoteItem (but the one that ends lowest on the page, which NoteColumns turns transparent) and on top of the ActionBar, the full width of the window. Those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
+- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it on top. They appear only under a SectionHeader, under each NoteItem but the last in its list (NoteItem turns that one transparent) and on top of the ActionBar, the full width of the window. Those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
 - **The chart image** sits on the page with `rounded-chart` and a faint edge drawn inside it (`chart-edge`, `#181818` at 12%), and no frame, padding or shadow. ChartFigure does this.
 
 ```tsx
@@ -43,7 +43,7 @@ All are applied inside components. A screen rarely needs one.
 
 ## Spacing
 
-Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `12` (48px), `16` (64px).
+Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `3.75` (15px, since 2026-11-18, for the reading header's overline → headline), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `12` (48px), `16` (64px).
 
 In a screen, use the roles. Bare steps are for small gaps inside a group, such as between an icon and its words.
 
@@ -51,7 +51,8 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | --- | --- | --- |
 | `gutter` | 24px, 16px under 640px | the page's side padding |
 | `stack` | 16px | a stack of headings and text off the reading: the home page, `/components`' header |
-| `header` | 12px, 16px from 1024px | overline → headline → subheading, in ReadingHeader (`gap-header`). It switches at `side`, with the layout (2026-11-18, `decisions/surfaces.md`) |
+| `overline` | 12px, 15px from 1024px | overline → headline, in ReadingHeader (`mt-overline` on the headline). It switches at `side`, with the layout (2026-11-18, `decisions/surfaces.md`) |
+| `header` | 12px, 16px from 1024px | headline → subheading, in ReadingHeader (`mt-header` on the subheading). It switches at `side` too |
 | `block` | 48px | the headline block → the chart |
 | `section` | 64px | the chart → the explanations, and the page bottom |
 | `column` | 48px | between "What it shows" and "What it can't tell you" |
@@ -104,10 +105,10 @@ Tailwind's default breakpoints are still on. The system uses two of them and add
 | `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, the ActionBar goes from a full-width stack to a row, and action-size buttons from 48px to 38px |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
 | `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and below it they run the full width as one column (the 620px cap went on 2026-11-18). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
-| `side` | 1024px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, and the header's text fills the left one (`layout="side"` on ChartFigure and ReadingHeader), and the header's gaps go from 12px to 16px (`header`). A token, `--breakpoint-side`, added 2026-11-18 in place of Tailwind's `xl` (1280px) (`decisions/reading.md`). |
+| `side` | 1024px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, and the header's text fills the left one (`layout="side"` on ChartFigure and ReadingHeader), and the header's gaps go from 12px to 15px above the headline (`overline`) and 16px below it (`header`). A token, `--breakpoint-side`, added 2026-11-18 in place of Tailwind's `xl` (1280px) (`decisions/reading.md`). |
 
 Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns and `side:` for the header beside the chart, and ask before adding another.
 
 ## Layers
 
-Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; `/test-screen` has one now, `gaps.md` item 7.) If something seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; none does now.) If something seems to need a `z-*`, ask first.

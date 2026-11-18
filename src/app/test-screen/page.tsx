@@ -11,11 +11,6 @@
 // 1024px (side:) the header and the chart share the notes' two columns: the overline,
 // headline and subheading on the left, as wide as "What it shows", the chart filling the
 // right (docs/design/layout.md).
-//
-// PROTOTYPE (2026-11-18): ?ohd= and ?hsd= set the header's two gaps from 1024px (overline →
-// headline, headline → subheading), and ?headline= swaps in a real headline, from the review
-// panel (./review). Page-level overrides only; remove the
-// blocks marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -38,9 +33,6 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
-// PROTOTYPE: the review panel.
-import { applyReviewScript, overrideCss } from "./review/options";
-import { ReviewPanel } from "./review/ReviewPanel";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -71,9 +63,6 @@ export default function TestScreen() {
   const { claims, limits } = reading;
   return (
     <>
-      {/* PROTOTYPE: the review choices from the URL, before paint, and their overrides. */}
-      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
-      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
       <NavBar>
         <ThemeToggle />
       </NavBar>
@@ -139,8 +128,7 @@ export default function TestScreen() {
 
             {/* Side by side from the reading breakpoint (900px), as Harbor 3 had it. Below it,
                 one column the full width of the content column, inside the gutter
-                (decisions/reading.md). The note that ends lowest has no line under it;
-                NoteColumns works out which. */}
+                (decisions/reading.md). The last note in each list has no line under it. */}
             <div className="mt-section">
               <NoteColumns>
                 <section aria-labelledby="shows" className="min-w-0">
@@ -191,8 +179,6 @@ export default function TestScreen() {
           </Button>
         </ActionBar>
       </main>
-      {/* PROTOTYPE: the review panel. */}
-      <ReviewPanel />
     </>
   );
 }

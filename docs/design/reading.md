@@ -80,7 +80,7 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 
 Lays out "What it shows" and "What it can't tell you": one column the full width of its parent below 900px (on the reading, the content column inside the gutter), two equal columns from 900px (`reading:grid-cols-2`), 48px apart either way (`gap-y-block`, `gap-x-column`). Give it the two `<section>`s as children; it takes no other props. Put the space above it on a wrapper (`mt-section`).
 
-It also decides where the notes end: **the note that ends lowest on the page has no line under it.** Side by side, that's the last note of the taller column (both, if they end level, within 1px); the shorter column keeps its line. Stacked, it's the last note of the last list. A ResizeObserver re-measures on every change of height (a resize, the fonts arriving), and the line turns transparent rather than going away, so nothing moves (`decisions/surfaces.md`, 2026-11-18).
+**The last note in each list has no line under it,** at every width, side by side or stacked. NoteItem does it (`last:border-b-transparent`): the line turns transparent rather than going away, so every note keeps the same height (`decisions/surfaces.md`, 2026-11-18). NoteColumns doesn't measure anything.
 
 Don't lay the two lists out by hand, and don't hide a NoteItem's hairline yourself.
 
@@ -98,7 +98,7 @@ Don't lay the two lists out by hand, and don't hide a NoteItem's hairline yourse
 One compound component, as separate named exports so server components can render them.
 
 - `NoteList`: `kind="claim"` renders an `ol`, `kind="limit"` a `ul`. Point `aria-labelledby` at the SectionHeader's id.
-- `NoteItem`: one note. It renders the list marker as a button, the hairline under the note (transparent on the note that ends lowest, inside NoteColumns), 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
+- `NoteItem`: one note. It renders the list marker as a button, the hairline under the note (transparent on the last note in its list), 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
 - `NoteText`: the note, in `text-body ink`. One per item. It takes the id its chart mark points `aria-describedby` at.
 - `NoteMeta`: the row under the note, 10px below it, wrapping with 10px across and 8px down.
 - `NoteRange`: the span of the chart the note covers ("2019 to 2020", "Fare axis $2.00–$3.50"), in `text-caption ink-muted`.

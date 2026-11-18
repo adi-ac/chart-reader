@@ -15,9 +15,11 @@
 // the left of the notes' two columns from 1024px, beside the chart. The type doesn't change. ChartFigure takes the same layout
 // (docs/design/layout.md).
 //
-// The overline, headline and subheading are 12px apart while the header stacks over the chart
-// and 16px beside it, from 1024px (gap-header, docs/decisions/surfaces.md, 2026-11-18). The
-// switch follows the window's width, so a "stacked" header is 16px apart from 1024px too.
+// The overline, headline and subheading are 12px apart while the header stacks over the chart.
+// Beside it, from 1024px, the headline sits 15px under the overline (mt-overline) and the
+// subheading 16px under the headline (mt-header) (docs/decisions/surfaces.md, 2026-11-18).
+// The switch follows the window's width, so a "stacked" header takes 15 and 16px from 1024px
+// too.
 //
 // The headline wraps pretty at every width: each line runs to the column's edge, and the last
 // few are reworked so it doesn't end on one word. Balance, the h1 default, would shorten every
@@ -51,12 +53,12 @@ const subheadingWidth: Record<ReadingHeaderLayout, string> = {
 
 export function ReadingHeader({ overline, headline, subheading, layout = "stacked" }: ReadingHeaderProps) {
   return (
-    <header className="flex flex-col gap-header">
+    <header className="flex flex-col">
       <Overline>{overline}</Overline>
-      <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink")}>
+      <h1 className={cx(headlineWidth[layout], "mt-overline text-pretty text-display text-ink")}>
         {typeof headline === "string" ? dropFinalPeriod(headline) : headline}
       </h1>
-      {subheading ? <p className={cx(subheadingWidth[layout], "text-pretty text-lede text-ink-muted")}>{subheading}</p> : null}
+      {subheading ? <p className={cx(subheadingWidth[layout], "mt-header text-pretty text-lede text-ink-muted")}>{subheading}</p> : null}
     </header>
   );
 }

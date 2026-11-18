@@ -5,7 +5,7 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 ## What we chose: nothing is boxed
 
 - **No containers.** There are no card fills, no borders around groups and no shadows. Space separates the sections: 48px from the headline block to the chart, 64px from the chart to the explanations, and 48px between the two explanation columns.
-- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item but the one that ends lowest on the page, and on top of the action bar, the full width of the window. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities. (On 2026-11-17 every list item kept it, the last included, and the line above the action bar came and went; the current rule is from 2026-11-18, below.)
+- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item but the last in its list, and on top of the action bar, the full width of the window. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities. (On 2026-11-17 every list item kept it, the last included, and the line above the action bar came and went. On 2026-11-18 the note that ended lowest on the page lost it; later that day, the last note of each list, below.)
 - **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall at the default size. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below). The action bar's buttons take a second size, 38px with 16px padding (`size="action"`, since 2026-11-17, `reading.md`).
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and, since 2026-11-18, a faint edge drawn inside it (`chart-edge`, below). No frame, padding or shadow. (Until 2026-11-18: no border, outline or frame.)
 - **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below). *Since 2026-11-18 nothing is elevated: the pill has a 1px edge and no shadow (below, "the pill is defined by its edge").*
@@ -62,7 +62,7 @@ There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else 
 
 ### Lines
 
-There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item, and with `hairline-above` (`border-block-start`) on top of the action bar. The list item that ends lowest on the page draws its line transparent (2026-11-18, below).
+There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item but the last in its list (2026-11-18, below), and with `hairline-above` (`border-block-start`) on top of the action bar. The list item that ends lowest on the page draws its line transparent (2026-11-18, below).
 
 ### Focus
 
@@ -85,14 +85,14 @@ The steps use Tailwind's own numbering (one unit is 4px, so `p-4` is 16px), but 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 24 | 48 | 64 |
 
-Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below).
+Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below), and step `3.75` (15px) the same day for the reading header's overline → headline from 1024px (below, "the header's gaps beside the chart: 15 and 16px").
 
 Roles, to prefer over bare steps:
 
 | Role | Value | For |
 | --- | --- | --- |
 | `gutter` | 24px, 16px under 640px | page side padding |
-| `stack` | 16px | overline → headline → subheading. *Since 2026-11-18 the reading's header has its own role, `header` (below); `stack` keeps 16px for the home page and `/components`' header.* |
+| `stack` | 16px | overline → headline → subheading. *Since 2026-11-18 the reading's header has its own roles, `overline` and `header` (below); `stack` keeps 16px for the home page and `/components`' header.* |
 | `block` | 48px | the headline block → the chart |
 | `section` | 64px | the chart → the explanations, and the page bottom |
 | `column` | 48px | between the two explanation columns |
@@ -204,6 +204,8 @@ Decided by Adi on `/test-screen`. The rest of that pass (the bar's button order,
 ### The note that ends lowest has no line
 
 Replaces "the last list item keeps its hairline" (2026-11-17, above): every list ended on a line.
+
+*Superseded later the same day: the last note in each list has no line, at every width, and NoteColumns no longer measures (below, "no line under the last note in each list").*
 
 - **Side by side** (from 900px), the last note of whichever column is taller has no line under it. The shorter column keeps its own: its line marks where it ends while the other column goes on. On the ferry reading that's limit E, "Riders and fares rose over the same years…", which ends 96px lower than claim 4 at 1440px.
 - **If the columns end level** (within 1px), both last notes lose it.
@@ -371,3 +373,41 @@ Header height in px, 14px → 16px (the chart at 104px throughout):
 Measured in light and dark, with the same results. The headline's lines don't change.
 
 Not chosen: 14px from 1024px, which was tried earlier the same day. Why: Adi set it back and gave no reason.
+
+## 2026-11-18: the header's gaps beside the chart: 15 and 16px
+
+Decided by Adi from the `/test-screen` review panel (`?ohd=`, `?hsd=`; in git at commits 7d29670 and f61089d, removed after). Replaces the 16px from 1024px for overline → headline (above, "the header's gaps on desktop back to 16px").
+
+- **From 1024px (beside the chart): overline → headline 15px, headline → subheading 16px** (unchanged).
+- **Under 1024px both stay 12px.** Tablets and phones don't change.
+- **A new spacing step, `3.75` (15px).** The panel showed 15px as a preset that would need it; it's the first step off the 2px grid between 12 and 16.
+- **Two roles now, not one:** `--spacing-overline` (overline → headline: step `3`, 12px, and `3.75`, 15px, from `side`) and `--spacing-header` (headline → subheading: step `3`, 12px, and `4`, 16px, from `side`). Both switch at `side` in the base layer. ReadingHeader drops `gap-header` for `mt-overline` on the headline and `mt-header` on the subheading. `stack` keeps 16px for the home page and `/components`' header.
+- **Visible gaps from 1024px,** from one line's baseline to the top of the next line's capitals: **about 28px above the headline** (27.6 at 1024, 28.6 at 1264, 28.5 at 1440) and **about 33px below it** (33.2, 33.3, 33.4).
+- **What moves:** from 1024px the header is 1px shorter (the ferry's 178 → 177px at 1024, the median headline's 323.8 → 322.8). The chart still starts level with the header's top (104px), and the notes don't move: the chart ends lower than the header at every preset, for the ferry's, the median and the 235-character headline. Nothing under 1024px moves.
+
+**Presets compared,** each gap on its own, from 1024px only: 16 (then current), 15 (needing the new step), 14, 12, 10 and 8px. The visible gap at each, with the ferry's headline (px, at 1024 / 1264 / 1440):
+
+| Gap as set | Overline → headline | Headline → subheading |
+| --- | --- | --- |
+| 16px | 28.6 / 29.6 / 29.5 | **33.2 / 33.3 / 33.4 (chosen)** |
+| **15px** | **27.6 / 28.6 / 28.5 (chosen)** | 32.2 / 32.3 / 32.4 |
+| 14px | 26.6 / 27.6 / 27.5 | 31.2 / 31.3 / 31.4 |
+| 12px | 24.6 / 25.6 / 25.5 | 29.2 / 29.3 / 29.4 |
+| 10px | 22.6 / 23.6 / 23.5 | 27.2 / 27.3 / 27.4 |
+| 8px | 20.6 / 21.6 / 21.5 | 25.2 / 25.3 / 25.4 |
+
+Not chosen: 16, 14, 12, 10 and 8px above the headline; 15, 14, 12, 10 and 8px below it. No reasons were recorded.
+
+Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a slightly tighter gap above the headline ties the overline to it, while the subheading keeps the larger gap under it.
+
+## 2026-11-18: no line under the last note in each list
+
+Decided by Adi. Replaces "the note that ends lowest has no line" (above).
+
+- **The last note in each list has no hairline under it**, in "What it shows" and "What it can't tell you", at every width, side by side or stacked. Before, only the last note of the taller column lost its line (both, if level), and stacked only the last note of the last list.
+- **A plain rule now:** `last:border-b-transparent` on NoteItem. The line still turns transparent rather than going away, so every note keeps the same height and nothing moves.
+- **NoteColumns no longer measures.** Its ResizeObserver and the `data-open-end` it set existed only for the old rule, so they're gone. NoteColumns is the grid alone, and no longer a client component.
+- **On the ferry reading:** claim 4, the last of "What it shows", loses its line at every width (it kept it before: "What it can't tell you" is the taller column side by side, and stacked it came first). Limit E had none and still has none. Nothing moves: each note, the notes' start and the action bar are where they were, at all nine widths checked (320 to 1440), in light and dark.
+- **Stacked** (below 900px), "What it shows" now ends without a line; 48px below it comes the "What it can't tell you" header with its own line.
+
+Why: Adi decided it and gave no reason. Inferred by Claude, not stated by Adi: one rule for every list is simpler than one that depends on which column ends lower, and a list doesn't need to end on a line when the next section's header or the action bar's line follows.
