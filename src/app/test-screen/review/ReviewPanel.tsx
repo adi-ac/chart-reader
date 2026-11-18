@@ -154,7 +154,7 @@ const N_DTRACK = "Headline letter spacing from 640px";
 // design-lint-allow: panel copy, not a style
 const N_DLH = "Headline line height from 640px";
 // design-lint-allow: panel copy, not a style
-const CAPTION = "This combination, measured live: the headline's size, its lines and height (ferry / median), and its size over the subheading's 16px";
+const CAPTION = "This combination, measured live: the headline's size and line height, its lines and height (ferry / median), and its size over the subheading's 16px";
 // design-lint-allow: panel copy, not a style
 const NOTE = "From 640px the size runs in a straight line from the 640 size to the 1280 size, and holds from 1280. Phones keep 22px at 360, their -0.01em and their 1.40; only the top of their curve follows the 640 size, so nothing jumps at 639/640. The subheading is 16px at every width. Measured live in hidden copies of the page.";
 
@@ -326,6 +326,9 @@ export function ReviewPanel() {
                     Size
                   </th>
                   <th scope="col" className={th}>
+                    Line height
+                  </th>
+                  <th scope="col" className={th}>
                     Lines
                   </th>
                   <th scope="col" className={th}>
@@ -347,6 +350,7 @@ export function ReviewPanel() {
                       {f?.side ? ", beside" : ""}
                     </th>
                     <td className={td(true)}>{f ? fmt(f.headlinePx, 2) : "…"}</td>
+                    <td className={td(true)}>{f ? fmt(f.lineHeight, 2) : "…"}</td>
                     <td className={td(true)}>{f && m ? `${f.headlineLines} / ${m.headlineLines}` : "…"}</td>
                     <td className={td(true)}>{f && m ? `${f.headlineHeight} / ${m.headlineHeight}` : "…"}</td>
                     <td className={td(true)}>{f ? fmt(f.headlinePx / f.ledePx, 2) : "…"}</td>
