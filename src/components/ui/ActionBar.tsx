@@ -4,7 +4,7 @@
 // outside the content column, as the last thing in <main>: it sets its own column
 // (max-w-page, the gutter), as NavBar does.
 //
-// Under 640px the buttons stack full width, 44px tall (the bar is 137px: 1 + 20 + 44 + 8 + 44
+// Under 640px the buttons stack full width, 48px tall (the bar is 145px: 1 + 20 + 48 + 8 + 48
 // + 20); from 640px they sit in one row at the content column's left edge, 38px tall (79px). Both draw the children in code order, so the keyboard, a screen
 // reader and the eye meet them in the same order at every width.
 //

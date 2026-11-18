@@ -469,7 +469,7 @@
   --spacing-pill-inset: var(--spacing-1); /* 4px: (36 − 28) / 2 */
   --spacing-control: 2rem; /* 32px: buttons */
   --spacing-control-action: 2.375rem; /* 38px: action-size buttons (the action bar), from 640px */
-  --spacing-control-action-phone: 2.75rem; /* 44px: action-size buttons under 640px, where they stack full width (2026-11-18) */
+  --spacing-control-action-phone: 3rem; /* 48px: action-size buttons under 640px, where they stack full width (2026-11-18; 44px earlier that day) */
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
   --spacing-mark: 1.625rem; /* 26px: claim and limit marks */

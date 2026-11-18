@@ -105,7 +105,7 @@ function Components() {
             ) : null}
           </Row>
         ))}
-        {/* size="action": 44px under 640px, 38px from 640px, 16px side padding, for the action bar. */}
+        {/* size="action": 48px under 640px, 38px from 640px, 16px side padding, for the action bar. */}
         {(["secondary", "text"] as const).map((variant) => (
           <Row key={`action-${variant}`}>
             <Cell label={`size="action", ${variant}`}>
@@ -279,7 +279,7 @@ function Components() {
           The bottom of a reading, at size=&quot;action&quot;: a hairline on top, then the buttons 20px below it and 20px
           above the bar&apos;s end. On a reading the line runs the full width of the window; here it stops at this
           page&apos;s column. One row of 38px buttons at the content column&apos;s left edge from 640px, Copy first; under
-          640px a full-width stack of 44px buttons, Copy on top. The same order in the code, so Tab follows it. No fill, no box, and no primary
+          640px a full-width stack of 48px buttons, Copy on top. The same order in the code, so Tab follows it. No fill, no box, and no primary
           on the reading.
         </span>
       </Block>

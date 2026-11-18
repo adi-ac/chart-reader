@@ -117,7 +117,7 @@ Sizes and widths:
 | `pill-control` | 28px (an icon button in a floating pill, since 2026-11-17) |
 | `control` | 32px (buttons) |
 | `control-action` | 38px (action-size buttons, the action bar; 2026-11-17, `reading.md`). From 640px only since 2026-11-18 |
-| `control-action-phone` | 44px (action-size buttons under 640px; 2026-11-18, `reading.md`) |
+| `control-action-phone` | 48px (action-size buttons under 640px; 2026-11-18, `reading.md`; first 44px the same day) |
 | `input` | 36px |
 | `tag` | 24px (tags and status chips) |
 | `mark` | 26px |
@@ -244,7 +244,7 @@ Decided by Adi from the `/test-screen` review panel (`?bar=`). Replaces 16px (`b
 
 - **20px above and below the buttons**, inside the bar's full-width line. The `bar` role now points at a new spacing step, **`5` (20px)**.
 - **Why:** more breathing room than 16px. 18px (step `4.5`) was compared beside it and 20px was picked over it.
-- **The bar's height:** 79px from 640px (1px line, 20 + 38 + 20) and 125px stacked under 640px (1 + 20 + 38 + 8 + 38 + 20). The line is 0.5px on dense screens. *Under 640px the buttons became 44px on 2026-11-18, so the stack is 137px (1 + 20 + 44 + 8 + 44 + 20; `reading.md`).*
+- **The bar's height:** 79px from 640px (1px line, 20 + 38 + 20) and 125px stacked under 640px (1 + 20 + 38 + 8 + 38 + 20). The line is 0.5px on dense screens. *Under 640px the buttons became 44px on 2026-11-18 and 48px later that day, so the stack is 145px (1 + 20 + 48 + 8 + 48 + 20; `reading.md`).*
 - **Unchanged:** the 48px (`block`) from the notes to the line, the buttons and their order.
 
 | Preset | Step | Height, one row | Height, stacked |

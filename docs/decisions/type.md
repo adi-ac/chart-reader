@@ -203,6 +203,29 @@ Not chosen: 16px (it ends closest beside the chart at wide windows, 15–18px pa
 
 Why: Adi kept it as it is and gave no reason. Inferred by Claude, not stated by Adi: no option fixed both layouts at once, since the size that ends closest beside the chart at 1440 (18px) runs furthest past stacked and wraps to 3 lines beside it, and 17px keeps the scale's step between body (16) and subheading.
 
+## 2026-11-18: the headline wraps pretty on phones
+
+Decided by Adi. Replaces `text-wrap: balance` for the reading's headline under 640px; from 640px it still balances.
+
+**The cause, measured on `/test-screen`:** on a phone the headline didn't reach the right edge because `balance` (the `h1`–`h3` default in `globals.css`) evens out its lines by shortening them. Its box already spans the column (288px at 320, 358px at 390); its 900px cap (`max-w-headline`) doesn't come into it. At 320px the ferry headline's 4 balanced lines were 197, 235, 194 and 248px wide in a 288px column.
+
+**The fix:** ReadingHeader's `h1` takes `text-pretty sm:text-balance`. `pretty` fills each line as plain wrapping does and only reworks the last few lines so the paragraph doesn't end on one word.
+
+| Headline, window | `balance` (was), line widths | `pretty` (now) |
+| --- | --- | --- |
+| Ferry (76 characters), 320 | 197 · 235 · 194 · 248, 4 lines | 273 · 230 · 241 · 130, 4 lines, ends "2020 drop." |
+| Ferry, 390 | 277 · 302 · 311, 3 lines | the same: the words fall the same way |
+| Short real headline (44 characters), 390 | 266 · 272 | 328 · 209 |
+| Median real headline (187 characters), 320 | 9 lines, last "then." alone | 9 lines, last "until then." |
+
+At 390 the ferry headline still stops 47px short of the edge: "than" doesn't fit on the second line at 27.4px, so no wrap mode moves it.
+
+**Balance stays from 640px.** At 640–1023px the headline is 2 lines across a wide column, and balanced it reads as one even block (491 · 502px at 640) where `pretty` runs a full line over a short one (571 · 421px). Beside the chart (from 1024px) it's 3 balanced lines (385 · 420 · 432px at 1440); `pretty` would leave "2020 drop." alone on a 183px last line at 1440. With the real headlines too, wherever the two differ from 640px, `pretty` ends on the shorter last line: at 640 the short one ends on 182px (balanced, 301) and the median one on 208px (458); at 1440 on 228 (378) and 260 (449). At 1024 the median one ends on the same 148px line either way.
+
+One consequence, not changed: balance keeps the headline's widest line beside the chart narrower than the column (432 of 602px at 1440), which is part of why the subheading reaches 43–46px past it (above).
+
+Why (Adi): the headline should use the full content width on phones. `pretty` there was Adi's suggestion; keeping `balance` from 640px is Claude's recommendation, from the measurements above, which Adi asked for.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

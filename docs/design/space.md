@@ -75,7 +75,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `pill-control` | 28px | an icon button in a floating pill (`size-pill-control`) |
 | `control` | 32px | buttons at the default size (`h-control`) |
 | `control-action` | 38px | buttons at the action size, the action bar, from 640px (`sm:h-control-action`, inside Button) |
-| `control-action-phone` | 44px | buttons at the action size under 640px, where the action bar stacks them full width (`h-control-action-phone`, inside Button; 2026-11-18) |
+| `control-action-phone` | 48px | buttons at the action size under 640px, where the action bar stacks them full width (`h-control-action-phone`, inside Button; 2026-11-18) |
 | `input` | 36px | text inputs |
 | `tag` | 24px | tags and status chips |
 | `mark` | 26px | claim and limit marks |
@@ -101,7 +101,7 @@ Tailwind's default breakpoints are still on. The system uses two of them and add
 
 | Breakpoint | Width | What changes |
 | --- | --- | --- |
-| `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, the ActionBar goes from a full-width stack to a row, and action-size buttons from 44px to 38px |
+| `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, the ActionBar goes from a full-width stack to a row, and action-size buttons from 48px to 38px |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
 | `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and below it they run the full width as one column (the 620px cap went on 2026-11-18). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
 | `side` | 1024px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, the subheading holds to 480px (`layout="side"` on ChartFigure and ReadingHeader). A token, `--breakpoint-side`, added 2026-11-18 in place of Tailwind's `xl` (1280px) (`decisions/reading.md`). |
@@ -110,4 +110,4 @@ Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the rea
 
 ## Layers
 
-Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; none does now.) If something seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; `/test-screen` has one now, `gaps.md` item 7.) If something seems to need a `z-*`, ask first.

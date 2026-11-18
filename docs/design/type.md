@@ -69,4 +69,4 @@ Is it a tag, chip or column header?                 → text-label
 ## Line length and wrapping
 
 - Headline: `max-w-headline` (900px). Subheading and paragraphs: `max-w-lede` (620px). ReadingHeader applies both.
-- `h1`–`h3` get `text-wrap: balance` by default. The subheading uses `text-pretty`.
+- `h1`–`h3` get `text-wrap: balance` by default. The reading's headline (ReadingHeader) wraps `pretty` under 640px and balances from 640px (`text-pretty sm:text-balance`), so on a phone it fills the column (2026-11-18, `decisions/type.md`). The subheading uses `text-pretty`.
