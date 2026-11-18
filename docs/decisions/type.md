@@ -2,7 +2,7 @@
 
 Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
 
-The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500).
+The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones).
 
 ## What we chose
 
@@ -158,7 +158,7 @@ Browsers without `text-box` (Firefox, as of this writing) keep the untrimmed box
 
 ## 2026-11-18: the headline at 38/27, weight 500
 
-Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Replaces the display role's 28–40px at weight 600 (2026-11-17, above).
+Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Replaces the display role's 28–40px at weight 600 (2026-11-17, above). *The size became 24–35px later the same day ("the headline at 24–35px, and 1.40 on phones", below); the weight holds.*
 
 | | Was | Now |
 | --- | --- | --- |
@@ -320,7 +320,7 @@ Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: th
 
 ## 2026-11-18: the headline opens to 1.34 on phones
 
-Decided by Adi on `/test-screen`'s review panel (in git at commit 1e69827). The `display` role's line height is **1.34 under 640px**, where the headline is 27–30px, and **1.26 from 640px** (`sm`) as before. Size, weight, tracking and wrapping don't change.
+Decided by Adi on `/test-screen`'s review panel (in git at commit 1e69827). *Raised to 1.40 later the same day ("the headline at 24–35px, and 1.40 on phones", below); the split at `sm` holds.* The `display` role's line height is **1.34 under 640px**, where the headline is 27–30px, and **1.26 from 640px** (`sm`) as before. Size, weight, tracking and wrapping don't change.
 
 **In the tokens:** the role reads a custom property, `--text-display--line-height: var(--display-leading)`, and the base layer sets it on `:root`, 1.34, with `@variant sm { --display-leading: 1.26; }` inside, which Tailwind writes as `@media (width >= 40rem)`. Every `text-display` use follows, and no component changed. The split sits at `sm` because that's where the phone layout ends (the gutter, the page's top space, the stacked action bar) and where the headline stops being phone-sized; the side-by-side breakpoint (1024px) would have given tablets the phone value too.
 
@@ -361,6 +361,38 @@ No line count changed from balance; only where the lines break. Pretty never lef
 Not chosen: balance from 640px (the previous rule), which gave even lines that stopped well short of the column.
 
 Why (Adi): balance shortens every line, which is why the headline didn't fill its column; pretty lets its lines run to the edge without a lone last word.
+
+## 2026-11-18: the headline at 24–35px, and 1.40 on phones
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit fcf34e3, removed after). Replaces the size in "the headline at 38/27, weight 500" and the phone line height in "the headline opens to 1.34 on phones" (both above). Weight (500), tracking (−0.015em) and wrapping (`pretty`) don't change.
+
+| | Was | Now |
+| --- | --- | --- |
+| Size | 27px at a 360px window to 38px at 1280px | **24px at 360px to 35px at 1280px and above**, the same slope |
+| Token | `clamp(1.6875rem, 1.4185rem + 1.1957vw, 2.375rem)` | `clamp(1.5rem, 1.231rem + 1.1957vw, 2.1875rem)` |
+| Line height under 640px | 1.34 | **1.40** (`--display-leading`, switched at `sm`) |
+| Line height from 640px | 1.26 | 1.26, unchanged |
+
+**The size at each width:** 24px at 320 (the floor holds below 360), 24.4 at 390, 27.3 at 640, 28.9 at 768, 30.5 at 900, 31.9 at 1024, 34.8 at 1264 and 35 from 1280. Lines are 33.6–34.1px on a phone (24–24.4px × 1.40) and 44.1px at 1440 (35 × 1.26).
+
+**Presets compared,** in two groups that each applied only on their side of 640px, with the size running fluidly between the phone end (at 360px) and the desktop end (at 1280px): desktop and tablet size 38, 37, 36, 35, 34, 33, 32 and 30px, line height 1.20 to 1.36 in steps of 0.02; phone size 27, 26, 25, 24, 23 and 22px, line height 1.28 to 1.44 in steps of 0.02. Line height never moved a line break (checked at the lowest and highest values at every width); only size did.
+
+**Measured against the old 27–38px and 1.34** (lines and the headline's height, the old value first):
+
+| Headline | 390 | 768 | 1024 | 1440 |
+| --- | --- | --- | --- | --- |
+| Ferry, 76 characters | 3 lines, 110 → 3, 102px | 2, 80 → 2, 73px | 3, 132 → 3, 121px | **3, 144 → 2, 88px** |
+| Median real, 187 | 7, 257 → 7, 239px | 4, 161 → 4, 146px | 7, 308 → 7, 282px | 6, 287 → 6, 265px |
+
+- **The ferry headline now fits on 2 lines on wide screens:** from about 1264px ("The ferry carries about 26,500 riders / a day, more than before its 2020 drop"), against 3 before; at 1024 it's still 3 lines beside the 464px column. At 320 it's 3 lines (was 4).
+- **Real headlines shorten too:** the median one is 8 lines at 320 (was 9), 4 at 640 (5) and 3 at 900 (4); the 235-character one is 10 at 320 (12), 8 at 390 (9) and 7 beside the chart from 1264 (8). Headline length stays open ([gaps](../design/gaps.md)).
+- **Below the header the page moves up:** with the ferry headline the chart starts 7–8px higher from 390 to 900 and 44px higher at 320, where the headline loses a line; side by side, the header beside the chart is 195px tall at 1440 (was 251).
+- **Against the subheading** (17px): the headline is 1.41–1.44 times its size on a phone (was 1.59–1.61), 1.70 at 768, and 2.06 from 1280 (was 2.24).
+- **Contrast** doesn't move: the headline is `ink`, large text at every size.
+
+Not chosen: the desktop sizes 38 (the old one), 37, 36, 34, 33, 32 and 30; the phone sizes 27 (the old one), 26, 25, 23 and 22; desktop line heights other than 1.26; phone line heights other than 1.40 (1.34 was the old one).
+
+Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a headline a few pixels smaller reads as the reading's first line rather than a banner, and puts the ferry headline on two lines on a desktop; at 24px on a phone, 1.40 keeps its lines from closing up now that each line holds more words.
 
 ## The trade-off: headline and body from one family
 
