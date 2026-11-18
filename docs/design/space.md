@@ -88,6 +88,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `max-w-headline` | 900px | the headline |
 | `max-w-lede` | 620px | the subheading, paragraphs, a form; the reading's notes and action bar below 900px |
 | `max-w-chart` | 560px | the chart (ChartFigure) |
+| `max-w-lede-side` | 480px | only the `/test-screen?hero=side` option, under review: the subheading beside the chart ([gaps](gaps.md)). Declared `@theme static`, so its variable exists before any utility uses it. |
 
 `max-w-*` reads spacing names before width names. That's why sizes are named `nav-height` and `control`, never the same as a width, and why `max-w-control` is 32px, not a width. Don't name a new size after a width.
 

@@ -8,8 +8,13 @@
 // root layout applies it).
 //
 // ?hero=side is an option under review, not a decision (gaps.md): from 1280px (xl) the
-// overline, headline and subheading sit in a column on the left and the chart beside them on
-// the right, top-aligned. Below 1280px, and without the parameter, they stack as before.
+// overline, headline and a narrower subheading sit in the notes' left column and the chart
+// fills the right one, top-aligned (./review/hero.ts). Below 1280px, and without the
+// parameter, they stack as before.
+//
+// PROTOTYPE (2026-11-18): ?bar= sets the action bar's padding above and below its buttons
+// from the review panel at the corner (./review). Page-level overrides only; remove them with
+// the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -32,6 +37,9 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
+import { heroSideCss } from "./review/hero";
+import { applyReviewScript, overrideCss } from "./review/options";
+import { ReviewPanel } from "./review/ReviewPanel";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -68,6 +76,9 @@ export default async function TestScreen({ searchParams }: PageProps<"/test-scre
   const side = (await searchParams).hero === "side";
   return (
     <>
+      {/* PROTOTYPE: the review choice from the URL, before paint, and its overrides. */}
+      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
+      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
       <NavBar>
         <ThemeToggle />
       </NavBar>
@@ -80,13 +91,17 @@ export default async function TestScreen({ searchParams }: PageProps<"/test-scre
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">
           <MarkPairs>
             {/* The header and the chart: stacked, block (48px) apart. With ?hero=side, from xl
-                (1280px) side by side, column (48px) apart: the chart keeps its 560px and the
-                header's column takes the rest (624px at 1280, 644px at 1440). */}
-            <div className={side ? "flex flex-col gap-block xl:flex-row xl:items-start xl:gap-x-column" : "flex flex-col gap-block"}>
-              <div className={side ? "min-w-0 xl:flex-1" : undefined}>
+                (1280px) in the notes' two columns, column (48px) apart: the header in the left
+                one, the chart filling the right one (./review/hero.ts). */}
+            {side ? <style dangerouslySetInnerHTML={{ __html: heroSideCss }} /> : null}
+            <div
+              data-hero={side ? "side" : undefined}
+              className={side ? "flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column" : "flex flex-col gap-block"}
+            >
+              <div className={side ? "min-w-0" : undefined}>
                 <ReadingHeader overline={reading.overline} headline={reading.headline} subheading={reading.subheading} />
               </div>
-              <div className={side ? "xl:w-full xl:max-w-chart xl:shrink-0" : undefined}>
+              <div className={side ? "min-w-0" : undefined}>
                 <ChartFigure
                   image={reading.image}
                   alt={reading.alt}
@@ -176,6 +191,8 @@ export default async function TestScreen({ searchParams }: PageProps<"/test-scre
           </Button>
         </ActionBar>
       </main>
+      {/* PROTOTYPE */}
+      <ReviewPanel />
     </>
   );
 }

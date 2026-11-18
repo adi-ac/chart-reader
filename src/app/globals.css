@@ -486,6 +486,14 @@
 }
 
 /*
+ * lede-side: the subheading beside the chart, 480px, only in the ?hero=side option on
+ * /test-screen (under review; docs/design/gaps.md). Static, so the variable is emitted though
+ * no utility uses it yet: the option's page-level override reads it.
+ */
+@theme static {
+  --container-lede-side: 30rem; /* 480px */
+}
+/*
  * Elevation: one token, for floating pills only (grouped controls such as the theme switch;
  * see FloatingPill). A 1px ring and the faintest shadow; in dark
  * mode the ring turns white and the shadow drops out (both via color tokens). Inline, so

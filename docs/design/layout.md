@@ -71,7 +71,7 @@ main              the full width; holds the content column, then the action bar
 </>
 ```
 
-**An option under review: `?hero=side`.** On `/test-screen` only, from 1280px (`xl`) the header goes in a left column and the chart sits beside it on the right, 48px apart (`gap-x-column`), top-aligned: the chart keeps its 560px and the header's column takes the rest (624px at 1280, 644px at 1440). Below 1280px it stacks as above. It isn't decided ([gaps](gaps.md)); don't build it elsewhere.
+**An option under review: `?hero=side`.** On `/test-screen` only, from 1280px (`xl`) the header and the chart take the notes' two columns, 48px apart (`gap-x-column`), top-aligned: the header in the left one with its subheading held to 480px (`max-w-lede-side`), the chart filling the right one, 592px at 1280 and 602px at 1440, with its edges on "What it can't tell you". Below 1280px it stacks as above, with the 560px chart and the 620px subheading. It isn't decided ([gaps](gaps.md)); don't build it elsewhere.
 
 `ChartFigure` takes a static image import today, and a pasted chart arrives at runtime, so the real screen needs a change there first ([gaps](gaps.md)).
 
