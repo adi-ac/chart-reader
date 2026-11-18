@@ -13,7 +13,7 @@ NavBar            the header row: in the content column, 12px from the top, 44px
 main              the full width; holds the content column, then the action bar
   column          max-w-page (1300px), centered, px-gutter, pt-page-start (48px; 24px under 640px), pb-block (48px)
     Rows 1–2      From 1024px (side:), side by side in the notes' two columns, gap-x-column (48px), top-aligned:
-                    left   ReadingHeader layout="side": overline → headline → subheading, the column's width, gap-header (14px)
+                    left   ReadingHeader layout="side": overline → headline → subheading, the column's width, gap-header (16px)
                     right  ChartFigure layout="side": the column's full width (464px at 1024, 602px from 1300)
                   Below 1024px, stacked:
                     Row 1  ReadingHeader, the content width, edge to edge inside the gutter
@@ -87,7 +87,7 @@ main              the full width; holds the content column, then the action bar
 ## Rules for the gaps between things
 
 ```
-Overline → headline → subheading         gap-header: 12px under 1024px, 14px from 1024px (side)
+Overline → headline → subheading         gap-header: 12px under 1024px, 16px from 1024px (side)
 Headline block → chart                   block (48px), stacked; column (48px) across, side by side from 1024px
 Header row → overline                    page-start (48px; 24px under 640px)
 Chart → explanations                     section (64px)

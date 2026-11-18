@@ -307,9 +307,9 @@ Not chosen: 6%, 4%, 3% and no edge; the 4% shadow, a softer `0 1px 4px` at 3% an
 
 Decided by Adi from the `/test-screen` review panel (`?ohd=`, `?ohm=`, `?hsd=`, `?hsm=`, `?trim=`; in git at commit 0acbf80, removed after). Replaces the 16px (`stack`) between the overline, headline and subheading.
 
-- **Overline → headline and headline → subheading: 12px each under 1024px** (phones and tablets, while the header stacks over the chart), **14px each from 1024px** (beside the chart).
+- **Overline → headline and headline → subheading: 12px each under 1024px** (phones and tablets, while the header stacks over the chart), **14px each from 1024px** (beside the chart). *Superseded later the same day: back to 16px from 1024px (below, "the header's gaps on desktop back to 16px"). Under 1024px stays 12px.*
 - **The split is at `side`,** so the gaps change at the same width as the layout. The panel split each gap at 640px instead; the decision moved it to 1024px.
-- **A new role, `header`:** `--spacing-header` is step `3` (12px) and switches to `3.5` (14px) at `side` (`@variant side` in the base layer, like `gutter` at `sm`). ReadingHeader uses `gap-header`. `stack` couldn't take the switch because the home page and `/components`' header also use it; they keep 16px.
+- **A new role, `header`:** `--spacing-header` is step `3` (12px) and switches to `3.5` (14px; *step `4`, 16px, since the change below*) at `side` (`@variant side` in the base layer, like `gutter` at `sm`). ReadingHeader uses `gap-header`. `stack` couldn't take the switch because the home page and `/components`' header also use it; they keep 16px.
 - **Text-box trim stays off.** The header's lines keep their full line boxes.
 
 **Visible gaps.** Measured from the baseline the browser laid one line on to the top of the next line's capitals (the baseline less the font's cap height), so each includes the space inside the two line boxes. That space is the half-leading and descent under one line, and the half-leading and the ascent over the next line's capitals. Line heights: the headline 1.40 under 640px and 1.30 from 640px, the subheading 1.75, the overline 1.40. The space is 10.7–13.0px overline → headline and 16.3–18.0px headline → subheading under 1024px (most at 639, where the headline is largest at 1.40), and 11.8–12.2 and 16.6–17.4px from 1024. The same at every preset and for any headline; light and dark identical.
@@ -348,3 +348,26 @@ The headline's lines don't change at any width.
 Not chosen: 16px (the old value), 14px under 1024px, 12px from 1024px, and 10, 8 and 6px; a split at 640px; trimming. No reasons were recorded beyond the trim's.
 
 Why: Adi picked the values and gave no reason. Inferred by Claude, not stated by Adi: at 16px the visible gaps were 27–34px, nearly twice the token. 12px tightens the header into one block while it stacks over the chart. Beside the chart, 14px keeps a little more air in a header that runs up to six lines.
+
+## 2026-11-18: the header's gaps on desktop back to 16px
+
+Decided by Adi. Replaces the 14px from 1024px set earlier the same day (above).
+
+- **From 1024px (beside the chart), overline → headline and headline → subheading are 16px each again.** That was the value before this morning's change, in place of the 14px that was tried.
+- **Under 1024px they stay 12px.** Phones and tablets don't change.
+- **In the tokens:** `--spacing-header` stays 12px (step `3`) and now switches to step `4` (16px) at `side`, in place of `3.5`. It's still its own role, apart from `stack`, because it's 12px under 1024px.
+- **Visible gaps from 1024px:** 27.8–28.2px overline → headline and 32.6–33.4px headline → subheading, from the baseline to the top of the next line's capitals (were 25.8–26.2 and 30.6–31.4 at 14px).
+- **What moves:** from 1024px the header is 4px taller than at 14px, the same height it was at 16px before. The chart still starts at 104px, level with the header's top, and the notes don't move, because the chart is still taller than the header for both the ferry's headline and the median one. Nothing under 1024px moves.
+
+Header height in px, 14px → 16px (the chart at 104px throughout):
+
+| Width | Ferry headline | Median headline (187 characters) |
+| --- | --- | --- |
+| 1023 (12px, unchanged) | 106 | 179.7 |
+| 1024 | 211.7 → 215.7 | 322.2 → 326.2 |
+| 1264 | 176.4 → 180.4 | 289.3 → 293.3 |
+| 1440 | 176.5 → 180.5 | 289.6 → 293.6 |
+
+Measured in light and dark, with the same results. The headline's lines don't change.
+
+Not chosen: 14px from 1024px, which was tried earlier the same day. Why: Adi set it back and gave no reason.
