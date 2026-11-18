@@ -11,11 +11,6 @@
 // 1024px (side:) the header and the chart share the notes' two columns: the overline,
 // headline and subheading on the left, as wide as "What it shows", the chart filling the
 // right (docs/design/layout.md).
-//
-// PROTOTYPE (2026-11-18): ?barb= sets the action bar's padding under its buttons, ?navm= and
-// ?navt= the space from the header row to the overline on phones and on tablets, and
-// ?cover=on viewport-fit=cover, from the review panel (./review). Page-level overrides only;
-// remove the blocks marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -38,9 +33,6 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
-// PROTOTYPE: the review panel.
-import { applyReviewScript, overrideCss } from "./review/options";
-import { ReviewPanel } from "./review/ReviewPanel";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -71,17 +63,14 @@ export default function TestScreen() {
   const { claims, limits } = reading;
   return (
     <>
-      {/* PROTOTYPE: the review choices from the URL, before paint, and their overrides. */}
-      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
-      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
       <NavBar>
         <ThemeToggle />
       </NavBar>
 
       {/* main runs the full width, so the action bar's line can run edge to edge; the reading
           sits in the content column inside it. The header row is in the page's flow; the
-          column starts page-start under it: 48px, so the headline sits 104px from the top, and
-          24px on phones (80px). */}
+          column starts page-start under it: 24px on phones and tablets, so the overline sits 80px
+          from the top, and 48px from 1024px (104px), where the header goes beside the chart. */}
       <main className="flex w-full flex-col">
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">
           <MarkPairs>
@@ -190,8 +179,6 @@ export default function TestScreen() {
           </Button>
         </ActionBar>
       </main>
-      {/* PROTOTYPE: the review panel. */}
-      <ReviewPanel />
     </>
   );
 }

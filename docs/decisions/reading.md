@@ -277,3 +277,7 @@ Why (Adi): on tablets the header text should run edge to edge, the same as the n
 ## 2026-11-18: no line under the last note in each list
 
 Decided by Adi. In "What it shows" and "What it can't tell you", the last note of each list has no hairline under it, at every width. It replaces the rule that only the note ending lowest on the page lost its line, which NoteColumns worked out with a ResizeObserver; that measuring is gone, and NoteItem does it with a plain rule. On the ferry reading, claim 4 loses its line; nothing moves. The full record is in [surfaces](surfaces.md), "no line under the last note in each list".
+
+## 2026-11-18: the page top on tablets
+
+Decided by Adi. `page-start`, the space from the header row to the overline, is 24px on tablets (640 to 1023px) as well as on phones, and 48px only from 1024px, where the header sits beside the chart. It switches at `side` instead of `sm`. Updates "the page top on phones" (2026-11-17, above). From 640 to 1023px the overline sits 80px from the top (was 104), and the headline, the chart and the notes move up 24px. The full record, with the action bar's new 32px under its buttons, is in [surfaces](surfaces.md), "the action bar's bottom and the space under the header row".

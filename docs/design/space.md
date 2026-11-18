@@ -43,7 +43,7 @@ All are applied inside components. A screen rarely needs one.
 
 ## Spacing
 
-Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `12` (48px), `16` (64px).
+Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `8` (32px), `12` (48px), `16` (64px).
 
 In a screen, use the roles. Bare steps are for small gaps inside a group, such as between an icon and its words.
 
@@ -59,10 +59,11 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `marker` | 14px | a mark → its note (NoteItem) |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
-| `bar` | 20px | the ActionBar's padding above and below its buttons, inside its top line (ActionBar) |
+| `bar` | 20px | the ActionBar's padding above its buttons, inside its top line (ActionBar) |
+| `bar-end` | 32px, plus `env(safe-area-inset-bottom)` under 640px | the ActionBar's padding under its buttons (ActionBar). The safe area is 0 until the page sets `viewport-fit=cover`, which it doesn't (2026-11-18) |
 | `control-x` | 14px | a primary or secondary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
-| `page-start` | 48px, 24px under 640px | the header row → the page's first content (`pt-page-start` on `main`) |
+| `page-start` | 24px, 48px from 1024px | the header row → the page's first content (`pt-page-start` on `main`). It switches at `side` (2026-11-18; 48px from 640px before) |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons |
 | `highlight` | 10px | how far the active note's band reaches past its text |
@@ -101,13 +102,13 @@ Tailwind's default breakpoints are still on. The system uses two of them and add
 
 | Breakpoint | Width | What changes |
 | --- | --- | --- |
-| `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, the ActionBar goes from a full-width stack to a row, and action-size buttons from 48px to 38px |
+| `sm` | 640px | `gutter` goes from 16px to 24px, the ActionBar goes from a full-width stack to a row, and action-size buttons from 48px to 38px |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
 | `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and below it they run the full width as one column (the 620px cap went on 2026-11-18). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
-| `side` | 1024px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, and the header's text fills the left one (`layout="side"` on ChartFigure and ReadingHeader), and the header's gaps go from 12px to 16px (`header`). A token, `--breakpoint-side`, added 2026-11-18 in place of Tailwind's `xl` (1280px) (`decisions/reading.md`). |
+| `side` | 1024px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, and the header's text fills the left one (`layout="side"` on ChartFigure and ReadingHeader), the header's gaps go from 12px to 16px (`header`), and `page-start` from 24px to 48px. A token, `--breakpoint-side`, added 2026-11-18 in place of Tailwind's `xl` (1280px) (`decisions/reading.md`). |
 
 Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns and `side:` for the header beside the chart, and ask before adding another.
 
 ## Layers
 
-Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; `/test-screen` has one now, `gaps.md` item 7.) If something seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; none does now.) If something seems to need a `z-*`, ask first.

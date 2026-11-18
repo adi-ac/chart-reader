@@ -81,11 +81,11 @@ One treatment, set globally on `:focus-visible`:
 
 The steps use Tailwind's own numbering (one unit is 4px, so `p-4` is 16px), but only the values Harbor 3 used exist:
 
-| Step | 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 6 | 12 | 16 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 24 | 48 | 64 |
+| Step | 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 6 | 8 | 12 | 16 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 24 | 32 | 48 | 64 |
 
-Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below). (A 15px step, `3.75`, was added and removed again the same day: below, "the header's gaps beside the chart".)
+Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below), and step `8` (32px) the same day for the space under its buttons (below, "the action bar's bottom and the space under the header row"). (A 15px step, `3.75`, was added and removed again the same day: below, "the header's gaps beside the chart".)
 
 Roles, to prefer over bare steps:
 
@@ -104,9 +104,10 @@ Roles, to prefer over bare steps:
 | `nav-top` | 12px | the header row from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons (was `nav-inset`, 6px, until 2026-11-17) |
 | `highlight` | 10px | how far an active note's band bleeds past its text |
-| `bar` | 20px | the action bar's padding above and below its buttons (2026-11-18, below; 16px until the same day) |
+| `bar` | 20px | the action bar's padding above its buttons (2026-11-18, below; 16px until the same day, and under the buttons too until later that day) |
+| `bar-end` | 32px, plus the safe area under 640px | the action bar's padding under its buttons (2026-11-18, below) |
 | `control-action-x` | 16px | an action-size button's side padding (2026-11-17, `reading.md`) |
-| `page-start` | 48px, 24px under 640px | the header row → the page's first content (2026-11-17, `reading.md`) |
+| `page-start` | 24px, 48px from 1024px | the header row → the page's first content (2026-11-17, `reading.md`; 48px from 640px until 2026-11-18, below) |
 
 Sizes and widths:
 
@@ -425,3 +426,50 @@ Decided by Adi. Replaces "the header's gaps beside the chart: 15 and 16px" (abov
 - **Visible gaps from 1024px,** baseline to the top of the next line's capitals: 28.6–29.6px above the headline and 33.2–33.4px below it, as before.
 
 Not chosen: 15px above the headline, which was tried earlier the same day. Why: Adi set it back and gave no reason.
+
+## 2026-11-18: the action bar's bottom and the space under the header row
+
+Decided by Adi from the `/test-screen` review panel (`?barb=`, `?navm=`, `?navt=`, `?cover=`; in git at commit d1f1fa1, removed after).
+
+### More space under the action bar's buttons
+
+Replaces the 20px under the buttons ("the action bar's padding is 20px", above); the 20px above them stays.
+
+- **32px under the buttons at every width**, 20px above. A new spacing step, **`8` (32px)**, and a new role, **`bar-end`**, which ActionBar uses as `pb-bar-end` (with `pt-bar` above); `bar` now means only the space above the buttons.
+- **The bar is 91px tall from 640px** (1 + 20 + 38 + 32; was 79) **and 157px stacked under 640px** (1 + 20 + 48 + 8 + 48 + 32; was 145). The page is 12px longer at every width, before the change below.
+- **On phones the device's safe area goes on top:** under 640px `bar-end` is `calc(32px + env(safe-area-inset-bottom))`, so on an iPhone the buttons keep their 32px above the home indicator (34px more in portrait). It only takes effect with `viewport-fit=cover`, which the page doesn't set: **cover stays off for now**, so `env()` is 0 and the bar is 157px on every phone. The rule is in place for when cover is turned on; that will also need the side insets in landscape.
+
+| Under the buttons | Step | From 640px | Stacked under 640px | Stacked, + 34px inset (cover on) |
+| --- | --- | --- | --- | --- |
+| 20px (was) | `5` | 79 | 145 | 179 |
+| 24px | `6` | 83 | 149 | 183 |
+| **32px (chosen)** | **`8`, new** | **91** | **157** | **191** |
+| 40px | none (would be `10`) | 99 | 165 | 199 |
+| 48px | `12` | 107 | 173 | 207 |
+| 64px | `16` | 123 | 189 | 223 |
+
+Not chosen: 20px (the old one), 24, 40, 48 and 64px. No reasons were recorded.
+
+### The header row → the overline: 24px on tablets
+
+Replaces `page-start`'s 48px from 640px (2026-11-17, `reading.md`).
+
+- **`page-start` is 24px on phones and tablets and 48px from 1024px.** It now switches at `side` (1024px), where the header goes beside the chart, instead of at `sm` (640px). Phones keep 24px; desktop keeps 48px.
+- **From 640 to 1023px the overline moves up 24px**, from 104px to 80px from the top, the same as on a phone, and the headline, the chart and the notes move up with it. The visible gap from the bottom of the theme switch to the top of the overline's capitals is 32.6px (was 56.6), and 44px from the wordmark's baseline (was 68).
+- With the bar's extra 12px, the tablet page ends 12px higher than before (`pb-block` and the bar sit under the notes); phones and desktop end 12px lower.
+
+Measured at 640, 768 and 1023, in light and dark (px from the top, was → now):
+
+| Width | Overline | Headline | Chart | Notes |
+| --- | --- | --- | --- | --- |
+| 640 | 104 → 80 | 133.2 → 109.2 | 315.4 → 291.4 | 810.2 → 786.2 |
+| 768 | 104 → 80 | 133.2 → 109.2 | 317.6 → 293.6 | 812.5 → 788.5 |
+| 1023 | 104 → 80 | 133.2 → 109.2 | 257.6 → 233.6 | 752.4 → 728.4 |
+
+At 320, 390 and 639 (24px) and at 1024 and 1440 (48px) nothing in the header or above the notes moves.
+
+**Presets compared:** under 640px 24 (then current), 20, 16, 12 and 8px; from 640 to 1023px 48 (then current), 40 and 32 (neither a spacing step), 24 and 16px. The visible gap from the theme switch is the setting plus 8.6px, and from the wordmark's baseline the setting plus 20px.
+
+Not chosen: 20, 16, 12 and 8px on phones (24 stays); 48 (the old one), 40, 32 and 16px on tablets. No reasons were recorded.
+
+Why: Adi picked them and gave no reason beyond the brief: on phones and tablets the space under the header row felt too big, and the bar's buttons sat close to the bottom of the page. Inferred by Claude, not stated by Adi: 24px on tablets matches phones, so the header starts at the same place under 1024px, and 48px stays only where the header sits beside the chart and shares its top with it.
