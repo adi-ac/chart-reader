@@ -246,6 +246,28 @@ Not chosen: for the headline −0.015, −0.01, −0.005 and 0 (each step about 
 
 Why (Adi): the headline and the wordmark felt a little too tight. Both moved one step, the smallest change that answers it.
 
+## 2026-11-18: the subheading and the body tighten to −0.0075em
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 79f8986), after comparing the presets in light and dark mode. Replaces 0em on both roles.
+
+| Role | Was | Now | Presets compared |
+| --- | --- | --- | --- |
+| `lede` (the subheading, 17px at 360) | 0em | **−0.0075em** (−0.13px) | 0, −0.0025, −0.005, −0.0075, −0.01 |
+| `body` (claims, limits, running text, 16px at 360) | 0em | **−0.0075em** (−0.12px) | the same |
+
+Size, weight and line height don't change. The `body` role is also the page default (`body` in the base layer), so text that sets no role follows it.
+
+**Measured on `/test-screen`**, the ferry reading, against 0em:
+
+- **The body's line breaks move.** At 390px 3 of the 9 notes break differently and the notes save a line, 31 lines in all against 32; characters a full line go from 35–42 to 35–44. At 1024px 3 notes break differently, still 25 lines, 48–58 characters a full line (was 48–56). At 1440px 3 notes break differently, still 18 lines, 69–77 (was 66–77). At 1440, claim 1 now fits "about" on its first line.
+- **The subheading's line breaks don't move** at any width measured (390, 768, 1024, 1264, 1440); its lines are 5–9px shorter. Beside the chart its widest line now reaches 8px past the headline's at 1024 (was 14), 34px at 1264 (41) and 31px at 1440 (38).
+- **Contrast** doesn't depend on letter spacing: body `ink` and the subheading's `ink-muted` keep their ratios.
+- **Light and dark:** compared at 390 and 1440 in both modes. In Chromium on Linux no letters touch at −0.0075em and the strokes don't read heavier in dark mode; on other screens light-on-dark text can bloom, which tightening makes more noticeable.
+
+Not chosen: −0.0025 (saves the line at 390, but 1 to 2 notes move), −0.005, and −0.01 (also saves a line at 1024, 24 against 25).
+
+**This goes against the usual guidance** that body text at reading sizes gets no letter spacing (it tightens display type and opens small capitals; `emil-typography`, "Tracking follows size"). Stack Sans Text at 16–17px is wide-set enough that Adi preferred it a touch tighter. It's Adi's choice, made after comparing in both modes; the presets and the measurements are here so it can be revisited.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

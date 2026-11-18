@@ -18,7 +18,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/type.md](../decisi
 
 ## The role scale
 
-Each `text-*` role sets size, line height, tracking and weight together. Tailwind's sizes are cleared (`text-sm` generates nothing). Never add `leading-*`, `tracking-*` or `font-bold`/`font-medium`/`font-[…]`: those defaults still compile and would break the role.
+Each `text-*` role sets size, line height, tracking and weight together. Tailwind's sizes are cleared (`text-sm` generates nothing). Never add `leading-*`, `tracking-*` or `font-bold`/`font-medium`/`font-[…]`: those defaults still compile and would break the role. Body and lede text carry −0.0075em on purpose, against the usual "no tracking on body text" (2026-11-18, `decisions/type.md`).
 
 | Utility | Size / line height / weight | For | Never for |
 | --- | --- | --- | --- |
