@@ -445,6 +445,7 @@
   --spacing-4\.5: 1.125rem; /* 18px */
   --spacing-5: 1.25rem; /* 20px: the action bar's padding (2026-11-18) */
   --spacing-6: 1.5rem; /* 24px */
+  --spacing-8: 2rem; /* 32px: the action bar's padding under its buttons (2026-11-18) */
   --spacing-12: 3rem; /* 48px */
   --spacing-16: 4rem; /* 64px */
 
@@ -461,10 +462,11 @@
   --spacing-inline: var(--spacing-2); /* between small inline items: the action bar's buttons, meta row lines */
   --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
   --spacing-control-action-x: var(--spacing-4); /* 16px: an action-size button's side padding, every variant */
-  --spacing-page-start: var(--spacing-block); /* the header row → the page's first content; 24px on phones (below) */
+  --spacing-page-start: var(--spacing-6); /* the header row → the page's first content: 24px, 48px from side (below) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
-  --spacing-bar: var(--spacing-5); /* 20px: the action bar's padding above and below its buttons, inside its top hairline */
+  --spacing-bar: var(--spacing-5); /* 20px: the action bar's padding above its buttons, inside its top hairline */
+  --spacing-bar-end: var(--spacing-8); /* 32px: the action bar's padding under its buttons; plus the safe area on phones (below) */
 
   /* Heights and sizes. */
   --spacing-nav-height: 2.75rem; /* 44px: the header row (NavBar) */
@@ -543,7 +545,18 @@
   @media (width < 40rem) {
     :root {
       --spacing-gutter: var(--spacing-4);
-      --spacing-page-start: var(--spacing-6);
+      /* The action bar ends the page, so on a phone it keeps its 32px above the home
+         indicator: env() is 0 unless the page sets viewport-fit=cover, which it doesn't yet
+         (docs/decisions/surfaces.md, 2026-11-18). */
+      --spacing-bar-end: calc(var(--spacing-8) + env(safe-area-inset-bottom, 0rem));
+    }
+  }
+
+  /* The header row → the page's first content: 24px on phones and tablets, 48px from 1024px
+     (side), where the header goes beside the chart. docs/decisions/surfaces.md, 2026-11-18. */
+  @variant side {
+    :root {
+      --spacing-page-start: var(--spacing-block);
     }
   }
 

@@ -21,7 +21,7 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 
 **The logo slot.** Left out, the wordmark starts at the column's edge. A logo goes in a 24px box (`size-6`), 8px (`gap-2`) before the wordmark, inside the home link. The row stays 44px tall whatever the slot holds, so adding a logo moves only the wordmark, 32px to the right. Nothing else on the page shifts.
 
-**The page below it** starts `page-start` under the row: `main` takes `pt-page-start`, 48px from 640px and 24px under it. The overline lands 104px from the top (80px on a phone).
+**The page below it** starts `page-start` under the row: `main` takes `pt-page-start`, 24px under 1024px and 48px from 1024px. The overline lands 80px from the top on phones and tablets, and 104px from 1024px.
 
 **Actions don't go here.** "Copy reading as image" and "Read another chart" are in the `ActionBar` at the bottom of the reading ([actions](actions.md)).
 

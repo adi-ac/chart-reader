@@ -60,11 +60,11 @@ The bar of actions at the bottom of a reading, under "What it shows" and "What i
 
 - **A hairline on top, the full width of the window**, edge to edge (`hairline-above`). No fill and no box.
 - **It sets its own column.** Inside the line, the buttons sit in the content column (`max-w-page`, `px-gutter`), as NavBar's do. So place it **outside** the content column, as the last thing in a full-width `main`. Never wrap it in `max-w-*` or a gutter.
-- **20px (`bar`) above and below the buttons**, inside the line. The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
+- **20px (`bar`) above the buttons and 32px (`bar-end`) under them**, inside the line; on a phone the safe area goes on top of the 32px once the page sets `viewport-fit=cover` (2026-11-18). The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
 - Both buttons take `size="action"` (48px under 640px, 38px from 640px) and `width="full-on-phone"`.
 - It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Copy, then Read another chart**.
 - From 640px: one row at the content column's left edge, Copy first and Read another chart to its right, 8px apart (`inline`).
-- Under 640px: a full-width stack of 48px buttons in the same order, Copy on top, 8px apart; the bar is 145px tall (79px from 640px). The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
+- Under 640px: a full-width stack of 48px buttons in the same order, Copy on top, 8px apart; the bar is 157px tall (91px from 640px). The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
 
 | Prop | Type | Notes |
 | --- | --- | --- |
