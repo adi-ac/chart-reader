@@ -113,7 +113,7 @@
    */
   --text-overline: 0.7663rem;
   --text-overline--line-height: 1.4;
-  --text-overline--letter-spacing: 0.08em;
+  --text-overline--letter-spacing: 0.06em; /* 2026-11-18, was 0.08em */
   --text-overline--font-weight: 450;
 }
 
