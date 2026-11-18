@@ -20,8 +20,8 @@ main              the full width; holds the content column, then the action bar
                   gap-x-column (48px); below 900px one column, max-w-lede (620px), gap-y-block (48px) between them.
                   The note that ends lowest has no line under it.
                     ↓ block (48px, the column's pb-block)
-  Row 4           ActionBar, outside the column: a hairline the full width of the window, then 16px (bar),
-                  Copy (secondary) and Read another chart (text) at the column's left edge, size="action", 16px (bar)
+  Row 4           ActionBar, outside the column: a hairline the full width of the window, then 20px (bar),
+                  Copy (secondary) and Read another chart (text) at the column's left edge, size="action", 20px (bar)
 ```
 
 - **Rows 1 to 3 share one `<MarkPairs>`**, so a chart mark and its note light up together. (MarkPairs draws nothing, so wrapping the header too costs nothing, and the `?hero=side` option needs it.)
@@ -29,7 +29,7 @@ main              the full width; holds the content column, then the action bar
 - **Row 3 is two equal columns from 900px and one column below it**, at the `reading` breakpoint, as Harbor 3 split it. At 900px each column is 402px. NoteColumns lays it out; don't write the grid yourself.
 - **Below 900px, row 3 is held to 620px** (`max-w-lede reading:max-w-none`, inside NoteColumns), at the column's left edge, so a note's line stays near 75 characters, the subheading's measure (`decisions/reading.md`).
 - **Where the notes end** (`decisions/surfaces.md`, 2026-11-18): side by side, the taller column's last note has no line and the shorter one keeps its own; stacked, the last note of the last list has none. The bar's line is the reading's last rule.
-- **Row 4 runs the full width.** The action bar's line goes edge to edge; its buttons start at the content column's left edge, the same edge as the notes. It's 71px tall from 640px (1 + 16 + 38 + 16) and ends the page.
+- **Row 4 runs the full width.** The action bar's line goes edge to edge; its buttons start at the content column's left edge, the same edge as the notes. It's 79px tall from 640px (1 + 20 + 38 + 20), 125px stacked under 640px, and ends the page.
 - **The overline sits 104px from the top** (12 + 44 + 48), and 80px under 640px (12 + 44 + 24). The headline follows 16px below it.
 - **Each column is a `<section>`** labelled by its SectionHeader's id, with `min-w-0` so a long word can't widen the grid.
 - **Max widths:** page 1300px, headline 900px, subheading 620px, chart 560px. ReadingHeader and ChartFigure apply their own; NavBar, the content column and ActionBar's inner row all use `max-w-page`, so the wordmark, the notes and the buttons share the column's left edge.
@@ -84,7 +84,7 @@ Header row → overline                    page-start (48px; 24px under 640px)
 Chart → explanations                     section (64px)
 Between the two explanation columns      column (48px), side by side; block (48px), stacked
 Explanations → the action bar's line     block (48px; 64px from the last line of text, with the note's 16px)
-The bar's line → its buttons → its end   bar (16px) each side
+The bar's line → its buttons → its end   bar (20px) each side
 Anything smaller, inside a group         a component sets it (item, marker, meta, inline)
 ```
 

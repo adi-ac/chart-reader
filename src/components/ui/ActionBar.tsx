@@ -1,6 +1,6 @@
 // ActionBar: the bar of actions at the bottom of a reading, under its notes. No fill and
 // no box: one hairline on top that runs the full width of the window, edge to edge, and the
-// buttons inside the content column under it, 16px (bar) above and below them. Place it
+// buttons inside the content column under it, 20px (bar) above and below them. Place it
 // outside the content column, as the last thing in <main>: it sets its own column
 // (max-w-page, the gutter), as NavBar does.
 //
