@@ -241,3 +241,21 @@ Decided by Adi.
 **Run over the eval runs' 152 headlines:** 51 are one sentence and lose their final period ("Shares fell about 30% from the October high"); the other 101 are two sentences or more and keep theirs. None of the 101 is split only at an abbreviation. The run found one miss, now fixed and tested: "…in Jun.–Oct. 2023." read "Jun.–Oct." as one word, so its period counted as a sentence end; the helper now takes the last part of a word joined by a dash or slash ("Oct.").
 
 Why (Adi): a single-sentence headline reads as a title, and titles don't end in a period. Inferred by Claude, not stated by Adi: once a headline runs to two sentences it reads as prose, where a missing final period would look like a slip.
+
+## 2026-11-18: the header fills the "What it shows" column
+
+Decided by Adi. Replaces "Beside the chart, the subheading holds to 480px" ("The header beside the chart, from 1280px", above) and the 620px subheading over the stacked header, on the reading; phones are unchanged.
+
+- **The headline and the subheading fill the column "What it shows" fills below them,** at every width from 640px: the content width under 900px (592px at 640, 720 at 768, 851 at 899), the left of the two columns from 900px (402px at 900, 464 at 1024, 584 at 1264, 602 from 1300). ReadingHeader's `layout="side"` no longer sets a width on either; `stacked`, used off the reading, keeps the headline's 900px and the subheading's 620px.
+- **The 480px width token is gone** (`--container-lede-side`, `max-w-lede-side`): nothing else used it.
+- **The header grid starts at the reading breakpoint:** the reading's header and chart sit on the notes' grid from 900px (`reading:grid reading:grid-cols-2 reading:gap-x-column`), so the header's text is exactly as wide as "What it shows". From 900 to 1023px the chart spans both columns under the header (`reading:col-span-2`), up to 560px and centered, as before; from 1024px (`side:`) it moves up into the right column (`side:col-span-1`).
+- **The headline wraps `pretty`** from 640px too (`decisions/type.md`), so its lines run to the column's edge.
+
+**Measured, the ferry reading:** the subheading runs 68 characters a line at 640, 83 at 768 and 98 at 899, against about 75 under the 620px cap; 47–50 at 900–1023; and 68–72 beside the chart from 1264, against 56 on its first line under the 480px cap ("The average fare rose from $2.50 to about $3.40 over the"). The headline's line counts don't change at any width or size and line-height combination on the review panel (the column was already the headline's width beside the chart; under 900px its 900px cap never bit): the ferry headline is 3 lines at 390, 2 at 768, 3 at 1024 and 1440; the median real one 7, 4, 7 and 6.
+
+The costs:
+- **900–1023px is a mixed state.** The header takes the left column with nothing beside it, and the centered chart under it lines up with neither column, at 960px from 200 to 760 against a header ending at 456. Under review ([gaps](../design/gaps.md)).
+- **At 768–899px the subheading runs long:** 83–98 characters a line, past the 45–75 usually held comfortable, the same trade the notes took on 2026-11-18 ("The notes run the full width below 900px", above).
+- "The subheading should end only a little past the headline" (Adi, "The header beside the chart, from 1280px", above) no longer applies: the two now share one width.
+
+Why (Adi): the headline and subheading should run the full width of the "What it shows" column, so the header and the notes share one measure.

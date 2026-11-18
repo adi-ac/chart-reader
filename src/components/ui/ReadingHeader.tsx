@@ -7,13 +7,19 @@
 //     subheading="The airline fare index has climbed to about 116…"
 //   />
 //
-// layout: "stacked" (default) holds the subheading to the lede's 620px. "side" is for the
-// reading's header beside its chart: from 1024px (side:), where it sits in the left of the notes'
-// two columns, the subheading is held to 480px (max-w-lede-side), so it ends a little past
-// the headline instead of running the column's width (at 1024px the column is 464px, so it
-// fills it); below 1024px it's the stacked 620px.
-// The type doesn't change. ChartFigure takes the same layout (docs/design/layout.md).
+// layout: "stacked" (default) holds the headline to 900px and the subheading to the lede's
+// 620px. "side" is for the reading's header, which shares the notes' columns: the headline
+// and the subheading set no width of their own and fill the column they sit in, the same
+// width as "What it shows" below (2026-11-18, docs/decisions/reading.md). The page puts it in
+// that column: the content width under 900px, the left column from 900px, beside the chart
+// from 1024px. The type doesn't change. ChartFigure takes the same layout
+// (docs/design/layout.md).
+//
+// The headline wraps pretty at every width: each line runs to the column's edge, and the last
+// few are reworked so it doesn't end on one word. Balance, the h1 default, would shorten every
+// line to even them out (docs/decisions/type.md, 2026-11-18).
 import type { ReactNode } from "react";
+import { cx } from "./cx";
 import { dropFinalPeriod } from "./headline";
 import { Overline } from "./Overline";
 
@@ -29,22 +35,24 @@ export type ReadingHeaderProps = {
   layout?: ReadingHeaderLayout;
 };
 
+const headlineWidth: Record<ReadingHeaderLayout, string> = {
+  stacked: "max-w-headline",
+  side: "",
+};
+
 const subheadingWidth: Record<ReadingHeaderLayout, string> = {
   stacked: "max-w-lede",
-  side: "max-w-lede side:max-w-lede-side",
+  side: "",
 };
 
 export function ReadingHeader({ overline, headline, subheading, layout = "stacked" }: ReadingHeaderProps) {
   return (
     <header className="flex flex-col gap-stack">
       <Overline>{overline}</Overline>
-      {/* Under 640px the headline wraps pretty, filling each line and keeping a lone word off
-          the last; balance, the h1 default, would shorten every line to even them out. From
-          640px it balances (decisions/type.md, 2026-11-18). */}
-      <h1 className="max-w-headline text-pretty text-display text-ink sm:text-balance">
+      <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink")}>
         {typeof headline === "string" ? dropFinalPeriod(headline) : headline}
       </h1>
-      {subheading ? <p className={`${subheadingWidth[layout]} text-pretty text-lede text-ink-muted`}>{subheading}</p> : null}
+      {subheading ? <p className={cx(subheadingWidth[layout], "text-pretty text-lede text-ink-muted")}>{subheading}</p> : null}
     </header>
   );
 }

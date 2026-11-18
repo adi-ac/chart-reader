@@ -342,6 +342,26 @@ Not chosen: 1.26 (the old value), 1.30, 1.38 and 1.42.
 
 Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: at 27px a headline runs to four lines or more on a phone, and 1.26 sat its lines close enough to read as a block; 1.34 opens them so each line reads on its own, for 7–9px of page with a one-sentence headline.
 
+## 2026-11-18: the headline wraps pretty at every width
+
+Decided by Adi. Replaces "Balance stays from 640px" ("the headline wraps pretty on phones", above): ReadingHeader's `h1` is `text-pretty` at every width (was `text-pretty sm:text-balance`). The `h1`–`h3` default in `globals.css` stays `balance` for every other heading.
+
+**Why it changed:** balance evens out a headline's lines by shortening them, so the headline never filled its column, and with the header now filling the "What it shows" column (`reading.md`, 2026-11-18) that showed most: at 1440 the ferry headline's balanced lines were 385–432px in a 602px column. Pretty runs each line to the column's edge and reworks only the last few so the headline doesn't end on one word.
+
+**Measured, with the header at its new widths** (last line's width against the column):
+
+| Headline | 640 | 768 | 899 | 900 | 1024 | 1264 | 1440 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ferry (76 characters) | 2 lines, 72% | 2, 51% | 2, 36% | 3, 95% | 3, 86% | 3, **30%** ("2020 drop") | 3, **30%** ("2020 drop") |
+| Median real (187) | 5, 36% | 4, 68% | 4, **17%** ("until then.") | 8, 36% | 7, 53% | 6, 60% | 6, 59% |
+| Long real (235) | 6, 79% | 5, 87% | 5, 36% | 10, 61% | 9, 70% | 8, 48% | 8, 47% |
+
+No line count changed from balance; only where the lines break. Pretty never left a single word on the last line, but two cases end short: **the ferry headline beside the chart from 1264** ("2020 drop" on a 179px line, where balance gave three even lines) and **the median one at 899** ("until then.", 145px of 851). Those are the cost of lines that reach the column's edge.
+
+Not chosen: balance from 640px (the previous rule), which gave even lines that stopped well short of the column.
+
+Why (Adi): balance shortens every line, which is why the headline didn't fill its column; pretty lets its lines run to the edge without a lone last word.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

@@ -3,7 +3,7 @@
 // bottom-right from 768px; under 768px a "Review" pill in the header row's empty middle,
 // closed until opened, at the bottom on phones too. The headline's size and line height in two
 // groups, desktop and tablet (640px and up) and phones (under 640px), with its lines and
-// height for the ferry headline and a real one and the subheading's reach past it, measured
+// height for the ferry headline and a real one, measured
 // (./measured.ts) and live for the window as it is; and the headline's words, to try real
 // ones. The choices go into the URL; the inline script
 // in page.tsx applies them before paint. Delete with the rest of ./review.
@@ -129,7 +129,6 @@ const SIZE_NOTE = "The size runs from the phone size at a 360px window to the de
 const keyFor = (x: number, c: { msize: string; dsize: string; mlh: string; dlh: string }) =>
   `${c.msize}-${c.dsize}-${x < 640 ? c.mlh : c.dlh}`;
 const fmt = (n: number) => `${Math.round(n * 10) / 10}`;
-const reach = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0");
 
 export function ReviewPanel() {
   const dsize = useChoice(DSIZE);
@@ -211,11 +210,8 @@ export function ReviewPanel() {
         {here ? (
           <p className="text-label text-ink max-md:hidden">
             Here, {here.width}px, {here.side ? "side by side" : "stacked"}. Headline {here.headlinePx}px on a {here.lineHeightPx}px
-            line, {here.headline.length} {here.headline.length === 1 ? "line" : "lines"}, {here.headlineHeight}px tall
-            {here.side
-              ? `; the subheading reaches ${reach(here.ledeWidest - Math.max(...here.headline.map((l) => l.width)))}px past it`
-              : ""}
-            .
+            line, {here.headline.length} {here.headline.length === 1 ? "line" : "lines"}, {here.headlineHeight}px tall.
+            The header fills the column &quot;What it shows&quot; fills.
           </p>
         ) : null}
 
@@ -235,7 +231,7 @@ export function ReviewPanel() {
 
         {hasData ? (
           <Table
-            caption="This combination: the headline's size, then lines and height for the ferry and median headlines, and how far the subheading reaches past the headline beside the chart, in px"
+            caption="This combination: the headline's size, then lines and height for the ferry and median headlines, in px"
             head={
               <>
                 <th scope="col" className={th}>
@@ -249,9 +245,6 @@ export function ReviewPanel() {
                 </th>
                 <th scope="col" className={th}>
                   Median
-                </th>
-                <th scope="col" className={th}>
-                  Reach
                 </th>
               </>
             }
@@ -267,9 +260,6 @@ export function ReviewPanel() {
                   <td className={td(true)}>{fmt(sizeAt(x, Number(msize), Number(dsize)))}</td>
                   <td className={td(true)}>{f ? `${f.lines} · ${f.height}` : "–"}</td>
                   <td className={td(true)}>{m ? `${m.lines} · ${m.height}` : "–"}</td>
-                  <td className={td(true)}>
-                    {f?.reach != null && m?.reach != null ? `${reach(f.reach)} / ${reach(m.reach)}` : "stacked"}
-                  </td>
                 </tr>
               );
             })}

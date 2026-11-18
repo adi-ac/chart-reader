@@ -7,8 +7,9 @@
 // docs/decisions/reading.md. ?theme=light or ?theme=dark forces a mode, as everywhere (the
 // root layout applies it).
 //
-// From 1024px (side:) the header and the chart share the notes' two columns: the overline,
-// headline and subheading on the left, the chart filling the right. Below 1024px they stack
+// The header's text fills the column "What it shows" fills below. From 1024px (side:) the
+// header and the chart share the notes' two columns: the overline, headline and subheading on
+// the left, the chart filling the right. Below 1024px the chart sits under the header
 // (docs/design/layout.md).
 //
 // PROTOTYPE (2026-11-18): ?dsize=, ?dlh=, ?msize= and ?mlh= set the headline's size and line
@@ -84,12 +85,13 @@ export default function TestScreen() {
       <main className="flex w-full flex-col">
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">
           <MarkPairs>
-            {/* The header and the chart. From 1024px (side:) they share the notes' two columns,
-                column (48px) apart, top-aligned: the header on the left, its subheading held
-                to 480px, and the chart filling the right column (464px at 1024, 602px from
-                1300), so its edges meet "What it can't tell you" below. Under 1024px they
-                stack, block (48px) apart, with the chart up to 560px and centered. */}
-            <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
+            {/* The header and the chart, on the notes' grid. The header's text fills the column
+                "What it shows" fills below: the content width under 900px; from 900px (reading:)
+                the left of the two columns, column (48px) apart, with the chart under it across
+                both, up to 560px and centered, block (48px) below; from 1024px (side:) the chart
+                moves up into the right column, top-aligned, filling it (464px at 1024, 602px
+                from 1300), so its edges meet "What it can't tell you" below. */}
+            <div className="flex flex-col gap-block reading:grid reading:grid-cols-2 reading:gap-x-column side:items-start">
               <div className="min-w-0">
                 <ReadingHeader
                   layout="side"
@@ -98,7 +100,7 @@ export default function TestScreen() {
                   subheading={reading.subheading}
                 />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 reading:col-span-2 side:col-span-1">
                 <ChartFigure
                   layout="side"
                   image={reading.image}
