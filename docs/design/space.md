@@ -7,7 +7,7 @@ Tailwind's default radii, shadows, spacing steps and container widths are cleare
 ## Surfaces
 
 - **No containers.** No card fills, no borders around groups, no shadows. To group things, use a spacing role. If the group needs a name, give it a SectionHeader.
-- **Elevation:** `shadow-nav` is the only shadow, used only by `FloatingPill`. Never write `shadow-*`, `drop-shadow-*` or `ring-*` to lift something.
+- **Elevation:** none. No shadow token exists (since 2026-11-18), so `shadow-*` generates nothing. `FloatingPill` is defined by its 1px edge alone (`ring-1 ring-nav-edge`). Never write `drop-shadow-*` or `ring-*` to lift something.
 - **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it on top. They appear only under a SectionHeader, under each NoteItem (but the one that ends lowest on the page, which NoteColumns turns transparent) and on top of the ActionBar, the full width of the window. Those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
 - **The chart image** sits on the page with `rounded-chart` and a faint edge drawn inside it (`chart-edge`, `#181818` at 12%), and no frame, padding or shadow. ChartFigure does this.
 
@@ -87,8 +87,8 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `max-w-page` | 1300px | the content column (`main`) |
 | `max-w-headline` | 900px | the headline |
 | `max-w-lede` | 620px | the subheading, paragraphs, a form; the reading's notes and action bar below 900px |
-| `max-w-chart` | 560px | the chart (ChartFigure) |
-| `max-w-lede-side` | 480px | only the `/test-screen?hero=side` option, under review: the subheading beside the chart ([gaps](gaps.md)). Declared `@theme static`, so its variable exists before any utility uses it. |
+| `max-w-chart` | 560px | the chart (ChartFigure), stacked; beside the header from 1280px it fills the right column instead (`layout="side"`, `xl:max-w-none`) |
+| `max-w-lede-side` | 480px | the subheading beside the chart, from 1280px (ReadingHeader `layout="side"`) |
 
 `max-w-*` reads spacing names before width names. That's why sizes are named `nav-height` and `control`, never the same as a width, and why `max-w-control` is 32px, not a width. Don't name a new size after a width.
 
@@ -96,17 +96,17 @@ Container-query variants (`@sm:`, `@md:`) don't exist, because the container nam
 
 ## Breakpoints
 
-Tailwind's default breakpoints are still on. The system uses two of them and adds one; a third, `xl`, is used only by an option under review:
+Tailwind's default breakpoints are still on. The system uses three of them and adds one:
 
 | Breakpoint | Width | What changes |
 | --- | --- | --- |
 | `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, and the ActionBar goes from a full-width stack to a row |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
 | `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and the notes lose their 620px cap (`max-w-lede reading:max-w-none`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
-| `xl` | 1280px | Only on `/test-screen?hero=side`, an option under review: the header and the chart go side by side ([gaps](gaps.md)). Nothing decided uses it. |
+| `xl` | 1280px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, the subheading holds to 480px (`layout="side"` on ChartFigure and ReadingHeader; 2026-11-18, `decisions/reading.md`) |
 
 Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns, and ask before adding another.
 
 ## Layers
 
-Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists.) If something seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; none does now.) If something seems to need a `z-*`, ask first.

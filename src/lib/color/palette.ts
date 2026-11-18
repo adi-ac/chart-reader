@@ -101,7 +101,9 @@ export const tokens: Record<string, Spec> = {
   link: { ramp: "sky", L: 0.5, note: "link text" },
   "link-hover": { ramp: "sky", L: 0.44, note: "link text, hovered" },
   focus: { ramp: "sky", L: 0.5, note: "focus ring" },
-  "nav-edge": { ramp: "neutral", L: 0, alpha: 0.06, dark: PILL_EDGE_DARK, note: "a floating pill's 1px ring" },
+  // Black at 5% in light mode (6% until 2026-11-18): 1.12:1 against the page. Dark mode stays
+  // at white 16% (1.61:1), above the 1.5:1 floor the test holds (docs/decisions/surfaces.md).
+  "nav-edge": { ramp: "neutral", L: 0, alpha: 0.05, dark: PILL_EDGE_DARK, note: "a floating pill's 1px ring, its only edge" },
   "control-edge": { ramp: "neutral", L: 0.62, note: "an input's edge: 3:1, so the field reads as a field" },
   disabled: { ramp: "neutral", L: 0.93, note: "disabled control fill" },
   "on-disabled": { ramp: "neutral", L: 0.62, note: "disabled control label (exempt from contrast)" },
@@ -110,7 +112,6 @@ export const tokens: Record<string, Spec> = {
   // press. Translucent, so one value reads on the page and on a floating pill alike.
   "fill-hover": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.1 }, note: "a quiet control, hovered" },
   "fill-pressed": { ramp: "neutral", L: 0, alpha: 0.1, dark: { L: 1, alpha: 0.16 }, note: "a quiet control, pressed" },
-  "nav-shadow": { ramp: "neutral", L: 0, alpha: 0.04, dark: { L: 0, alpha: 0 }, note: "a floating pill's soft shadow (none in dark mode)" },
 
   primary: { ramp: "sky", L: 0.56, note: "primary button fill: deeper than the site's #0099FF so a white label passes" },
   "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },

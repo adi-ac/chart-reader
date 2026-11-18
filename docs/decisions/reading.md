@@ -147,7 +147,7 @@ Replaces "The action bar after the review" (2026-11-17), which drew Read another
 - **No button changed:** Copy is still secondary and Read another chart a text button, both `size="action"`, `width="full-on-phone"`.
 - **The 620px cap below 900px is gone from the bar.** It held the buttons' right end under the notes' right end; with the buttons at the left edge it moved nothing.
 
-Why (as recorded; Adi to correct): Copy is the main action, and the reading is read left to right, top to bottom. At the left edge it starts where the notes start, under the column the eye has just come down, instead of at the far end of a 1252px row.
+Why (inferred by Claude; Adi gave no reason): Copy is the main action, and the reading is read left to right, top to bottom. At the left edge it starts where the notes start, under the column the eye has just come down, instead of at the far end of a 1252px row.
 
 ### Other marks don't fade
 
@@ -158,5 +158,20 @@ Replaces "While a pair is active, every other chart mark (and range) fades to 35
 - **`useMarkPair` no longer returns `connecting`** (whether any pair is active). Nothing reads it now.
 - The range mark's `transition` became `transition-colors`: only its edge color changes now.
 
-Why (as recorded; Adi to correct): fading every other mark to show one was the biggest change on the page for the smallest piece of news, and it hid the other marks just as a reader looks for the next one. The pastel and the dark edge are enough to find the active pair.
+Why (Adi): the active mark's pastel fill and edge are what tell it apart from the others. Inferred by Claude, not stated by Adi: fading every other mark to show one was the biggest change on the page for the smallest piece of news, and it hid the other marks just as a reader looks for the next one.
+
+## 2026-11-18: the header beside the chart, from 1280px
+
+Decided by Adi on `/test-screen`, where it was an option behind `?hero=side` (now removed). Replaces "the chart is 560px, centered, never wider" and the stacked header at every width ([layout](../design/layout.md)).
+
+- **From 1280px (`xl`) the reading's header and chart share the notes' two columns,** 48px apart (`gap-x-column`), top-aligned: the overline, headline and subheading in the left column, the chart filling the right one. Below 1280px they stack as before: the header, 48px (`block`), then the chart up to 560px, centered.
+- **The chart is 560px stacked; the right column's width beside the header:** 592px at 1280, 602px from 1300, its left and right edges on "What it can't tell you" below. ChartFigure takes `layout="side"` for it (`max-w-chart xl:max-w-none`), and its `next/image` `sizes` hint grows to `(min-width: 1280px) 602px, …` so a pasted raster chart is fetched big enough to stay sharp there. Marks are placed by fractions of the image and stay 26px, so they keep their places and stay legible; a range mark scales with the chart.
+- **Beside the chart, the subheading holds to 480px** (`max-w-lede-side`, a new width token), through ReadingHeader's `layout="side"`. On the ferry reading its first line breaks after "The average fare rose from $2.50 to about $3.40 over the", 467px wide, about 10px past the headline's longest line (456px); the wrap holds for widths from 467 to 507px. The type doesn't change. Stacked, it stays 620px.
+- **The headline wraps to 3 lines** in the 592–602px column.
+- **`/test-screen` is prebuilt again:** with no URL parameter to read, `export const instant = false` is gone.
+- `/components` shows the side layout.
+
+Why (Adi): the subheading should end only a little past the headline instead of running far beyond it, and the chart should be exactly the width of "What it can't tell you", its edges lined up with that column.
+
+Measured on the way (Claude): the headline goes from 4 lines to 3 at 1090px, and 1280px was the first existing breakpoint after it; a breakpoint between them would need a new token. Vertically centering the header against the chart was tried and not used: it pushed the overline from 104px to about 198px from the top. As first built, the chart kept 560px and the header's column took the rest (624–644px).
 

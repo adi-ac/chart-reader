@@ -1,25 +1,40 @@
 // ReadingHeader: the overline, the headline (the page's h1) and the subheading.
 //
 //   <ReadingHeader
+//     layout="side"
 //     overline="Dual-axis bar chart · 2019 to early 2026"
 //     headline="The ferry carries about 26,500 riders a day…"
 //     subheading="The airline fare index has climbed to about 116…"
 //   />
+//
+// layout: "stacked" (default) holds the subheading to the lede's 620px. "side" is for the
+// reading's header beside its chart: from 1280px (xl), where it sits in the left of the notes'
+// two columns, the subheading is held to 480px (max-w-lede-side), so it ends a little past
+// the headline instead of running the column's width; below 1280px it's the stacked 620px.
+// The type doesn't change. ChartFigure takes the same layout (docs/design/layout.md).
 import type { ReactNode } from "react";
 import { Overline } from "./Overline";
+
+export type ReadingHeaderLayout = "stacked" | "side";
 
 export type ReadingHeaderProps = {
   overline: ReactNode;
   headline: ReactNode;
   subheading?: ReactNode;
+  layout?: ReadingHeaderLayout;
 };
 
-export function ReadingHeader({ overline, headline, subheading }: ReadingHeaderProps) {
+const subheadingWidth: Record<ReadingHeaderLayout, string> = {
+  stacked: "max-w-lede",
+  side: "max-w-lede xl:max-w-lede-side",
+};
+
+export function ReadingHeader({ overline, headline, subheading, layout = "stacked" }: ReadingHeaderProps) {
   return (
     <header className="flex flex-col gap-stack">
       <Overline>{overline}</Overline>
       <h1 className="max-w-headline text-display text-ink">{headline}</h1>
-      {subheading ? <p className="max-w-lede text-pretty text-lede text-ink-muted">{subheading}</p> : null}
+      {subheading ? <p className={`${subheadingWidth[layout]} text-pretty text-lede text-ink-muted`}>{subheading}</p> : null}
     </header>
   );
 }

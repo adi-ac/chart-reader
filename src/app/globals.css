@@ -135,14 +135,13 @@
   --color-link: oklch(0.5 0.131 249); /* link text */
   --color-link-hover: oklch(0.44 0.115 249); /* link text, hovered */
   --color-focus: oklch(0.5 0.131 249); /* focus ring */
-  --color-nav-edge: oklch(0 0 0 / 0.06); /* a floating pill's 1px ring */
+  --color-nav-edge: oklch(0 0 0 / 0.05); /* a floating pill's 1px ring, its only edge */
   --color-control-edge: oklch(0.62 0 0); /* an input's edge: 3:1, so the field reads as a field */
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
   --color-highlight: oklch(0.965 0 0); /* the band behind a note while its mark pair is active */
   --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
   --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
-  --color-nav-shadow: oklch(0 0 0 / 0.04); /* a floating pill's soft shadow (none in dark mode) */
   --color-primary: oklch(0.56 0.146 249); /* primary button fill: deeper than the site's #0099FF so a white label passes */
   --color-primary-hover: oklch(0.52 0.136 249); /* primary button, hovered */
   --color-primary-active: oklch(0.48 0.125 249); /* primary button, pressed */
@@ -192,14 +191,13 @@
     --color-link: oklch(0.5 0.131 249);
     --color-link-hover: oklch(0.44 0.115 249);
     --color-focus: oklch(0.5 0.131 249);
-    --color-nav-edge: oklch(0 0 0 / 0.06);
+    --color-nav-edge: oklch(0 0 0 / 0.05);
     --color-control-edge: oklch(0.62 0 0);
     --color-disabled: oklch(0.93 0 0);
     --color-on-disabled: oklch(0.62 0 0);
     --color-highlight: oklch(0.965 0 0);
     --color-fill-hover: oklch(0 0 0 / 0.06);
     --color-fill-pressed: oklch(0 0 0 / 0.1);
-    --color-nav-shadow: oklch(0 0 0 / 0.04);
     --color-primary: oklch(0.56 0.146 249);
     --color-primary-hover: oklch(0.52 0.136 249);
     --color-primary-active: oklch(0.48 0.125 249);
@@ -251,7 +249,6 @@
     --color-highlight: oklch(0.209 0 0);
     --color-fill-hover: oklch(1 0 0 / 0.1);
     --color-fill-pressed: oklch(1 0 0 / 0.16);
-    --color-nav-shadow: oklch(0 0 0 / 0);
     --color-primary: oklch(0.752 0.126 249);
     --color-primary-hover: oklch(0.784 0.108 249);
     --color-primary-active: oklch(0.812 0.093 249);
@@ -294,7 +291,6 @@
       --color-highlight: oklch(0.209 0 0);
       --color-fill-hover: oklch(1 0 0 / 0.1);
       --color-fill-pressed: oklch(1 0 0 / 0.16);
-      --color-nav-shadow: oklch(0 0 0 / 0);
       --color-primary: oklch(0.752 0.126 249);
       --color-primary-hover: oklch(0.784 0.108 249);
       --color-primary-active: oklch(0.812 0.093 249);
@@ -398,8 +394,9 @@
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
  * Flat: nothing is boxed. No card fills, borders around groups or shadows; space
  * separates sections, and a hairline sits only under section headers, under list items
- * and on top of the action bar. Floating pills (grouped controls such as the theme switch)
- * are the only elevated elements; the nav is a plain header row. Every button is a full pill.
+ * and on top of the action bar. Nothing is elevated: floating pills (grouped controls such
+ * as the theme switch) are the only surfaces with an edge, a 1px ring and no shadow
+ * (2026-11-18); the nav is a plain header row. Every button is a full pill.
  * Tailwind's default radii, shadows, spacing steps and container widths are cleared, so
  * only these exist.
  */
@@ -482,6 +479,7 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
+  --container-lede-side: 30rem; /* 480px: the subheading beside the chart, from 1280px (ReadingHeader layout="side") */
 
   /* Breakpoints: Tailwind's defaults stay on; this one is added. reading: puts the two
      explanation columns side by side, from 900px (Harbor 3's split; 2026-11-17). */
@@ -489,22 +487,10 @@
 }
 
 /*
- * lede-side: the subheading beside the chart, 480px, only in the ?hero=side option on
- * /test-screen (under review; docs/design/gaps.md). Static, so the variable is emitted though
- * no utility uses it yet: the option's page-level override reads it.
+ * Elevation: none. Since 2026-11-18 nothing on the page has a shadow; the floating pill is
+ * defined by its 1px edge alone (ring-1 ring-nav-edge, in FloatingPill). The shadow tokens
+ * are cleared above, so shadow-* generates nothing.
  */
-@theme static {
-  --container-lede-side: 30rem; /* 480px */
-}
-/*
- * Elevation: one token, for floating pills only (grouped controls such as the theme switch;
- * see FloatingPill). A 1px ring and the faintest shadow; in dark
- * mode the ring turns white and the shadow drops out (both via color tokens). Inline, so
- * the colors resolve where the shadow is used and follow a data-theme subtree.
- */
-@theme inline {
-  --shadow-nav: 0 0 0 1px var(--color-nav-edge), 0 1px 2px var(--color-nav-shadow);
-}
 
 @layer base {
   :root {

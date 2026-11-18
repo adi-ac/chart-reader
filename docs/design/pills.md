@@ -2,7 +2,7 @@
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/surfaces.md](../decisions/surfaces.md).
 
-The nav is a plain header row on the page. Floating pills are the only elevated elements: a group of controls that only make sense together, such as the theme switch. A pill needs an edge to read as one control; nothing else gets one.
+The nav is a plain header row on the page. Nothing on the page is elevated. Floating pills, a group of controls that only make sense together such as the theme switch, are the only controls with an edge: a pill needs one to read as one control, and since 2026-11-18 that 1px edge is all that defines it, with no shadow.
 
 ## NavBar
 
@@ -41,7 +41,7 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 
 ## FloatingPill
 
-The one elevated surface: `bg-surface`, a full pill (`rounded-nav`), `shadow-nav`, 36px tall (`h-pill-height`) around 28px IconButtons (`size-pill-control`) inset 4px (`pill-inset`), so the corners stay concentric (18 − 4 = 14), with 4px between buttons. A focused button's ring sits flush with it (`--focus-ring-offset-pill`, 0), so the 2px ring stays inside the 4px inset, clear of the pill's edge and its neighbors. As wide as its buttons: 100px for the theme switch. Its own size tokens since 2026-11-17; it no longer shares the header row's height.
+The one control with an edge: `bg-surface`, a full pill (`rounded-nav`) and a 1px ring (`ring-1 ring-nav-edge`: black at 5% in light mode, 1.12:1 against the page; white at 16% in dark, 1.61:1) and no shadow, 36px tall (`h-pill-height`) around 28px IconButtons (`size-pill-control`) inset 4px (`pill-inset`), so the corners stay concentric (18 − 4 = 14), with 4px between buttons. A focused button's ring sits flush with it (`--focus-ring-offset-pill`, 0), so the 2px ring stays inside the 4px inset, clear of the pill's edge and its neighbors. As wide as its buttons: 100px for the theme switch. Its own size tokens since 2026-11-17; it no longer shares the header row's height.
 
 **It holds only the theme switch.** That's its one use today: three IconButtons in the header row. Its sizes are made for 28px icon buttons, so a group of Buttons (32px or 38px) doesn't fit, and a new group of icon buttons needs a decision before it gets a pill. Never use it for a single button, a status chip, a note, a toast, a card, a popover, the nav or the action bar. Each pill adds an edge to a page that otherwise has none.
 

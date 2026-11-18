@@ -7,14 +7,9 @@
 // docs/decisions/reading.md. ?theme=light or ?theme=dark forces a mode, as everywhere (the
 // root layout applies it).
 //
-// ?hero=side is an option under review, not a decision (gaps.md): from 1280px (xl) the
-// overline, headline and a narrower subheading sit in the notes' left column and the chart
-// fills the right one, top-aligned (./review/hero.ts). Below 1280px, and without the
-// parameter, they stack as before.
-//
-// PROTOTYPE (2026-11-18): ?edge= and ?shadow= set the theme switch pill's edge and shadow,
-// from the review panel at the corner (./review). Page-level overrides only; remove them with
-// the folder once Adi picks.
+// From 1280px (xl) the header and the chart share the notes' two columns: the overline,
+// headline and subheading on the left, the chart filling the right. Below 1280px they stack
+// (docs/design/layout.md).
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -37,19 +32,11 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
-import { heroSideCss } from "./review/hero";
-import { applyReviewScript, overrideCss } from "./review/options";
-import { ReviewPanel } from "./review/ReviewPanel";
 
 export const metadata: Metadata = {
   title: "Test screen",
   robots: { index: false, follow: false },
 };
-
-// ?hero=side is read from the URL on the server, so the route renders per request instead of
-// being prerendered: a Suspense fallback would only shift the layout once the option
-// arrived. Remove this with the option once it's decided.
-export const instant = false;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -71,14 +58,10 @@ function Meta({ note }: { note: ClaimNote | LimitNote }) {
   );
 }
 
-export default async function TestScreen({ searchParams }: PageProps<"/test-screen">) {
+export default function TestScreen() {
   const { claims, limits } = reading;
-  const side = (await searchParams).hero === "side";
   return (
     <>
-      {/* PROTOTYPE: the review choice from the URL, before paint, and its overrides. */}
-      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
-      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
       <NavBar>
         <ThemeToggle />
       </NavBar>
@@ -90,19 +73,23 @@ export default async function TestScreen({ searchParams }: PageProps<"/test-scre
       <main className="flex w-full flex-col">
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">
           <MarkPairs>
-            {/* The header and the chart: stacked, block (48px) apart. With ?hero=side, from xl
-                (1280px) in the notes' two columns, column (48px) apart: the header in the left
-                one, the chart filling the right one (./review/hero.ts). */}
-            {side ? <style dangerouslySetInnerHTML={{ __html: heroSideCss }} /> : null}
-            <div
-              data-hero={side ? "side" : undefined}
-              className={side ? "flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column" : "flex flex-col gap-block"}
-            >
-              <div className={side ? "min-w-0" : undefined}>
-                <ReadingHeader overline={reading.overline} headline={reading.headline} subheading={reading.subheading} />
+            {/* The header and the chart. From 1280px (xl) they share the notes' two columns,
+                column (48px) apart, top-aligned: the header on the left, its subheading held
+                to 480px, and the chart filling the right column, so its edges meet "What it
+                can't tell you" below. Under 1280px they stack, block (48px) apart, with the
+                chart up to 560px and centered. */}
+            <div className="flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column">
+              <div className="min-w-0">
+                <ReadingHeader
+                  layout="side"
+                  overline={reading.overline}
+                  headline={reading.headline}
+                  subheading={reading.subheading}
+                />
               </div>
-              <div className={side ? "min-w-0" : undefined}>
+              <div className="min-w-0">
                 <ChartFigure
+                  layout="side"
                   image={reading.image}
                   alt={reading.alt}
                   caption={
@@ -191,8 +178,6 @@ export default async function TestScreen({ searchParams }: PageProps<"/test-scre
           </Button>
         </ActionBar>
       </main>
-      {/* PROTOTYPE */}
-      <ReviewPanel />
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 // ChartFigure and ChartMark: the chart image, up to 560px wide (max-w-chart) and filling the
-// column below that, straight on the page with a small radius and a faint edge drawn inside
+// column below that, or, with layout="side" from 1280px (xl), the full width of the right
+// column beside the reading's header (592px at 1280, 602px from 1300), straight on the page with a small radius and a faint edge drawn inside
 // it (chart-edge: #181818 at 12%, the same in both modes), with marks positioned on it. The parts are separate named exports (not ChartFigure.Mark) so server
 // components can render them.
 //
@@ -22,22 +23,43 @@ import { type MarkKind, Mark, pastelFor, useMarkPair } from "./Mark";
 
 const FigureContext = createContext(false);
 
+// "stacked" (default): up to 560px, centered. "side": the same below 1280px; from 1280px
+// (xl) it fills its column, the right of the notes' two columns, next to a ReadingHeader with
+// layout="side" (docs/design/layout.md). Marks are placed by fractions of the image, so they
+// keep their places at any width.
+export type ChartFigureLayout = "stacked" | "side";
+
 export type ChartFigureProps = {
   image: StaticImageData;
   alt: string;
   caption?: ReactNode;
+  layout?: ChartFigureLayout;
   children?: ReactNode;
 };
 
-export function ChartFigure({ image, alt, caption, children }: ChartFigureProps) {
+const widths: Record<ChartFigureLayout, string> = {
+  stacked: "max-w-chart",
+  side: "max-w-chart xl:max-w-none",
+};
+
+// What next/image picks a file by. Stacked: 560px from a 600px window, the window's width
+// below. Side: from 1280px the right column, at most (1300 − 2 × 24 − 48) / 2 = 602px, so a
+// pasted raster chart is fetched big enough to stay sharp there.
+const sizes: Record<ChartFigureLayout, string> = {
+  // design-lint-allow: next/image builds its srcset from pixel widths (max-w-chart is 560px)
+  stacked: "(min-width: 600px) 560px, 100vw",
+  // design-lint-allow: next/image builds its srcset from pixel widths (the right column, at most 602px)
+  side: "(min-width: 1280px) 602px, (min-width: 600px) 560px, 100vw",
+};
+
+export function ChartFigure({ image, alt, caption, layout = "stacked", children }: ChartFigureProps) {
   return (
-    <figure className="mx-auto w-full max-w-chart">
+    <figure className={`mx-auto w-full ${widths[layout]}`}>
       <div className="relative">
         <Image
           src={image}
           alt={alt}
-          /* design-lint-allow: next/image builds its srcset from pixel widths (max-w-chart is 560px) */
-          sizes="(min-width: 600px) 560px, 100vw"
+          sizes={sizes[layout]}
           className="chart-edge block h-auto w-full rounded-chart"
           priority
         />
