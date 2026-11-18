@@ -7,7 +7,7 @@
 //   <Button variant="text">Skip</Button>
 //   <Button loading>Copying…</Button>                      primary only
 //   <Button width="full-on-phone">…</Button>               as wide as its parent under 640px
-//   <Button variant="secondary" size="action">…</Button>   38px, for the action bar
+//   <Button variant="secondary" size="action">…</Button>   44px under 640px, 38px from 640px, for the action bar
 import { type ButtonHTMLAttributes, type MouseEvent, forwardRef } from "react";
 import { cx } from "./cx";
 import { Spinner } from "./icons";
@@ -19,9 +19,10 @@ type Native = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style
 // actions on a phone (ActionBar).
 export type ButtonWidth = "auto" | "full" | "full-on-phone";
 
-// "default": 32px tall (control), 14px side padding (10px on text). "action": 38px tall
-// (control-action), 16px side padding on every variant (control-action-x), for the action
-// bar at the bottom of a reading. The label is 14px (text-button) at both sizes.
+// "default": 32px tall (control), 14px side padding (10px on text). "action": 44px tall under
+// 640px (control-action-phone), where the action bar stacks its buttons full width, and 38px
+// from 640px (control-action), with 16px side padding on every variant (control-action-x), for
+// the action bar at the bottom of a reading. The label is 14px (text-button) at both sizes.
 export type ButtonSize = "default" | "action";
 
 export type ButtonProps = Native & { width?: ButtonWidth; size?: ButtonSize } &
@@ -49,7 +50,7 @@ const widths: Record<ButtonWidth, string> = {
 // Height and side padding. The default size keeps each variant's own padding (below).
 const sizes: Record<ButtonSize, string> = {
   default: "h-control",
-  action: "h-control-action px-control-action-x",
+  action: "h-control-action-phone sm:h-control-action px-control-action-x",
 };
 
 // Side padding at the default size: 14px, or 10px on text, which widened shifts its

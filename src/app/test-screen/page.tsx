@@ -7,14 +7,13 @@
 // docs/decisions/reading.md. ?theme=light or ?theme=dark forces a mode, as everywhere (the
 // root layout applies it).
 //
-// From 1280px (xl) the header and the chart share the notes' two columns: the overline,
-// headline and subheading on the left, the chart filling the right. Below 1280px they stack
+// From 1024px (side:) the header and the chart share the notes' two columns: the overline,
+// headline and subheading on the left, the chart filling the right. Below 1024px they stack
 // (docs/design/layout.md).
 //
-// PROTOTYPE (2026-11-18): ?hsize=, ?hweight=, ?bsize=, ?bweight=, ?side= and ?action= set the
-// headline and body type, where the header goes side by side, and the action buttons' height
-// on phones, from the review panel (./review). Page-level overrides only; remove the blocks
-// marked PROTOTYPE and the folder once Adi picks.
+// PROTOTYPE (2026-11-18): ?lsize= and ?lweight= set the subheading's size and weight, and
+// ?headline= swaps in a real headline from the eval runs, from the review panel (./review).
+// Page-level overrides only; remove the blocks marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -84,13 +83,12 @@ export default function TestScreen() {
       <main className="flex w-full flex-col">
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">
           <MarkPairs>
-            {/* The header and the chart. From 1280px (xl) they share the notes' two columns,
+            {/* The header and the chart. From 1024px (side:) they share the notes' two columns,
                 column (48px) apart, top-aligned: the header on the left, its subheading held
-                to 480px, and the chart filling the right column, so its edges meet "What it
-                can't tell you" below. Under 1280px they stack, block (48px) apart, with the
-                chart up to 560px and centered. PROTOTYPE: data-review-hero lets ?side= move
-                the breakpoint. */}
-            <div data-review-hero className="flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column">
+                to 480px, and the chart filling the right column (464px at 1024, 602px from
+                1300), so its edges meet "What it can't tell you" below. Under 1024px they
+                stack, block (48px) apart, with the chart up to 560px and centered. */}
+            <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
               <div className="min-w-0">
                 <ReadingHeader
                   layout="side"

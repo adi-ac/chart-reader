@@ -11,7 +11,7 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 
 ## Hit areas
 
-- Every target is at least 24 × 24px (WCAG 2.5.8). Buttons are 32px (`control`), or 38px in the action bar (`control-action`), icon buttons 28px (`pill-control`), marks 26px (`mark`), and the meta link pads itself to 24px.
+- Every target is at least 24 × 24px (WCAG 2.5.8). Buttons are 32px (`control`), or in the action bar 38px (`control-action`) and 44px under 640px (`control-action-phone`), icon buttons 28px (`pill-control`), marks 26px (`mark`), and the meta link pads itself to 24px.
 - On a touch screen a chart mark's target is a 44px circle (`size-hit`, `pointer-coarse:`), invisible around the 26px mark. That only works because marks sit at least 44px apart at 320px ([reading](reading.md), Where a mark goes); place them that way.
 - A link inside a sentence is exempt. A standalone small link uses `Link variant="meta"`, never a bare caption-size `<a>`.
 - Never shrink a control below its size token, and never make a non-interactive element (a Tag, a chip, a mark without its button) clickable. The one exception is built in: on touch, tapping a note's text pins its pair, as its list marker (the real button) does. The marker stays the keyboard's way in.

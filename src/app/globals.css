@@ -4,7 +4,7 @@
  * Type system. Decided 2026-11-16; the record is docs/decisions/type.md.
  *
  * Faces (self-hosted variable woff2, loaded in src/app/fonts):
- *   heading  Stack Sans Headline, weight 600: display and heading roles
+ *   heading  Stack Sans Headline: display (weight 500, since 2026-11-18) and heading (600) roles
  *   body     Stack Sans Text: body, lede, labels, captions, every number. Weight by role:
  *            360 for reading text, 460 for labels and buttons, 600 for mark numerals
  *   overline Chivo Mono: uppercase overlines only. Mono is used nowhere else.
@@ -35,12 +35,12 @@
    * line-height, tracking and weight.
    */
 
-  /* display: page headline, 28px at 360px wide up to 40px at 1280px (2026-11-17, was 30 to
-     44). */
-  --text-display: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem);
+  /* display: page headline, 27px at 360px wide up to 38px at 1280px, weight 500
+     (2026-11-18, was 28 to 40 at 600; 30 to 44 before 2026-11-17). */
+  --text-display: clamp(1.6875rem, 1.4185rem + 1.1957vw, 2.375rem);
   --text-display--line-height: 1.26;
   --text-display--letter-spacing: -0.025em;
-  --text-display--font-weight: 600;
+  --text-display--font-weight: 500;
 
   /* heading: headline-face titles inside the page, such as a chart's title. */
   --text-heading: 1.125rem;
@@ -468,7 +468,8 @@
   --spacing-pill-control: 1.75rem; /* 28px: an icon button in the pill */
   --spacing-pill-inset: var(--spacing-1); /* 4px: (36 − 28) / 2 */
   --spacing-control: 2rem; /* 32px: buttons */
-  --spacing-control-action: 2.375rem; /* 38px: action-size buttons (the action bar) */
+  --spacing-control-action: 2.375rem; /* 38px: action-size buttons (the action bar), from 640px */
+  --spacing-control-action-phone: 2.75rem; /* 44px: action-size buttons under 640px, where they stack full width (2026-11-18) */
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
   --spacing-mark: 1.625rem; /* 26px: claim and limit marks */
@@ -479,11 +480,14 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
-  --container-lede-side: 30rem; /* 480px: the subheading beside the chart, from 1280px (ReadingHeader layout="side") */
+  --container-lede-side: 30rem; /* 480px: the subheading beside the chart, from 1024px (ReadingHeader layout="side") */
 
-  /* Breakpoints: Tailwind's defaults stay on; this one is added. reading: puts the two
-     explanation columns side by side, from 900px (Harbor 3's split; 2026-11-17). */
+  /* Breakpoints: Tailwind's defaults stay on; these two are added. reading: puts the two
+     explanation columns side by side, from 900px (Harbor 3's split; 2026-11-17). side: puts
+     the reading's header and chart side by side in those columns, from 1024px (2026-11-18,
+     was xl, 1280px). */
   --breakpoint-reading: 56.25rem; /* 900px */
+  --breakpoint-side: 64rem; /* 1024px */
 }
 
 /*
