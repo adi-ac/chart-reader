@@ -13,7 +13,7 @@ NavBar            the header row: in the content column, 12px from the top, 44px
 main              the full width; holds the content column, then the action bar
   column          max-w-page (1300px), centered, px-gutter, pt-page-start (48px; 24px under 640px), pb-block (48px)
     Rows 1–2      From 1024px (side:), side by side in the notes' two columns, gap-x-column (48px), top-aligned:
-                    left   ReadingHeader layout="side": overline → headline → subheading, the column's width, gap-header (16px)
+                    left   ReadingHeader layout="side": overline → headline → subheading, the column's width, 15px and 16px apart
                     right  ChartFigure layout="side": the column's full width (464px at 1024, 602px from 1300)
                   Below 1024px, stacked:
                     Row 1  ReadingHeader, the content width, edge to edge inside the gutter
@@ -22,7 +22,7 @@ main              the full width; holds the content column, then the action bar
                     ↓ section (64px)
     Row 3         NoteColumns: "What it shows" and "What it can't tell you": two columns from 900px (reading:),
                   gap-x-column (48px); below 900px one column the full width inside the gutter, gap-y-block (48px) between them.
-                  The note that ends lowest has no line under it.
+                  The last note in each list has no line under it.
                     ↓ block (48px, the column's pb-block)
   Row 4           ActionBar, outside the column: a hairline the full width of the window, then 20px (bar),
                   Copy (secondary) and Read another chart (text) at the column's left edge, size="action", 20px (bar)
@@ -33,9 +33,9 @@ main              the full width; holds the content column, then the action bar
 - **The header's text spans the content width under 1024px and fills the left column beside the chart** (2026-11-18, `decisions/reading.md`): 592px at 640, 851px at 899, 975px at 1023; then 464px at 1024 and 602px from 1300, as wide as "What it shows". The headline and subheading set no width of their own (ReadingHeader `layout="side"`), and the headline wraps `pretty` at every width. The subheading runs long on tablets: 83 characters a line at 768, 98 at 900, one 111-character line at 1023. On the ferry reading the headline is 3 lines beside the chart at 1024 and 2 from about 1264; real headlines wrap much longer there ([gaps](gaps.md)).
 - **Row 3 is two equal columns from 900px and one column below it**, at the `reading` breakpoint, as Harbor 3 split it. At 900px each column is 402px. NoteColumns lays it out; don't write the grid yourself.
 - **Below 900px, row 3 runs the full width of the content column,** edge to edge inside the gutter (2026-11-18, replacing the 620px cap). A note's line runs long between 768 and 899px: 82–91 characters at 768, 100–107 at 899 (`decisions/reading.md`).
-- **Where the notes end** (`decisions/surfaces.md`, 2026-11-18): side by side, the taller column's last note has no line and the shorter one keeps its own; stacked, the last note of the last list has none. The bar's line is the reading's last rule.
+- **Where the notes end** (`decisions/surfaces.md`, 2026-11-18): the last note in each list has no line under it, side by side and stacked. The bar's line is the reading's last rule.
 - **Row 4 runs the full width.** The action bar's line goes edge to edge; its buttons start at the content column's left edge, the same edge as the notes. It's 79px tall from 640px (1 + 20 + 38 + 20), 145px stacked under 640px (1 + 20 + 48 + 8 + 48 + 20), and ends the page.
-- **The overline sits 104px from the top** (12 + 44 + 48), and 80px under 640px (12 + 44 + 24). The headline follows 16px below it.
+- **The overline sits 104px from the top** (12 + 44 + 48), and 80px under 640px (12 + 44 + 24). The headline follows 12px below it, 15px from 1024px.
 - **Each column is a `<section>`** labelled by its SectionHeader's id, with `min-w-0` so a long word can't widen the grid.
 - **Max widths:** page 1300px, chart 560px (the right column beside the header). The reading's headline and subheading take the width of the column they sit in; ReadingHeader's default `stacked` layout, used off the reading, holds the headline to 900px and the subheading to 620px. ReadingHeader and ChartFigure apply their own; NavBar, the content column and ActionBar's inner row all use `max-w-page`, so the wordmark, the notes and the buttons share the column's left edge.
 
@@ -87,7 +87,8 @@ main              the full width; holds the content column, then the action bar
 ## Rules for the gaps between things
 
 ```
-Overline → headline → subheading         gap-header: 12px under 1024px, 16px from 1024px (side)
+Overline → headline                      mt-overline: 12px under 1024px, 15px from 1024px (side)
+Headline → subheading                    mt-header: 12px under 1024px, 16px from 1024px (side)
 Headline block → chart                   block (48px), stacked; column (48px) across, side by side from 1024px
 Header row → overline                    page-start (48px; 24px under 640px)
 Chart → explanations                     section (64px)

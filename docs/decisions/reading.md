@@ -273,3 +273,7 @@ Decided by Adi. Replaces, for 640–1023px, "the header fills the 'What it shows
 **The subheading's characters a line, the ferry reading:** 83 at 768 (two lines, 83/27), 98 at 900 (98/12), and 111 at 1023, where the whole subheading fits on one line; 68 at 640. Against about 75 under the old 620px cap, those lines run long, the cost of the full width.
 
 Why (Adi): on tablets the header text should run edge to edge, the same as the notes did below 900px.
+
+## 2026-11-18: no line under the last note in each list
+
+Decided by Adi. In "What it shows" and "What it can't tell you", the last note of each list has no hairline under it, at every width. It replaces the rule that only the note ending lowest on the page lost its line, which NoteColumns worked out with a ResizeObserver; that measuring is gone, and NoteItem does it with a plain rule. On the ferry reading, claim 4 loses its line; nothing moves. The full record is in [surfaces](surfaces.md), "no line under the last note in each list".

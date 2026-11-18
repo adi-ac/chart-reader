@@ -2,8 +2,7 @@
 // NoteList, NoteItem, NoteText, NoteMeta, NoteRange: one compound component, as separate
 // named exports so server components can render them. The claims ("What it shows") or
 // limits ("What it can't tell you"). Each item has
-// its mark, the note's text, a meta row and the hairline under it (except the note that ends
-// lowest on the page, inside NoteColumns). Hovering or focusing an item activates its mark
+// its mark, the note's text, a meta row and the hairline under it (but the last in its list). Hovering or focusing an item activates its mark
 // pair; the band behind it and both marks light up together. Wrap in <MarkPairs> with the
 // ChartFigure so the chart mark follows.
 //
@@ -78,9 +77,9 @@ export function NoteItem({ id, description, children }: NoteItemProps) {
       {...pair.hoverProps}
       className={cx(
         "hairline relative isolate flex gap-marker py-item",
-        // The note that ends lowest on the page has no line under it: NoteColumns marks its
-        // column. Transparent, not removed, so the note keeps its height.
-        "in-data-open-end:last:border-b-transparent",
+        // The last note in each list has no line under it, at every width. Transparent, not
+        // removed, so it keeps the same height as the others.
+        "last:border-b-transparent",
         // The band bleeds past the text without moving the hairlines.
         "before:absolute before:-inset-x-highlight before:inset-y-1 before:-z-10 before:rounded-highlight before:bg-highlight before:opacity-0",
         "before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none data-active:before:opacity-100",
