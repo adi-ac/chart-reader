@@ -254,8 +254,22 @@ Decided by Adi. Replaces "Beside the chart, the subheading holds to 480px" ("The
 **Measured, the ferry reading:** the subheading runs 68 characters a line at 640, 83 at 768 and 98 at 899, against about 75 under the 620px cap; 47–50 at 900–1023; and 68–72 beside the chart from 1264, against 56 on its first line under the 480px cap ("The average fare rose from $2.50 to about $3.40 over the"). The headline's line counts don't change at any width or size and line-height combination on the review panel (the column was already the headline's width beside the chart; under 900px its 900px cap never bit): the ferry headline is 3 lines at 390, 2 at 768, 3 at 1024 and 1440; the median real one 7, 4, 7 and 6.
 
 The costs:
-- **900–1023px is a mixed state.** The header takes the left column with nothing beside it, and the centered chart under it lines up with neither column, at 960px from 200 to 760 against a header ending at 456. Under review ([gaps](../design/gaps.md)).
+- **900–1023px is a mixed state.** The header takes the left column with nothing beside it, and the centered chart under it lines up with neither column, at 960px from 200 to 760 against a header ending at 456. Under review ([gaps](../design/gaps.md)). *Replaced the same day: under 1024px the header spans the content width ("On tablets the header spans the content width", below).*
 - **At 768–899px the subheading runs long:** 83–98 characters a line, past the 45–75 usually held comfortable, the same trade the notes took on 2026-11-18 ("The notes run the full width below 900px", above).
 - "The subheading should end only a little past the headline" (Adi, "The header beside the chart, from 1280px", above) no longer applies: the two now share one width.
 
 Why (Adi): the headline and subheading should run the full width of the "What it shows" column, so the header and the notes share one measure.
+
+## 2026-11-18: on tablets the header spans the content width
+
+Decided by Adi. Replaces, for 640–1023px, "the header fills the 'What it shows' column" (above), which narrowed the header to the left column from 900px.
+
+- **Under 1024px, where the header stacks over the chart, the headline and subheading span the full content width,** edge to edge inside the page gutter, at every width, including 900–1023px where the notes below split into two columns: 592px at 640, 720 at 768, 851 at 899, 852 at 900 and 975 at 1023. Phones are unchanged (the content width there too).
+- **From 1024px, beside the chart, they keep filling the left column,** as wide as "What it shows" (464px at 1024, 602 from 1300).
+- **The header grid starts at `side:` again** (`side:grid side:grid-cols-2 side:items-start side:gap-x-column`), not at `reading:`; the chart's cell no longer spans two columns at 900–1023px. ReadingHeader is unchanged: `layout="side"` sets no width, and the page decides the column.
+- **The chart under it doesn't change:** up to 560px, centered, as from 640px. Under a full-width header 640–1023px now reads as one stacked layout, so a centered chart matches the rest of the range; filling the content width would make it 852–975px there and shrink it to 464px at 1024, a bigger jump than the 560 → 464 it makes now.
+- This closes the open decision "900–1023px is a mixed state on the reading" (gaps.md).
+
+**The subheading's characters a line, the ferry reading:** 83 at 768 (two lines, 83/27), 98 at 900 (98/12), and 111 at 1023, where the whole subheading fits on one line; 68 at 640. Against about 75 under the old 620px cap, those lines run long, the cost of the full width.
+
+Why (Adi): on tablets the header text should run edge to edge, the same as the notes did below 900px.

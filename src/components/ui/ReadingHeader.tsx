@@ -10,9 +10,9 @@
 // layout: "stacked" (default) holds the headline to 900px and the subheading to the lede's
 // 620px. "side" is for the reading's header, which shares the notes' columns: the headline
 // and the subheading set no width of their own and fill the column they sit in, the same
-// width as "What it shows" below (2026-11-18, docs/decisions/reading.md). The page puts it in
-// that column: the content width under 900px, the left column from 900px, beside the chart
-// from 1024px. The type doesn't change. ChartFigure takes the same layout
+// width as "What it shows" below from 1024px (2026-11-18, docs/decisions/reading.md). The
+// page gives it the content width under 1024px, where the header stacks over the chart, and
+// the left of the notes' two columns from 1024px, beside the chart. The type doesn't change. ChartFigure takes the same layout
 // (docs/design/layout.md).
 //
 // The headline wraps pretty at every width: each line runs to the column's edge, and the last

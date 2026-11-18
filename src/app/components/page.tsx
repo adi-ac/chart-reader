@@ -293,7 +293,7 @@ function Components() {
       </Block>
 
       <Block id="header-side" title="ReadingHeader and ChartFigure, side" count='layout="side"'>
-        <div className="flex flex-col gap-block reading:grid reading:grid-cols-2 reading:gap-x-column side:items-start">
+        <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
           <div className="min-w-0">
             <ReadingHeader
               layout="side"
@@ -302,7 +302,7 @@ function Components() {
               subheading="The average fare rose from $2.50 to about $3.40 over the same years. All values are estimated from the drawing."
             />
           </div>
-          <div className="min-w-0 reading:col-span-2 side:col-span-1">
+          <div className="min-w-0">
             <ChartFigure
               layout="side"
               image={chart}
@@ -311,10 +311,10 @@ function Components() {
           </div>
         </div>
         <span className="max-w-lede text-caption text-ink-muted">
-          The reading&apos;s top. The headline and subheading fill the column &quot;What it shows&quot; fills: the
-          content width under 900px, the left column from 900px. From 1024px the chart fills the right column instead of
-          stopping at 560px (464px at 1024, 602px from 1300); below 1024px it sits under the header, up to 560px and
-          centered. Narrow the window past 1024px to see it switch.
+          The reading&apos;s top. Below 1024px the headline and subheading span the content width and the chart sits
+          under them, up to 560px and centered. From 1024px they share the notes&apos; two columns: the header&apos;s text
+          fills the left one, as wide as &quot;What it shows&quot;, and the chart fills the right one (464px at 1024, 602px
+          from 1300). Narrow the window past 1024px to see it switch.
         </span>
       </Block>
 

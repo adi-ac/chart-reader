@@ -11,7 +11,7 @@ import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } fro
 import { Button } from "@/components/ui";
 import { dropFinalPeriod } from "@/components/ui/headline";
 import { type Here, measure } from "./measure";
-import { HEADLINE, WIDTHS } from "./measured";
+import { LINES, WIDTHS } from "./measured";
 import { DLH, DLHS, DSIZE, DSIZES, HEADLINE_TEXT, HEADLINE_TEXTS, KEYS, type Key, MLH, MLHS, MSIZE, MSIZES, type Option, sizeAt } from "./options";
 
 function subscribe(onChange: () => void) {
@@ -124,10 +124,9 @@ const PHONE_TITLE = "Phones, under 640px";
 // design-lint-allow: panel copy, not a style
 const SIZE_NOTE = "The size runs from the phone size at a 360px window to the desktop size at 1280px, so either end moves the sizes in between.";
 
-// The measured row for a width: under 640px the phone line height applies, from 640px the
-// desktop one; both size ends apply everywhere.
-const keyFor = (x: number, c: { msize: string; dsize: string; mlh: string; dlh: string }) =>
-  `${c.msize}-${c.dsize}-${x < 640 ? c.mlh : c.dlh}`;
+// Line height never moves a line break (measured), so ./measured.ts holds only line counts,
+// by size pair; the height is lines × line height × size, the phone line height under 640px
+// and the desktop one from 640px.
 const fmt = (n: number) => `${Math.round(n * 10) / 10}`;
 
 export function ReviewPanel() {
@@ -190,8 +189,7 @@ export function ReviewPanel() {
     };
   }, []);
 
-  const hasData = Object.keys(HEADLINE).length > 0;
-  const choice = { msize, dsize, mlh, dlh };
+  const hasData = Object.keys(LINES).length > 0;
   const sizes = [640, 768, 1024, 1264].map((x) => `${x}: ${fmt(sizeAt(x, Number(msize), Number(dsize)))}`);
 
   return (
@@ -231,7 +229,7 @@ export function ReviewPanel() {
 
         {hasData ? (
           <Table
-            caption="This combination: the headline's size, then lines and height for the ferry and median headlines, in px"
+            caption="This combination: the headline's size, then lines (measured) and height (lines × line height × size) for the ferry and median headlines, in px"
             head={
               <>
                 <th scope="col" className={th}>
@@ -250,16 +248,20 @@ export function ReviewPanel() {
             }
           >
             {WIDTHS.map((x) => {
-              const f = HEADLINE.ferry?.[keyFor(x, choice)]?.[x];
-              const m = HEADLINE.median?.[keyFor(x, choice)]?.[x];
+              const px = sizeAt(x, Number(msize), Number(dsize));
+              const lh = Number(x < 640 ? mlh : dlh);
+              const cell = (words: string) => {
+                const n = LINES[words]?.[`${msize}-${dsize}`]?.[x];
+                return n ? `${n} · ${fmt(n * lh * px)}` : "–";
+              };
               return (
                 <tr key={x}>
                   <th scope="row" className={th}>
                     {x}
                   </th>
-                  <td className={td(true)}>{fmt(sizeAt(x, Number(msize), Number(dsize)))}</td>
-                  <td className={td(true)}>{f ? `${f.lines} · ${f.height}` : "–"}</td>
-                  <td className={td(true)}>{m ? `${m.lines} · ${m.height}` : "–"}</td>
+                  <td className={td(true)}>{fmt(px)}</td>
+                  <td className={td(true)}>{cell("ferry")}</td>
+                  <td className={td(true)}>{cell("median")}</td>
                 </tr>
               );
             })}
