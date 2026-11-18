@@ -294,6 +294,30 @@ Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: +0
 
 **The headline and wordmark were reviewed again and kept:** `display` stays at −0.02em and `wordmark` at −0.0075em ("the headline and the wordmark open up", above). Compared on the same panel: the headline at −0.03, −0.025, −0.02, −0.015 and −0.01em, and the wordmark at −0.0125, −0.01, −0.0075, −0.005 and −0.0025em (112.0 to 114.1px wide). Tighter headline presets undid the line a 235-character real headline gains at −0.02em (12 → 11 lines at 320, 8 → 7 at 1440), and −0.03em re-broke the ferry headline at 390; neither was taken, and headline length stays open ([gaps](../design/gaps.md)).
 
+## 2026-11-18: the headline opens to −0.015em
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 9ca0919, removed after). `display` letter-spacing is **−0.015em** at every width, phone, tablet and desktop (was −0.02em). One value everywhere, so the role needs no breakpoint split. Size, weight, line height and wrapping don't change.
+
+**The headline loosened in two steps today:** −0.025em (2026-11-17) → −0.02em ("the headline and the wordmark open up", above) → **−0.015em**.
+
+**Compared below 1024px,** where the header is stacked (the panel set only that range): −0.03, −0.025, −0.02, −0.015, −0.01 and −0.005em, at 320, 390, 640, 768 and 900, with the ferry headline (76 characters) and the median (187) and 90th-percentile (235) real headlines from the eval runs. From −0.02 looser, no line break moved for any of the three at any of those widths; each step widened the lines by 3–8px. Only the tighter presets changed breaks: −0.025em took the long headline from 12 to 11 lines at 320, and −0.03em also took the median one from 9 to 8 at 320 and the long one from 5 to 4 at 900, with the letters visibly crowded at 320.
+
+**Re-measured at every width against −0.02em** (320, 390, 640, 768, 900, 1024, 1264, 1440):
+
+| Headline | Lines at 1024 / 1264 / 1440 | What changed at −0.015em |
+| --- | --- | --- |
+| Ferry, 76 characters | 3 / 3 / 3 | nothing; lines 4–5px wider (widest 441px at 1440, was 437) |
+| Median, 187 | 7 / 6 / 6 | nothing; lines 5–6px wider |
+| Long, 235 | 9 / 8 / 8 | at 1024 the 9 lines break differently (widest 424px, was 460); no count changes |
+
+Below 1024px no line count or break changed for any of the three. The long headline's 12 lines at 320 and 8 beside the chart at 1440 stand as at −0.02em, so headline length stays open ([gaps](../design/gaps.md)).
+
+**Against the subheading:** the headline's widest line beside the chart grows 4–5px, so the subheading's widest line (−0.0075em, above) now reaches 27px past it at 1440 (was 31), 29px at 1264 (34) and 3px at 1024 (8).
+
+Not chosen: −0.03, −0.025 and −0.02 (today's value), −0.01 and −0.005em; and a split value below 1024px, which would have needed `--text-display--letter-spacing` to read a custom property switched with `@variant side` (checked to compile, not built).
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: the headline still read a touch tight, and −0.015em opens it with no line count change for any measured headline at any width, so one value can serve phone, tablet and desktop alike.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

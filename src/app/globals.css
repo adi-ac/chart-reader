@@ -39,7 +39,7 @@
      (2026-11-18, was 28 to 40 at 600; 30 to 44 before 2026-11-17). */
   --text-display: clamp(1.6875rem, 1.4185rem + 1.1957vw, 2.375rem);
   --text-display--line-height: 1.26;
-  --text-display--letter-spacing: -0.02em; /* 2026-11-18, was -0.025em */
+  --text-display--letter-spacing: -0.015em; /* 2026-11-18, was -0.02em (and -0.025em before that) */
   --text-display--font-weight: 500;
 
   /* heading: headline-face titles inside the page, such as a chart's title. */
