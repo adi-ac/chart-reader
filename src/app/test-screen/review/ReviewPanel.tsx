@@ -1,17 +1,18 @@
 "use client";
 // PROTOTYPE (2026-11-18): the /test-screen review panel. A small panel fixed at the
 // bottom-right from 768px; under 768px a "Review" pill in the header row's empty middle,
-// closed until opened. The headline's line height under 640px, with the gap between its
-// lines, its height and how far it moves the chart down at 320 and 390, measured
-// (./measured.ts) for the ferry headline and a real one, and live for the window as it is;
-// and the headline's words, to try real ones. The choices go into the URL; the inline script
+// closed until opened, at the bottom on phones too. The headline's size and line height in two
+// groups, desktop and tablet (640px and up) and phones (under 640px), with its lines and
+// height for the ferry headline and a real one and the subheading's reach past it, measured
+// (./measured.ts) and live for the window as it is; and the headline's words, to try real
+// ones. The choices go into the URL; the inline script
 // in page.tsx applies them before paint. Delete with the rest of ./review.
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
 import { dropFinalPeriod } from "@/components/ui/headline";
 import { type Here, measure } from "./measure";
 import { HEADLINE, WIDTHS } from "./measured";
-import { HEADLINE_TEXT, HEADLINE_TEXTS, KEYS, type Key, LINE_HEIGHTS, MLH, type Option } from "./options";
+import { DLH, DLHS, DSIZE, DSIZES, HEADLINE_TEXT, HEADLINE_TEXTS, KEYS, type Key, MLH, MLHS, MSIZE, MSIZES, type Option, sizeAt } from "./options";
 
 function subscribe(onChange: () => void) {
   const o = new MutationObserver(onChange);
@@ -67,7 +68,7 @@ function useHere() {
 function Group({ label, name, k, options, current }: { label: string; name: string; k: Key; options: readonly Option[]; current: string }) {
   return (
     // On a phone: no row label, short words, and one row that scrolls sideways if it must.
-    <div role="group" aria-label={name} className="flex flex-wrap items-center gap-1 max-md:flex-nowrap max-md:overflow-x-auto">
+    <div role="group" aria-label={name} className="flex flex-wrap items-center gap-1 max-md:shrink-0 max-md:flex-nowrap">
       <span aria-hidden="true" className="w-16 text-label text-ink-muted max-md:hidden">
         {label}
       </span>
@@ -84,11 +85,12 @@ function Group({ label, name, k, options, current }: { label: string; name: stri
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+// On a phone a section's groups share one row, which scrolls sideways if they don't fit.
+function Section({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section className={`flex flex-col gap-2 ${className}`}>
       <h2 className="text-label text-ink max-md:hidden">{title}</h2>
-      {children}
+      <div className="flex flex-col gap-2 max-md:flex-row max-md:gap-3 max-md:overflow-x-auto">{children}</div>
     </section>
   );
 }
@@ -114,22 +116,25 @@ function Table({ caption, head, children }: { caption: string; head: ReactNode; 
   );
 }
 
-// Copy that names sizes in words, not a style.
+// Copy that names widths in words, not a style.
 // design-lint-allow: panel copy, not a style
-const LH_TITLE = "Headline line height under 640px (27px there)";
+const DESKTOP_TITLE = "Desktop and tablet, 640px and up";
 // design-lint-allow: panel copy, not a style
-const LH_NOTE = "Gap: the line box less the 27px type, (line height − 1) × 27. Height: the headline's box. Chart: how much further down the chart starts than at 1.26. From 640px the headline keeps 1.26, and pretty wrapping means line height never changes the line count.";
+const PHONE_TITLE = "Phones, under 640px";
+// design-lint-allow: panel copy, not a style
+const SIZE_NOTE = "The size runs from the phone size at a 360px window to the desktop size at 1280px, so either end moves the sizes in between.";
 
-const BASE = MLH.fallback;
-const gap = (lh: string) => `${((Number(lh) - 1) * 27).toFixed(1)}`;
-const COLUMNS = [
-  { words: "ferry", width: 320, label: "Ferry 320" },
-  { words: "ferry", width: 390, label: "Ferry 390" },
-  { words: "median", width: 320, label: "Median 320" },
-  { words: "median", width: 390, label: "Median 390" },
-] as const;
+// The measured row for a width: under 640px the phone line height applies, from 640px the
+// desktop one; both size ends apply everywhere.
+const keyFor = (x: number, c: { msize: string; dsize: string; mlh: string; dlh: string }) =>
+  `${c.msize}-${c.dsize}-${x < 640 ? c.mlh : c.dlh}`;
+const fmt = (n: number) => `${Math.round(n * 10) / 10}`;
+const reach = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0");
 
 export function ReviewPanel() {
+  const dsize = useChoice(DSIZE);
+  const dlh = useChoice(DLH);
+  const msize = useChoice(MSIZE);
   const mlh = useChoice(MLH);
   const headline = useChoice(HEADLINE_TEXT);
   const here = useHere();
@@ -187,7 +192,8 @@ export function ReviewPanel() {
   }, []);
 
   const hasData = Object.keys(HEADLINE).length > 0;
-  const label = (opts: readonly Option[], id: string) => opts.find((o) => o.id === id)!.label;
+  const choice = { msize, dsize, mlh, dlh };
+  const sizes = [640, 768, 1024, 1264].map((x) => `${x}: ${fmt(sizeAt(x, Number(msize), Number(dsize)))}`);
 
   return (
     <details
@@ -195,18 +201,21 @@ export function ReviewPanel() {
       aria-label="Review panel"
       className="review-panel fixed right-gutter z-10 max-md:left-gutter"
     >
-      <summary className="px-3 py-2 text-label text-ink max-md:px-2 max-md:py-1.5">
+      <summary className="px-3 py-2 text-label text-ink max-md:px-2 max-md:py-1">
         <span className="md:hidden">Review</span>
         <span className="max-md:hidden">
-          Review: headline line height {label(LINE_HEIGHTS, mlh)} on phones, {headline} headline
+          Review: headline {dsize}px at {dlh} from 640, {msize}px at {mlh} under 640, {headline} headline
         </span>
       </summary>
-      <div className="flex flex-col gap-4 px-3 pb-3 max-md:gap-2 max-md:pb-2">
+      <div className="flex flex-col gap-4 px-3 pb-3 max-md:gap-1 max-md:pb-2">
         {here ? (
           <p className="text-label text-ink max-md:hidden">
-            Here, {here.width}px. Headline {here.headlinePx}px on a {here.lineHeightPx}px line, {here.headline.length}{" "}
-            {here.headline.length === 1 ? "line" : "lines"}, {here.headlineHeight}px tall. The chart starts {here.chartTop}px from
-            the top of the page.
+            Here, {here.width}px, {here.side ? "side by side" : "stacked"}. Headline {here.headlinePx}px on a {here.lineHeightPx}px
+            line, {here.headline.length} {here.headline.length === 1 ? "line" : "lines"}, {here.headlineHeight}px tall
+            {here.side
+              ? `; the subheading reaches ${reach(here.ledeWidest - Math.max(...here.headline.map((l) => l.width)))}px past it`
+              : ""}
+            .
           </p>
         ) : null}
 
@@ -214,49 +223,61 @@ export function ReviewPanel() {
           <Group label="Words" name="Headline words" k={HEADLINE_TEXT} options={HEADLINE_TEXTS} current={headline} />
         </Section>
 
-        <Section title={LH_TITLE}>
-          <Group label="Height" name={LH_TITLE} k={MLH} options={LINE_HEIGHTS} current={mlh} />
-          {hasData ? (
-            <Table
-              caption="Gap between lines, then the headline's height and how much further down the chart starts, in px"
-              head={
-                <>
-                  <th scope="col" className={th}>
-                    Preset
-                  </th>
-                  <th scope="col" className={th}>
-                    Gap
-                  </th>
-                  {COLUMNS.map((c) => (
-                    <th key={c.label} scope="col" className={th}>
-                      {c.label}
-                    </th>
-                  ))}
-                </>
-              }
-            >
-              {LINE_HEIGHTS.map((l) => (
-                <tr key={l.id}>
-                  <th scope="row" className={th}>
-                    {l.label}
-                  </th>
-                  <td className={td(l.id === mlh)}>{gap(l.id)}</td>
-                  {COLUMNS.map((c) => {
-                    const m = HEADLINE[c.words]?.[l.id]?.[c.width];
-                    const base = HEADLINE[c.words]?.[BASE]?.[c.width];
-                    const push = m && base ? Math.round((m.chartTop - base.chartTop) * 10) / 10 : 0;
-                    return (
-                      <td key={c.label} className={td(l.id === mlh)}>
-                        {m ? `${m.lines} lines · ${m.height} · +${push}` : "–"}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </Table>
-          ) : null}
-          <Note>{LH_NOTE}</Note>
+        <Section title={DESKTOP_TITLE} className="max-sm:hidden">
+          <Group label="Size" name="Desktop headline size" k={DSIZE} options={DSIZES} current={dsize} />
+          <Group label="Line" name="Desktop headline line height" k={DLH} options={DLHS} current={dlh} />
         </Section>
+
+        <Section title={PHONE_TITLE} className="sm:max-md:hidden">
+          <Group label="Size" name="Phone headline size" k={MSIZE} options={MSIZES} current={msize} />
+          <Group label="Line" name="Phone headline line height" k={MLH} options={MLHS} current={mlh} />
+        </Section>
+
+        {hasData ? (
+          <Table
+            caption="This combination: the headline's size, then lines and height for the ferry and median headlines, and how far the subheading reaches past the headline beside the chart, in px"
+            head={
+              <>
+                <th scope="col" className={th}>
+                  Width
+                </th>
+                <th scope="col" className={th}>
+                  Size
+                </th>
+                <th scope="col" className={th}>
+                  Ferry
+                </th>
+                <th scope="col" className={th}>
+                  Median
+                </th>
+                <th scope="col" className={th}>
+                  Reach
+                </th>
+              </>
+            }
+          >
+            {WIDTHS.map((x) => {
+              const f = HEADLINE.ferry?.[keyFor(x, choice)]?.[x];
+              const m = HEADLINE.median?.[keyFor(x, choice)]?.[x];
+              return (
+                <tr key={x}>
+                  <th scope="row" className={th}>
+                    {x}
+                  </th>
+                  <td className={td(true)}>{fmt(sizeAt(x, Number(msize), Number(dsize)))}</td>
+                  <td className={td(true)}>{f ? `${f.lines} · ${f.height}` : "–"}</td>
+                  <td className={td(true)}>{m ? `${m.lines} · ${m.height}` : "–"}</td>
+                  <td className={td(true)}>
+                    {f?.reach != null && m?.reach != null ? `${reach(f.reach)} / ${reach(m.reach)}` : "stacked"}
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+        ) : null}
+        <Note>
+          Sizes at {sizes.join(", ")}. {SIZE_NOTE}
+        </Note>
       </div>
     </details>
   );

@@ -2,17 +2,28 @@
 // until Adi picks. Only src/app/test-screen imports this; delete the review folder once the
 // decisions are written down. The real tokens are unchanged.
 //
-// Two choices, each in the URL and on <html> as data-review-*:
-//   ?mlh=      the headline's line height under 640px only, where it's 27px (display role;
-//              1.26 now). From 640px it stays 1.26.
+// Five choices, each in the URL and on <html> as data-review-*. Two groups, each for its own
+// widths, plus the headline's words:
+//   Desktop and tablet (640px and up)
+//     ?dsize= the headline's size at the top of its range, 1280px and up (38px now)
+//     ?dlh=   its line height from 640px (1.26 now)
+//   Phones (under 640px)
+//     ?msize= its size at the bottom of its range, a 360px window (27px now)
+//     ?mlh=   its line height under 640px (1.34 now)
 //   ?headline= the headline's words: the ferry's (76 characters) or two real headlines from
 //              the eval runs, at the median length (187) and the 90th percentile (235).
+// The size scales fluidly between its two ends, so either end moves the sizes in between:
+// at 640px, 768px and 1024px the size depends on both.
 // The current value of each is its fallback and leaves the URL clean.
 
 // short: the button's words on a phone, where a row has to fit 264px.
 export type Option = { id: string; label: string; short?: string };
 
-export const LINE_HEIGHTS = ["1.26", "1.30", "1.34", "1.38", "1.42"].map((id) => ({ id, label: id }));
+const opts = (ids: string[]) => ids.map((id) => ({ id, label: id }));
+export const DSIZES = opts(["38", "37", "36", "35"]);
+export const DLHS = opts(["1.26", "1.24", "1.22", "1.20"]);
+export const MSIZES = opts(["27", "26", "25", "24"]);
+export const MLHS = opts(["1.34", "1.32", "1.30", "1.28"]);
 
 export const HEADLINE_TEXTS = [
   { id: "ferry", label: "Ferry, 76", short: "Ferry", text: null },
@@ -38,18 +49,38 @@ const key = (param: string, fallback: string, options: readonly Option[]): Key =
   ids: options.map((o) => o.id),
 });
 
-export const MLH = key("mlh", "1.26", LINE_HEIGHTS);
+export const DSIZE = key("dsize", "38", DSIZES);
+export const DLH = key("dlh", "1.26", DLHS);
+export const MSIZE = key("msize", "27", MSIZES);
+export const MLH = key("mlh", "1.34", MLHS);
 export const HEADLINE_TEXT = key("headline", "ferry", HEADLINE_TEXTS);
-export const KEYS = [MLH, HEADLINE_TEXT];
+export const KEYS = [DSIZE, DLH, MSIZE, MLH, HEADLINE_TEXT];
+
+// The size at a window width, as the display role's clamp gives it: the phone size at 360px,
+// the desktop size at 1280px, linear between.
+export function sizeAt(width: number, phone: number, desktop: number) {
+  const w = Math.min(Math.max(width, 360), 1280);
+  return phone + ((desktop - phone) * (w - 360)) / 920;
+}
 
 const on = (k: Key, id: string) => `:root[${k.attr}="${id}"]`;
 
-// Unlayered, so it beats the role utility, which Tailwind puts in its utilities layer. @theme
-// inline writes the role's values into .text-display, so the override targets the class.
-// Under 40rem only: Tailwind's sm (640px), where the phone layout ends.
-const leading = LINE_HEIGHTS.filter((l) => l.id !== MLH.fallback).map(
-  (l) => `@media (width < 40rem) { ${on(MLH, l.id)} .text-display { line-height: ${l.id}; } }`,
-);
+// Unlayered, so they beat the role utility and the base layer. The size: either end set
+// rebuilds the role's clamp from custom properties (the phone size at 22.5rem, the desktop
+// size at 80rem). The line heights set --display-leading, which the role reads, each on its
+// own side of 40rem (sm).
+const size = [
+  `:root { --rv-msize: ${MSIZE.fallback}; --rv-dsize: ${DSIZE.fallback}; }`,
+  ...MSIZES.filter((o) => o.id !== MSIZE.fallback).map((o) => `${on(MSIZE, o.id)} { --rv-msize: ${o.id}; }`),
+  ...DSIZES.filter((o) => o.id !== DSIZE.fallback).map((o) => `${on(DSIZE, o.id)} { --rv-dsize: ${o.id}; }`),
+  `:root:is([${MSIZE.attr}], [${DSIZE.attr}]) .text-display {
+  font-size: clamp(calc(var(--rv-msize) * 0.0625rem), calc(var(--rv-msize) * 0.0625rem + (100vw - 22.5rem) * (var(--rv-dsize) - var(--rv-msize)) / 920), calc(var(--rv-dsize) * 0.0625rem));
+}`,
+];
+const leading = [
+  ...DLHS.filter((o) => o.id !== DLH.fallback).map((o) => `@media (width >= 40rem) { ${on(DLH, o.id)} { --display-leading: ${o.id}; } }`),
+  ...MLHS.filter((o) => o.id !== MLH.fallback).map((o) => `@media (width < 40rem) { ${on(MLH, o.id)} { --display-leading: ${o.id}; } }`),
+];
 
 // The panel's own chrome, from the tokens: a surface with the floating pill's 1px edge, at
 // the bottom-right from 768px, scrolling inside itself. Under 768px it sits at the bottom too,
@@ -76,7 +107,7 @@ const panel = `.review-panel {
 .review-panel > summary { list-style: none; cursor: pointer; }
 .review-panel > summary::-webkit-details-marker { display: none; }`;
 
-export const overrideCss = [...leading, panel].join("\n");
+export const overrideCss = [...size, ...leading, panel].join("\n");
 
 // Runs inline before paint: puts each valid ?param= that isn't the current value on <html>.
 export const applyReviewScript = `(function(){
