@@ -37,13 +37,27 @@ const isAbbreviation = (word: string) => ABBREVIATIONS.has(word.replace(/\.$/, "
 // so it never matches. A period after a listed abbreviation doesn't count; one after an
 // initialism ("U.S.") counts when a capital follows, since "the U.S. Prices rose" can't be
 // told from "U.S. Steel rose" without reading it.
-function hasSentenceBreak(text: string) {
-  const breaks = /([.!?])["'”’)\]]*\s+["'“‘([]*[A-Z0-9]/g;
+// Returns where the first sentence ends (after its closing quotes or bracket), or null.
+function firstSentenceEnd(text: string): number | null {
+  const breaks = /([.!?])(["'”’)\]]*)\s+["'“‘([]*[A-Z0-9]/g;
   for (let m = breaks.exec(text); m; m = breaks.exec(text)) {
-    if (m[1] !== ".") return true;
-    if (!isAbbreviation(wordBefore(text, m.index + 1))) return true;
+    if (m[1] !== "." || !isAbbreviation(wordBefore(text, m.index + 1))) {
+      return m.index + 1 + m[2].length;
+    }
   }
-  return false;
+  return null;
+}
+
+const hasSentenceBreak = (text: string) => firstSentenceEnd(text) !== null;
+
+// Splits text after its first sentence, by the same rule: "The ferry carries… drop. The
+// average fare rose…" → ["The ferry carries… drop.", "The average fare rose…"]. Text of one
+// sentence comes back whole, with null. The reading screen's subheading is the headline's
+// second sentence on (src/lib/reading/screen.ts).
+export function splitFirstSentence(text: string): [string, string | null] {
+  const end = firstSentenceEnd(text.trimEnd());
+  if (end === null) return [text, null];
+  return [text.slice(0, end), text.slice(end).trim()];
 }
 
 export function dropFinalPeriod(headline: string): string {

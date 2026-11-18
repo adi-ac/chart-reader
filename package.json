@@ -9,7 +9,7 @@
     "lint": "eslint && npm run lint:design",
     "lint:design": "tsx scripts/design-lint.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "npm run test:color && npm run test:eval && npm run test:lint && npm run test:ui",
+    "test": "npm run test:color && npm run test:eval && npm run test:lint && npm run test:ui && npm run test:reading",
     "test:color": "node --import tsx --test src/lib/color/palette.test.ts",
     "test:lint": "node --import tsx --test scripts/design-lint.test.ts",
     "test:ui": "node --import tsx --test src/components/ui/pairState.test.ts src/components/ui/headline.test.ts",
@@ -20,7 +20,9 @@
     "eval:rescore": "tsx eval/rescore.ts",
     "eval:holdout": "tsx eval/holdout.ts",
     "eval:dev": "tsx eval/dev.ts",
-    "read": "tsx scripts/read.ts"
+    "read": "tsx scripts/read.ts",
+    "test:reading": "node --import tsx --test src/lib/reading/screen.test.ts",
+    "screen:eval": "tsx scripts/screen-eval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

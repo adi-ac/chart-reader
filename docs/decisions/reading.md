@@ -105,7 +105,7 @@ At 320px the sample chart is drawn at 0.51×, but marks stay 26px, so a mark cov
 
 - **The rule:** place a mark beside the value, label, bar top or line it points at, never on it. A bar's body, a gridline or empty plot are fine. Check at 320px, where a mark is 51 units of the 560-unit drawing across.
 - **At least 44px apart, center to center, at 320px.** That's 86 units of a 560-unit drawing.
-- **The fixture follows it** (`ferry-reading.ts`): claim 1 just above the 2019 bar, claim 2 in the empty space inside its range, claim 3 beside the 2025 bar's top, claim 4 above the line's last stretch, limit A on the 2022 bar under where the line crosses it, and B and C in the right axis's gaps: B right under "2.00", C beside the lighter 2025 bar. The closest pair, 3 and C, is 44.7px apart at 320px.
+- **The fixture follows it** (`ferry-reading.ts`): claim 1 just above the 2019 bar, claim 2 in the empty space inside its range, claim 3 beside the 2025 bar's top, claim 4 above the line's last stretch, limit A on the 2022 bar under where the line crosses it, and B and C in the right axis's gaps: B right under "2.00", C beside the lighter 2025 bar. The closest pair, 3 and C, is 44.7px apart at 320px. *Superseded 2026-11-18: the ferry is a contract reading now, and its marks are placed by rule like every reading's ("The reading contract feeds the screen", below). The rule above still holds; placing by hand doesn't.*
 - **A 44px hit area on touch.** On a touch screen (`pointer-coarse:`) each chart mark takes an invisible 44px circle (`size-hit`) around its 26px mark. Because marks are 44px apart, the circles never overlap. A mouse keeps the 26px target.
 
 ### No line above the action bar
@@ -291,3 +291,40 @@ Decided by Adi. Closes the open decision "Real headlines wrap to many lines besi
 - **The reading prompt is unchanged:** it still asks for "the single most useful thing the chart shows" with no length (`src/lib/read/prompt.ts`).
 
 Not chosen: shorter headlines from the reading prompt, the side layout only when the headline is short, and the header stacked at every width.
+
+## 2026-11-18: the reading contract feeds the screen
+
+Decided by Adi (1A, 2A, 3A, 4A, 5B, 6A, 7A, from the options Claude laid out after comparing the two shapes). Closes the open item "The reading contract doesn't feed the screen" (gaps.md).
+
+**One function, `toReadingScreen(reading, { image, answers })`** (`src/lib/reading/screen.ts`, tested in `screen.test.ts`, `npm run test:reading`), turns a contract reading (`src/lib/reading/contract.ts`, unchanged) into the shape the reading screen renders. `/test-screen` renders through it: `ferry-reading.ts` is a contract reading now, written by hand with every region measured off the SVG, and the page holds no reading data of its own. The reading prompt is unchanged.
+
+**What Adi decided:**
+
+- **The subheading is the headline's second sentence on (1A).** The first sentence is the headline, the rest the subheading; a one-sentence headline has none. The split uses the same sentence rule as the dropped final period (`splitFirstSentence`, `src/components/ui/headline.ts`), so "Dec. 2025" or "$2.50" never splits a headline, and the headline that's left is one sentence, so the screen drops its period.
+- **NoteRange shows a claim's first evidence label (2A):** "2019, about 24,000", "2020 to 2024". A limit with no mark shows "Whole chart"; a limit with a mark shows no range, since the contract gives it none.
+- **Statuses follow the person's answers (3A).** Answers come in beside the reading, per question: a choice, or skipped; a question with no answer is open.
+  - An open question shows the `question` chip on every claim that depends on it and on the limit that names it, and takes "Not right?" off those claims.
+  - An answer that is the best guess confirms them: "Confirmed: " and the choice's label ("Confirmed: the fare axis starts at $2.00").
+  - A skipped question leaves the claim's contract status: "Unconfirmed: " and its assumption, or "Unreadable". A limit has no status in the contract, so a skipped question leaves it no chip.
+  - A claim marked unreadable shows Unreadable, whatever its questions.
+  - **An answer that isn't the best guess is refused** (`needs_reread`): the claims were written on the best guess, so their values would be wrong, and only a re-read can change them. That re-read isn't built (gaps.md, "A different answer needs a re-read").
+- **A limit's tag comes from its kind (4A):** a trap is Misleading axis, except missing units or a missing axis, which is Missing context; missing units, missing time range, causation and data caveats are Missing context; assumptions and unreadable parts are Unchecked value. Nothing maps to Gap in data, which is logged (gaps.md, "Gap in data has no source").
+- **Marks are placed by rule (5B):** just above the claim's first evidence region, centered on it, or just below when there's no room above, 2px from the region's edge at 320px (as the hand-placed ferry marks were). A mark closer than 44px to one placed before it moves to the nearest spot that's 44px from every mark and off its own region, searching outward from "above". It warns when it has to sit on its region or can't keep 44px. The span is the claim's first `range` evidence. Other evidence regions aren't drawn. Logged: marks can't see what's drawn (gaps.md, "Marks can't see the chart").
+- **A limit points at its trap's first evidence region, else its question's spotlight, else nowhere (6A),** and then it covers the whole chart.
+- **The alt text is built from the chart (7A):** its kind and title, each series with its color, axis side and first-to-last tick, and the time range.
+
+**Mechanical, from earlier records:** the overline is the chart's kind ("stacked", "dual-axis", "log-scale" from its traps, then the type) and " · " and the time range when printed, with a word joiner after each hyphen in it (2026-11-17); ids are 1, 2, 3… and A, B, C… in the contract's order; a claim's tag follows its basis; "Not right?" is on claims only, and not while a question they depend on is open (2026-11-17); a chart mark is named "Claim 1: " and its range text. Can't read reliably, crop and not supported have no designed screen, so the function returns `no_screen_for_path` for them.
+
+**One detail Claude chose, for Adi to check:** a chip's words lowercase the assumption's or choice's first letter only for a common opening word ("The", "Assumes", "Values"…), so a name ("Amazon", "UK") keeps its capital. The list covers every opening word of an assumption in the eval runs.
+
+**What changed on the ferry,** shown to Adi before and after at 390 and 1440 in both themes:
+
+- Marks 2, 3, 4, A and B moved to where the rule puts them: 2 above the 2020–2024 range, 3 above the 2025 bar (just over the line's last point), 4 above the 2019 fare point, on the 2019 bar, A above the right axis's labels (on the end of the chart's subtitle), B above the "2.00" label. Limit C lost its mark: a data caveat has no place in the contract.
+- NoteRange: claim 1 reads "2019, about 24,000" (was "2019 to 2020") and claim 4 "2019 fare, about $2.50" (was "$2.50 to $3.40"); limits A and B show none (were "Bars: left axis · line: right axis" and "Fare axis $2.00–$3.50"); C reads "Whole chart" (was "2025, first half").
+- Limit C's tag is Missing context (was Gap in data).
+- Unchanged: the overline, headline, subheading, every chip's words, the other tags, "Not right?", and claim 2's range outline.
+- Not visible: the alt text is the built one; the marks' names are "Claim 1: 2019, about 24,000" and "Limit A".
+
+**Run over the stored eval readings** (`npm run screen:eval`, no model calls): 231 runs, 1 with no reading. All 151 `read` readings map, with no warnings, and none fails when every question is answered with its best guess or skipped; the 79 others (can't read reliably 13, crop 12, not supported 54) have no screen. Every claim has range text. 100 headlines split into a headline and subheading. Claims carry 2,125 evidence regions; 1,367 show as a mark or a span. 177 of 922 limits get a mark; 745 read "Whole chart". Of 1,402 marks, 1,005 sit at the 2px gap from their region; the median gap is 2px and the 90th percentile 38px, and 120 marks, in 92 readings, sat more than 44px from their region, mostly where claims share one. 14 readings have 10 or 11 claims, so marks "10" and "11" appear.
+
+Not chosen: no subheading, or a subheading field in the contract; no NoteRange, or a range field; marking claims "rests on a different answer", or confirming them anyway; Data caveat → Gap in data, or the read picking the tag; a mark at the region's center, or a mark spot from the read; evidence on limits in the contract; an alt field in the contract. Each contract field would change `contract.ts` and the reading prompt and need a paid eval run.

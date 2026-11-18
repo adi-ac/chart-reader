@@ -2,9 +2,9 @@
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/reading.md](../decisions/reading.md), [docs/decisions/surfaces.md](../decisions/surfaces.md).
 
-The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at commit 89e32ab). `/test-screen` (`src/app/test-screen/`, noindex) builds the whole screen from the components, fed by a hand-written reading of the ferry sample chart, with what the system can't do yet marked `GAP` in the code. The `/components` page shows the parts one by one.
+The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at commit 89e32ab). `/test-screen` (`src/app/test-screen/`, noindex) builds the whole screen from the components, fed by a hand-written contract reading of the ferry sample chart through `toReadingScreen` (`src/lib/reading/screen.ts`), the path any reading takes, with what the system can't do yet marked `GAP` in the code. The `/components` page shows the parts one by one.
 
-**What exists and what doesn't.** Every part of a finished reading exists: the header row, ReadingHeader, ChartFigure with point and range marks, the two note lists and the action bar. What doesn't: a chart pasted at runtime (ChartFigure takes only a static import), the spotlight question and its popover, rendering the reading as an image, any toast, and anything that maps the reading contract onto these components ([gaps](gaps.md)). Don't build those from this layout; ask.
+**What exists and what doesn't.** Every part of a finished reading exists: the header row, ReadingHeader, ChartFigure with point and range marks, the two note lists and the action bar. What doesn't: a chart pasted at runtime (ChartFigure takes only a static import), the spotlight question and its popover, rendering the reading as an image, any toast, and a screen for any path but `read` ([gaps](gaps.md)). A reading reaches these components only through `toReadingScreen`. Don't build those from this layout; ask.
 
 ## Rows
 
