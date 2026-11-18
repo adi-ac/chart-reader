@@ -2,7 +2,7 @@
 
 Decided 2026-11-16 by Adi, after five rounds of prototypes on `/proto/type`. The prototype is deleted; every round is in git history (commits listed at the end). DESIGN.md will draw on this record.
 
-The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones).
+The faces and number rules below still hold. The sizes were replaced on 2026-11-17: see [2026-11-17: the scale moves to Harbor 3's sizes](#2026-11-17-the-scale-moves-to-harbor-3s-sizes). The headline changed again on 2026-11-18: see [2026-11-18: the headline at 38/27, weight 500](#2026-11-18-the-headline-at-3827-weight-500), then [the headline at 24–35px, and 1.40 on phones](#2026-11-18-the-headline-at-2435px-and-140-on-phones), then [the headline on phones: 22px and −0.01em](#2026-11-18-the-headline-on-phones-22px-and-001em).
 
 ## What we chose
 
@@ -364,7 +364,7 @@ Why (Adi): balance shortens every line, which is why the headline didn't fill it
 
 ## 2026-11-18: the headline at 24–35px, and 1.40 on phones
 
-Decided by Adi on `/test-screen`'s review panel (in git at commit fcf34e3, removed after). Replaces the size in "the headline at 38/27, weight 500" and the phone line height in "the headline opens to 1.34 on phones" (both above). Weight (500), tracking (−0.015em) and wrapping (`pretty`) don't change.
+Decided by Adi on `/test-screen`'s review panel (in git at commit fcf34e3, removed after). *Under 640px the size and tracking changed later the same day ("the headline on phones: 22px and −0.01em", below); from 640px this holds.* Replaces the size in "the headline at 38/27, weight 500" and the phone line height in "the headline opens to 1.34 on phones" (both above). Weight (500), tracking (−0.015em) and wrapping (`pretty`) don't change.
 
 | | Was | Now |
 | --- | --- | --- |
@@ -393,6 +393,44 @@ Decided by Adi on `/test-screen`'s review panel (in git at commit fcf34e3, remov
 Not chosen: the desktop sizes 38 (the old one), 37, 36, 34, 33, 32 and 30; the phone sizes 27 (the old one), 26, 25, 23 and 22; desktop line heights other than 1.26; phone line heights other than 1.40 (1.34 was the old one).
 
 Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a headline a few pixels smaller reads as the reading's first line rather than a banner, and puts the ferry headline on two lines on a desktop; at 24px on a phone, 1.40 keeps its lines from closing up now that each line holds more words.
+
+## 2026-11-18: the headline on phones: 22px and −0.01em
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit e4f0063, removed after). Changes the `display` role under 640px only; tablet and desktop are exactly as they were.
+
+| Under 640px | Was | Now |
+| --- | --- | --- |
+| Size | 24px at 360 on the shared curve (27.35px at 640) | **22px at 360px and below, rising on its own curve to 27.35px at 640px**, where the 640px-and-up curve takes over unchanged |
+| Tracking | −0.015em | **−0.01em** |
+| Line height | 1.40 | 1.40, unchanged |
+
+**In the tokens:** the role's size, line height and tracking each read a custom property (`--text-display: var(--display-size)`, `--text-display--line-height: var(--display-leading)`, `--text-display--letter-spacing: var(--display-tracking)`). The base layer sets the phone values on `:root` and resets all three in `@variant sm { … }` (`@media (width >= 40rem)`):
+
+| | `:root` (under 640px) | `sm` (640px and up) |
+| --- | --- | --- |
+| `--display-size` | `clamp(1.375rem, 0.94524rem + 1.91006vw, 1.70926rem)` | `clamp(1.5rem, 1.231rem + 1.1957vw, 2.1875rem)` (as before) |
+| `--display-leading` | `1.4` | `1.26` |
+| `--display-tracking` | `-0.01em` | `-0.015em` |
+
+The phone curve is 22px at 360 and 27.348px at 640, the value the desktop curve has there, so the size doesn't jump: 27.329px at 639, 27.349px at 640. Tracking (0.14px at that size) and line height switch at 640 as the line height already did.
+
+**Verified against the page as it was,** for the ferry, median and long headlines: at 640, 768, 1024 and 1440 the size, tracking, line height, line count, height and the chart's position are identical.
+
+**Presets compared,** each under 640px with the others at their values then: tracking −0.03, −0.025, −0.02, −0.015, −0.01, −0.005 and 0em; size at 360px 21, 22, 23, 24, 25, 26 and 27px; line height 1.30 to 1.50 in steps of 0.02. Line height moved no line break; size moved the most; tracking moved a count by one line at a few size and width pairs only (the ferry headline at 25px on a 320px phone, 21px at 390; the median one at a few sizes at 320).
+
+**Measured on phones** (was → now):
+
+| Headline | 320: size, lines, height; chart moves | 390 |
+| --- | --- | --- |
+| Ferry (76 characters) | 24 → 22px, 3 → 3 lines, 101 → 92px; chart 8px higher | 24.4 → 22.6px, 3 → 3, 102 → 95px; 7px higher |
+| Median real (187) | 24 → 22px, **8 → 7 lines**, 269 → 216px; 53px higher | 24.4 → 22.6px, **7 → 6**, 239 → 190px; 49px higher |
+| Long real (235) | 10 → 9 lines; 59px higher | 8 → 8; 20px higher |
+
+**The headline is closer in size to the subheading on phones:** the subheading is 17px, so the headline is **1.29 times it at 320–360px** (22 ÷ 17; was 1.41), **1.33 at 390** (was 1.43), and 1.61 at 640 as before. Weight (500 against 360), face (Stack Sans Headline against Text) and color (`ink` against `ink-muted`) still set them apart.
+
+Not chosen: size 21, 23, 24 (the old one), 25, 26 and 27; tracking −0.03, −0.025, −0.02, −0.015 (the old one), −0.005 and 0; line heights other than 1.40.
+
+Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a smaller headline on a phone takes a line off real headlines and brings the chart up by up to about 50px, and opening its tracking to −0.01em keeps the smaller letters from closing up.
 
 ## The trade-off: headline and body from one family
 

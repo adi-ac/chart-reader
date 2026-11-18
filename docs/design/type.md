@@ -22,7 +22,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 
 | Utility | Size / line height / weight | For | Never for |
 | --- | --- | --- | --- |
-| `text-display` | 24–35px fluid / 1.40 under 640px, 1.26 from 640px / 500 | the page headline: one `h1` per page, through ReadingHeader. 24px at a 360px window to 35px at 1280px; weight 500, lighter than the 600 every other headline-face role uses (2026-11-18) | any other heading |
+| `text-display` | 22–35px fluid / 1.40 under 640px, 1.26 from 640px / 500 | the page headline: one `h1` per page, through ReadingHeader. On phones 22px at a 360px window to 27.35px at 640px, then 27.35px to 35px at 1280px; tracking −0.01em under 640px, −0.015em from 640px; weight 500, lighter than the 600 every other headline-face role uses. Size, line height and tracking each switch at `sm` through a custom property (2026-11-18) | any other heading |
 | `text-heading` | 18px / 1.3 / 600 | headline-face titles inside the page, such as a chart's title. Use it on an `h2`/`h3`, or add `font-heading`: the role sets the weight, not the face. No component uses it yet. | section headers (those are overlines) |
 | `text-lede` | 17px / 1.70 / 360 | the subheading under the headline, in `ink-muted` | body copy |
 | `text-body` | 16px / 1.75 / 360 | claims, limits, questions, running text. It's the page default. | — |
