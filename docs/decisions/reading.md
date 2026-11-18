@@ -198,7 +198,7 @@ Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Repl
 - **The subheading holds to 480px** (`max-w-lede-side`) as before; the column is narrower than that up to 1056px, so at 1024 it fills the column's 464px.
 - **The headline** (38/27 at 500, `type.md`) is 34.9px at 1024 and wraps the ferry headline to 3 lines there, as it does from 1024 to 1440.
 
-The cost: at 1024px the chart is drawn at 464px, 96px narrower than the 560px it has stacked at 1023px, so it shrinks as the window crosses the breakpoint and stays under 560px until 1216px. The sample's marks stay 26px and its 11px axis labels draw at 9.1px. Real headlines wrap long in the 464px column: the median-length one (187 characters) is 7 lines at 1024 and the 90th-percentile one (235) 9 ([gaps](../design/gaps.md)).
+The cost: at 1024px the chart is drawn at 464px, 96px narrower than the 560px it has stacked at 1023px, so it shrinks as the window crosses the breakpoint and stays under 560px until 1216px. The sample's marks stay 26px and its 11px axis labels draw at 9.1px. Real headlines wrap long in the 464px column: the median-length one (187 characters) is 7 lines at 1024 and the 90th-percentile one (235) 9 ([gaps](../design/gaps.md)). *Accepted on 2026-11-18: the layout and type hold at every headline length ("Long headlines wrap beside the chart, and that's accepted", below).*
 
 Not chosen: 1120 (512px chart), 1200 (552px) and 1280 (592px, the old breakpoint). With the ferry headline none of them took the headline past 3 lines; with real headlines, every one of them did.
 
@@ -281,3 +281,13 @@ Decided by Adi. In "What it shows" and "What it can't tell you", the last note o
 ## 2026-11-18: the page top on tablets
 
 Decided by Adi. `page-start`, the space from the header row to the overline, is 24px on tablets (640 to 1023px) as well as on phones, and 48px only from 1024px, where the header sits beside the chart. It switches at `side` instead of `sm`. Updates "the page top on phones" (2026-11-17, above). From 640 to 1023px the overline sits 80px from the top (was 104), and the headline, the chart and the notes move up 24px. The full record, with the action bar's new 32px under its buttons, is in [surfaces](surfaces.md), "the action bar's bottom and the space under the header row".
+
+## 2026-11-18: long headlines wrap beside the chart, and that's accepted
+
+Decided by Adi. Closes the open decision "Real headlines wrap to many lines beside the chart" (gaps.md).
+
+- **Today's layout and type hold at every headline length.** The header sits beside the chart from 1024px, the headline keeps its sizes (`decisions/type.md`) and wraps `pretty` in the left column, and nothing switches on the headline's length.
+- **What that means for real headlines,** as measured when the item was logged, over the 152 headlines in the eval runs (shortest 102 characters, median 187, 90th percentile 235; the ferry's is 76): beside the chart the median one is 6 lines at 1024px and 5 at 1264 and 1440, and the 235-character one is 7 at 1024, where the header ends level with the chart's bottom, and 6 from 1264. On phones the median one is 7 lines at 320 and 6 at 390, and the long one 9 at 320.
+- **The reading prompt is unchanged:** it still asks for "the single most useful thing the chart shows" with no length (`src/lib/read/prompt.ts`).
+
+Not chosen: shorter headlines from the reading prompt, the side layout only when the headline is short, and the header stacked at every width.
