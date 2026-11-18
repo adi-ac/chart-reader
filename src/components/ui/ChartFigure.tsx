@@ -65,14 +65,14 @@ export type ChartMarkProps = {
   // The range variant: the span the note covers, outlined on the chart behind the mark. A
   // dashed edge in the mark's resting edge color, turning #181818 when the pair is active,
   // with a 1px white line either side so it reads over bars and white alike. Decorative:
-  // the mark and its description carry the meaning.
+  // the mark and its description carry the meaning. Like the marks, it never fades while
+  // another pair is active (decisions/reading.md).
   range?: ChartRange;
 };
 
 export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps) {
   if (!useContext(FigureContext)) throw new Error("ChartMark must be inside a ChartFigure");
   const pair = useMarkPair(id);
-  const faded = pair.connecting && !pair.active;
   return (
     <>
       {range ? (
@@ -80,9 +80,8 @@ export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps
           aria-hidden="true"
           className={cx(
             "pointer-events-none absolute border border-dashed ring-1 ring-mark inset-ring-1 inset-ring-mark",
-            "transition duration-150 ease-out motion-reduce:transition-none",
+            "transition-colors duration-150 ease-out motion-reduce:transition-none",
             pair.active ? "border-mark-edge-active" : "border-mark-edge",
-            faded && "opacity-35",
           )}
           style={{
             left: `${range.x * 100}%`,
@@ -109,8 +108,6 @@ export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps
           "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-mark",
           kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
           "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",
-          "transition-opacity duration-150 ease-out motion-reduce:transition-none",
-          faded && "opacity-35",
         )}
         style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
       >

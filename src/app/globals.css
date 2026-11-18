@@ -395,8 +395,8 @@
 /*
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
  * Flat: nothing is boxed. No card fills, borders around groups or shadows; space
- * separates sections, and a hairline sits only under section headers and under each list
- * item. Floating pills (grouped controls such as the theme switch)
+ * separates sections, and a hairline sits only under section headers, under list items
+ * and on top of the action bar. Floating pills (grouped controls such as the theme switch)
  * are the only elevated elements; the nav is a plain header row. Every button is a full pill.
  * Tailwind's default radii, shadows, spacing steps and container widths are cleared, so
  * only these exist.
@@ -457,6 +457,7 @@
   --spacing-page-start: var(--spacing-block); /* the header row → the page's first content; 24px on phones (below) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
+  --spacing-bar: var(--spacing-4); /* 16px: the action bar's padding above and below its buttons, inside its top hairline */
 
   /* Heights and sizes. */
   --spacing-nav-height: 2.75rem; /* 44px: the header row (NavBar) */
@@ -496,7 +497,8 @@
 
 @layer base {
   :root {
-    /* The one line: under section headers and under each list item. 0.5px on dense screens. */
+    /* The one line: under section headers and list items, and on top of the action bar.
+       0.5px on dense screens. */
     --line-hairline: 1px;
 
     /* Focus: one treatment for every control. Marks sit further out so the ring clears
@@ -621,11 +623,16 @@
 }
 
 /*
- * The hairline: under a section header, and under each list item (the last one too).
- * Nowhere else, and never around a group.
+ * The hairline: under a section header, under each list item (but the note that ends
+ * lowest on the page: NoteColumns turns its line transparent), and, through hairline-above,
+ * on top of the action bar, the full width of the window. Nowhere else, and never around a
+ * group.
  */
 @utility hairline {
   border-block-end: var(--line-hairline) solid var(--color-line);
+}
+@utility hairline-above {
+  border-block-start: var(--line-hairline) solid var(--color-line);
 }
 
 /*

@@ -5,7 +5,7 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 ## What we chose: nothing is boxed
 
 - **No containers.** There are no card fills, no borders around groups and no shadows. Space separates the sections: 48px from the headline block to the chart, 64px from the chart to the explanations, and 48px between the two explanation columns.
-- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item, the last one included, as in the reading layout. It's 1px, or 0.5px on dense screens, and draws through the `hairline` utility. (From earlier on 2026-11-17 it also sat above the action bar, through `hairline-above`; that line was dropped the same day, below.)
+- **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item but the one that ends lowest on the page, and on top of the action bar, the full width of the window. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities. (On 2026-11-17 every list item kept it, the last included, and the line above the action bar came and went; the current rule is from 2026-11-18, below.)
 - **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall at the default size. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below). The action bar's buttons take a second size, 38px with 16px padding (`size="action"`, since 2026-11-17, `reading.md`).
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and no border, outline or frame.
 - **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below).
@@ -62,7 +62,7 @@ There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else 
 
 ### Lines
 
-There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item, the last one included. Nothing draws a line above the action bar any more (below).
+There is only `--line-hairline`, applied with `hairline` (`border-block-end`) under section headers and under each list item, and with `hairline-above` (`border-block-start`) on top of the action bar. The list item that ends lowest on the page draws its line transparent (2026-11-18, below).
 
 ### Focus
 
@@ -102,6 +102,7 @@ Roles, to prefer over bare steps:
 | `nav-top` | 12px | the header row from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons (was `nav-inset`, 6px, until 2026-11-17) |
 | `highlight` | 10px | how far an active note's band bleeds past its text |
+| `bar` | 16px | the action bar's padding above and below its buttons (2026-11-18, below) |
 | `control-action-x` | 16px | an action-size button's side padding (2026-11-17, `reading.md`) |
 | `page-start` | 48px, 24px under 640px | the header row → the page's first content (2026-11-17, `reading.md`) |
 
@@ -142,7 +143,7 @@ Writing `DESIGN.md` turned up three places where this record and the code disagr
 
 - **The text button stays at 10px.** Widening it to 14px makes it 8px wider and shifts the nav's buttons. It uses the bare `2.5` step: there's no spacing role for it.
 - **There's no "Trap · dual axes" tag.** Dual axes is covered by the `misleading-axis` limit tag. `Tag` has no trap kinds.
-- **The last list item keeps its hairline**, as in the reading layout (Harbor 3 drew a line under every item). The list ends on a line, the same as every item in it.
+- **The last list item keeps its hairline**, as in the reading layout (Harbor 3 drew a line under every item). The list ends on a line, the same as every item in it. *Superseded 2026-11-18: the note that ends lowest on the page has no line (below).*
 
 ## 2026-11-17: the nav becomes a header row, the actions move to the bottom
 
@@ -190,4 +191,44 @@ Decided by Adi from the `/test-screen` review panel, beside the larger 19px word
 Decided by Adi, from the Phase 1 review of `/test-screen` (`reading.md`). The last note already ends on its hairline, so the action bar's `hairline-above` drew a second rule 64px under it with nothing between: on a phone, two parallel lines; at 1440px, three rules at three heights (each column's last note, then the bar's full-width line). The bar now has no line and no padding above its buttons; `section` space alone separates it from the notes. The `hairline-above` utility is gone, and the hairline appears in only two places: under a section header and under each list item.
 
 The cost: at 1440px the bar's buttons float at the right edge with no rule to sit on, 64px under the longer column.
+
+*Superseded 2026-11-18: the bar has its line again, the full width of the window, and the double rule is avoided from the other side: the note that ends lowest loses its line (below).*
+
+## 2026-11-18: where the notes end, and the action bar's line
+
+Decided by Adi on `/test-screen`. The rest of that pass (the bar's button order, no fading marks) is in [reading](reading.md).
+
+### The note that ends lowest has no line
+
+Replaces "the last list item keeps its hairline" (2026-11-17, above): every list ended on a line.
+
+- **Side by side** (from 900px), the last note of whichever column is taller has no line under it. The shorter column keeps its own: its line marks where it ends while the other column goes on. On the ferry reading that's limit E, "Riders and fares rose over the same years…", which ends 96px lower than claim 4 at 1440px.
+- **If the columns end level** (within 1px), both last notes lose it.
+- **Stacked** (below 900px), the last note of the last list loses it. The last note of the first list keeps its line: the next section's header follows it.
+- **`NoteColumns`** does this (`src/components/ui/NoteColumns.tsx`). It owns the two-column grid that `/test-screen` used to write by hand (`max-w-lede`, `reading:grid-cols-2`, `gap-x-column`, `gap-y-block`) and measures where each column ends with a ResizeObserver, so a resize, a reflow or the fonts arriving re-measures it. Before it measures (the server's HTML), the last column's note is the one without a line, which is right whenever the columns are stacked, and on the ferry reading.
+- **The line turns transparent; it isn't removed** (`in-data-open-end:last:border-b-transparent` on NoteItem). The note keeps its height, so nothing moves when the line changes columns.
+
+Why (as recorded; Adi to correct): with the action bar's line back (below), the lowest note's line would sit 48px above it with nothing between, a double rule.
+
+### The action bar's line, edge to edge
+
+Replaces "no line above the action bar" (2026-11-17, above).
+
+- **A hairline on top of the action bar, the full width of the window**, outside the content column: `hairline-above`, the same `--line-hairline` in `line`. The utility is back, used only by ActionBar.
+- **ActionBar now sets its own column.** Its outer box carries the line across the window; inside it the buttons sit in `max-w-page` with the gutter, as NavBar does. So it goes outside the content column, as the last thing in `main`, which now runs the full width with the content column inside it.
+
+### The action bar's spacing
+
+Replaces the 64px (`section`) above the bar and the 64px page bottom under it (`pb-section`).
+
+| | Was | Now |
+| --- | --- | --- |
+| The notes → the bar's line | 64px (`section`), and no line | **48px** (`block`), on the content column's `pb-block` |
+| The line → the buttons | (no line) | **16px** (`bar`) |
+| The buttons → the page's end | 64px (`section`) | **16px** (`bar`) |
+| The bar's height | | 71px: 1px line, 16 + 38 + 16 |
+
+- **A new spacing role, `bar`** (16px, step `4`), for the padding above and below the buttons, so it changes in one place.
+- **48px to the line.** The lowest note ends with its own 16px of padding (`item`), so from the last line of text to the bar's line is 64px, the `section` space the bar had before. The shorter column's line sits higher, with its own note's space.
+- On a phone the stack is 16px, Copy (38px), 8px, Read another chart (38px), 16px: 116px under the line.
 

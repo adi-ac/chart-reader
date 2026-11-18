@@ -8,7 +8,7 @@ Tailwind's default radii, shadows, spacing steps and container widths are cleare
 
 - **No containers.** No card fills, no borders around groups, no shadows. To group things, use a spacing role. If the group needs a name, give it a SectionHeader.
 - **Elevation:** `shadow-nav` is the only shadow, used only by `FloatingPill`. Never write `shadow-*`, `drop-shadow-*` or `ring-*` to lift something.
-- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element. It appears only under a SectionHeader and under each NoteItem, and those components draw it. The ActionBar has no line: the last note's hairline and `section` space separate it. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
+- **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it on top. They appear only under a SectionHeader, under each NoteItem (but the one that ends lowest on the page, which NoteColumns turns transparent) and on top of the ActionBar, the full width of the window. Those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
 - **The chart image** sits on the page with `rounded-chart` and no border, outline or frame. ChartFigure does this.
 
 ```tsx
@@ -58,6 +58,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `marker` | 14px | a mark → its note (NoteItem) |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
+| `bar` | 16px | the ActionBar's padding above and below its buttons, inside its top line (ActionBar) |
 | `control-x` | 14px | a primary or secondary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
 | `page-start` | 48px, 24px under 640px | the header row → the page's first content (`pt-page-start` on `main`) |
@@ -94,13 +95,14 @@ Container-query variants (`@sm:`, `@md:`) don't exist, because the container nam
 
 ## Breakpoints
 
-Tailwind's default breakpoints are still on. The system uses two of them and adds one:
+Tailwind's default breakpoints are still on. The system uses two of them and adds one; a third, `xl`, is used only by an option under review:
 
 | Breakpoint | Width | What changes |
 | --- | --- | --- |
 | `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, and the ActionBar goes from a full-width stack to a row |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
-| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`), and the notes and the action bar lose their 620px cap (`max-w-lede reading:max-w-none`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
+| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and the notes lose their 620px cap (`max-w-lede reading:max-w-none`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
+| `xl` | 1280px | Only on `/test-screen?hero=side`, an option under review: the header and the chart go side by side ([gaps](gaps.md)). Nothing decided uses it. |
 
 Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns, and ask before adding another.
 

@@ -10,60 +10,68 @@ The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at c
 
 ```
 NavBar            the header row: in the content column, 12px from the top, 44px tall, scrolls with the page
-                    ↓ page-start (48px; 24px under 640px)
-main              max-w-page (1300px), centered, px-gutter, pt-page-start, pb-section (64px)
-  Row 1           ReadingHeader: overline → headline → subheading, gap-stack (16px)
+main              the full width; holds the content column, then the action bar
+  column          max-w-page (1300px), centered, px-gutter, pt-page-start (48px; 24px under 640px), pb-block (48px)
+    Row 1         ReadingHeader: overline → headline → subheading, gap-stack (16px)
                     ↓ block (48px)
-  Row 2           ChartFigure: up to 560px, centered; fills the column on a phone
+    Row 2         ChartFigure: up to 560px, centered; fills the column on a phone
                     ↓ section (64px)
-  Row 3           "What it shows" and "What it can't tell you": two columns from 900px (reading:), gap-x-column (48px);
-                  below 900px one column, max-w-lede (620px), gap-y-block (48px) between the two sections
-                    ↓ section (64px)
-  Row 4           ActionBar: Read another chart (text), then Copy (secondary), size="action"; max-w-lede below 900px
+    Row 3         NoteColumns: "What it shows" and "What it can't tell you": two columns from 900px (reading:),
+                  gap-x-column (48px); below 900px one column, max-w-lede (620px), gap-y-block (48px) between them.
+                  The note that ends lowest has no line under it.
+                    ↓ block (48px, the column's pb-block)
+  Row 4           ActionBar, outside the column: a hairline the full width of the window, then 16px (bar),
+                  Copy (secondary) and Read another chart (text) at the column's left edge, size="action", 16px (bar)
 ```
 
-- **Rows 2 and 3 share one `<MarkPairs>`**, so a chart mark and its note light up together.
+- **Rows 1 to 3 share one `<MarkPairs>`**, so a chart mark and its note light up together. (MarkPairs draws nothing, so wrapping the header too costs nothing, and the `?hero=side` option needs it.)
 - **The chart is 560px** (`max-w-chart`), centered in the 1300px column, never wider. On a phone it fills the column, 358px at a 390px window.
-- **Row 3 is two equal columns from 900px and one column below it**, at the `reading` breakpoint (`reading:grid-cols-2`), as Harbor 3 split it. At 900px each column is 402px.
-- **Below 900px, rows 3 and 4 are held to 620px** (`max-w-lede reading:max-w-none`), at the column's left edge, so a note's line stays near 75 characters, the subheading's measure. Without it the single column ran to 851px, about 105 characters (`decisions/reading.md`). The action bar takes the same cap, so its buttons end where the notes end.
+- **Row 3 is two equal columns from 900px and one column below it**, at the `reading` breakpoint, as Harbor 3 split it. At 900px each column is 402px. NoteColumns lays it out; don't write the grid yourself.
+- **Below 900px, row 3 is held to 620px** (`max-w-lede reading:max-w-none`, inside NoteColumns), at the column's left edge, so a note's line stays near 75 characters, the subheading's measure (`decisions/reading.md`).
+- **Where the notes end** (`decisions/surfaces.md`, 2026-11-18): side by side, the taller column's last note has no line and the shorter one keeps its own; stacked, the last note of the last list has none. The bar's line is the reading's last rule.
+- **Row 4 runs the full width.** The action bar's line goes edge to edge; its buttons start at the content column's left edge, the same edge as the notes. It's 71px tall from 640px (1 + 16 + 38 + 16) and ends the page.
 - **The overline sits 104px from the top** (12 + 44 + 48), and 80px under 640px (12 + 44 + 24). The headline follows 16px below it.
 - **Each column is a `<section>`** labelled by its SectionHeader's id, with `min-w-0` so a long word can't widen the grid.
-- **Max widths:** page 1300px, headline 900px, subheading 620px, chart 560px. ReadingHeader and ChartFigure apply their own; NavBar and `main` both use `max-w-page`, so the wordmark and the theme switch line up with the column's edges.
+- **Max widths:** page 1300px, headline 900px, subheading 620px, chart 560px. ReadingHeader and ChartFigure apply their own; NavBar, the content column and ActionBar's inner row all use `max-w-page`, so the wordmark, the notes and the buttons share the column's left edge.
 
 ```tsx
 <>
   <NavBar>
     <ThemeToggle />
   </NavBar>
-  <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
-    <ReadingHeader overline="Dual-axis bar chart · 2019 to mid-2025" headline="…" subheading="…" />
-    <MarkPairs>
-      <div className="mt-block">
-        <ChartFigure image={chart} alt="…" caption="Hover or focus a mark or a note to connect them. Click it to pin the pair.">
-          <ChartMark id="1" kind="claim" x={0.157} y={0.255} description="Claim 1: 2019, about 24,000 riders a day" />
-          <ChartMark id="2" kind="claim" x={0.3214} y={0.475} range={{ x: 0.225, y: 0.2975, width: 0.55, height: 0.565 }} description="Claim 2: 2020 to 2024, riders nearly tripled" />
-        </ChartFigure>
-      </div>
-      <div className="mt-section grid max-w-lede items-start gap-x-column gap-y-block reading:max-w-none reading:grid-cols-2">
-        <section aria-labelledby="shows" className="min-w-0">
-          <SectionHeader id="shows" title="What it shows" count="2 claims" />
-          <NoteList kind="claim" aria-labelledby="shows">…</NoteList>
-        </section>
-        <section aria-labelledby="cant" className="min-w-0">
-          <SectionHeader id="cant" title="What it can’t tell you" count="2 limits" />
-          <NoteList kind="limit" aria-labelledby="cant">…</NoteList>
-        </section>
-      </div>
-    </MarkPairs>
-    <div className="mt-section max-w-lede reading:max-w-none">
-      <ActionBar aria-label="Reading actions">
-        <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
-        <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
-      </ActionBar>
+  <main className="flex w-full flex-col">
+    <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">
+      <MarkPairs>
+        <div className="flex flex-col gap-block">
+          <ReadingHeader overline="Dual-axis bar chart · 2019 to mid-2025" headline="…" subheading="…" />
+          <ChartFigure image={chart} alt="…" caption="Hover or focus a mark or a note to connect them. Click it to pin the pair.">
+            <ChartMark id="1" kind="claim" x={0.157} y={0.255} description="Claim 1: 2019, about 24,000 riders a day" />
+            <ChartMark id="2" kind="claim" x={0.3214} y={0.475} range={{ x: 0.225, y: 0.2975, width: 0.55, height: 0.565 }} description="Claim 2: 2020 to 2024, riders nearly tripled" />
+          </ChartFigure>
+        </div>
+        <div className="mt-section">
+          <NoteColumns>
+            <section aria-labelledby="shows" className="min-w-0">
+              <SectionHeader id="shows" title="What it shows" count="2 claims" />
+              <NoteList kind="claim" aria-labelledby="shows">…</NoteList>
+            </section>
+            <section aria-labelledby="cant" className="min-w-0">
+              <SectionHeader id="cant" title="What it can’t tell you" count="2 limits" />
+              <NoteList kind="limit" aria-labelledby="cant">…</NoteList>
+            </section>
+          </NoteColumns>
+        </div>
+      </MarkPairs>
     </div>
+    <ActionBar aria-label="Reading actions">
+      <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+      <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
+    </ActionBar>
   </main>
 </>
 ```
+
+**An option under review: `?hero=side`.** On `/test-screen` only, from 1280px (`xl`) the header goes in a left column and the chart sits beside it on the right, 48px apart (`gap-x-column`), top-aligned: the chart keeps its 560px and the header's column takes the rest (624px at 1280, 644px at 1440). Below 1280px it stacks as above. It isn't decided ([gaps](gaps.md)); don't build it elsewhere.
 
 `ChartFigure` takes a static image import today, and a pasted chart arrives at runtime, so the real screen needs a change there first ([gaps](gaps.md)).
 
@@ -75,8 +83,8 @@ Headline block → chart                   block (48px)
 Header row → overline                    page-start (48px; 24px under 640px)
 Chart → explanations                     section (64px)
 Between the two explanation columns      column (48px), side by side; block (48px), stacked
-Last content → page bottom               section (64px)
-Explanations → action bar                section (64px)
+Explanations → the action bar's line     block (48px; 64px from the last line of text, with the note's 16px)
+The bar's line → its buttons → its end   bar (16px) each side
 Anything smaller, inside a group         a component sets it (item, marker, meta, inline)
 ```
 

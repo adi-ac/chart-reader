@@ -7,9 +7,9 @@ Read this file before building any UI. Then read the topic file for what you're 
 ## Principles
 
 1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
-2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header and under each list item. Every box drawn around a note adds an edge that competes with the chart's lines.
+2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header, under each list item but the one that ends lowest on the page, and on top of the action bar, edge to edge. Every box drawn around a note adds an edge that competes with the chart's lines.
 3. **Floating pills are the only elevation.** Only a group of icon buttons that belong together, such as the theme switch, through `FloatingPill` (36px, on its own `pill-*` size tokens). The nav is a plain header row with no fill or edge. Nothing else gets an edge.
-4. **Marks are white at rest,** with an ink edge at 60% so they keep their shape on a white chart. Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge. Coloring every mark turns the claim list into a second legend for the chart.
+4. **Marks are white at rest,** with an ink edge at 60% so they keep their shape on a white chart. Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge; the other marks keep their resting style and never fade. Coloring every mark turns the claim list into a second legend for the chart.
 5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
 
 ## The layer rule
@@ -31,7 +31,7 @@ Does it do something on this page?                   → Button
   Is it a way out (Read another chart, Skip)?        →   variant="text"
 ```
 
-- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is secondary and "Read another chart" a text button, as the old nav had them, both at `size="action"` (38px), drawn in code order: Read another chart, then Copy. The reading has no primary, by design. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
+- **The reading's actions are in the ActionBar at the bottom, not the nav** (Adi, 2026-11-17): "Copy reading as image" is secondary and "Read another chart" a text button, as the old nav had them, both at `size="action"` (38px), drawn in code order: Copy, then Read another chart, from the content column's left edge (2026-11-18). The bar has a hairline on top, the full width of the window, and sits outside the content column. The reading has no primary, by design. "Read another chart" stays a Button while it starts the flow over on the same page (paste, read, questions, reading: `PRODUCT.md`, The flow). If it ever goes to another URL, it becomes a Link, and that needs a decision, because no Link looks like a button ([gaps](docs/design/gaps.md)).
 - **IconButton or a Button with words?** An icon gets no visible name: the tooltip was removed (commit 3d49d1b). Use IconButton only inside a group of options whose icons are conventions, like the theme switch (monitor, sun, moon). A single action always gets words.
 - **StatusChip or Tag?** StatusChip says where a value stands with the person (Confirmed, Unconfirmed, Unreadable, waiting on an answer), and it changes when they answer. Tag says what kind of note it is (Read off chart, Calculated, Misleading axis), fixed when the chart is read. A chip is filled; a tag is an outline.
 - **Overline or SectionHeader?** SectionHeader is a whole section's heading: the overline in ink, its count on the right, the hairline under it. Overline alone is the muted line above the headline, which ReadingHeader already renders. Don't stack an Overline over a section yourself.
@@ -47,7 +47,7 @@ Does it do something on this page?                   → Button
 - Don't render `<Mark>` directly or choose a pastel by hand. Use ChartMark and NoteItem inside `<MarkPairs>`.
 - Don't put a Button in the header row: actions go in the ActionBar. Don't put more than one primary in a view.
 - Don't remove or restyle the focus ring (`outline-none`, `focus:ring-*`).
-- Don't add a hairline anywhere except where SectionHeader and NoteItem already draw it.
+- Don't add a hairline anywhere except where SectionHeader, NoteItem and ActionBar already draw it. Lay out the two note lists with NoteColumns, which decides which note ends without one.
 - Don't put a mark on what it points at: place it beside the value, label or line, at least 44px from the next mark at 320px ([reading](docs/design/reading.md)).
 - Don't add a page-wide single-key shortcut. A character key acts only while focus is on its control ([accessibility](docs/design/accessibility.md)).
 
@@ -62,7 +62,7 @@ Does it do something on this page?                   → Button
 | [actions](docs/design/actions.md) | Button (its sizes and width), ActionBar, IconButton, Link |
 | [pills](docs/design/pills.md) | NavBar (the header row), FloatingPill |
 | [text](docs/design/text.md) | ReadingHeader, Overline, SectionHeader, TableNumber |
-| [reading](docs/design/reading.md) | ChartFigure, ChartMark, Mark, MarkPairs, pastelFor, the NoteList parts |
+| [reading](docs/design/reading.md) | ChartFigure, ChartMark, Mark, MarkPairs, pastelFor, NoteColumns, the NoteList parts |
 | [labels](docs/design/labels.md) | StatusChip, Tag |
 | [forms](docs/design/forms.md) | TextInput |
 | [accessibility](docs/design/accessibility.md) | focus, hit areas, toggles, motion, input floor |

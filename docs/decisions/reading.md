@@ -10,7 +10,7 @@ Decided by Adi.
 - **The reading has no primary button, by design** (Adi). The reading itself is what the screen is for; both actions are ways onward from it. DESIGN.md's rule is "at most one primary per view", and zero is allowed. The cost: Copy can't show a loading state, which only primary has (`gaps.md`, "No loading state off primary").
 - **A Button size for the action bar: `size="action"`.** 38px tall (`control-action`), 16px side padding on every variant (`control-action-x`), the same 14px label (`text-button`). The default size stays 32px with its 14px (10px on text) padding. Picked from a review of 32, 36, 38, 40 and 44px. The side padding keeps the default's ratio (14px at 32px, 0.4375): 38 × 0.4375 = 16.6px, rounded to the nearest spacing step, 16px.
 - **A size, not a new control height for every button.** `control` (32px) is also the answer choices' height and sets Button's place among the 32px controls, so changing it would move every button on every screen.
-- **Order.** From 640px: one row at the right edge, Read another chart first, then Copy. Under 640px: a full-width stack (`width="full-on-phone"`), Copy on top. Copy comes first in the code, so it's first for a keyboard and a screen reader at every width; the row draws it last with `flex-row-reverse`. *Superseded later the same day: the code order now matches what's drawn, and Copy sits at the bottom of the phone stack (below, "The action bar after the review").*
+- **Order.** From 640px: one row at the right edge, Read another chart first, then Copy. Under 640px: a full-width stack (`width="full-on-phone"`), Copy on top. Copy comes first in the code, so it's first for a keyboard and a screen reader at every width; the row draws it last with `flex-row-reverse`. *Superseded later the same day: the code order now matches what's drawn, and Copy sits at the bottom of the phone stack (below, "The action bar after the review"). Superseded again on 2026-11-18: Copy first, at the column's left edge, and on top of the phone stack (below, "2026-11-18").*
 - **The text button at full width.** No fill at rest; `fill-hover` and `fill-pressed` span the whole row on hover and press, checked at 390px in both themes. On touch there's no sticky hover: Tailwind's `hover:` applies only where the device can hover.
 
 Not chosen: 32px (the default), 36px (16px padding), 40px (18px padding) and 44px (20px padding, which isn't a spacing step; at 44px the 14px label also starts to look small).
@@ -66,7 +66,7 @@ The rules are a pure reducer, `src/components/ui/pairState.ts`, tested in `pairS
 ChartMark has a range variant, `range={{ x, y, width, height }}` (fractions of the image, like the reading contract's Region), for a claim that covers a span of the chart. Claim 2, "2020 to 2024", uses it on `/test-screen`.
 
 - The outline is drawn behind the mark: a 1px dashed edge with a 1px white line (`mark`) either side, so it reads over blue bars and white alike, and square corners.
-- At rest the edge is the mark's resting edge, ink at 60% (`mark-edge`). While its pair is active it turns `#181818` (`mark-edge-active`). While another pair is active it fades to 35%, like the marks.
+- At rest the edge is the mark's resting edge, ink at 60% (`mark-edge`). While its pair is active it turns `#181818` (`mark-edge-active`). While another pair is active it fades to 35%, like the marks. *Superseded 2026-11-18: nothing fades; the range keeps its resting edge while another pair is active (below).*
 - It's decorative (`aria-hidden`) and takes no pointer events: the mark and its description carry the meaning.
 - No new token: Harbor 3's range had 2px edges and a 3px radius; this one uses the 1px default border and no radius, so nothing new was needed.
 
@@ -86,7 +86,7 @@ Before, a pin changed only `aria-pressed`: Enter on a focused chart mark left ev
 
 Below the `reading` breakpoint the two sections and the action bar are capped at `max-w-lede` (620px) and sit at the column's left edge: `max-w-lede reading:max-w-none`. A note's line was 70 characters at 640px, 83–92 at 768, 91–103 at 860 and up to 108 at 899; capped, it's about 75 at most, the subheading's measure right above it. From 900px the two columns fill the page as before.
 
-The cost: between 640 and 899px the notes no longer reach the right gutter, so the right edge of the reading is ragged against the header row's theme switch, and the centered chart sits over a left-aligned column (at 768px the chart spans 104–664px and the notes 24–644px). The action bar takes the same cap, so its buttons end where the notes end.
+The cost: between 640 and 899px the notes no longer reach the right gutter, so the right edge of the reading is ragged against the header row's theme switch, and the centered chart sits over a left-aligned column (at 768px the chart spans 104–664px and the notes 24–644px). The action bar takes the same cap, so its buttons end where the notes end. *The action bar's cap was dropped on 2026-11-18: its buttons start at the column's left edge, so the cap no longer moved them (below). The notes keep it.*
 
 ### The press scale moves with the colors, and only on buttons that fit their words
 
@@ -110,13 +110,13 @@ At 320px the sample chart is drawn at 0.51×, but marks stay 26px, so a mark cov
 
 ### No line above the action bar
 
-The last note already ends on a hairline, so the action bar's own line drew a second rule 64px under it with nothing between (and at 1440px, three rules at three heights). The action bar now has no line, only `section` space above it. Record: [surfaces](surfaces.md).
+The last note already ends on a hairline, so the action bar's own line drew a second rule 64px under it with nothing between (and at 1440px, three rules at three heights). The action bar now has no line, only `section` space above it. Record: [surfaces](surfaces.md). *Superseded 2026-11-18: the bar has a full-width line on top again, and the note that ends lowest loses its own line instead, so there's still never a double rule (below).*
 
 ### The action bar after the review
 
 The action bar draws its buttons in code order at every width: **Read another chart, then Copy reading as image**. From 640px that's the row at the right edge, Copy last; under 640px it's a full-width stack with Copy at the bottom, nearest the thumb. The `flex-row-reverse` is gone, so Tab, a screen reader and the eye agree everywhere. Before, Tab moved right to left across the row.
 
-The cost: a screen reader meets Read another chart before Copy, the main action. This closes the open decision about the action bar's Tab order.
+The cost: a screen reader meets Read another chart before Copy, the main action. This closes the open decision about the action bar's Tab order. *Superseded 2026-11-18: Copy first, at the left edge, on top of the phone stack (below). Code order still matches what's drawn.*
 
 ### The phone off-screen pair is logged, not built
 
@@ -132,4 +132,31 @@ On a phone the chart sits above the notes, so a pinned pair often lights a chart
 - **The vertical gap between the stacked sections is `gap-y-block`** (48px), and `gap-x-column` (48px) between the side-by-side ones: the same values, each under its own role.
 - **The caption no longer names the figure.** A `figcaption` becomes the figure's accessible name, so a screen reader announced the figure as "Hover, focus or tap a mark…". ChartFigure now renders the caption as a paragraph: it's how to use the marks, not the chart's name, and the image's alt describes the chart. The screen's caption now speaks to each pointer: "Hover or focus a mark or a note to connect them. Click it to pin the pair." with a mouse, "Tap a mark or a note to connect them. Tap it again to let go." on a touch screen (`pointer-coarse:`).
 - **A chart mark is described by its note.** ChartMark points `aria-describedby` at its NoteText, so a screen reader hears "Claim 1: 2019, about 24,000 riders a day" and then the note itself.
+
+## 2026-11-18: the second pass on `/test-screen`
+
+Decided by Adi. Five changes, each replacing an earlier rule. Three are surface and spacing rules, recorded in full in [surfaces](surfaces.md) ("2026-11-18"); the other two are here. A layout option, the chart beside the header, is on the screen behind `?hero=side` for comparison and isn't decided ([gaps](../design/gaps.md)).
+
+### The action bar: Copy first, at the left edge
+
+Replaces "The action bar after the review" (2026-11-17), which drew Read another chart, then Copy, at the right edge, with Copy at the bottom of the phone stack.
+
+- **From 640px: one row at the content column's left edge, "Copy reading as image" first, "Read another chart" to its right**, 8px apart (`inline`).
+- **Under 640px: the same full-width stack, Copy on top.**
+- **The code order matches** (Copy, then Read another chart), so Tab, a screen reader and the eye agree at every width, as before. A screen reader now meets the main action first, which closes the cost recorded on 2026-11-17.
+- **No button changed:** Copy is still secondary and Read another chart a text button, both `size="action"`, `width="full-on-phone"`.
+- **The 620px cap below 900px is gone from the bar.** It held the buttons' right end under the notes' right end; with the buttons at the left edge it moved nothing.
+
+Why (as recorded; Adi to correct): Copy is the main action, and the reading is read left to right, top to bottom. At the left edge it starts where the notes start, under the column the eye has just come down, instead of at the far end of a 1252px row.
+
+### Other marks don't fade
+
+Replaces "While a pair is active, every other chart mark (and range) fades to 35%" (`ChartFigure`, and the range mark's record above, 2026-11-17).
+
+- **While a mark is hovered, focused or pinned, every other chart mark and range mark keeps its resting style:** white, the 60% ink edge, full opacity.
+- **The active pair is set apart by what it already had:** its pastel fill and `#181818` edge, the 1.15× scale on the chart, the 2px edge while pinned, and the band behind its note. None of that changed.
+- **`useMarkPair` no longer returns `connecting`** (whether any pair is active). Nothing reads it now.
+- The range mark's `transition` became `transition-colors`: only its edge color changes now.
+
+Why (as recorded; Adi to correct): fading every other mark to show one was the biggest change on the page for the smallest piece of news, and it hid the other marks just as a reader looks for the next one. The pastel and the dark edge are enough to find the active pair.
 

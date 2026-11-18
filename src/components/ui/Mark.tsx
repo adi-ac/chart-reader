@@ -91,14 +91,14 @@ export function MarkPairs({ children }: { children: ReactNode }) {
   return <PairContext.Provider value={value}>{children}</PairContext.Provider>;
 }
 
-// One mark's place in its pair: whether it's active, whether any pair is, the id of its
-// note's text (NoteText sets it; ChartMark points aria-describedby at it), and the handlers
-// a mark's button (or a note) spreads to connect it.
+// One mark's place in its pair: whether it's active or pinned, the id of its note's text
+// (NoteText sets it; ChartMark points aria-describedby at it), and the handlers a mark's
+// button (or a note) spreads to connect it. The other marks don't change while a pair is
+// active: its pastel and dark edge are what set it apart (decisions/reading.md).
 export function useMarkPair(id: string) {
   const ctx = useContext(PairContext);
   return {
     active: ctx?.active === id,
-    connecting: ctx?.active != null,
     pinned: ctx?.pinned === id,
     textId: ctx ? `${ctx.idPrefix}note-${id}` : undefined,
     // Hover is a mouse or pen pointer over it. Touch has no hover: a touch pointer enters

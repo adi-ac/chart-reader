@@ -21,6 +21,7 @@ import {
   Mark,
   MarkPairs,
   NavBar,
+  NoteColumns,
   NoteItem,
   NoteList,
   NoteMeta,
@@ -262,18 +263,24 @@ function Components() {
       </Block>
 
       <Block id="action-bar" title="ActionBar" count="row or stack">
-        <ActionBar aria-label="Example reading actions">
-          <Button variant="text" size="action" width="full-on-phone">
-            Read another chart
-          </Button>
-          <Button variant="secondary" size="action" width="full-on-phone">
-            Copy reading as image
-          </Button>
-        </ActionBar>
+        {/* The bar sets its own column (max-w-page, the gutter), so it steps out of this page's
+            gutter here, as it sits outside the content column on a reading. */}
+        <div className="-mx-gutter">
+          <ActionBar aria-label="Example reading actions">
+            <Button variant="secondary" size="action" width="full-on-phone">
+              Copy reading as image
+            </Button>
+            <Button variant="text" size="action" width="full-on-phone">
+              Read another chart
+            </Button>
+          </ActionBar>
+        </div>
         <span className="max-w-lede text-caption text-ink-muted">
-          The bottom of a reading, at size=&quot;action&quot;. One row at the right edge from 640px, Copy last; under
-          640px a full-width stack, Copy at the bottom. The same order in the code, so Tab follows it. No line, no box,
-          and no primary on the reading.
+          The bottom of a reading, at size=&quot;action&quot;: a hairline on top, then the buttons 16px below it and 16px
+          above the bar&apos;s end. On a reading the line runs the full width of the window; here it stops at this
+          page&apos;s column. One row at the content column&apos;s left edge from 640px, Copy first; under 640px a
+          full-width stack, Copy on top. The same order in the code, so Tab follows it. No fill, no box, and no primary
+          on the reading.
         </span>
       </Block>
 
@@ -328,7 +335,9 @@ function Components() {
 
       <Block id="pairs" title="ChartFigure and NoteList" count="live">
         <span className="max-w-lede text-caption text-ink-muted">
-          Hover, focus or tap a mark or a note: its partner lights up with it. Click or tap to pin.
+          Hover, focus or tap a mark or a note: its partner lights up with it, and the other marks stay as they are.
+          Click or tap to pin. The notes sit in NoteColumns: side by side from 900px, stacked below. The note that ends
+          lowest has no line under it; resize the window to watch it move between the columns.
         </span>
         <MarkPairs>
           <ChartFigure
@@ -348,7 +357,7 @@ function Components() {
             <ChartMark id="A" kind="limit" x={0.5179} y={0.53} description="Limit A: two axes share one plot" />
             <ChartMark id="B" kind="limit" x={0.9464} y={0.9325} description="Limit B: the fare axis starts at $2.00" />
           </ChartFigure>
-          <div className="grid gap-column">
+          <NoteColumns>
             <section aria-labelledby="shows" className="min-w-0">
               <SectionHeader id="shows" title="What it shows" count="2 claims" />
               <NoteList kind="claim" aria-labelledby="shows">
@@ -402,7 +411,7 @@ function Components() {
                 </NoteItem>
               </NoteList>
             </section>
-          </div>
+          </NoteColumns>
         </MarkPairs>
       </Block>
 
