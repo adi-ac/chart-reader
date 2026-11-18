@@ -85,14 +85,14 @@ The steps use Tailwind's own numbering (one unit is 4px, so `p-4` is 16px), but 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 24 | 48 | 64 |
 
-Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below), and step `3.75` (15px) the same day for the reading header's overline → headline from 1024px (below, "the header's gaps beside the chart: 15 and 16px").
+Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below). (A 15px step, `3.75`, was added and removed again the same day: below, "the header's gaps beside the chart".)
 
 Roles, to prefer over bare steps:
 
 | Role | Value | For |
 | --- | --- | --- |
 | `gutter` | 24px, 16px under 640px | page side padding |
-| `stack` | 16px | overline → headline → subheading. *Since 2026-11-18 the reading's header has its own roles, `overline` and `header` (below); `stack` keeps 16px for the home page and `/components`' header.* |
+| `stack` | 16px | overline → headline → subheading. *Since 2026-11-18 the reading's header has its own role, `header` (below); `stack` keeps 16px for the home page and `/components`' header.* |
 | `block` | 48px | the headline block → the chart |
 | `section` | 64px | the chart → the explanations, and the page bottom |
 | `column` | 48px | between the two explanation columns |
@@ -378,6 +378,8 @@ Not chosen: 14px from 1024px, which was tried earlier the same day. Why: Adi set
 
 Decided by Adi from the `/test-screen` review panel (`?ohd=`, `?hsd=`; in git at commits 7d29670 and f61089d, removed after). Replaces the 16px from 1024px for overline → headline (above, "the header's gaps on desktop back to 16px").
 
+*Superseded later the same day: overline → headline is back to 16px from 1024px, step `3.75` and the `overline` role are gone, and the header is one gap again (below, "the header's gaps beside the chart back to 16px").*
+
 - **From 1024px (beside the chart): overline → headline 15px, headline → subheading 16px** (unchanged).
 - **Under 1024px both stay 12px.** Tablets and phones don't change.
 - **A new spacing step, `3.75` (15px).** The panel showed 15px as a preset that would need it; it's the first step off the 2px grid between 12 and 16.
@@ -411,3 +413,15 @@ Decided by Adi. Replaces "the note that ends lowest has no line" (above).
 - **Stacked** (below 900px), "What it shows" now ends without a line; 48px below it comes the "What it can't tell you" header with its own line.
 
 Why: Adi decided it and gave no reason. Inferred by Claude, not stated by Adi: one rule for every list is simpler than one that depends on which column ends lower, and a list doesn't need to end on a line when the next section's header or the action bar's line follows.
+
+## 2026-11-18: the header's gaps beside the chart back to 16px
+
+Decided by Adi. Replaces "the header's gaps beside the chart: 15 and 16px" (above): 15px above the headline was tried on desktop, and it's back to 16.
+
+- **From 1024px: overline → headline 16px again,** and headline → subheading 16px, as before. **Under 1024px both stay 12px.**
+- **Step `3.75` (15px) is removed.** A search of `src` found nothing else using it.
+- **One gap role again.** With both gaps equal at every width, `--spacing-overline` is gone and `--spacing-header` covers overline → headline → subheading: 12px (step `3`), 16px (step `4`) from `side`. ReadingHeader is back to a single `gap-header` on its `header`, in place of `mt-overline` and `mt-header`. Nothing else needed the split.
+- **The header renders as it did before the 15px change.** Measured at 1024, 1264 and 1440 against commit f61089d (the last commit before it, with today's type), the overline, headline and subheading sit at exactly the same positions, at every width from 320 to 1440, for the ferry's headline and the median one, in light and dark. Against commit ed408d0 (before the headline's type changed that day), the overline and both gaps match; the headline's height, and with it the subheading's position, differ only by those type changes (`type.md`). At 640 and 1023, tablets and phones are unchanged.
+- **Visible gaps from 1024px,** baseline to the top of the next line's capitals: 28.6–29.6px above the headline and 33.2–33.4px below it, as before.
+
+Not chosen: 15px above the headline, which was tried earlier the same day. Why: Adi set it back and gave no reason.
