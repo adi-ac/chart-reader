@@ -268,6 +268,32 @@ Not chosen: −0.0025 (saves the line at 390, but 1 to 2 notes move), −0.005, 
 
 **This goes against the usual guidance** that body text at reading sizes gets no letter spacing (it tightens display type and opens small capitals). Stack Sans Text at 16–17px is wide-set enough that Adi preferred it a touch tighter. It's Adi's choice, made after comparing in both modes; the presets and the measurements are here so it can be revisited.
 
+## 2026-11-18: the overline at +0.06em; the headline and wordmark kept
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 411c86f, removed after).
+
+**The overline opens less:** `overline` letter-spacing is **+0.06em** (0.74px at 12.26px), was +0.08em. Size, weight, face and uppercase don't change. The role sets the page overline above the headline and both section headers ("What it shows", "What it can't tell you"), so all three follow.
+
+Presets compared: +0.04, +0.06, +0.08 (the old value), +0.10 and +0.12em. Measured at 320px, the narrowest layout, the space between each section header's title and its count:
+
+| Overline | "What it shows" → "4 claims" | "What it can't tell you" → "5 limits" |
+| --- | --- | --- |
+| +0.04em | 123px | 52px |
+| **+0.06em (chosen)** | **118px** | **45px** |
+| +0.08em (was) | 113px | 38px |
+| +0.10em | 107px | 30px |
+| +0.12em | 102px | 23px |
+
+- **Nothing wraps at any preset:** neither section header's title or count, at 320, 390, 900 or 1440. SectionHeader keeps at least 12px between them (`gap-3`).
+- **The page overline** ("Dual-axis bar chart · 2019 to mid-2025") is 2 lines at 320px at every preset, breaking before "mid-2025", and one line from 390px; the change doesn't move it.
+- At +0.12em "What it can't tell you" came within 23px of "5 limits", about two of its own word spaces, and started to read as one phrase; a two-digit count would leave 14px.
+
+Not chosen: +0.04, +0.08, +0.10 and +0.12em.
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: +0.06em keeps the small capitals apart, as positive tracking on small uppercase should, while sitting closer to the reading's text now that the headline, subheading and body have all tightened, and it leaves "What it can't tell you" 45px from its count on a phone.
+
+**The headline and wordmark were reviewed again and kept:** `display` stays at −0.02em and `wordmark` at −0.0075em ("the headline and the wordmark open up", above). Compared on the same panel: the headline at −0.03, −0.025, −0.02, −0.015 and −0.01em, and the wordmark at −0.0125, −0.01, −0.0075, −0.005 and −0.0025em (112.0 to 114.1px wide). Tighter headline presets undid the line a 235-character real headline gains at −0.02em (12 → 11 lines at 320, 8 → 7 at 1440), and −0.03em re-broke the ferry headline at 390; neither was taken, and headline length stays open ([gaps](../design/gaps.md)).
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.
