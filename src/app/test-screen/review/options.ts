@@ -9,7 +9,7 @@
 //             phone curve's top follows it, so nothing jumps at 639/640: the phone headline
 //             still starts at 22px at 360 and now ends at the picked size at 640.
 //   ?dtrack=  its letter spacing: -0.025 to 0em (-0.01 now)
-//   ?dlh=     its line height: 1.20 to 1.32 (1.30 now)
+//   ?dlh=     its line height: 1.30 (now) to 1.44
 //   ?headline= the headline's words: the ferry's or two real headlines from the eval runs
 // Phones change only through the curve's top, and only when ?dstart= is below 27.35. The
 // current value of each is its fallback and leaves the URL clean.
@@ -21,7 +21,7 @@ const opts = (ids: string[]) => ids.map((id) => ({ id, label: id }));
 export const DSIZES = opts(["24", "25", "26", "27", "28", "29"]);
 export const DSTARTS = opts(["23", "24", "25", "26", "27.35"]);
 export const DTRACKS = opts(["-0.025", "-0.02", "-0.015", "-0.01", "-0.005", "0"]);
-export const DLHS = opts(["1.20", "1.22", "1.24", "1.26", "1.28", "1.30", "1.32"]);
+export const DLHS = opts(["1.30", "1.32", "1.34", "1.36", "1.38", "1.40", "1.42", "1.44"]);
 
 export const HEADLINE_TEXTS = [
   { id: "ferry", label: "Ferry, 76", short: "Ferry", text: null },
