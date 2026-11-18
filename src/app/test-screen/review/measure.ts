@@ -8,8 +8,11 @@ export type Here = {
   width: number;
   side: boolean;
   headline: Line[];
-  lede: Line[];
-  notes: Line[][]; // each claim's and limit's lines, in page order
+  wordmark: number; // the wordmark's width, in px
+  overline: Line[]; // the page overline's lines
+  // Each section header: its title's lines, its count's lines, and the space between the
+  // title's last character and the count's first, in px.
+  sections: { title: Line[]; count: Line[]; gap: number }[];
 };
 
 // Each rendered line of an element's text, with its words and how far it reaches from the
@@ -50,18 +53,23 @@ export function measure(): Here {
   const figure = document.querySelector("figure")!;
   // Side by side when the chart starts right of the headline instead of under the header.
   const side = figure.getBoundingClientRect().top < lede.getBoundingClientRect().bottom;
+  const wordmark = document.querySelector(".text-wordmark")!;
+  const overline = h1.previousElementSibling!;
+  const sections = [...document.querySelectorAll("section > header")].map((header) => {
+    const [title, count] = [...header.children];
+    const t = lines(title);
+    const c = count ? lines(count) : [];
+    // The title's lines are measured from its own left edge; the count's from the header's.
+    const titleRight = title.getBoundingClientRect().left + Math.max(0, ...t.map((l) => l.width));
+    const gap = count ? Math.round(count.getBoundingClientRect().left - titleRight) : 0;
+    return { title: t, count: c, gap };
+  });
   return {
     width: window.innerWidth,
     side,
     headline: lines(h1),
-    lede: lines(lede),
-    notes: [...document.querySelectorAll("section li p")].map(lines),
+    wordmark: Math.round(wordmark.getBoundingClientRect().width * 10) / 10,
+    overline: lines(overline),
+    sections,
   };
-}
-
-// Characters on a note's full lines: every line but each note's last, which ends where the
-// sentence does. Spaces count; the space a line breaks at doesn't.
-export function perLine(notes: Line[][]) {
-  const full = notes.flatMap((n) => n.slice(0, -1).map((l) => l.text.length));
-  return full.length ? { min: Math.min(...full), max: Math.max(...full) } : null;
 }
