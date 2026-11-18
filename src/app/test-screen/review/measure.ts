@@ -7,9 +7,9 @@ export type Line = { text: string; width: number };
 export type Here = {
   width: number;
   side: boolean;
-  headlinePx: number;
   headline: Line[];
-  wordmark: number; // the wordmark's width, in px
+  lede: Line[];
+  notes: Line[][]; // each claim's and limit's lines, in page order
 };
 
 // Each rendered line of an element's text, with its words and how far it reaches from the
@@ -50,13 +50,18 @@ export function measure(): Here {
   const figure = document.querySelector("figure")!;
   // Side by side when the chart starts right of the headline instead of under the header.
   const side = figure.getBoundingClientRect().top < lede.getBoundingClientRect().bottom;
-  const px = (el: Element) => Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10;
-  const wordmark = document.querySelector(".text-wordmark")!;
   return {
     width: window.innerWidth,
     side,
-    headlinePx: px(h1),
     headline: lines(h1),
-    wordmark: Math.round(wordmark.getBoundingClientRect().width * 10) / 10,
+    lede: lines(lede),
+    notes: [...document.querySelectorAll("section li p")].map(lines),
   };
+}
+
+// Characters on a note's full lines: every line but each note's last, which ends where the
+// sentence does. Spaces count; the space a line breaks at doesn't.
+export function perLine(notes: Line[][]) {
+  const full = notes.flatMap((n) => n.slice(0, -1).map((l) => l.text.length));
+  return full.length ? { min: Math.min(...full), max: Math.max(...full) } : null;
 }

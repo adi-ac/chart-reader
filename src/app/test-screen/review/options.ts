@@ -3,17 +3,16 @@
 // decisions are written down. The real tokens are unchanged.
 //
 // Two choices, each in the URL and on <html> as data-review-*:
-//   ?htrack= the headline's letter spacing (display role; −0.025em now)
-//   ?wtrack= the wordmark's letter spacing (wordmark role; −0.01em now)
+//   ?ltrack= the subheading's letter spacing (lede role, 17px; 0em now)
+//   ?btrack= the body's letter spacing (body role, 16px: the claims and limits; 0em now)
 // The current value of each is its fallback and leaves the URL clean.
 
 export type Option = { id: string; label: string };
 
 const em = (id: string) => `${id.startsWith("-") ? "−" + id.slice(1) : id === "0" ? "0" : "+" + id}em`;
 
-export const HEADLINE_TRACKS = ["-0.025", "-0.02", "-0.015", "-0.01", "-0.005", "0"].map((id) => ({ id, label: em(id) }));
-// From −0.01em, four steps looser up to 0, then +0.005em, since −0.01 is already near 0.
-export const WORDMARK_TRACKS = ["-0.01", "-0.0075", "-0.005", "-0.0025", "0", "0.005"].map((id) => ({ id, label: em(id) }));
+// From 0em, four steps tighter.
+export const TRACKS = ["0", "-0.0025", "-0.005", "-0.0075", "-0.01"].map((id) => ({ id, label: em(id) }));
 
 export type Key = { param: string; attr: string; fallback: string; ids: readonly string[] };
 const key = (param: string, fallback: string, options: readonly Option[]): Key => ({
@@ -23,18 +22,21 @@ const key = (param: string, fallback: string, options: readonly Option[]): Key =
   ids: options.map((o) => o.id),
 });
 
-export const HTRACK = key("htrack", "-0.025", HEADLINE_TRACKS);
-export const WTRACK = key("wtrack", "-0.01", WORDMARK_TRACKS);
-export const KEYS = [HTRACK, WTRACK];
+export const LTRACK = key("ltrack", "0", TRACKS);
+export const BTRACK = key("btrack", "0", TRACKS);
+export const KEYS = [LTRACK, BTRACK];
 
 const on = (k: Key, id: string) => `:root[${k.attr}="${id}"]`;
 
 // Unlayered, so they beat the role utilities, which Tailwind puts in its utilities layer.
-// @theme inline writes the role's values into .text-display and .text-wordmark, so the
-// overrides target the classes rather than the custom properties.
+// @theme inline writes the role's values into .text-lede and .text-body, so the overrides
+// target the classes rather than the custom properties. The page default is the body role
+// too, so body follows the class.
 const tracking = [
-  ...HEADLINE_TRACKS.filter((t) => t.id !== HTRACK.fallback).map((t) => `${on(HTRACK, t.id)} .text-display { letter-spacing: ${t.id}em; }`),
-  ...WORDMARK_TRACKS.filter((t) => t.id !== WTRACK.fallback).map((t) => `${on(WTRACK, t.id)} .text-wordmark { letter-spacing: ${t.id}em; }`),
+  ...TRACKS.filter((t) => t.id !== LTRACK.fallback).map((t) => `${on(LTRACK, t.id)} .text-lede { letter-spacing: ${t.id}em; }`),
+  ...TRACKS.filter((t) => t.id !== BTRACK.fallback).map(
+    (t) => `${on(BTRACK, t.id)} body, ${on(BTRACK, t.id)} .text-body { letter-spacing: ${t.id}em; }`,
+  ),
 ];
 
 // The panel's own chrome, from the tokens: a surface with the floating pill's 1px edge, at
