@@ -5,11 +5,11 @@
 // Five choices, each in the URL and on <html> as data-review-*. Two groups, each for its own
 // widths, plus the headline's words:
 //   Desktop and tablet (640px and up)
-//     ?dsize= the headline's size at the top of its range, 1280px and up (38px now)
-//     ?dlh=   its line height from 640px (1.26 now)
+//     ?dsize= the headline's size at the top of its range, 1280px and up: 30–38px (38 now)
+//     ?dlh=   its line height from 640px: 1.20–1.36 (1.26 now)
 //   Phones (under 640px)
-//     ?msize= its size at the bottom of its range, a 360px window (27px now)
-//     ?mlh=   its line height under 640px (1.34 now)
+//     ?msize= its size at the bottom of its range, a 360px window: 22–27px (27 now)
+//     ?mlh=   its line height under 640px: 1.28–1.44 (1.34 now)
 //   ?headline= the headline's words: the ferry's (76 characters) or two real headlines from
 //              the eval runs, at the median length (187) and the 90th percentile (235).
 // The size scales fluidly between its two ends, so either end moves the sizes in between:
@@ -20,10 +20,10 @@
 export type Option = { id: string; label: string; short?: string };
 
 const opts = (ids: string[]) => ids.map((id) => ({ id, label: id }));
-export const DSIZES = opts(["38", "37", "36", "35"]);
-export const DLHS = opts(["1.26", "1.24", "1.22", "1.20"]);
-export const MSIZES = opts(["27", "26", "25", "24"]);
-export const MLHS = opts(["1.34", "1.32", "1.30", "1.28"]);
+export const DSIZES = opts(["38", "37", "36", "35", "34", "33", "32", "30"]);
+export const DLHS = opts(["1.20", "1.22", "1.24", "1.26", "1.28", "1.30", "1.32", "1.34", "1.36"]);
+export const MSIZES = opts(["27", "26", "25", "24", "23", "22"]);
+export const MLHS = opts(["1.28", "1.30", "1.32", "1.34", "1.36", "1.38", "1.40", "1.42", "1.44"]);
 
 export const HEADLINE_TEXTS = [
   { id: "ferry", label: "Ferry, 76", short: "Ferry", text: null },
