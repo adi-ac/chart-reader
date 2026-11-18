@@ -432,6 +432,37 @@ Not chosen: size 21, 23, 24 (the old one), 25, 26 and 27; tracking −0.03, −0
 
 Why: Adi picked them and gave no reason. Inferred by Claude, not stated by Adi: a smaller headline on a phone takes a line off real headlines and brings the chart up by up to about 50px, and opening its tracking to −0.01em keeps the smaller letters from closing up.
 
+## 2026-11-18: the subheading takes the body's settings on phones
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 1844f34, removed after). Changes the `lede` role under 640px only; from 640px it stays 17px at 1.70.
+
+| `lede` under 640px | Was | Now |
+| --- | --- | --- |
+| Size | 17px | **16px** |
+| Line height | 1.70 | **1.75** |
+| Weight, tracking | 360, −0.0075em | unchanged (already the body's) |
+
+**Options compared,** under 640px only: "Current" (17px, 360, −0.0075em, 1.70) and "Match body" (16px, 360, −0.0075em, 1.75: the body role's values that day).
+
+**In the tokens:** the role reads custom properties (`--text-lede: var(--lede-size)`, `--text-lede--line-height: var(--lede-leading)`), set on `:root` for phones (`1rem`, `1.75`) and reset in `@variant sm { … }` (`1.0625rem`, `1.7`), the way the headline's are. **The values are the lede's own, kept separate from the body on purpose:** they equal the body's today, but they don't point at `--text-body`, so retuning the body for the notes doesn't move the subheading.
+
+**Measured on the ferry reading:**
+
+| | 320 | 390 |
+| --- | --- | --- |
+| Lines | 4 → 4, the same breaks | 3 → 3, the same breaks |
+| Height | 115.6 → 112px | 86.7 → 84px |
+| Chart (and everything below) | 3.6px higher | 2.7px higher |
+| Headline ÷ subheading | 1.29 → **1.38** | 1.33 → **1.41** |
+
+At 639px it's 16px on a 28px line (2 lines); at 640px it switches to 17px on 28.9px (2 lines), 1.8px taller, as designed. At 640, 768, 1024 and 1440 everything (the subheading, the headline, the chart's and the notes' positions) is identical to before.
+
+The cost: on a phone the subheading is now the body's size, so it's set apart from the notes by its color (`ink-muted`), its place under the headline and its measure, not by size ("Subheading 16px", above, raised this risk for every width; on phones it's accepted).
+
+Not chosen: "Current", 17px at 1.70 on phones.
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: with the headline at 22px on a phone, a 16px subheading restores the step between them (1.38–1.41, close to the 1.41–1.43 before the headline shrank), for the same line breaks.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.
