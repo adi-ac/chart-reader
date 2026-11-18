@@ -109,4 +109,4 @@ Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the rea
 
 ## Layers
 
-Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; none does now.) If something seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; `/test-screen` has one now, `gaps.md` item 7.) If something seems to need a `z-*`, ask first.
