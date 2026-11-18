@@ -450,7 +450,8 @@
 
   /* Spacing roles: prefer these to the bare steps. */
   --spacing-gutter: var(--spacing-6); /* page side padding; 16px on phones (below) */
-  --spacing-stack: var(--spacing-4); /* overline → headline → subheading */
+  --spacing-stack: var(--spacing-4); /* 16px: a stack of headings and text off the reading (the home page, /components' header) */
+  --spacing-header: var(--spacing-3); /* ReadingHeader: overline → headline → subheading. 12px, 14px from side (below; 2026-11-18) */
   --spacing-block: var(--spacing-12); /* the headline block → the chart */
   --spacing-section: var(--spacing-16); /* the chart → the explanations, and the page bottom */
   --spacing-column: var(--spacing-12); /* between "What it shows" and "What it can't tell you" */
@@ -543,6 +544,14 @@
     :root {
       --spacing-gutter: var(--spacing-4);
       --spacing-page-start: var(--spacing-6);
+    }
+  }
+
+  /* The reading's header gaps switch with its layout: 12px while the header stacks over the
+     chart, 14px beside it, from 1024px (side). docs/decisions/surfaces.md, 2026-11-18. */
+  @variant side {
+    :root {
+      --spacing-header: var(--spacing-3\.5);
     }
   }
 
