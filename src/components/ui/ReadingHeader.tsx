@@ -34,7 +34,10 @@ export function ReadingHeader({ overline, headline, subheading, layout = "stacke
   return (
     <header className="flex flex-col gap-stack">
       <Overline>{overline}</Overline>
-      <h1 className="max-w-headline text-display text-ink">{headline}</h1>
+      {/* Under 640px the headline wraps pretty, filling each line and keeping a lone word off
+          the last; balance, the h1 default, would shorten every line to even them out. From
+          640px it balances (decisions/type.md, 2026-11-18). */}
+      <h1 className="max-w-headline text-pretty text-display text-ink sm:text-balance">{headline}</h1>
       {subheading ? <p className={`${subheadingWidth[layout]} text-pretty text-lede text-ink-muted`}>{subheading}</p> : null}
     </header>
   );

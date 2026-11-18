@@ -4,7 +4,7 @@ Rules: [DESIGN.md](../../DESIGN.md), [type](type.md).
 
 ## ReadingHeader
 
-The top of a reading: the muted overline, the headline (the page's only `h1`, `text-display`, up to 900px) and an optional subheading (`text-lede`, `ink-muted`, up to 620px; 480px beside the chart from 1024px, with `layout="side"`), 16px apart (`gap-stack`). Use it once per reading, at the top of `main`. For a section further down, use SectionHeader.
+The top of a reading: the muted overline, the headline (the page's only `h1`, `text-display`, up to 900px) and an optional subheading (`text-lede`, `ink-muted`, up to 620px; 480px beside the chart from 1024px, with `layout="side"`), 16px apart (`gap-stack`). The headline wraps `pretty` under 640px, so it fills the column on a phone, and balances its lines from 640px. Use it once per reading, at the top of `main`. For a section further down, use SectionHeader.
 
 A page that isn't a reading has no header component. Its design is open, so don't reuse ReadingHeader for it. The only existing pages that do it are the placeholder home page and `/components`, which write an `h1` in `text-display` and a `p` in `max-w-lede text-lede text-ink-muted` by hand.
 

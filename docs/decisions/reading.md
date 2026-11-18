@@ -214,4 +214,16 @@ Decided by Adi on `/test-screen`'s review panel (in git at commit 0f90b34). Chan
 
 Not chosen: 38px (the old height everywhere; the bar 125px), 48px (145px) and 52px (153px).
 
-Why: Adi picked it and gave no reason beyond the phone. Inferred by Claude, not stated by Adi: 44px is the target size phone platforms recommend, which the bar's buttons fell short of at 38px (gaps.md, "Phone hit areas"), and on a phone the stacked bar is the only place these actions live.
+Why: Adi picked it and gave no reason beyond the phone. Inferred by Claude, not stated by Adi: 44px is the target size phone platforms recommend, which the bar's buttons fell short of at 38px (gaps.md, "Phone hit areas"), and on a phone the stacked bar is the only place these actions live. *Raised to 48px later the same day ("Phone action buttons at 48px", below).*
+
+## 2026-11-18: phone action buttons at 48px
+
+Decided by Adi. Replaces the 44px of "Phone action buttons at 44px" (above), the same day; only the height under 640px changes.
+
+- **`control-action-phone` is 48px** (3rem, was 2.75rem). `size="action"` is still `h-control-action-phone sm:h-control-action`: 48px under 640px, where the action bar stacks its buttons full width, and 38px from 640px.
+- **The stacked action bar is 145px:** 1px line, 20px, Copy (48px), 8px, Read another chart (48px), 20px. It was 137px at 44px and 125px at 38px. From 640px it stays 79px.
+- **The label stays 14px** (`text-button`), with the same 16px side padding. Checked at 320 and 390px in both themes: across a full-width 288–358px row, 48px with a 14px label reads as a tap target, not as a button whose words got small.
+
+Not chosen this time: 44px (the earlier pick) and 52px (153px bar), from the same review.
+
+Why: Adi gave no reason. Inferred by Claude, not stated by Adi: 48px is the touch target Material recommends (44pt is Apple's minimum), and a little more height sets the two stacked actions apart from the notes above them on a phone.
