@@ -177,7 +177,31 @@ Not chosen: 36/26, 40/28 (the old size), 42/29 (a line more than 40/28 for the m
 
 Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: at 500 the headline is closer in weight to the reading's text (360) below it, so it reads as the first sentence of the reading rather than a banner over it, and 38px loses no line against 40 for the ferry headline while saving one in a few places for real ones.
 
-What it moved: the headline's widest line is narrower, so the subheading beside the chart (17px, 480px) now reaches 43px past it at 1440 instead of 11px ("the subheading should end only a little past the headline", `reading.md`, 2026-11-18). The subheading's size and weight are under review on `/test-screen` ([gaps](../design/gaps.md)).
+What it moved: the headline's widest line is narrower, so the subheading beside the chart (17px, 480px) now reaches 43px past it at 1440 instead of 11px ("the subheading should end only a little past the headline", `reading.md`, 2026-11-18). The subheading was reviewed against it and kept as it is (below).
+
+## 2026-11-18: the subheading, reviewed against the new headline and kept
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit da6da23, removed after). No change: the `lede` role stays **17px at weight 360**, line height 1.70, `ink-muted`, held to **480px beside the chart** (`max-w-lede-side`) and **620px stacked** (`max-w-lede`).
+
+**Why it was reviewed:** the headline moved to 38/27 at 500 (above), so its widest line got narrower and the subheading beside the chart now reaches further past it than the 11px it did at 40/600, when "the subheading should end only a little past the headline" set its 480px width (`reading.md`, 2026-11-18).
+
+**Compared:** sizes 16, 17 and 18px, at weights 340, 360, 380, 400 and 420, with the ferry reading's subheading and headline, measured in Chromium. "Past" is how far the subheading's widest line reaches beyond the headline's widest line.
+
+| Subheading (at 360) | Beside the chart, 1024px | Beside the chart, 1264 / 1440px | Stacked, 320 / 390 | Stacked, 768 |
+| --- | --- | --- | --- | --- |
+| 16px | 2 lines, first ends "…over the", 50px past | 2 lines, "…over the", 18 / 15px past | 4 / 3 lines | 39px past |
+| **17px (kept)** | **3 lines, first ends "…to about $3.40", 18px past** | **2 lines, "…$3.40 over the", 46 / 43px past** | **4 / 3 lines** | **74px past** |
+| 18px | 3 lines, "…to about $3.40", 42px past | 3 lines, "…to about $3.40", 10 / 7px past | 4 / 3 lines | 85px past |
+
+- **Weight changed no line break:** 340 to 420 moved the subheading's lines by 1 to 3px at every width.
+- **Against the headline:** at 17px the headline is 2.24 times the subheading on a desktop (38px) and 1.59 on a phone (27px); 16px gives 2.38 and 1.69, 18px 2.11 and 1.50.
+- **Contrast** doesn't depend on weight: `ink-muted` is 5.28:1 and Lc 74.5 on the page in light mode, 9.44:1 and Lc 63.7 in dark, against 4.5:1 and Lc 60.
+
+**The accepted cost:** beside the chart the subheading's first line reaches about 43–46px past the headline's widest line from 1264px (475px against 429–432px), where it reached 11px before the headline changed; at 1024 it's 18px. Stacked from 768px it reaches 74px past (601px against 527px).
+
+Not chosen: 16px (it ends closest beside the chart at wide windows, 15–18px past, but 50px at 1024, and at 16px it's the body's size, set apart only by its color and measure, "Subheading 16px" above); 18px (7–10px past from 1264, the closest to the old relation, but 3 lines beside the chart at every width and 85px past stacked); weights 340, 380, 400 and 420.
+
+Why: Adi kept it as it is and gave no reason. Inferred by Claude, not stated by Adi: no option fixed both layouts at once, since the size that ends closest beside the chart at 1440 (18px) runs furthest past stacked and wraps to 3 lines beside it, and 17px keeps the scale's step between body (16) and subheading.
 
 ## The trade-off: headline and body from one family
 

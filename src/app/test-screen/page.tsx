@@ -10,10 +10,6 @@
 // From 1024px (side:) the header and the chart share the notes' two columns: the overline,
 // headline and subheading on the left, the chart filling the right. Below 1024px they stack
 // (docs/design/layout.md).
-//
-// PROTOTYPE (2026-11-18): ?lsize= and ?lweight= set the subheading's size and weight, and
-// ?headline= swaps in a real headline from the eval runs, from the review panel (./review).
-// Page-level overrides only; remove the blocks marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
@@ -36,9 +32,6 @@ import {
   Tag,
 } from "@/components/ui";
 import { type ClaimNote, type LimitNote, ferryReading as reading } from "./ferry-reading";
-// PROTOTYPE: the review panel.
-import { applyReviewScript, overrideCss } from "./review/options";
-import { ReviewPanel } from "./review/ReviewPanel";
 
 export const metadata: Metadata = {
   title: "Test screen",
@@ -69,9 +62,6 @@ export default function TestScreen() {
   const { claims, limits } = reading;
   return (
     <>
-      {/* PROTOTYPE: the review choices from the URL, before paint, and their overrides. */}
-      <script dangerouslySetInnerHTML={{ __html: applyReviewScript }} />
-      <style dangerouslySetInnerHTML={{ __html: overrideCss }} />
       <NavBar>
         <ThemeToggle />
       </NavBar>
@@ -188,8 +178,6 @@ export default function TestScreen() {
           </Button>
         </ActionBar>
       </main>
-      {/* PROTOTYPE: the review panel. */}
-      <ReviewPanel />
     </>
   );
 }
