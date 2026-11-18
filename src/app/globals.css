@@ -38,7 +38,9 @@
   /* display: page headline, 27px at 360px wide up to 38px at 1280px, weight 500
      (2026-11-18, was 28 to 40 at 600; 30 to 44 before 2026-11-17). */
   --text-display: clamp(1.6875rem, 1.4185rem + 1.1957vw, 2.375rem);
-  --text-display--line-height: 1.26;
+  /* Line height: 1.34 under 640px, 1.26 from 640px (sm). The role reads --display-leading,
+     which the base layer sets and switches at sm (2026-11-18, was 1.26 everywhere). */
+  --text-display--line-height: var(--display-leading);
   --text-display--letter-spacing: -0.015em; /* 2026-11-18, was -0.02em (and -0.025em before that) */
   --text-display--font-weight: 500;
 
@@ -498,6 +500,13 @@
 
 @layer base {
   :root {
+    /* The headline's line height (the display role): 1.34 on phones, where it's 27px, and
+       1.26 from 640px (sm). docs/decisions/type.md, 2026-11-18. */
+    --display-leading: 1.34;
+    @variant sm {
+      --display-leading: 1.26;
+    }
+
     /* The one line: under section headers and list items, and on top of the action bar.
        0.5px on dense screens. */
     --line-hairline: 1px;

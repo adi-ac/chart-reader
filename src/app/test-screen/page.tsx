@@ -11,7 +11,8 @@
 // headline and subheading on the left, the chart filling the right. Below 1024px they stack
 // (docs/design/layout.md).
 //
-// PROTOTYPE (2026-11-18): ?mlh= sets the headline's line height under 640px, and ?headline=
+// PROTOTYPE (2026-11-18): ?dsize=, ?dlh=, ?msize= and ?mlh= set the headline's size and line
+// height for desktop and tablet (640px and up) and for phones (under 640px), and ?headline=
 // swaps in a real headline from the eval runs, from the review panel (./review). Page-level
 // overrides only; remove the blocks marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";

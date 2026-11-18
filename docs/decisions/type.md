@@ -318,6 +318,30 @@ Not chosen: −0.03, −0.025 and −0.02 (today's value), −0.01 and −0.005e
 
 Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: the headline still read a touch tight, and −0.015em opens it with no line count change for any measured headline at any width, so one value can serve phone, tablet and desktop alike.
 
+## 2026-11-18: the headline opens to 1.34 on phones
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 1e69827). The `display` role's line height is **1.34 under 640px**, where the headline is 27–30px, and **1.26 from 640px** (`sm`) as before. Size, weight, tracking and wrapping don't change.
+
+**In the tokens:** the role reads a custom property, `--text-display--line-height: var(--display-leading)`, and the base layer sets it on `:root`, 1.34, with `@variant sm { --display-leading: 1.26; }` inside, which Tailwind writes as `@media (width >= 40rem)`. Every `text-display` use follows, and no component changed. The split sits at `sm` because that's where the phone layout ends (the gutter, the page's top space, the stacked action bar) and where the headline stops being phone-sized; the side-by-side breakpoint (1024px) would have given tablets the phone value too.
+
+Presets compared under 640px: 1.26 (the old value), 1.30, 1.34, 1.38 and 1.42, with the ferry headline (76 characters) and the median (187) and 90th-percentile (235) real headlines from the eval runs, at 320 and 390px.
+
+| Line height | Gap between lines at 27px | Ferry: headline height at 320 / 390; chart moves down | Median: height at 320 / 390; chart moves down |
+| --- | --- | --- | --- |
+| 1.26 (was) | 7.0px | 136 / 103px | 306 / 241px |
+| 1.30 | 8.1px | 140 / 107; +4 / +3px | 316 / 249; +10 / +8px |
+| **1.34 (chosen)** | **9.2px** | **145 / 110; +9 / +7px** | **326 / 257; +20 / +15px** |
+| 1.38 | 10.3px | 149 / 113; +13 / +10px | 335 / 264; +29 / +23px |
+| 1.42 | 11.3px | 153 / 117; +17 / +13px | 345 / 272; +39 / +31px |
+
+- **No line count or break changes at any preset:** under 640px the headline wraps pretty, and line height doesn't move a break. The cost is height alone: about the line count times 2.2px more per line at 1.34.
+- **The chart moves down 7–9px with the ferry headline and 15–20px with the median real one;** the 235-character headline (12 lines at 320) moves it 26px at 320 and 20px at 390.
+- From 640px the headline stays at 1.26 (38.2px lines on 30.3px type at 640).
+
+Not chosen: 1.26 (the old value), 1.30, 1.38 and 1.42.
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: at 27px a headline runs to four lines or more on a phone, and 1.26 sat its lines close enough to read as a block; 1.34 opens them so each line reads on its own, for 7–9px of page with a one-sentence headline.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.

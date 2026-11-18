@@ -6,10 +6,12 @@ export type Line = { text: string; width: number };
 
 export type Here = {
   width: number;
+  side: boolean;
   headlinePx: number;
   lineHeightPx: number;
   headline: Line[];
   headlineHeight: number; // the h1's box, in px
+  ledeWidest: number; // the subheading's widest line, in px
   chartTop: number; // the chart's top, from the top of the page, in px
 };
 
@@ -47,15 +49,19 @@ export function lines(el: Element): Line[] {
 
 export function measure(): Here {
   const h1 = document.querySelector("h1")!;
+  const lede = h1.nextElementSibling!;
   const style = getComputedStyle(h1);
   const figure = document.querySelector("figure")!;
   const round = (n: number) => Math.round(n * 10) / 10;
   return {
     width: window.innerWidth,
+    // Side by side when the chart starts beside the subheading instead of under the header.
+    side: figure.getBoundingClientRect().top < lede.getBoundingClientRect().bottom,
     headlinePx: round(parseFloat(style.fontSize)),
     lineHeightPx: round(parseFloat(style.lineHeight)),
     headline: lines(h1),
     headlineHeight: round(h1.getBoundingClientRect().height),
+    ledeWidest: Math.max(0, ...lines(lede).map((l) => l.width)),
     chartTop: round(figure.getBoundingClientRect().top + window.scrollY),
   };
 }
