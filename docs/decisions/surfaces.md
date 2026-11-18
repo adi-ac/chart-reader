@@ -7,7 +7,7 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 - **No containers.** There are no card fills, no borders around groups and no shadows. Space separates the sections: 48px from the headline block to the chart, 64px from the chart to the explanations, and 48px between the two explanation columns.
 - **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item but the one that ends lowest on the page, and on top of the action bar, the full width of the window. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities. (On 2026-11-17 every list item kept it, the last included, and the line above the action bar came and went; the current rule is from 2026-11-18, below.)
 - **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall at the default size. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below). The action bar's buttons take a second size, 38px with 16px padding (`size="action"`, since 2026-11-17, `reading.md`).
-- **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and no border, outline or frame.
+- **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and, since 2026-11-18, a faint edge drawn inside it (`chart-edge`, below). No frame, padding or shadow. (Until 2026-11-18: no border, outline or frame.)
 - **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below).
 
 **Why.** In Adi's words: "Harbor 2 felt cluttered because of the explicit surface elevations; Harbor and the reading layout breathe because nothing is boxed." A reading is a chart plus its notes. Every box drawn around a note adds an edge that competes with the chart's own lines, so the page uses space instead.
@@ -182,7 +182,7 @@ Decided by Adi from the `/test-screen` review panel, beside the larger 19px word
 
 ## Costs
 
-- **The chart shows as a white block.** The Statista image has its own white background, so on the `#FAFAFA` page it reads as a white rectangle, and as a bright slab in dark mode. It's content, not a container, so it gets no frame to soften it.
+- **The chart shows as a white block.** The Statista image has its own white background, so on the `#FAFAFA` page it reads as a white rectangle, and as a bright slab in dark mode. It's content, not a container, so it gets no frame to soften it. *Since 2026-11-18 a faint edge inside the image defines it against the near-white page (below).*
 - **Fewer cues for grouping.** Without boxes, a group is only as clear as its spacing and its header's hairline. A dense screen (many claims, a long values table) will need the spacing roles held exactly, or sections run together.
 - **A pale secondary button has almost no shape.** The pale-blue secondary pill is 1.17:1 against the page, so its label identifies it.
 - **Floating pills are the exception.** They're the only things with an edge. Each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group. (Until 2026-11-17, content also scrolled under the fixed nav.)
@@ -255,4 +255,25 @@ Decided by Adi from the `/test-screen` review panel (`?bar=`). Replaces 16px (`b
 | 40px | none | 119px | 165px |
 
 Not chosen: 16px, 18px, and 24, 32 and 40px. Only the 16 and 18 comparison is Adi's; nothing was recorded about the larger three, which (32 and 40) would also have needed new steps.
+
+## 2026-11-18: a faint edge on the chart
+
+Decided by Adi from the `/test-screen` review panel (`?stroke=`). Replaces "the chart image sits straight on the page with … no border, outline or frame" (above).
+
+- **The chart image gets a 1px edge, drawn inside it:** `#181818` at 12%, a new color token, `chart-edge` (`oklch(0.209 0 0 / 0.12)`). It's an outline at the hairline's width (`--line-hairline`: 1px, 0.5px on dense screens), pulled inside the image's edge (`outline-offset` of minus that width) and following its 8px radius. ChartFigure draws it through the `chart-edge` utility, in the stacked layout and beside the header (`?hero=side`) alike.
+- **Nothing moves.** Inside the image, it changes neither the chart's size nor the marks' places, and the marks draw over it.
+- **The same in both modes,** like the chart marks: it's drawn on the chart image, which doesn't change with the theme. Following the theme would have turned ink near-white in dark mode (1.01 to 1.04:1, invisible on the chart) and the `line` token near-black (13.6:1, a hard rim).
+- **Contrast:** 1.28:1 on the chart's white, 1.23:1 against the light page and 14.56:1 against the dark one (where it reads as the chart's own edge). Without it, the chart's white was 1.04:1 against the light page. The contrast test reports `chart-edge` on the chart's white and holds it at 1.28:1 in both modes.
+- **Why:** a faint edge defines the chart against the near-white page.
+
+| Preset | On the chart's white | Against the light page | Against the dark page |
+| --- | --- | --- | --- |
+| None (was) | – | – | – |
+| The light-mode `line` | 1.35:1 | 1.29:1 | 13.83:1 |
+| Ink 8% | 1.18:1 | 1.13:1 | 15.85:1 |
+| **Ink 12% (chosen)** | **1.28:1** | **1.23:1** | **14.56:1** |
+| Ink 16% | 1.40:1 | 1.34:1 | 13.34:1 |
+| Ink 24% | 1.68:1 | 1.61:1 | 11.09:1 |
+
+Not chosen: none, the `line` token, and ink at 8, 16 and 24%. No reasons were recorded for them.
 

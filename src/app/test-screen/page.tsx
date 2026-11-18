@@ -12,9 +12,9 @@
 // fills the right one, top-aligned (./review/hero.ts). Below 1280px, and without the
 // parameter, they stack as before.
 //
-// PROTOTYPE (2026-11-18): ?stroke= draws a faint stroke inside the chart's edge, from the
-// review panel at the corner (./review). Page-level overrides only; remove them with the
-// folder once Adi picks.
+// PROTOTYPE (2026-11-18): ?edge= and ?shadow= set the theme switch pill's edge and shadow,
+// from the review panel at the corner (./review). Page-level overrides only; remove them with
+// the folder once Adi picks.
 import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {

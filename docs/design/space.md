@@ -9,7 +9,7 @@ Tailwind's default radii, shadows, spacing steps and container widths are cleare
 - **No containers.** No card fills, no borders around groups, no shadows. To group things, use a spacing role. If the group needs a name, give it a SectionHeader.
 - **Elevation:** `shadow-nav` is the only shadow, used only by `FloatingPill`. Never write `shadow-*`, `drop-shadow-*` or `ring-*` to lift something.
 - **Lines:** the `hairline` utility draws `--line-hairline` (1px, or 0.5px on dense screens) in `line` under an element, and `hairline-above` draws it on top. They appear only under a SectionHeader, under each NoteItem (but the one that ends lowest on the page, which NoteColumns turns transparent) and on top of the ActionBar, the full width of the window. Those components draw them. Don't add one yourself. A Tag's outline and an input's edge belong to those components.
-- **The chart image** sits on the page with `rounded-chart` and no border, outline or frame. ChartFigure does this.
+- **The chart image** sits on the page with `rounded-chart` and a faint edge drawn inside it (`chart-edge`, `#181818` at 12%), and no frame, padding or shadow. ChartFigure does this.
 
 ```tsx
 // Correct: space and a header separate the sections

@@ -64,6 +64,9 @@ const INK_L = 0.21;
 // A mark's resting edge: ink at this alpha. Chosen 2026-11-17 from the /test-screen review
 // (docs/decisions/color.md): 4.64:1 on the chart's white, 3.83:1 from the active edge.
 const MARK_EDGE_ALPHA = 0.6;
+// The chart image's edge: #181818 at this alpha, drawn inside the image. Chosen 2026-11-18
+// from the /test-screen review (docs/decisions/surfaces.md): 1.28:1 on the chart's white.
+const CHART_EDGE_ALPHA = 0.12;
 const PAGE_L = 0.985;
 // In dark mode floating pills sit below the page (L 0.12 against 0.185), so the sky-wash
 // selected button reads against them; their edge ring carries them against the page.
@@ -137,6 +140,8 @@ export const tokens: Record<string, Spec> = {
   mark: { ramp: "neutral", L: 1, fixed: true, note: "mark fill at rest (white)" },
   "mark-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, fixed: true, note: "chart mark edge at rest: ink at 60%" },
   "mark-ink": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral (#181818)" },
+  // The chart's own edge sits on the chart image too, so it's fixed like the marks.
+  "chart-edge": { ramp: "neutral", L: MARK_INK_L, alpha: CHART_EDGE_ALPHA, fixed: true, note: "the chart image's 1px edge, inside it: #181818 at 12%" },
   "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
   "mark-pair-1": { ramp: "aqua", L: 0.91, fixed: true, note: "active mark pair: aqua 200°" },
   "mark-pair-2": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
@@ -236,6 +241,9 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["mark-list-edge", "page", "ui"],
   // Reported, not required: separation a label, a shape or the shadow already carries.
   ["line", "page", "decorative"],
+  // The chart's edge on the chart's white (mark, the white chart marks sit on). Faint by
+  // design: it defines the chart against the near-white page; the test holds it there.
+  ["chart-edge", "mark", "decorative"],
   ["nav-edge", "page", "decorative"],
   ["secondary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],

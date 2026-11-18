@@ -31,7 +31,7 @@ Ids must be unique across one reading: "1"–"9" for claims, "A"–"E" for limit
 
 ## ChartFigure and ChartMark
 
-`ChartFigure` puts the chart image on the page: up to 560px wide (`max-w-chart`), centered, `rounded-chart`, no border, with an optional caption below in `text-caption ink-muted`. Use it for the one chart in a reading. Never put the image in a frame, a card or a shadow.
+`ChartFigure` puts the chart image on the page: up to 560px wide (`max-w-chart`), centered, `rounded-chart`, with a faint edge drawn inside it (`chart-edge`: `#181818` at 12%, the hairline's width, the same in both modes) and an optional caption below in `text-caption ink-muted`. The edge sits inside the image, so it changes neither the chart's size nor its marks' places. Use it for the one chart in a reading. Never put the image in a frame, a card or a shadow, or add a second edge.
 
 The caption is how to use the marks, so it renders as a paragraph, not a `figcaption`: a `figcaption` would become the figure's accessible name, and a screen reader would announce the figure as its instructions. Write it for each pointer when the words differ: the reading shows "Hover or focus a mark or a note to connect them. Click it to pin the pair." with `pointer-coarse:hidden`, and "Tap a mark or a note to connect them. Tap it again to let go." with `hidden pointer-coarse:inline`.
 

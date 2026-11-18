@@ -2,63 +2,73 @@
 // until Adi picks. Only src/app/test-screen imports this; delete the review folder once the
 // decision is written down. The real tokens are unchanged.
 //
-// A faint stroke around the chart image (?stroke=). Today the chart has none
-// (docs/decisions/surfaces.md). The stroke is an outline pulled inside the image's edge, so
-// the chart keeps its size and the marks their places, and it follows the 8px radius. It's
-// the hairline's width: 1px, 0.5px on dense screens.
-//
-// It's the same in both modes. It's drawn on the chart image, which doesn't change with the
-// theme, so like the chart marks it keeps one value: the light-mode line, or ink (#181818,
-// the marks' ink) at a share. Following the theme instead would turn the line near-black on
-// the white chart in dark mode (13.6:1) and the ink near-white (1.01 to 1.04:1, invisible).
-import { over, toSrgb, wcagRatio } from "@/lib/color/oklch";
+// The theme switch's floating pill: a lighter edge (?edge=) and a softer shadow (?shadow=).
+// Today its shadow-nav is a 1px ring (nav-edge: black at 6%, white at 16% in dark mode) and
+// 0 1px 2px at 4% (nav-shadow; transparent in dark mode).
 
-export const STROKE_PARAM = "stroke";
+export const EDGE_PARAM = "edge";
+export const SHADOW_PARAM = "shadow";
 
-// L is the color's OKLCH lightness (all neutral), alpha its share over the chart.
-export const STROKES = [
-  { id: "none", label: "None", L: 0, alpha: 0 },
-  { id: "line", label: "Line", L: 0.9, alpha: 1 },
-  { id: "8", label: "Ink 8%", L: 0.209, alpha: 0.08 },
-  { id: "12", label: "Ink 12%", L: 0.209, alpha: 0.12 },
-  { id: "16", label: "Ink 16%", L: 0.209, alpha: 0.16 },
-  { id: "24", label: "Ink 24%", L: 0.209, alpha: 0.24 },
+// The ring's alpha in each mode. Dark mode keeps today's ratio to light (16% for 6%), so each
+// preset's dark alpha is 16 × light / 6, rounded to a whole percent: 13, 11 and 8.
+export const EDGES = [
+  { id: "6", label: "6% (now)", light: 0.06, dark: 0.16 },
+  { id: "5", label: "5%", light: 0.05, dark: 0.13 },
+  { id: "4", label: "4%", light: 0.04, dark: 0.11 },
+  { id: "3", label: "3%", light: 0.03, dark: 0.08 },
+  { id: "none", label: "None", light: 0, dark: 0 },
 ] as const;
 
-export type Stroke = (typeof STROKES)[number];
+// Black shadows, light mode only: in dark mode each stays transparent, as nav-shadow is
+// today. Drawn in black there, they'd barely show (measured in the panel's note).
+export const SHADOWS = [
+  { id: "none", label: "None", spec: null },
+  { id: "now", label: "Now", spec: { y: 1, blur: 2, alpha: 0.04 } },
+  { id: "softer", label: "Softer", spec: { y: 1, blur: 4, alpha: 0.03 } },
+  { id: "lifted", label: "Lifted", spec: { y: 4, blur: 16, alpha: 0.05 } },
+] as const;
 
-// Contrast of the drawn stroke (its color over the chart's white) against the chart's white,
-// and against the page around the chart in each mode (page: L 0.985 light, 0.185 dark).
-const gray = (L: number) => toSrgb(L, 0, 0);
-const WHITE = gray(1);
-export const PAGE = { light: gray(0.985), dark: gray(0.185) };
-const drawn = (s: Stroke) => over(gray(s.L), s.alpha, WHITE);
-export const onChart = (s: Stroke) => wcagRatio(drawn(s), WHITE);
-export const onPage = (s: Stroke, mode: keyof typeof PAGE) => wcagRatio(drawn(s), PAGE[mode]);
-// The chart's own white against the page, with no stroke.
-export const chartOnPage = (mode: keyof typeof PAGE) => wcagRatio(WHITE, PAGE[mode]);
+export const EDGE_FALLBACK = "6";
+export const SHADOW_FALLBACK = "now";
 
-const color = (s: Stroke) =>
-  s.id === "line"
-    ? // design-lint-allow: the light-mode line token, pinned so dark mode draws the same pixels on the chart
-      "oklch(0.9 0 0)"
-    : `color-mix(in srgb, var(--color-mark-ink) ${s.alpha * 100}%, transparent)`;
+export type Edge = (typeof EDGES)[number];
+export type Shadow = (typeof SHADOWS)[number];
 
-// Unlayered, so they beat the utilities. On the image itself, so the marks stay above it.
-const strokeRules = STROKES.slice(1)
-  .map(
-    (s) =>
-      `:root[data-review-stroke="${s.id}"] figure img { outline: var(--line-hairline) solid ${color(s)}; outline-offset: calc(var(--line-hairline) * -1); }`,
-  )
-  .join("\n");
+const rem = (px: number) => `${px / 16}rem`;
+// "0 4px 16px at 5%", for the panel.
+export const shadowText = (s: Shadow) =>
+  s.spec ? `0 ${s.spec.y}${"px"} ${s.spec.blur}${"px"} at ${s.spec.alpha * 100}%` : "none";
+
+// light-dark() picks by the page's color scheme, which data-theme sets, so a forced
+// ?theme=dark gets the dark value too.
+const ring = (e: Edge) =>
+  e.light === 0
+    ? "transparent"
+    : // design-lint-allow: prototype presets, black and white at a share, until one is picked
+      `light-dark(oklch(0 0 0 / ${e.light}), oklch(1 0 0 / ${e.dark}))`;
+const drop = (s: Shadow) =>
+  s.spec
+    ? // design-lint-allow: prototype presets, black at a share, until one is picked
+      `0 ${rem(s.spec.y)} ${rem(s.spec.blur)} light-dark(oklch(0 0 0 / ${s.spec.alpha}), transparent)`
+    : "0 0 transparent";
+
+// The ring stays first, on top, as in shadow-nav. Unlayered, so it beats the utility.
+const pillRules = [
+  `:root { --review-edge: var(--color-nav-edge); --review-shadow: 0 ${rem(1)} ${rem(2)} var(--color-nav-shadow); }`,
+  ...EDGES.slice(1).map((e) => `:root[data-review-edge="${e.id}"] { --review-edge: ${ring(e)}; }`),
+  ...SHADOWS.filter((s) => s.id !== SHADOW_FALLBACK).map((s) => `:root[data-review-shadow="${s.id}"] { --review-shadow: ${drop(s)}; }`),
+  `:root[data-review-edge] .shadow-nav, :root[data-review-shadow] .shadow-nav { box-shadow: 0 0 0 ${rem(1)} var(--review-edge), var(--review-shadow); }`,
+].join("\n");
 
 // The panel's own chrome, from the tokens: a raised surface like the floating pills.
 const panelRules = `.review-panel { padding: var(--spacing-2) var(--spacing-3); border-radius: var(--radius-highlight); background: var(--color-surface); box-shadow: var(--shadow-nav); }`;
 
-export const overrideCss = `${strokeRules}\n${panelRules}`;
+export const overrideCss = `${pillRules}\n${panelRules}`;
 
-// Runs inline before paint: puts ?stroke= on <html>.
+// Runs inline before paint: puts ?edge= and ?shadow= on <html>.
 export const applyReviewScript = `(function(){
 var d=document.documentElement,q;try{q=new URLSearchParams(location.search)}catch(e){return}
-var v=q.get(${JSON.stringify(STROKE_PARAM)});if(${JSON.stringify(STROKES.map((s) => s.id))}.indexOf(v)>0)d.setAttribute("data-review-stroke",v);
+var e=q.get(${JSON.stringify(EDGE_PARAM)}),s=q.get(${JSON.stringify(SHADOW_PARAM)});
+if(${JSON.stringify(EDGES.map((e) => e.id))}.indexOf(e)>0)d.setAttribute("data-review-edge",e);
+if(${JSON.stringify(SHADOWS.map((s) => s.id))}.indexOf(s)>-1&&s!==${JSON.stringify(SHADOW_FALLBACK)})d.setAttribute("data-review-shadow",s);
 })()`;

@@ -63,6 +63,7 @@ Only `StatusChip` and its icons use these. Never use them for decoration, succes
 | `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
 | `mark-edge-active` | the edge of either mark in the active pair: 1px, or 2px (`--mark-edge-pinned`) while the pair is pinned |
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel (aqua, lavender, apricot, coral) |
+| `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. |
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
 
 Chart marks and the four pastels keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
