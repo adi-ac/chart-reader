@@ -35,15 +35,16 @@
    * line-height, tracking and weight.
    */
 
-  /* display: page headline, 24px at 360px wide up to 35px at 1280px, weight 500
-     (2026-11-18; was 27 to 38 earlier that day, 28 to 40 at 600 before, 30 to 44 before
-     2026-11-17). */
-  --text-display: clamp(1.5rem, 1.231rem + 1.1957vw, 2.1875rem);
-  /* Line height: 1.40 under 640px, 1.26 from 640px (sm). The role reads --display-leading,
-     which the base layer sets and switches at sm (2026-11-18, was 1.26 everywhere, then 1.34
-     under 640px). */
+  /* display: the page headline. Its size, line height and tracking each read a custom
+     property that the base layer sets for phones on :root and resets at sm (640px), below:
+       size         phones 22px at 360px up to 27.35px at 640px; from 640px 27.35px up to 35px
+                    at 1280px and above (the 24-to-35px curve, 2026-11-18)
+       line height  1.40 under 640px, 1.26 from 640px
+       tracking     -0.01em under 640px, -0.015em from 640px
+     docs/decisions/type.md, 2026-11-18. */
+  --text-display: var(--display-size);
   --text-display--line-height: var(--display-leading);
-  --text-display--letter-spacing: -0.015em; /* 2026-11-18, was -0.02em (and -0.025em before that) */
+  --text-display--letter-spacing: var(--display-tracking);
   --text-display--font-weight: 500;
 
   /* heading: headline-face titles inside the page, such as a chart's title. */
@@ -501,11 +502,17 @@
 
 @layer base {
   :root {
-    /* The headline's line height (the display role): 1.40 on phones, where it's 24–27px, and
-       1.26 from 640px (sm). docs/decisions/type.md, 2026-11-18. */
+    /* The headline (the display role) on phones, reset from 640px (sm). On a phone its size
+       runs on its own curve, 22px at 360px (and below) to 27.35px at 640px, where the
+       desktop curve (24px at 360 to 35px at 1280, read at 640 and up) takes over, so nothing
+       jumps at 640. docs/decisions/type.md, 2026-11-18. */
+    --display-size: clamp(1.375rem, 0.94524rem + 1.91006vw, 1.70926rem);
     --display-leading: 1.4;
+    --display-tracking: -0.01em;
     @variant sm {
+      --display-size: clamp(1.5rem, 1.231rem + 1.1957vw, 2.1875rem);
       --display-leading: 1.26;
+      --display-tracking: -0.015em;
     }
 
     /* The one line: under section headers and list items, and on top of the action bar.
