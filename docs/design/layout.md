@@ -21,7 +21,7 @@ main              the full width; holds the content column, then the action bar
                     Row 2  ChartFigure: up to 560px, centered; fills the column on a phone
                     ↓ section (64px)
     Row 3         NoteColumns: "What it shows" and "What it can't tell you": two columns from 900px (reading:),
-                  gap-x-column (48px); below 900px one column, max-w-lede (620px), gap-y-block (48px) between them.
+                  gap-x-column (48px); below 900px one column the full width inside the gutter, gap-y-block (48px) between them.
                   The note that ends lowest has no line under it.
                     ↓ block (48px, the column's pb-block)
   Row 4           ActionBar, outside the column: a hairline the full width of the window, then 20px (bar),
@@ -32,7 +32,7 @@ main              the full width; holds the content column, then the action bar
 - **The chart is 560px stacked; the right column's width beside the header.** Below 1280px it's up to 560px (`max-w-chart`), centered in the column; on a phone it fills the column, 358px at a 390px window. From 1280px it fills the right column, its edges on "What it can't tell you" below: 592px at 1280, 602px from 1300 (2026-11-18, `decisions/reading.md`).
 - **Beside the chart, the subheading holds to 480px** (`max-w-lede-side`), so it ends a little past the headline: on the ferry reading its first line breaks after "…about $3.40 over the", and the headline wraps to 3 lines in the 592–602px column.
 - **Row 3 is two equal columns from 900px and one column below it**, at the `reading` breakpoint, as Harbor 3 split it. At 900px each column is 402px. NoteColumns lays it out; don't write the grid yourself.
-- **Below 900px, row 3 is held to 620px** (`max-w-lede reading:max-w-none`, inside NoteColumns), at the column's left edge, so a note's line stays near 75 characters, the subheading's measure (`decisions/reading.md`).
+- **Below 900px, row 3 runs the full width of the content column,** edge to edge inside the gutter (2026-11-18, replacing the 620px cap). A note's line runs long between 768 and 899px: 82–91 characters at 768, 100–107 at 899 (`decisions/reading.md`).
 - **Where the notes end** (`decisions/surfaces.md`, 2026-11-18): side by side, the taller column's last note has no line and the shorter one keeps its own; stacked, the last note of the last list has none. The bar's line is the reading's last rule.
 - **Row 4 runs the full width.** The action bar's line goes edge to edge; its buttons start at the content column's left edge, the same edge as the notes. It's 79px tall from 640px (1 + 20 + 38 + 20), 125px stacked under 640px, and ends the page.
 - **The overline sits 104px from the top** (12 + 44 + 48), and 80px under 640px (12 + 44 + 24). The headline follows 16px below it.

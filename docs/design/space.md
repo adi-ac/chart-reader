@@ -86,7 +86,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | --- | --- | --- |
 | `max-w-page` | 1300px | the content column (`main`) |
 | `max-w-headline` | 900px | the headline |
-| `max-w-lede` | 620px | the subheading, paragraphs, a form; the reading's notes and action bar below 900px |
+| `max-w-lede` | 620px | the subheading, paragraphs, a form. Not the reading's notes: below 900px they run the full width (2026-11-18) |
 | `max-w-chart` | 560px | the chart (ChartFigure), stacked; beside the header from 1280px it fills the right column instead (`layout="side"`, `xl:max-w-none`) |
 | `max-w-lede-side` | 480px | the subheading beside the chart, from 1280px (ReadingHeader `layout="side"`) |
 
@@ -102,11 +102,11 @@ Tailwind's default breakpoints are still on. The system uses three of them and a
 | --- | --- | --- |
 | `sm` | 640px | `gutter` goes from 16px to 24px, `page-start` from 24px to 48px, and the ActionBar goes from a full-width stack to a row |
 | `md` | 768px | form fields go from 16px to `text-ui` (14px) |
-| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and the notes lose their 620px cap (`max-w-lede reading:max-w-none`). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
+| `reading` | 900px | "What it shows" and "What it can't tell you" go side by side (`reading:grid-cols-2`, in NoteColumns), and below it they run the full width as one column (the 620px cap went on 2026-11-18). A token, `--breakpoint-reading`, added 2026-11-17 (`decisions/reading.md`). |
 | `xl` | 1280px | the reading's header and chart go side by side, in the notes' two columns: the chart fills the right column, the subheading holds to 480px (`layout="side"` on ChartFigure and ReadingHeader; 2026-11-18, `decisions/reading.md`) |
 
 Don't write an arbitrary breakpoint (`min-[900px]:`). Use `reading:` for the reading's two columns, and ask before adding another.
 
 ## Layers
 
-Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; none does now.) If something seems to need a `z-*`, ask first.
+Nothing is layered: the NavBar scrolls with the page, so nothing is fixed. (A prototype review panel may use `z-10` while it exists; `/test-screen` has one now, `gaps.md` item 7.) If something seems to need a `z-*`, ask first.

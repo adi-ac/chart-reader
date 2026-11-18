@@ -1,7 +1,7 @@
 "use client";
-// NoteColumns: "What it shows" and "What it can't tell you", laid out. One column held to
-// the lede's measure (620px) below the reading breakpoint, two equal columns from 900px
-// (reading:), 48px apart either way.
+// NoteColumns: "What it shows" and "What it can't tell you", laid out. One column the full
+// width of its parent below the reading breakpoint (on the reading, the content column inside
+// the gutter), two equal columns from 900px (reading:), 48px apart either way.
 //
 // It also decides where the notes end. The note that ends lowest on the page has no line
 // under it: side by side, that's the last note of the taller column (both, if they end
@@ -44,7 +44,7 @@ export function NoteColumns({ children }: NoteColumnsProps) {
   }, [columns.length]);
 
   return (
-    <div className="grid max-w-lede items-start gap-x-column gap-y-block reading:max-w-none reading:grid-cols-2">
+    <div className="grid items-start gap-x-column gap-y-block reading:grid-cols-2">
       {columns.map((column, i) => (
         // display: contents, so each section stays the grid's item. NoteItem reads
         // data-open-end and clears its line if it's the last in its list.
