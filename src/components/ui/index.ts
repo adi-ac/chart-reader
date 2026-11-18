@@ -2,7 +2,14 @@
 // className or style: color, type, radius and spacing come only from the tokens.
 export { ActionBar, type ActionBarProps } from "./ActionBar";
 export { Button, type ButtonProps, type ButtonSize, type ButtonWidth } from "./Button";
-export { ChartFigure, ChartMark, type ChartFigureProps, type ChartMarkProps, type ChartRange } from "./ChartFigure";
+export {
+  ChartFigure,
+  ChartMark,
+  type ChartFigureLayout,
+  type ChartFigureProps,
+  type ChartMarkProps,
+  type ChartRange,
+} from "./ChartFigure";
 export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { MoonIcon, SunIcon, SystemIcon } from "./icons";
@@ -12,7 +19,7 @@ export { NavBar, type NavBarProps } from "./NavBar";
 export { NoteColumns, type NoteColumnsProps } from "./NoteColumns";
 export { NoteItem, NoteList, NoteMeta, NoteRange, NoteText, type NoteItemProps, type NoteListProps } from "./NoteList";
 export { Overline, type OverlineProps } from "./Overline";
-export { ReadingHeader, type ReadingHeaderProps } from "./ReadingHeader";
+export { ReadingHeader, type ReadingHeaderLayout, type ReadingHeaderProps } from "./ReadingHeader";
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { StatusChip, type StatusChipProps, type StatusKind } from "./StatusChip";
 export { TableNumber } from "./TableNumber";

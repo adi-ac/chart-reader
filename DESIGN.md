@@ -8,7 +8,7 @@ Read this file before building any UI. Then read the topic file for what you're 
 
 1. **The chart is the only color.** The page is neutral, and the sky accent is for actions, links and focus. A tinted panel or a colored icon competes with the chart's own series.
 2. **No containers.** No card fills, no borders around groups, no shadows. Space separates sections, and a hairline sits only under a section header, under each list item but the one that ends lowest on the page, and on top of the action bar, edge to edge. Every box drawn around a note adds an edge that competes with the chart's lines. The chart image has one faint edge of its own, drawn inside it (`chart-edge`), so it doesn't dissolve into the near-white page.
-3. **Floating pills are the only elevation.** Only a group of icon buttons that belong together, such as the theme switch, through `FloatingPill` (36px, on its own `pill-*` size tokens). The nav is a plain header row with no fill or edge. Nothing else gets an edge.
+3. **Nothing is elevated.** Floating pills are the only surfaces with an edge, and they have no shadow: a 1px ring (`nav-edge`) defines them, black at 5% in light mode and white at 16% in dark (2026-11-18). A pill is only for a group of icon buttons that belong together, such as the theme switch, through `FloatingPill` (36px, on its own `pill-*` size tokens). The nav is a plain header row with no fill or edge. The chart image has one faint edge of its own (principle 2). Nothing else gets an edge.
 4. **Marks are white at rest,** with an ink edge at 60% so they keep their shape on a white chart. Only the active pair, a chart mark and its list marker together, takes a pastel and a dark edge; the other marks keep their resting style and never fade. Coloring every mark turns the claim list into a second legend for the chart.
 5. **The status hues are reserved.** Mint is Confirmed, butter is Unconfirmed, pink is Unreadable, sky is the open question. A mint panel elsewhere would read as "confirmed".
 
@@ -39,7 +39,8 @@ Does it do something on this page?                   → Button
 ## Don'ts
 
 - Don't hard-code a value, and don't use Tailwind defaults that still compile: `rounded-full`, `font-bold`, `leading-*`, `tracking-*`, `border-2`, `italic`, `uppercase`. The role utilities carry size, line height, tracking and weight. Italic is never drawn, because no italic files are loaded and synthesis is off.
-- Don't add a container: no `bg-surface` panel, no `border` around a group, no `shadow-*` besides FloatingPill's.
+- Don't add a container: no `bg-surface` panel, no `border` around a group, no `shadow-*` (no shadow tokens exist).
+- Don't widen the chart past 560px except beside the header: it's 560px stacked, and the right column's width beside the header from 1280px (`ChartFigure layout="side"`, with `ReadingHeader layout="side"`; [layout](docs/design/layout.md)).
 - Don't use a status token (`bg-confirmed`, `text-unreadable-icon`, `bg-question` …) outside StatusChip. Not for decoration, a success toast or a highlight.
 - Don't add a red, or any error color. An error is `ink` text after an icon, and the field's edge turns `ink`. TextInput does this for you.
 - Don't add an opacity modifier to a token (`bg-ink/10`, `text-primary/70`). It makes a color the contrast test never checked.

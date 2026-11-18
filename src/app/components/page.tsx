@@ -210,8 +210,8 @@ function Components() {
           </Cell>
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
-          The only elevated element: a group of icon buttons that only make sense together, like the theme switch. 36px
-          tall around 28px icon buttons inset 4px, so the corners stay concentric (18 − 4 = 14).
+          A group of icon buttons that only make sense together, like the theme switch. Not elevated: a 1px edge and no
+          shadow. 36px tall around 28px icon buttons inset 4px, so the corners stay concentric (18 − 4 = 14).
         </span>
       </Block>
 
@@ -290,6 +290,31 @@ function Components() {
           headline="The ferry carries about 26,500 riders a day, more than before its 2020 drop."
           subheading="The average fare rose from $2.50 to about $3.40 over the same years. All values are estimated from the drawing."
         />
+      </Block>
+
+      <Block id="header-side" title="ReadingHeader and ChartFigure, side" count='layout="side"'>
+        <div className="flex flex-col gap-block xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-column">
+          <div className="min-w-0">
+            <ReadingHeader
+              layout="side"
+              overline="Dual-axis bar chart · 2019 to mid-2025"
+              headline="The ferry carries about 26,500 riders a day, more than before its 2020 drop."
+              subheading="The average fare rose from $2.50 to about $3.40 over the same years. All values are estimated from the drawing."
+            />
+          </div>
+          <div className="min-w-0">
+            <ChartFigure
+              layout="side"
+              image={chart}
+              alt="Bar chart titled City ferry: riders and fares. Average daily riders as blue bars on the left axis, 0 to 30 thousand, and average fare as a red line on the right axis, $2.00 to $3.50, from 2019 to 2025. The 2025 bar covers January to June."
+            />
+          </div>
+        </div>
+        <span className="max-w-lede text-caption text-ink-muted">
+          The reading&apos;s top. From 1280px the header and the chart share the notes&apos; two columns: the subheading
+          holds to 480px, and the chart fills the right column instead of stopping at 560px. Below 1280px they stack, the
+          chart up to 560px and centered. Narrow the window past 1280px to see it switch.
+        </span>
       </Block>
 
       <Block id="overline" title="Overline" count="2 tones">

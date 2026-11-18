@@ -13,7 +13,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - Build from the components in `src/components/ui`. `/components` shows each one in every variant and state. If what you need isn't there, ask. Don't build a one-off.
 - Use only the tokens in `src/app/globals.css`. Never write a raw color, font, size, line height, tracking, spacing, radius, shadow or width, and never an arbitrary `[…]` value. `npm run lint` fails on them.
 - Colors are generated from `src/lib/color/palette.ts`. Change the palette, run `npm run color:tokens`, then `npm run test:color`. Never edit the generated block by hand.
-- No containers: space separates sections. Floating pills are the only elevation. The status hues are reserved for statuses, and there's no error color.
+- No containers: space separates sections. Nothing is elevated: floating pills have a 1px edge and no shadow. The status hues are reserved for statuses, and there's no error color.
 - When a design decision changes, update its record in `docs/decisions/` and `DESIGN.md` in the same commit.
 
 ## Git

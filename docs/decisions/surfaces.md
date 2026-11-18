@@ -8,7 +8,7 @@ Decided 2026-11-17 by Adi, from Harbor 3 on `/proto/color` (`?v=7`). This is the
 - **One hairline**, `--line-hairline`, in the `line` color. It sits only under a section header ("What it shows", with its count), under each list item but the one that ends lowest on the page, and on top of the action bar, the full width of the window. It's 1px, or 0.5px on dense screens, and draws through the `hairline` and `hairline-above` utilities. (On 2026-11-17 every list item kept it, the last included, and the line above the action bar came and went; the current rule is from 2026-11-18, below.)
 - **Every button is a full pill.** Primary, secondary and text buttons all use `rounded-button` and are 32px tall at the default size. Primary and secondary buttons have 14px side padding (`control-x`); the text button has 10px (see below). The action bar's buttons take a second size, 38px with 16px padding (`size="action"`, since 2026-11-17, `reading.md`).
 - **The chart image sits straight on the page** with an 8px radius (`rounded-chart`) and, since 2026-11-18, a faint edge drawn inside it (`chart-edge`, below). No frame, padding or shadow. (Until 2026-11-18: no border, outline or frame.)
-- **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below).
+- **Floating pills are the only elevated elements.** Until 2026-11-17 the nav bar was one (a white, fully rounded bar, 545 × 44px, fixed 12px from the top of the window). Since then the nav is a plain header row, and the theme switch's pill is the only elevated element (below). *Since 2026-11-18 nothing is elevated: the pill has a 1px edge and no shadow (below, "the pill is defined by its edge").*
 
 **Why.** In Adi's words: "Harbor 2 felt cluttered because of the explicit surface elevations; Harbor and the reading layout breathe because nothing is boxed." A reading is a chart plus its notes. Every box drawn around a note adds an edge that competes with the chart's own lines, so the page uses space instead.
 
@@ -58,7 +58,7 @@ Focus rings follow each shape: `outline` takes the element's radius plus its off
 
 ### Elevation
 
-There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else gets a shadow, inset shadow or drop shadow.
+There is only `--shadow-nav` (above), used through `FloatingPill`. Nothing else gets a shadow, inset shadow or drop shadow. *Superseded 2026-11-18: there is no shadow token; the pill's edge is `ring-1 ring-nav-edge` (below).*
 
 ### Lines
 
@@ -185,7 +185,7 @@ Decided by Adi from the `/test-screen` review panel, beside the larger 19px word
 - **The chart shows as a white block.** The Statista image has its own white background, so on the `#FAFAFA` page it reads as a white rectangle, and as a bright slab in dark mode. It's content, not a container, so it gets no frame to soften it. *Since 2026-11-18 a faint edge inside the image defines it against the near-white page (below).*
 - **Fewer cues for grouping.** Without boxes, a group is only as clear as its spacing and its header's hairline. A dense screen (many claims, a long values table) will need the spacing roles held exactly, or sections run together.
 - **A pale secondary button has almost no shape.** The pale-blue secondary pill is 1.17:1 against the page, so its label identifies it.
-- **Floating pills are the exception.** They're the only things with an edge. Each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group. (Until 2026-11-17, content also scrolled under the fixed nav.)
+- **Floating pills are the exception.** They're the only controls with an edge (since 2026-11-18 the chart image has a faint one too, and the pill has no shadow). Each grouped control that earns a pill adds one more edge to a page that otherwise has none, so it's kept for controls that only make sense as a group. (Until 2026-11-17, content also scrolled under the fixed nav.)
 - ~~**A white mark on a white chart area has no visible shape.**~~ Fixed 2026-11-17: the resting edge is ink at 60% (`docs/decisions/color.md`).
 
 ## 2026-11-17: no line above the action bar
@@ -210,7 +210,7 @@ Replaces "the last list item keeps its hairline" (2026-11-17, above): every list
 - **`NoteColumns`** does this (`src/components/ui/NoteColumns.tsx`). It owns the two-column grid that `/test-screen` used to write by hand (`max-w-lede`, `reading:grid-cols-2`, `gap-x-column`, `gap-y-block`) and measures where each column ends with a ResizeObserver, so a resize, a reflow or the fonts arriving re-measures it. Before it measures (the server's HTML), the last column's note is the one without a line, which is right whenever the columns are stacked, and on the ferry reading.
 - **The line turns transparent; it isn't removed** (`in-data-open-end:last:border-b-transparent` on NoteItem). The note keeps its height, so nothing moves when the line changes columns.
 
-Why (as recorded; Adi to correct): with the action bar's line back (below), the lowest note's line would sit 48px above it with nothing between, a double rule.
+Why (inferred by Claude; Adi gave no reason): with the action bar's line back (below), the lowest note's line would sit 48px above it with nothing between, a double rule.
 
 ### The action bar's line, edge to edge
 
@@ -230,6 +230,7 @@ Replaces the 64px (`section`) above the bar and the 64px page bottom under it (`
 | The buttons → the page's end | 64px (`section`) | **16px** (`bar`) |
 | The bar's height | | 71px: 1px line, 16 + 38 + 16 |
 
+- **Why (Adi):** the bar had too much vertical space; it should look like a normal button bar, with modest, equal padding above and below the buttons.
 - **A new spacing role, `bar`** (16px, step `4`), for the padding above and below the buttons, so it changes in one place.
 - **48px to the line.** The lowest note ends with its own 16px of padding (`item`), so from the last line of text to the bar's line is 64px, the `section` space the bar had before. The shorter column's line sits higher, with its own note's space.
 - On a phone the stack is 16px, Copy (38px), 8px, Read another chart (38px), 16px: 116px under the line.
@@ -276,4 +277,28 @@ Decided by Adi from the `/test-screen` review panel (`?stroke=`). Replaces "the 
 | Ink 24% | 1.68:1 | 1.61:1 | 11.09:1 |
 
 Not chosen: none, the `line` token, and ink at 8, 16 and 24%. No reasons were recorded for them.
+
+## 2026-11-18: the pill is defined by its edge
+
+Decided by Adi from the `/test-screen` review panel (`?edge=`, `?shadow=`). Replaces the floating pill's `shadow-nav`: a 1px ring (black at 6%, white at 16% in dark mode) and a `0 1px 2px` shadow at 4% (transparent in dark mode).
+
+- **The ring is black at 5% in light mode** (`nav-edge`, `oklch(0 0 0 / 0.05)`): 1.12:1 against the page, computed and measured alike.
+- **Dark mode keeps white at 16%:** 1.60:1 against the page computed, 1.61:1 measured. That keeps the contrast test's floor for the pill's dark ring, 1.5:1, which a proportional cut to 13% (1.45:1) would have broken.
+- **No shadow, in either mode.** With no shadow the pill isn't elevated, so **nothing on the page is elevated now.** The pill is defined by its edge alone, drawn with `ring-1 ring-nav-edge` in FloatingPill.
+- **Tokens removed:** `--shadow-nav` (nothing else used it, so no shadow token exists and `shadow-*` generates nothing) and `--color-nav-shadow`.
+- **Why (Adi):** a softer, lighter edge than today's; dark mode stays at 16% to keep the 1.5:1 floor.
+
+Each combination's outline against the page, light / dark: the strongest pixel of the edge or shadow, measured from the rendered page at 1×. The pill's fill alone is 1.04:1 in light mode and 1.09:1 in dark.
+
+| Edge (dark) | No shadow | 0 1px 2px at 4% (was) | 0 1px 4px at 3% | 0 4px 16px at 5% |
+| --- | --- | --- | --- | --- |
+| 6% (16%), was | 1.14 / 1.61 | **1.22 / 1.61 (was)** | 1.19 / 1.61 | 1.23 / 1.61 |
+| **5% (16%), chosen** | **1.12 / 1.61** | 1.20 / 1.61 | 1.16 / 1.61 | 1.21 / 1.61 |
+| 4% (11%) | 1.09 / 1.35 | 1.16 / 1.35 | 1.13 / 1.35 | 1.17 / 1.35 |
+| 3% (8%) | 1.07 / 1.23 | 1.14 / 1.23 | 1.11 / 1.23 | 1.15 / 1.23 |
+| None | 1.00 / 1.00 | 1.06 / 1.00 | 1.03 / 1.00 | 1.07 / 1.00 |
+
+In review, 5% was paired with white at 13% in dark mode (1.45:1); the decision keeps 16%, so the chosen row's dark values are the 16% edge's, measured with the 6% row (shadows were transparent in dark mode).
+
+Not chosen: 6%, 4%, 3% and no edge; the 4% shadow, a softer `0 1px 4px` at 3% and a lifted `0 4px 16px` at 5%. Under about 1.1:1 the pill all but disappeared (no edge in either mode, and 4% or 3% with no shadow in light mode). A shadow drawn in black on the dark page would have reached 1.01:1 at most.
 

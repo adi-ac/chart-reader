@@ -52,7 +52,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-line` | `oklch(0.9 0 0)` | `oklch(0.3 0 0)` | hairline divider (decorative) |
 | `--color-link` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | link text |
 | `--color-focus` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | focus ring |
-| `--color-nav-edge` | `oklch(0 0 0 / 0.06)` | `oklch(1 0 0 / 0.16)` | a floating pill's 1px ring |
+| `--color-nav-edge` | `oklch(0 0 0 / 0.05)` | `oklch(1 0 0 / 0.16)` | a floating pill's 1px ring, its only edge (light was `0.06` until 2026-11-18, [surfaces](surfaces.md); `--color-nav-shadow` was removed then) |
 | `--color-primary` | `oklch(0.56 0.146 249)` | `oklch(0.752 0.126 249)` | primary button fill: deeper than the site's #0099FF so a white label passes |
 | `--color-primary-hover` | `oklch(0.52 0.136 249)` | `oklch(0.784 0.108 249)` | primary button, hovered |
 | `--color-primary-active` | `oklch(0.48 0.125 249)` | `oklch(0.812 0.093 249)` | primary button, pressed |

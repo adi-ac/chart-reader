@@ -33,7 +33,7 @@ Most of these are used only inside the components listed. A screen normally need
 | `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
 | `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |
 | `control-edge` | a text input's edge (3:1), through `TextInput` | dividers, outlines around groups |
-| `nav-edge`, `nav-shadow` | inside `shadow-nav` only | anything directly |
+| `nav-edge` | a floating pill's 1px ring (`ring-1 ring-nav-edge` in FloatingPill), its only edge: black at 5%, white at 16% in dark mode | anything else |
 | `focus` | the global focus ring | anything else |
 
 ### Controls
