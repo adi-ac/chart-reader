@@ -81,9 +81,11 @@ One treatment, set globally on `:focus-visible`:
 
 The steps use Tailwind's own numbering (one unit is 4px, so `p-4` is 16px), but only the values Harbor 3 used exist:
 
-| Step | 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 6 | 12 | 16 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 24 | 48 | 64 |
+| Step | 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 6 | 12 | 16 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 24 | 48 | 64 |
+
+Step `5` (20px) was added on 2026-11-18 for the action bar's padding (below).
 
 Roles, to prefer over bare steps:
 
@@ -102,7 +104,7 @@ Roles, to prefer over bare steps:
 | `nav-top` | 12px | the header row from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons (was `nav-inset`, 6px, until 2026-11-17) |
 | `highlight` | 10px | how far an active note's band bleeds past its text |
-| `bar` | 16px | the action bar's padding above and below its buttons (2026-11-18, below) |
+| `bar` | 20px | the action bar's padding above and below its buttons (2026-11-18, below; 16px until the same day) |
 | `control-action-x` | 16px | an action-size button's side padding (2026-11-17, `reading.md`) |
 | `page-start` | 48px, 24px under 640px | the header row → the page's first content (2026-11-17, `reading.md`) |
 
@@ -231,4 +233,26 @@ Replaces the 64px (`section`) above the bar and the 64px page bottom under it (`
 - **A new spacing role, `bar`** (16px, step `4`), for the padding above and below the buttons, so it changes in one place.
 - **48px to the line.** The lowest note ends with its own 16px of padding (`item`), so from the last line of text to the bar's line is 64px, the `section` space the bar had before. The shorter column's line sits higher, with its own note's space.
 - On a phone the stack is 16px, Copy (38px), 8px, Read another chart (38px), 16px: 116px under the line.
+
+*The padding became 20px later the same day (below, "The action bar's padding is 20px").*
+
+## 2026-11-18: the action bar's padding is 20px
+
+Decided by Adi from the `/test-screen` review panel (`?bar=`). Replaces 16px (`bar` on step `4`), set earlier the same day (above).
+
+- **20px above and below the buttons**, inside the bar's full-width line. The `bar` role now points at a new spacing step, **`5` (20px)**.
+- **Why:** more breathing room than 16px. 18px (step `4.5`) was compared beside it and 20px was picked over it.
+- **The bar's height:** 79px from 640px (1px line, 20 + 38 + 20) and 125px stacked under 640px (1 + 20 + 38 + 8 + 38 + 20). The line is 0.5px on dense screens.
+- **Unchanged:** the 48px (`block`) from the notes to the line, the buttons and their order.
+
+| Preset | Step | Height, one row | Height, stacked |
+| --- | --- | --- | --- |
+| 16px (was) | `4` | 71px | 117px |
+| 18px | `4.5` | 75px | 121px |
+| **20px (chosen)** | **`5`, new** | **79px** | **125px** |
+| 24px | `6` | 87px | 133px |
+| 32px | none | 103px | 149px |
+| 40px | none | 119px | 165px |
+
+Not chosen: 16px, 18px, and 24, 32 and 40px. Only the 16 and 18 comparison is Adi's; nothing was recorded about the larger three, which (32 and 40) would also have needed new steps.
 

@@ -43,7 +43,7 @@ All are applied inside components. A screen rarely needs one.
 
 ## Spacing
 
-Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `6` (24px), `12` (48px), `16` (64px).
+Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `12` (48px), `16` (64px).
 
 In a screen, use the roles. Bare steps are for small gaps inside a group, such as between an icon and its words.
 
@@ -58,7 +58,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `marker` | 14px | a mark → its note (NoteItem) |
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
-| `bar` | 16px | the ActionBar's padding above and below its buttons, inside its top line (ActionBar) |
+| `bar` | 20px | the ActionBar's padding above and below its buttons, inside its top line (ActionBar) |
 | `control-x` | 14px | a primary or secondary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
 | `page-start` | 48px, 24px under 640px | the header row → the page's first content (`pt-page-start` on `main`) |

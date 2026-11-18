@@ -1,18 +1,18 @@
 "use client";
 // PROTOTYPE (2026-11-18): the /test-screen review panel. A small card fixed at the
-// bottom-right from 768px, and at the top-right on phones, where the bottom is the bar's
-// full-width buttons. One choice: the action bar's padding above and below its buttons, with
-// the bar's height at each preset, in a row and stacked. The choice goes into the URL
-// (?bar=); the inline script in page.tsx applies it before paint. Delete with ./options.ts.
-//
-// The page gets no extra room at the bottom for the panel: the space under the bar's buttons
-// is what's being judged, and padding under it would read as more of the bar.
+// bottom-right from 768px, and at the top-right on phones. One choice: a faint stroke around
+// the chart, with its contrast against the chart's white and against the page in each mode.
+// The choice goes into the URL (?stroke=); the inline script in page.tsx applies it before
+// paint. Delete with ./options.ts.
 import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
-import { BARS, BAR_PARAM, rowHeight, stackHeight } from "./options";
+import { STROKES, STROKE_PARAM, chartOnPage, onChart, onPage } from "./options";
 
-const ATTR = "data-review-bar";
-const FALLBACK = BARS[0].id;
+const ATTR = "data-review-stroke";
+const FALLBACK = STROKES[0].id;
+const PARAM = STROKE_PARAM;
+
+const ratio = (n: number) => `${n.toFixed(2)}:1`;
 
 function subscribe(onChange: () => void) {
   const o = new MutationObserver(onChange);
@@ -27,10 +27,10 @@ function choose(v: string) {
   const url = new URL(window.location.href);
   if (v === FALLBACK) {
     root.removeAttribute(ATTR);
-    url.searchParams.delete(BAR_PARAM);
+    url.searchParams.delete(PARAM);
   } else {
     root.setAttribute(ATTR, v);
-    url.searchParams.set(BAR_PARAM, v);
+    url.searchParams.set(PARAM, v);
   }
   window.history.replaceState(window.history.state, "", url);
 }
@@ -49,8 +49,8 @@ export function ReviewPanel() {
   useEffect(() => {
     // Apply from the URL again in case the page was reached by client navigation, which
     // doesn't run the inline script; leaving the page clears the override.
-    const v = new URLSearchParams(window.location.search).get(BAR_PARAM);
-    if (v && v !== FALLBACK && BARS.some((b) => b.id === v)) document.documentElement.setAttribute(ATTR, v);
+    const v = new URLSearchParams(window.location.search).get(PARAM);
+    if (v && v !== FALLBACK && STROKES.some((s) => s.id === v)) document.documentElement.setAttribute(ATTR, v);
     return () => document.documentElement.removeAttribute(ATTR);
   }, []);
 
@@ -61,29 +61,29 @@ export function ReviewPanel() {
       className="review-panel fixed top-gutter right-gutter z-10 md:top-auto md:bottom-gutter"
     >
       <table className="border-collapse">
-        <caption className="pb-2 text-start text-label text-ink">
-          Action bar padding, above and below
-        </caption>
+        <caption className="pb-2 text-start text-label text-ink">Chart stroke, contrast</caption>
         <thead>
           <tr>
-            <Th>Padding</Th>
-            <Th>Bar, row</Th>
-            <Th>Stacked</Th>
+            <Th>Stroke</Th>
+            <Th>On chart</Th>
+            <Th>Page, light</Th>
+            <Th>Page, dark</Th>
           </tr>
         </thead>
         <tbody>
-          {BARS.map((b) => {
-            const on = b.id === current;
-            const label = `${b.px}px${b.step ? "" : " *"}`;
+          {STROKES.map((s) => {
+            const on = s.id === current;
+            const none = s.id === "none";
             return (
-              <tr key={b.id}>
+              <tr key={s.id}>
                 <td className="pe-3">
-                  <Button variant={on ? "secondary" : "text"} aria-pressed={on} onClick={() => choose(b.id)}>
-                    {label}
+                  <Button variant={on ? "secondary" : "text"} aria-pressed={on} onClick={() => choose(s.id)}>
+                    {s.label}
                   </Button>
                 </td>
-                <td className="pe-3 text-ui nums-tabular text-ink">{rowHeight(b)}px</td>
-                <td className="text-ui nums-tabular text-ink">{stackHeight(b)}px</td>
+                <td className="pe-3 text-ui nums-tabular text-ink">{none ? "–" : ratio(onChart(s))}</td>
+                <td className="pe-3 text-ui nums-tabular text-ink">{none ? "–" : ratio(onPage(s, "light"))}</td>
+                <td className="text-ui nums-tabular text-ink">{none ? "–" : ratio(onPage(s, "dark"))}</td>
               </tr>
             );
           })}
@@ -91,7 +91,9 @@ export function ReviewPanel() {
       </table>
       {/* As wide as the table, whatever its words. */}
       <p className="mt-2 w-0 min-w-full text-label text-ink-muted">
-        * Not a spacing step yet. Heights include the 1px line (0.5px on dense screens); stacked is under 640px.
+        The stroke as drawn, over the chart&apos;s white. The same in both modes, like the chart marks. Without one, the
+        chart&apos;s white is {ratio(chartOnPage("light"))} against the light page and {ratio(chartOnPage("dark"))} against the dark
+        one.
       </p>
     </div>
   );

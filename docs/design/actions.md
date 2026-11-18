@@ -60,7 +60,7 @@ The bar of actions at the bottom of a reading, under "What it shows" and "What i
 
 - **A hairline on top, the full width of the window**, edge to edge (`hairline-above`). No fill and no box.
 - **It sets its own column.** Inside the line, the buttons sit in the content column (`max-w-page`, `px-gutter`), as NavBar's do. So place it **outside** the content column, as the last thing in a full-width `main`. Never wrap it in `max-w-*` or a gutter.
-- **16px (`bar`) above and below the buttons**, inside the line. The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
+- **20px (`bar`) above and below the buttons**, inside the line. The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
 - Both buttons take `size="action"` (38px) and `width="full-on-phone"`.
 - It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Copy, then Read another chart**.
 - From 640px: one row at the content column's left edge, Copy first and Read another chart to its right, 8px apart (`inline`).

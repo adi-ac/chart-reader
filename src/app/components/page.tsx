@@ -276,7 +276,7 @@ function Components() {
           </ActionBar>
         </div>
         <span className="max-w-lede text-caption text-ink-muted">
-          The bottom of a reading, at size=&quot;action&quot;: a hairline on top, then the buttons 16px below it and 16px
+          The bottom of a reading, at size=&quot;action&quot;: a hairline on top, then the buttons 20px below it and 20px
           above the bar&apos;s end. On a reading the line runs the full width of the window; here it stops at this
           page&apos;s column. One row at the content column&apos;s left edge from 640px, Copy first; under 640px a
           full-width stack, Copy on top. The same order in the code, so Tab follows it. No fill, no box, and no primary
