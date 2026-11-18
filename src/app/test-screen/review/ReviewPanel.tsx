@@ -1,15 +1,16 @@
 "use client";
 // PROTOTYPE (2026-11-18): the /test-screen review panel. A small panel fixed at the
 // bottom-right from 768px; under 768px a "Review" pill in the header row's empty middle,
-// closed until opened. The headline's and the wordmark's letter spacing, with what each does
-// to the headline's line breaks and the wordmark's width, measured (./measured.ts) and live
-// for the window as it is. The choices go into the URL; the inline script in page.tsx
-// applies them before paint. Delete with the rest of ./review.
+// closed until opened. The subheading's and the body's letter spacing, with where the
+// subheading's first line breaks and how far it reaches past the headline, the notes'
+// characters a line, and which line breaks move, measured (./measured.ts) and live for the
+// window as it is. The choices go into the URL; the inline script in page.tsx applies them
+// before paint. Delete with the rest of ./review.
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
-import { type Here, measure } from "./measure";
-import { HEADLINE, WIDTHS, WORDMARK } from "./measured";
-import { HEADLINE_TRACKS, HTRACK, KEYS, type Key, type Option, WORDMARK_TRACKS, WTRACK } from "./options";
+import { type Here, measure, perLine } from "./measure";
+import { BODY, HEADLINE_WIDEST, LEDE, LEDE_WIDTHS, NOTE_WIDTHS } from "./measured";
+import { BTRACK, KEYS, type Key, LTRACK, type Option, TRACKS } from "./options";
 
 function subscribe(onChange: () => void) {
   const o = new MutationObserver(onChange);
@@ -96,11 +97,22 @@ function Note({ children }: { children: ReactNode }) {
   return <p className="text-label text-ink-muted">{children}</p>;
 }
 
+// Copy that names sizes in words, not a style.
+// design-lint-allow: panel copy, not a style
+const LEDE_TITLE = "Subheading letter spacing (17px, 0em now)";
+// design-lint-allow: panel copy, not a style
+const BODY_TITLE = "Body letter spacing (16px, 0em now)";
+
 const same = (a: string[] | undefined, b: string[] | undefined) => !!a && !!b && a.join("|") === b.join("|");
+// "…over the": the last two words of a line.
+const tail = (text: string) => `…${text.split(" ").slice(-2).join(" ")}`;
+// How far one line reaches past another: +12 past it, −40 short.
+const reach = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0");
+const widest = (ls: { width: number }[]) => Math.max(0, ...ls.map((l) => l.width));
 
 export function ReviewPanel() {
-  const htrack = useChoice(HTRACK);
-  const wtrack = useChoice(WTRACK);
+  const ltrack = useChoice(LTRACK);
+  const btrack = useChoice(BTRACK);
   const here = useHere();
   const details = useRef<HTMLDetailsElement>(null);
 
@@ -119,9 +131,11 @@ export function ReviewPanel() {
     };
   }, []);
 
-  const hasData = Object.keys(HEADLINE).length > 0;
-  const now = HEADLINE[HTRACK.fallback];
-  const label = (opts: readonly Option[], id: string) => opts.find((o) => o.id === id)!.label;
+  const hasData = Object.keys(LEDE).length > 0;
+  const label = (id: string) => TRACKS.find((o) => o.id === id)!.label;
+  const sideWidths = LEDE_WIDTHS.filter((x) => x >= 1024);
+  const stackedWidths = LEDE_WIDTHS.filter((x) => x < 1024);
+  const here1 = here ? perLine(here.notes) : null;
 
   return (
     <details
@@ -132,32 +146,35 @@ export function ReviewPanel() {
       <summary className="px-3 py-2 text-label text-ink max-md:px-2">
         <span className="md:hidden">Review</span>
         <span className="max-md:hidden">
-          Review: headline {label(HEADLINE_TRACKS, htrack)}, wordmark {label(WORDMARK_TRACKS, wtrack)}
+          Review: subheading {label(ltrack)}, body {label(btrack)}
         </span>
       </summary>
       <div className="flex flex-col gap-4 px-3 pb-3">
         {here ? (
           <p className="text-label text-ink">
-            Here, {here.width}px, {here.side ? "side by side" : "stacked"}. Headline {here.headlinePx}px, {here.headline.length}{" "}
-            {here.headline.length === 1 ? "line" : "lines"}: {here.headline.map((l) => l.width).join(" · ")}px. Wordmark{" "}
-            {here.wordmark}px wide.
+            Here, {here.width}px, {here.side ? "side by side" : "stacked"}. Subheading {here.lede.length}{" "}
+            {here.lede.length === 1 ? "line" : "lines"}, the first ending “{here.lede[0] ? tail(here.lede[0].text) : ""}”,{" "}
+            {reach(widest(here.lede) - widest(here.headline))}px against the headline&apos;s widest line. Notes{" "}
+            {here1 ? `${here1.min}–${here1.max}` : "–"} characters a full line, {here.notes.reduce((n, l) => n + l.length, 0)} lines in
+            all.
           </p>
         ) : null}
 
-        <Section title="Headline letter spacing">
-          <Group label="Tracking" name="Headline letter spacing" k={HTRACK} options={HEADLINE_TRACKS} current={htrack} />
+        <Section title={LEDE_TITLE}>
+          <Group label="Tracking" name="Subheading letter spacing" k={LTRACK} options={TRACKS} current={ltrack} />
           {hasData ? (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <caption className="pb-1 text-start text-label text-ink-muted">
-                  The ferry headline&apos;s lines and widest line, by window width. * breaks differently from now.
+                  Beside the chart: where the first line breaks and how far the widest line reaches past the headline&apos;s. Stacked:
+                  lines. * breaks differently from 0em.
                 </caption>
                 <thead>
                   <tr>
                     <th scope="col" className={th}>
                       Preset
                     </th>
-                    {WIDTHS.map((x) => (
+                    {[...sideWidths, ...stackedWidths].map((x) => (
                       <th key={x} scope="col" className={th}>
                         {x}
                       </th>
@@ -165,16 +182,68 @@ export function ReviewPanel() {
                   </tr>
                 </thead>
                 <tbody>
-                  {HEADLINE_TRACKS.map((t) => (
+                  {TRACKS.map((t) => (
                     <tr key={t.id}>
                       <th scope="row" className={th}>
                         {t.label}
                       </th>
-                      {WIDTHS.map((x) => {
-                        const m = HEADLINE[t.id]?.[x];
+                      {sideWidths.map((x) => {
+                        const m = LEDE[t.id]?.[x];
+                        const moved = !same(m?.breaks, LEDE[LTRACK.fallback]?.[x]?.breaks);
                         return (
-                          <td key={x} className={td(t.id === htrack)}>
-                            {m ? `${m.breaks.length}${same(m.breaks, now?.[x]?.breaks) ? "" : "*"} ${m.widest}` : "–"}
+                          <td key={x} className={td(t.id === ltrack)}>
+                            {m ? `${tail(m.breaks[0])} ${reach(m.widest - HEADLINE_WIDEST[x])}${moved ? "*" : ""}` : "–"}
+                          </td>
+                        );
+                      })}
+                      {stackedWidths.map((x) => {
+                        const m = LEDE[t.id]?.[x];
+                        const moved = !same(m?.breaks, LEDE[LTRACK.fallback]?.[x]?.breaks);
+                        return (
+                          <td key={x} className={td(t.id === ltrack)}>
+                            {m ? `${m.breaks.length}${moved ? "*" : ""}` : "–"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </Section>
+
+        <Section title={BODY_TITLE}>
+          <Group label="Tracking" name="Body letter spacing" k={BTRACK} options={TRACKS} current={btrack} />
+          {hasData ? (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <caption className="pb-1 text-start text-label text-ink-muted">
+                  The notes: characters a full line, then lines in all. *n: n of the 9 notes break differently from 0em.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className={th}>
+                      Preset
+                    </th>
+                    {NOTE_WIDTHS.map((x) => (
+                      <th key={x} scope="col" className={th}>
+                        {x}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {TRACKS.map((t) => (
+                    <tr key={t.id}>
+                      <th scope="row" className={th}>
+                        {t.label}
+                      </th>
+                      {NOTE_WIDTHS.map((x) => {
+                        const m = BODY[t.id]?.[x];
+                        return (
+                          <td key={x} className={td(t.id === btrack)}>
+                            {m ? `${m.min}–${m.max} · ${m.lines}${m.rebroken ? ` *${m.rebroken}` : ""}` : "–"}
                           </td>
                         );
                       })}
@@ -185,41 +254,9 @@ export function ReviewPanel() {
             </div>
           ) : null}
           <Note>
-            Stacked under 1024, side by side from 1024. Under 640 the headline wraps pretty, from 640 it balances, so looser tracking
-            can move a balanced line&apos;s break even when the line count stays.
+            Each −0.0025em is 0.04px a letter at 16px: about 2.5px across a 62-character line. Tight tracking can read heavier on
+            the dark page; compare with the theme switch.
           </Note>
-        </Section>
-
-        <Section title="Wordmark letter spacing">
-          <Group label="Tracking" name="Wordmark letter spacing" k={WTRACK} options={WORDMARK_TRACKS} current={wtrack} />
-          {hasData ? (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <caption className="pb-1 text-start text-label text-ink-muted">
-                  The wordmark&apos;s width (19px, the same at every window width)
-                </caption>
-                <thead>
-                  <tr>
-                    {WORDMARK_TRACKS.map((t) => (
-                      <th key={t.id} scope="col" className={th}>
-                        {t.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    {WORDMARK_TRACKS.map((t) => (
-                      <td key={t.id} className={td(t.id === wtrack)}>
-                        {WORDMARK[t.id]}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          ) : null}
-          <Note>Each 0.005em is about 0.1px a letter at 19px: 1px across &quot;ChartReader&quot;&apos;s 11 letters.</Note>
         </Section>
       </div>
     </details>

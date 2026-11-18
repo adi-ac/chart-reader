@@ -11,7 +11,7 @@
 // headline and subheading on the left, the chart filling the right. Below 1024px they stack
 // (docs/design/layout.md).
 //
-// PROTOTYPE (2026-11-18): ?htrack= and ?wtrack= set the headline's and the wordmark's letter
+// PROTOTYPE (2026-11-18): ?ltrack= and ?btrack= set the subheading's and the body's letter
 // spacing, from the review panel (./review). Page-level overrides only; remove the blocks
 // marked PROTOTYPE and the folder once Adi picks.
 import type { Metadata } from "next";

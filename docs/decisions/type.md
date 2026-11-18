@@ -226,6 +226,26 @@ One consequence, not changed: balance keeps the headline's widest line beside th
 
 Why (Adi): the headline should use the full content width on phones. `pretty` there was Adi's suggestion; keeping `balance` from 640px is Claude's recommendation, from the measurements above, which Adi asked for.
 
+## 2026-11-18: the headline and the wordmark open up
+
+Decided by Adi on `/test-screen`'s review panel (in git at commit 065651d). Both read a little too tight to Adi.
+
+| Role | Was | Now | Presets compared |
+| --- | --- | --- | --- |
+| `display` (the headline) | −0.025em | **−0.02em** | −0.025, −0.02, −0.015, −0.01, −0.005, 0 |
+| `wordmark` ("ChartReader") | −0.01em | **−0.0075em** | −0.01, −0.0075, −0.005, −0.0025, 0, +0.005 |
+
+The size, weight and line height of each role don't change.
+
+- **The headline, with the ferry reading (76 characters):** the same line breaks as at −0.025em at every width measured (320, 390, 640, 768, 1024, 1264, 1440); each line is 3–6px longer. Its widest line is 437px at 1440 (was 432), 434px at 1264 (429) and 401px at 1024 (397). Only at 0em did the 320px phone break differently.
+- **With real headlines it can add a line.** Of the eval runs' headlines, at −0.02em: the 90th-percentile one (235 characters) goes from 11 to 12 lines at 320px and from 7 to 8 beside the chart at 1440, and breaks differently at 390 and 1024 with the same count; the median one (187) breaks differently at 1024, still 7 lines; the short one (44) doesn't change. This adds to the open decision on headline length ([gaps](../design/gaps.md), "Real headlines wrap to many lines beside the chart").
+- **The wordmark** is 113.0px wide (was 112.5px): 0.0025em is 0.05px a letter at 19px. Its height and place in the header row don't change.
+- **Against the subheading:** the headline's widest line being 5px longer brings the subheading's reach past it beside the chart to 38px at 1440 and 41px at 1264 (from 43 and 46 in "the subheading, reviewed against the new headline", above), and 14px at 1024 (18).
+
+Not chosen: for the headline −0.015, −0.01, −0.005 and 0 (each step about 4–5px a line more; 0em re-broke the ferry headline at 320); for the wordmark −0.005, −0.0025, 0 and +0.005.
+
+Why (Adi): the headline and the wordmark felt a little too tight. Both moved one step, the smallest change that answers it.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.
