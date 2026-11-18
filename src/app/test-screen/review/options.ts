@@ -7,11 +7,12 @@
 
 export const BAR_PARAM = "bar";
 
-// px, and the spacing step it uses. 32 and 40 aren't steps yet (no 8 or 10), so they're
-// shown in rem; picking one would mean adding the step.
+// px, and the spacing step it uses. 20, 32 and 40 aren't steps yet (no 5, 8 or 10), so
+// they're shown in rem; picking one would mean adding the step.
 export const BARS = [
   { id: "16", px: 16, step: "4" },
   { id: "18", px: 18, step: "4.5" },
+  { id: "20", px: 20, step: null },
   { id: "24", px: 24, step: "6" },
   { id: "32", px: 32, step: null },
   { id: "40", px: 40, step: null },
