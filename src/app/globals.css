@@ -166,6 +166,7 @@
   --color-mark: oklch(1 0 0); /* mark fill at rest (white) */
   --color-mark-edge: oklch(0.21 0 0 / 0.6); /* chart mark edge at rest: ink at 60% */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
+  --color-chart-edge: oklch(0.209 0 0 / 0.12); /* the chart image's 1px edge, inside it: #181818 at 12% */
   --color-mark-edge-active: oklch(0.209 0 0); /* mark edge when active (#181818) */
   --color-mark-pair-1: oklch(0.91 0.062 200); /* active mark pair: aqua 200° */
   --color-mark-pair-2: oklch(0.9 0.05 292); /* active mark pair: lavender 292° */
@@ -222,6 +223,7 @@
     --color-mark: oklch(1 0 0);
     --color-mark-edge: oklch(0.21 0 0 / 0.6);
     --color-mark-ink: oklch(0.209 0 0);
+    --color-chart-edge: oklch(0.209 0 0 / 0.12);
     --color-mark-edge-active: oklch(0.209 0 0);
     --color-mark-pair-1: oklch(0.91 0.062 200);
     --color-mark-pair-2: oklch(0.9 0.05 292);
@@ -642,6 +644,15 @@
 }
 @utility hairline-above {
   border-block-start: var(--line-hairline) solid var(--color-line);
+}
+/*
+ * chart-edge: the chart image's faint edge (2026-11-18, docs/decisions/surfaces.md). An outline
+ * at the hairline's width, pulled inside the image so the chart keeps its size and the marks
+ * their places, following its 8px radius. #181818 at 12% in both modes, like the marks.
+ */
+@utility chart-edge {
+  outline: var(--line-hairline) solid var(--color-chart-edge);
+  outline-offset: calc(var(--line-hairline) * -1);
 }
 
 /*

@@ -77,6 +77,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-mark-edge` | `oklch(0.21 0 0 / 0.6)` | same | chart mark edge at rest: ink at 60% (was `oklch(0 0 0 / 0.06)` until 2026-11-17) |
 | `--color-mark-ink` | `oklch(0.209 0 0)` | same | mark numeral (#181818) |
 | `--color-mark-edge-active` | `oklch(0.209 0 0)` | same | mark edge when active (#181818) |
+| `--color-chart-edge` | `oklch(0.209 0 0 / 0.12)` | same | the chart image's 1px edge, inside it: #181818 at 12% (2026-11-18, [surfaces](surfaces.md)) |
 | `--color-mark-pair-1` | `oklch(0.91 0.062 200)` | same | active mark pair: aqua 200° |
 | `--color-mark-pair-2` | `oklch(0.9 0.05 292)` | same | active mark pair: lavender 292° |
 | `--color-mark-pair-3` | `oklch(0.91 0.054 60)` | same | active mark pair: apricot 60° |

@@ -1,7 +1,7 @@
 "use client";
 // ChartFigure and ChartMark: the chart image, up to 560px wide (max-w-chart) and filling the
-// column below that, straight on the page with a small radius and no border, with marks
-// positioned on it. The parts are separate named exports (not ChartFigure.Mark) so server
+// column below that, straight on the page with a small radius and a faint edge drawn inside
+// it (chart-edge: #181818 at 12%, the same in both modes), with marks positioned on it. The parts are separate named exports (not ChartFigure.Mark) so server
 // components can render them.
 //
 // The caption is how to use the marks, not the chart's name, so it's a plain paragraph
@@ -38,7 +38,7 @@ export function ChartFigure({ image, alt, caption, children }: ChartFigureProps)
           alt={alt}
           /* design-lint-allow: next/image builds its srcset from pixel widths (max-w-chart is 560px) */
           sizes="(min-width: 600px) 560px, 100vw"
-          className="block h-auto w-full rounded-chart"
+          className="chart-edge block h-auto w-full rounded-chart"
           priority
         />
         <FigureContext.Provider value>{children}</FigureContext.Provider>

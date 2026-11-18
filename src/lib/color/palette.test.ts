@@ -76,6 +76,17 @@ test("a resting mark's edge stays 3:1 from the active edge", () => {
   }
 });
 
+// The chart's edge is drawn on the chart image, so it's the same in both modes, and faint:
+// 1.28:1 on the chart's white, chosen 2026-11-18 (docs/decisions/surfaces.md).
+test("the chart's edge is one value in both modes, about 1.28:1 on the chart's white", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const r = contrast(mode).find((x) => x.fg === "chart-edge" && x.bg === "mark");
+    assert.ok(r, "no check for chart-edge on mark");
+    assert.ok(Math.abs(r.ratio - 1.28) <= 0.01, `${mode} chart-edge on the chart's white: ${r.ratio}:1`);
+  }
+  assert.deepEqual(value("chart-edge", "dark").rgb, value("chart-edge", "light").rgb);
+});
+
 test("every token's sRGB value is inside the sRGB gamut", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const name of Object.keys(tokens)) {
