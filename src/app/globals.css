@@ -174,9 +174,9 @@
   --color-chart-edge: oklch(0.209 0 0 / 0.12); /* the chart image's 1px edge, inside it: #181818 at 12% */
   --color-mark-edge-active: oklch(0.209 0 0); /* mark edge when active (#181818) */
   --color-mark-pair-1: oklch(0.91 0.062 200); /* active mark pair: aqua 200° */
-  --color-mark-pair-2: oklch(0.9 0.05 292); /* active mark pair: lavender 292° */
-  --color-mark-pair-3: oklch(0.91 0.054 60); /* active mark pair: apricot 60° */
-  --color-mark-pair-4: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
+  --color-mark-pair-2: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
+  --color-mark-pair-3: oklch(0.9 0.05 292); /* active mark pair: lavender 292° */
+  --color-mark-pair-4: oklch(0.91 0.054 60); /* active mark pair: apricot 60° */
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
   --color-mark-list-edge: oklch(0.21 0 0 / 0.6); /* list marker edge at rest: ink at 60%, following the theme */
@@ -230,9 +230,9 @@
     --color-chart-edge: oklch(0.209 0 0 / 0.12);
     --color-mark-edge-active: oklch(0.209 0 0);
     --color-mark-pair-1: oklch(0.91 0.062 200);
-    --color-mark-pair-2: oklch(0.9 0.05 292);
-    --color-mark-pair-3: oklch(0.91 0.054 60);
-    --color-mark-pair-4: oklch(0.9 0.044 30);
+    --color-mark-pair-2: oklch(0.9 0.044 30);
+    --color-mark-pair-3: oklch(0.9 0.05 292);
+    --color-mark-pair-4: oklch(0.91 0.054 60);
     --color-mark-list: oklch(1 0 0);
     --color-mark-list-ink: oklch(0.209 0 0);
     --color-mark-list-edge: oklch(0.21 0 0 / 0.6);
@@ -344,9 +344,9 @@
       --color-question: oklch(0.93 0.029 249);
       --color-question-icon: oklch(0.45 0.152 249);
       --color-mark-pair-1: oklch(0.91 0.067 200);
-      --color-mark-pair-2: oklch(0.9 0.055 292);
-      --color-mark-pair-3: oklch(0.91 0.069 60);
-      --color-mark-pair-4: oklch(0.9 0.057 30);
+      --color-mark-pair-2: oklch(0.9 0.057 30);
+      --color-mark-pair-3: oklch(0.9 0.055 292);
+      --color-mark-pair-4: oklch(0.91 0.069 60);
     }
     [data-theme="dark"] {
       --color-link: oklch(0.8 0.109 249);

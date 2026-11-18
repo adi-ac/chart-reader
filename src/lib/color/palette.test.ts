@@ -36,6 +36,23 @@ test("mark pastels stay at least 30° of hue from every status hue", () => {
   }
 });
 
+// Pairs take the pastels in token order (pastelFor), claims from the first and limits from
+// the third, wrapping after the fourth, so every two tokens next to each other in the cycle
+// can light up one after the other. Apricot and coral, 30° apart, are the closest pair and
+// must never be neighbors (decisions/color.md, 2026-11-18).
+test("the mark-pair tokens follow PASTELS, and no two neighbors are the closest pair", () => {
+  PASTELS.forEach((p, i) => assert.equal(tokens[`mark-pair-${i + 1}`].ramp, p, `mark-pair-${i + 1} isn't ${p}`));
+  const gaps = PASTELS.map((p, i) => hueGap(ramps[p].H, ramps[PASTELS[(i + 1) % PASTELS.length]].H));
+  const closest = Math.min(
+    ...PASTELS.flatMap((a, i) => PASTELS.slice(i + 1).map((b) => hueGap(ramps[a].H, ramps[b].H))),
+  );
+  gaps.forEach((g, i) => {
+    const a = PASTELS[i];
+    const b = PASTELS[(i + 1) % PASTELS.length];
+    assert.ok(g > closest, `${a} and ${b} are neighbors, ${g}° apart, the closest pair`);
+  });
+});
+
 // Fill, icon and text of one status sit on one hue. The text is near-black with no chroma,
 // so it has no hue to drift; if it ever takes chroma, it must take the status's hue.
 test("each status's fill, text and icon share one hue (within 1°)", () => {

@@ -34,6 +34,7 @@ import {
   TableNumber,
   Tag,
   TextInput,
+  pastelFor,
   type Pastel,
 } from "@/components/ui";
 import chart from "./sample-chart.svg";
@@ -67,7 +68,9 @@ function Row({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-start gap-x-6 gap-y-4">{children}</div>;
 }
 
-const pastels: Pastel[] = [1, 2, 3, 4];
+// The four pastels, by number, in the order pairs take them (pastelFor).
+const pastelName: Record<Pastel, string> = { 1: "aqua", 2: "coral", 3: "lavender", 4: "apricot" };
+const markIds = { claim: ["1", "2", "3", "4"], limit: ["A", "B", "C", "D"] } as const;
 
 function Components() {
   return (
@@ -341,13 +344,13 @@ function Components() {
               <Cell label={`${kind}, ${placement}, rest`}>
                 <Mark kind={kind} placement={placement} label={kind === "claim" ? "1" : "A"} pastel={1} />
               </Cell>
-              {pastels.map((n) => (
-                <Cell key={n} label={`active, pastel ${n}`}>
-                  <Mark kind={kind} placement={placement} label={kind === "claim" ? String(n) : "ABCD"[n - 1]} pastel={n} active />
+              {markIds[kind].map((id) => (
+                <Cell key={id} label={`active, ${id}: ${pastelName[pastelFor(id)]}`}>
+                  <Mark kind={kind} placement={placement} label={id} pastel={pastelFor(id)} active />
                 </Cell>
               ))}
               <Cell label="active and pinned">
-                <Mark kind={kind} placement={placement} label={kind === "claim" ? "1" : "A"} pastel={1} active pinned />
+                <Mark kind={kind} placement={placement} label={markIds[kind][0]} pastel={pastelFor(markIds[kind][0])} active pinned />
               </Cell>
             </Row>
           )),
@@ -355,7 +358,8 @@ function Components() {
         <span className="max-w-lede text-caption text-ink-muted">
           Chart marks keep the same white in both themes, because the chart image doesn’t change; list markers follow
           the page. A chart mark grows when active. A pinned pair’s edge doubles to 2px, so a click, a tap or Enter
-          shows.
+          shows. Pairs take the pastels in the order aqua, coral, lavender, apricot: claims from the first, limits
+          from the third. Apricot and coral, the closest two, are never neighbors.
         </span>
       </Block>
 

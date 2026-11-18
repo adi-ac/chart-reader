@@ -18,7 +18,8 @@
 //   </NoteList>
 import { type FocusEvent, type MouseEvent, type ReactNode, createContext, useContext, useRef } from "react";
 import { cx } from "./cx";
-import { type MarkKind, Mark, pastelFor, useMarkPair } from "./Mark";
+import { type MarkKind, Mark, useMarkPair } from "./Mark";
+import { pastelFor } from "./pastel";
 
 const KindContext = createContext<MarkKind | null>(null);
 // The item's pair id, so its NoteText can take the id its chart mark describes itself by.

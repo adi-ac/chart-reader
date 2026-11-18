@@ -144,10 +144,12 @@ export const tokens: Record<string, Spec> = {
   // The chart's own edge sits on the chart image too, so it's fixed like the marks.
   "chart-edge": { ramp: "neutral", L: MARK_INK_L, alpha: CHART_EDGE_ALPHA, fixed: true, note: "the chart image's 1px edge, inside it: #181818 at 12%" },
   "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
+  // The pastels in the order pairs take them (pastelFor). Apricot and coral, the closest
+  // pair at 30° apart, are never neighbors (decisions/color.md, 2026-11-18).
   "mark-pair-1": { ramp: "aqua", L: 0.91, fixed: true, note: "active mark pair: aqua 200°" },
-  "mark-pair-2": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
-  "mark-pair-3": { ramp: "apricot", L: 0.91, fixed: true, note: "active mark pair: apricot 60°" },
-  "mark-pair-4": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
+  "mark-pair-2": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
+  "mark-pair-3": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
+  "mark-pair-4": { ramp: "apricot", L: 0.91, fixed: true, note: "active mark pair: apricot 60°" },
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
   "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
@@ -274,7 +276,7 @@ export function contrast(mode: Mode): Result[] {
 // Hue distance from each mark pastel to each status hue (they must stay 30°+ apart).
 export const STATUS_HUES: Ramp[] = ["mint", "butter", "pink", "sky"];
 export const STATUSES = ["confirmed", "unconfirmed", "unreadable", "question"] as const;
-export const PASTELS: Ramp[] = ["aqua", "lavender", "apricot", "coral"];
+export const PASTELS: Ramp[] = ["aqua", "coral", "lavender", "apricot"];
 export function hueGap(a: number, b: number) {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
