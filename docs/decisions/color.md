@@ -35,7 +35,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
-- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`).
+- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475.
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
 
@@ -64,10 +64,10 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-on-secondary` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | secondary button label |
 | `--color-confirmed` | `oklch(0.94 0.038 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
-| `--color-confirmed-icon` | `oklch(0.45 0.089 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
+| `--color-confirmed-icon` | `oklch(0.475 0.093 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
 | `--color-unconfirmed` | `oklch(0.94 0.05 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
-| `--color-unconfirmed-icon` | `oklch(0.45 0.083 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
+| `--color-unconfirmed-icon` | `oklch(0.475 0.088 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
 | `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
 | `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
@@ -361,6 +361,53 @@ The chosen 0.5 for both fills sits clear of every flag. Blue holds its hue at mu
 **Not chosen:**
 - **Fills:** 0.8 (the old value), 0.7, 0.6, 0.45, 0.4, 0.35 and 0.3.
 - **Icons:** every value below 1.0. The icons stay as they were.
+
+## 2026-11-19: Confirmed and Unconfirmed icons at L 0.475
+
+Decided by Adi on a `/proto/icons` control panel (in git at commit 0212af1, deleted after). The panel showed `/test-screen` with Confirmed, Unconfirmed and Waiting side by side, and `/components`, in light mode.
+
+**Why (Adi):** both icons looked darker than the Waiting icon.
+
+**Chosen:** `confirmed-icon` and `unconfirmed-icon` at **L 0.475** in light mode, from 0.45. Hue and share (the full share) don't change, so chroma follows each hue's ceiling at the new lightness. The other two icons, `unreadable-icon` and `question-icon`, stay at L 0.45.
+
+| Token | Light mode, was | Light mode, now | Dark mode |
+| --- | --- | --- | --- |
+| `confirmed-icon` (mint 155°) | `oklch(0.45 0.089 155)` | **`oklch(0.475 0.093 155)`** | unchanged, `oklch(0.83 0.164 155)` |
+| `unconfirmed-icon` (butter 98°) | `oklch(0.45 0.083 98)` | **`oklch(0.475 0.088 98)`** | unchanged, `oklch(0.83 0.154 98)` |
+
+In P3 they're `oklch(0.475 0.13 155)` and `oklch(0.475 0.102 98)`. The Waiting icon is `oklch(0.45 0.117 249)`, unchanged.
+
+**In `palette.ts`:**
+- Both icons take `CHIP_ICON_L` (0.475).
+- Their dark override, `chipIconDark`, is `remap(0.45)` (L 0.83), so dark mode is byte-for-byte what it was.
+- Six light-mode lines changed in `globals.css`, all for these two tokens.
+
+**Contrast, light mode:**
+
+| Pair | Was (L 0.45) | Now (L 0.475) |
+| --- | --- | --- |
+| Confirmed's icon on its fill | 6.05:1, Lc 73.5 | **5.42:1, Lc 70.5** |
+| The check (in the fill color) on the circle | 6.05:1, Lc 77.3 | **5.42:1, Lc 74.5** |
+| Unconfirmed's icon on its fill | 6.24:1, Lc 74.0 | **5.60:1, Lc 71.1** |
+
+All three are UI pairs held to 3:1 and Lc 30, and all pass.
+
+**Compared:** lightness 0.40 to 0.60 in steps of 0.025, each icon on its own slider, with hue and share fixed.
+
+| Lightness | 0.40 | 0.425 | 0.45 | **0.475** | 0.50 | 0.525 | 0.55 | 0.575 | 0.60 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Confirmed icon chroma | 0.079 | 0.084 | 0.089 | **0.093** | 0.098 | 0.103 | 0.108 | 0.113 | 0.118 |
+| Confirmed on its fill | 7.53:1 | 6.76:1 | 6.05:1 | **5.42:1** | 4.86:1 | 4.36:1 | 3.92:1 | 3.52:1 | 3.18:1 |
+| Unconfirmed icon chroma | 0.074 | 0.079 | 0.083 | **0.088** | 0.093 | 0.097 | 0.102 | 0.106 | 0.111 |
+| Unconfirmed on its fill | 7.73:1 | 6.95:1 | 6.24:1 | **5.60:1** | 5.03:1 | 4.52:1 | 4.07:1 | 3.66:1 | 3.31:1 |
+
+Every value stayed at 3:1 or more. The tightest was Confirmed at 0.60: 3.18:1, Lc 53.7, and Lc 58.1 for the check.
+
+**What the panel showed:**
+- **Chroma.** At L 0.45 sky's gamut ceiling is higher than mint's or butter's, so at full share Waiting gets more chroma (0.117) than either. Mint only reaches it at about L 0.60, and butter peaks at 0.111 in this range.
+- **The solid-disc finding.** Shape matters as much as color. Confirmed is a solid disc and Unconfirmed is half filled, while Waiting is a thin outline. At the same lightness a solid shape carries far more ink, so it reads darker and heavier. Matching Waiting's weight takes much less than matching its chroma, which is why a small step was enough.
+
+**Not chosen:** 0.40, 0.425, 0.45 (the old value), 0.50, 0.525, 0.55, 0.575 and 0.60, for each icon.
 
 ## What we rejected, and why
 

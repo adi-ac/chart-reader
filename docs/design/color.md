@@ -56,7 +56,7 @@ In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 press
 | `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
 
-The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. In light mode Confirmed and Unconfirmed take half their hue's share (chroma 0.038 and 0.050), so they sit closer to Waiting's quiet sky (0.022) instead of outshouting it. Their icons keep the full share (2026-11-19). Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
+The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. In light mode Confirmed and Unconfirmed take half their hue's share (chroma 0.038 and 0.050), so they sit closer to Waiting's quiet sky (0.022) instead of outshouting it. Their icons keep the full share, at L 0.475 in light mode rather than the other icons' 0.45. Confirmed's is a solid disc and Unconfirmed's half filled, so at 0.45 they read darker than Waiting's thin outline (2026-11-19). Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
 
 ### Marks
 
