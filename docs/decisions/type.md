@@ -645,6 +645,46 @@ Compressed (Anybody), Wide (Zalando Sans SemiExpanded), Calligraphic (Ysabeau Of
 
 **Arimo:** left out of body options. Its 1 is narrower than its other digits (0.489em against 0.556em) in both its variable and static builds, with no tabular feature to fix it.
 
+### 2026-11-19: Allo and Timeless Sans, tried against Stack Sans and rejected
+
+Adi compared three versions of `/test-screen` with the ferry reading, in light and dark, at 390 and 1440, on a `/proto/fonts` picker. He kept **Stack Sans**, unchanged, and gave no reason. Nothing in the type system changed.
+
+- **Stack Sans:** today's faces, with no overrides.
+- **Allo** (Josh Puckett, built on Inter's shapes; OFL): it replaced both Stack Sans faces, with corner rounding off (`ROND` 0) and the optical size set by the browser.
+- **Timeless Sans** (Timeless Ventures): it replaced both faces, with a switch between Grotesk (`STYL` 0, angled stroke ends) and Sans (`STYL` 100, flat ends).
+
+Chivo Mono stayed on the overlines, and every role kept its size at every width.
+
+**How the trial's values were set.** These values were measured from the font files at each role's size, not copied from Stack Sans:
+
+- **Weight:** each role matched today's stem width against its x-height. Stack Sans's weight scale runs heavy: its 360 has about the stem of Allo at 460.
+- **Line height:** each role kept today's ratio of line height to the letters' visual height (the average of the x-height and the ascender-to-descender extent).
+- **Tracking:** each role matched today's apparent spacing (sidebearings against x-height). Where that would crowd a text face, the value was moderated.
+
+| Role | Stack Sans (today) | Allo | Timeless Sans |
+| --- | --- | --- | --- |
+| `display` | 1.40 / 1.38 from 640 · −0.005em · 500 | 1.36 / 1.34 · −0.0075em · 570 | 1.32 / 1.30 · −0.02em · 570 |
+| `heading` | 1.3 · −0.01em · 600 | 1.27 · −0.02em · 620 | 1.23 · −0.025em · 620 |
+| `lede`, `body` | 1.75 · −0.0075em · 360 | 1.72 · 0 · 460 | 1.65 · −0.01em · 450 |
+| `ui` | 1.4 · 0 · 360 | 1.38 · +0.005em · 460 | 1.32 · −0.005em · 450 |
+| `field-label` | 1.4 · 0 · 460 | 1.38 · +0.005em · 540 | 1.32 · 0 · 540 |
+| `button` | 1.2 · 0 · 460 | 1.2 · +0.005em · 540 | 1.2 · 0 · 540 |
+| `caption` | 1.45 · +0.005em · 360 | 1.43 · +0.005em · 460 | 1.37 · 0 · 450 |
+| `label` | 1.4 · +0.005em · 460 | 1.38 · +0.005em · 540 | 1.32 · +0.005em · 540 |
+| `numeral` | 1 · 0 · 600, tabular | 1 · 0 · 650, tabular | 1 · 0 · 650, tabular |
+| `wordmark` | 1.2 · −0.0075em · 600 | 1.2 · −0.015em · 620 | 1.2 · −0.025em · 620 |
+
+Each cell gives line height, tracking and weight. Timeless Sans used one set of values for Grotesk and Sans: at the same weight, Sans is about 2% lighter in stem.
+
+**Costs, as reported with the trial:**
+- **Allo:** Inter is on the avoid list (below), and Allo is built on Inter's shapes. The file is 442KB.
+- **Timeless Sans:**
+  - Its x-height is 0.518em against Stack Sans's 0.560em, so at the same sizes all text reads about 7.5% smaller. Only changing the sizes fixes that.
+  - Its license (Timeless Free Font License 1.2) says "all rights reserved", so it would have needed checking before production.
+- **Both:** the overline's 12.26px was chosen so Chivo Mono's capitals match Stack Sans's at 12px. Against either new face they'd be 0.2 to 0.3px off.
+
+**Not kept in git.** The font files never reached `main`. The prototype commit was dropped from its branch together with the font files. The files themselves are still on branch `claude/font-trial-allo-timeless` (commit 5319bbc).
+
 ## Avoid list
 
 These families, and their mono versions, are off the table: Bricolage Grotesque, Inter, Poppins, Space Grotesk, Roboto, Fira Sans, Fraunces, Playfair Display, Lora, IBM Plex Sans, Manrope, Lato, Montserrat, Rubik, Open Sans, Raleway and Merriweather.
