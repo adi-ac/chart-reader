@@ -30,12 +30,12 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
 
-Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below).
+Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below). In light mode the Confirmed and Unconfirmed fills take 0.5 of their hue's share instead (2026-11-19, below).
 
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
-- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values.
+- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`).
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
 
@@ -62,10 +62,10 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-secondary-hover` | `oklch(0.915 0.032 249)` | `oklch(0.3 0.062 249)` | secondary button, hovered |
 | `--color-secondary-active` | `oklch(0.87 0.05 249)` | `oklch(0.33 0.069 249)` | secondary button, pressed |
 | `--color-on-secondary` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | secondary button label |
-| `--color-confirmed` | `oklch(0.94 0.061 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
+| `--color-confirmed` | `oklch(0.94 0.038 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
 | `--color-confirmed-icon` | `oklch(0.45 0.089 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
-| `--color-unconfirmed` | `oklch(0.94 0.081 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
+| `--color-unconfirmed` | `oklch(0.94 0.05 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
 | `--color-unconfirmed-icon` | `oklch(0.45 0.083 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
@@ -304,6 +304,63 @@ The ranges run from mint (lowest) to pink (highest). At 0.945 and 0.95 the hover
 **Why:** Adi picked them and gave no reason. Inferred by Claude, not stated by Adi:
 - **Rest at 0.94:** it's the lightest rest at which the step to hover stays close to the press step.
 - **Hover at 0.915:** it makes hover the quietest step and press the clearest one. Moving the pointer over a button barely changes it; pressing it does.
+
+## 2026-11-19: Confirmed and Unconfirmed fills at half their share
+
+Decided by Adi on a `/proto/chips` control panel (in git at commit 3d7ab56, deleted after). The panel showed `/test-screen` with Confirmed, Unconfirmed and Waiting side by side, and `/components`, in light mode.
+
+**Why (Adi):** Confirmed (mint) and Unconfirmed (butter) looked too intense next to the Waiting chip (sky), in both the fill and the icon.
+
+**Why they did:** each wash takes the same fraction of its own hue's gamut ceiling (0.8 of the share). Near white, mint's and butter's ceilings are far higher than sky's, so the same fraction gave them 3 to 4 times Waiting's chroma: 0.061 and 0.081 against 0.022.
+
+**Chosen:** both fills at **0.5 of their hue's share**, in light mode only. Lightness (0.94) and hue don't change. The icons stay at their full share, as they were.
+
+| Token | Light mode, was | Light mode, now | Dark mode |
+| --- | --- | --- | --- |
+| `confirmed` (mint 155°) | `oklch(0.94 0.061 155)`, share ×0.8 | **`oklch(0.94 0.038 155)`, ×0.5** | unchanged, `oklch(0.255 0.04 155)` |
+| `unconfirmed` (butter 98°) | `oklch(0.94 0.081 98)`, ×0.8 | **`oklch(0.94 0.05 98)`, ×0.5** | unchanged, `oklch(0.255 0.037 98)` |
+
+In P3 they're `oklch(0.94 0.043 155)` and `oklch(0.94 0.059 98)`. Waiting's fill is 0.022, unchanged.
+
+**In `palette.ts`:**
+- The two fills take `CHIP_FILL_K` (0.5).
+- Their dark override, `chipFillDark`, keeps the washes' 0.8. A dark override can now carry its own share multiplier (`k`), so dark mode is byte-for-byte what it was.
+- Six light-mode lines changed in `globals.css` and nothing else.
+
+**Contrast, light mode** (before → after):
+
+| Pair | Before | After |
+| --- | --- | --- |
+| Chip text on Confirmed | 15.19:1 | 15.06:1 (Lc 93.6) |
+| Chip text on Unconfirmed | 14.94:1 | 14.91:1 (Lc 92.9) |
+| Confirmed's icon on its fill, and the check on the icon | 6.10:1 | 6.05:1 |
+| Unconfirmed's icon on its fill | 6.25:1 | 6.24:1 |
+
+Every icon-and-fill combination the panel offered stayed between 6.02 and 6.26:1, far above the 3:1 floor. Lightness sets the contrast here, and share barely moves it.
+
+**Compared, as share multipliers.** The fills ran 0.8 (today), 0.7, 0.6, 0.5, 0.45, 0.4, 0.35 and 0.3. The icons ran 1.0 (today), 0.9, 0.8, 0.7, 0.6, 0.5 and 0.4.
+
+| Multiplier | 0.8 | 0.7 | 0.6 | **0.5** | 0.45 | 0.4 | 0.35 | 0.3 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Confirmed fill chroma | 0.061 | 0.054 | 0.046 | **0.038** | 0.034 | 0.030 | 0.027 | 0.023 |
+| Unconfirmed fill chroma | 0.081 | 0.070 | 0.060 | **0.050** | 0.045 | 0.040 | 0.035 | 0.030 |
+
+| Multiplier | 1.0 | 0.9 | 0.8 | 0.7 | 0.6 | 0.5 | 0.4 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Confirmed icon chroma | 0.089 | 0.080 | 0.071 | 0.062 | 0.053 | 0.044 | 0.035 |
+| Unconfirmed icon chroma | 0.083 | 0.075 | 0.066 | 0.058 | 0.050 | 0.041 | 0.033 |
+
+**Where the hue stops reading as green or yellow.** These were judged by eye from rendered chips beside Waiting (Chromium, sRGB), not by a formula:
+- **Confirmed fill:** borderline at 0.35 (barely mint), lost at 0.3 (pale gray).
+- **Unconfirmed fill:** borderline at 0.4 (cream-yellow), lost at 0.35 (cream) and 0.3 (beige).
+- **Confirmed icon:** borderline at 0.5 (gray-green), lost at 0.4 (slate).
+- **Unconfirmed icon:** borderline at 0.6 (olive-brown), lost at 0.5 (taupe) and 0.4 (gray-brown). Butter at L 0.45 is already olive at full share, so it's the first to go.
+
+The chosen 0.5 for both fills sits clear of every flag. Blue holds its hue at much lower chroma than green or yellow, which is why Waiting reads as blue at 0.022.
+
+**Not chosen:**
+- **Fills:** 0.8 (the old value), 0.7, 0.6, 0.45, 0.4, 0.35 and 0.3.
+- **Icons:** every value below 1.0. The icons stay as they were.
 
 ## What we rejected, and why
 

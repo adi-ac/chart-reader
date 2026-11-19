@@ -156,10 +156,10 @@
   --color-secondary-hover: oklch(0.915 0.032 249); /* secondary button, hovered */
   --color-secondary-active: oklch(0.87 0.05 249); /* secondary button, pressed */
   --color-on-secondary: oklch(0.45 0.117 249); /* secondary button label */
-  --color-confirmed: oklch(0.94 0.061 155); /* Confirmed: chip fill */
+  --color-confirmed: oklch(0.94 0.038 155); /* Confirmed: chip fill */
   --color-on-confirmed: oklch(0.21 0 0); /* Confirmed: chip text */
   --color-confirmed-icon: oklch(0.45 0.089 155); /* Confirmed: the solid check circle */
-  --color-unconfirmed: oklch(0.94 0.081 98); /* Unconfirmed: chip fill */
+  --color-unconfirmed: oklch(0.94 0.05 98); /* Unconfirmed: chip fill */
   --color-on-unconfirmed: oklch(0.21 0 0); /* Unconfirmed: chip text */
   --color-unconfirmed-icon: oklch(0.45 0.083 98); /* Unconfirmed: icon */
   --color-unreadable: oklch(0.94 0.024 344); /* Unreadable: chip fill */
@@ -213,10 +213,10 @@
     --color-secondary-hover: oklch(0.915 0.032 249);
     --color-secondary-active: oklch(0.87 0.05 249);
     --color-on-secondary: oklch(0.45 0.117 249);
-    --color-confirmed: oklch(0.94 0.061 155);
+    --color-confirmed: oklch(0.94 0.038 155);
     --color-on-confirmed: oklch(0.21 0 0);
     --color-confirmed-icon: oklch(0.45 0.089 155);
-    --color-unconfirmed: oklch(0.94 0.081 98);
+    --color-unconfirmed: oklch(0.94 0.05 98);
     --color-on-unconfirmed: oklch(0.21 0 0);
     --color-unconfirmed-icon: oklch(0.45 0.083 98);
     --color-unreadable: oklch(0.94 0.024 344);
@@ -339,9 +339,9 @@
       --color-secondary-hover: oklch(0.915 0.035 249);
       --color-secondary-active: oklch(0.87 0.055 249);
       --color-on-secondary: oklch(0.45 0.152 249);
-      --color-confirmed: oklch(0.94 0.069 155);
+      --color-confirmed: oklch(0.94 0.043 155);
       --color-confirmed-icon: oklch(0.45 0.123 155);
-      --color-unconfirmed: oklch(0.94 0.095 98);
+      --color-unconfirmed: oklch(0.94 0.059 98);
       --color-unconfirmed-icon: oklch(0.45 0.096 98);
       --color-unreadable: oklch(0.94 0.032 344);
       --color-unreadable-icon: oklch(0.45 0.171 344);

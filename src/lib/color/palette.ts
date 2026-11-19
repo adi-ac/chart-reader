@@ -85,7 +85,7 @@ type Spec = {
   k?: number; // share multiplier (TINT for washes)
   alpha?: number;
   fixed?: boolean; // same value in both modes (sits on the chart image)
-  dark?: { ramp?: Ramp; L: number; alpha?: number }; // an explicit dark value instead of the remap
+  dark?: { ramp?: Ramp; L: number; alpha?: number; k?: number }; // an explicit dark value instead of the remap
   note: string;
 };
 
@@ -98,6 +98,12 @@ const surfaceDark = { L: SURFACE_DARK_L };
 const WASH_L = 0.94;
 const WASH_HOVER_L = 0.915;
 const washDark = { L: remap(0.93) };
+// Confirmed and Unconfirmed fills: half their hue's share in light mode, not the washes' 0.8,
+// because at 0.8 they read too intense beside the Waiting chip, whose sky ceiling is far lower
+// near white. Chosen 2026-11-19 on /proto/chips (docs/decisions/color.md). Light mode only:
+// dark mode keeps the washes' share, pinned here.
+const CHIP_FILL_K = 0.5;
+const chipFillDark = { ...washDark, k: TINT };
 const washHoverDark = { L: remap(0.9) };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
@@ -135,12 +141,12 @@ export const tokens: Record<string, Spec> = {
   "secondary-active": { ramp: "sky", L: 0.87, k: TINT, note: "secondary button, pressed" },
   "on-secondary": { ramp: "sky", L: 0.45, note: "secondary button label" },
 
-  confirmed: { ramp: "mint", L: WASH_L, k: TINT, dark: washDark, note: "Confirmed: chip fill" },
+  confirmed: { ramp: "mint", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Confirmed: chip fill" },
   // Each status icon: its status's hue at full share, L 0.45 (remapped in dark mode).
   // Confirmed's is a solid circle; the check on it takes the chip fill's color.
   "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text" },
   "confirmed-icon": { ramp: "mint", L: 0.45, note: "Confirmed: the solid check circle" },
-  unconfirmed: { ramp: "butter", L: WASH_L, k: TINT, dark: washDark, note: "Unconfirmed: chip fill" },
+  unconfirmed: { ramp: "butter", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Unconfirmed: chip fill" },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
   "unconfirmed-icon": { ramp: "butter", L: 0.45, note: "Unconfirmed: icon" },
   unreadable: { ramp: "pink", L: WASH_L, k: TINT, dark: washDark, note: "Unreadable: chip fill" },
@@ -183,7 +189,7 @@ export function value(name: string, mode: Mode): Tone {
   if (mode === "light" || s.fixed) return tone(s.L, r.H, share, s.alpha);
   if (s.dark) {
     const dr = ramps[s.dark.ramp ?? s.ramp];
-    return tone(s.dark.L, dr.H, dr.share * (s.k ?? 1), s.dark.alpha ?? s.alpha);
+    return tone(s.dark.L, dr.H, dr.share * (s.dark.k ?? s.k ?? 1), s.dark.alpha ?? s.alpha);
   }
   return tone(remap(s.L), r.H, share, s.alpha);
 }
