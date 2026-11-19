@@ -65,6 +65,7 @@ Only `StatusChip` and its icons use these. Never use them for decoration, succes
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
 | `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. |
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
+| `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 15%. Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
 
 Chart marks and the four pastels keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
 

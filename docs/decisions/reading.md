@@ -328,3 +328,26 @@ Decided by Adi (1A, 2A, 3A, 4A, 5B, 6A, 7A, from the options Claude laid out aft
 **Run over the stored eval readings** (`npm run screen:eval`, no model calls): 231 runs, 1 with no reading. All 151 `read` readings map, with no warnings, and none fails when every question is answered with its best guess or skipped; the 79 others (can't read reliably 13, crop 12, not supported 54) have no screen. Every claim has range text. 100 headlines split into a headline and subheading. Claims carry 2,125 evidence regions; 1,367 show as a mark or a span. 177 of 922 limits get a mark; 745 read "Whole chart". Of 1,402 marks, 1,005 sit at the 2px gap from their region; the median gap is 2px and the 90th percentile 38px, and 120 marks, in 92 readings, sat more than 44px from their region, mostly where claims share one. 14 readings have 10 or 11 claims, so marks "10" and "11" appear.
 
 Not chosen: no subheading, or a subheading field in the contract; no NoteRange, or a range field; marking claims "rests on a different answer", or confirming them anyway; Data caveat → Gap in data, or the read picking the tag; a mark at the region's center, or a mark spot from the read; evidence on limits in the contract; an alt field in the contract. Each contract field would change `contract.ts` and the reading prompt and need a paid eval run.
+
+## 2026-11-19: a limit with no chart mark has a striped marker, and it isn't a button
+
+Decided by Adi on a `/proto/offchart` picker (in git at commit 977bd03, deleted after), with the ferry reading in light and dark at 390 and 1440. The subject is the limits with no chart mark, the ones that read "Whole chart": C, D and E on the ferry. Until now their list marker behaved like every other one. On hover or pin it took a pastel, and the band appeared behind the note, though nothing on the chart lit with it. These limits should be clearly less interactive than the marks that point at the chart.
+
+**Chosen: Striped.** A limit whose screen note has `mark: null` (`toReadingScreen`) renders as `<NoteItem id="C" wholeChart>`. Nothing keys off the letters.
+
+- **The marker is plain text, not a button.** It has no tab stop, no pin, no hover, no band and no pastel. It is the resting marker (white, ink edge at 60%) plus faint stripes, at all times.
+- **The stripes:** 1px lines, one every 4px measured across them, at 45°. They're drawn as a background image on the marker, so its rounded corners clip them and the letter sits on top. The color is `mark-stripe`: ink at 9% in light mode, and dark mode's ink at 15% on the dark marker (`docs/decisions/color.md`). The utility is `mark-stripes`, and the width and spacing are `--mark-stripe-width` and `--mark-stripe-period` in `globals.css`.
+- **Screen readers:** the marker is `aria-hidden`, and the note starts with a hidden "Limit C." (`sr-only`). It then reads the note, its tag and "Whole chart". The old label, "Limit C covers the whole chart", was on the button, which is gone. `markDescription` still carries that text in the screen model, but the reading screen no longer uses it for these limits.
+- **Pins elsewhere hold.** Passing the pointer over a whole-chart note no longer takes over the lit pair, so a pinned pair stays lit, chart mark included.
+- `/components` shows the marker in the Mark block and limit C in the ChartFigure and NoteList block.
+
+**Why (Adi):** it's the only version that says "not on the chart" before anyone hovers.
+
+**Not chosen:**
+- **Band:** the marker stayed white at rest, on hover and when pinned, and the band still appeared. It was still a button, focusable and pinnable, labelled "Limit C covers the whole chart". It answered hover and the pin with the band alone. It didn't read as different until someone noticed the marker never lit. Hovering it also dimmed a pinned pair and lit nothing on the chart in its place.
+- **Inert:** white throughout, no band, and not a button, with the same keyboard and screen-reader treatment as Striped. At rest it looked exactly like an interactive marker, so nothing said it was different until a hover did nothing.
+- For Striped, the stripes were compared at ink 6, 9, 12 and 15%. Adi took 9% in light mode and 15% in dark.
+
+**Recommended with each version, as asked:**
+- **Band:** keep the button, because it still pins the band.
+- **Inert and Striped:** not a button, because a button that changes nothing is a dead tab stop and tells a screen reader there's an action when there isn't.

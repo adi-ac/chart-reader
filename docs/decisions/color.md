@@ -244,6 +244,20 @@ Decided by Adi. Only the order changes; the four colors keep their values.
 - `/components` labels each active mark with its pastel and draws the limits' row with the pastels limits actually take (it had drawn A to D with pastels 1 to 4).
 - `pastelFor` moved from `Mark.tsx`, a client module, to `src/components/ui/pastel.ts`, so the `/components` page, a server component, can call it; `pastel.test.ts` (`npm run test:ui`) checks the claims' and limits' sequences.
 
+## 2026-11-19: `mark-stripe`, the stripes in a whole-chart limit's marker
+
+Decided by Adi on `/proto/offchart` with the "Striped" version (`docs/decisions/reading.md`, 2026-11-19). A limit with no chart mark has a list marker with faint 45° stripes, at all times.
+
+| Token | Light | Dark | For |
+| --- | --- | --- | --- |
+| `--color-mark-stripe` | `oklch(0.21 0 0 / 0.09)` (ink at 9%) | `oklch(0.945 0 0 / 0.15)` (dark mode's ink at 15%) | the stripes in the list marker of a limit with no chart mark |
+
+- **Built like the other edges in `palette.ts`:** neutral, at ink's lightness, with an explicit dark value. Dark mode's ink is `remap(0.21)` = 0.945. The alphas are `STRIPE_ALPHA` (0.09 light, 0.15 dark). The marker under the stripes is `mark-list`, white in light mode and the pills' 0.12 surface in dark.
+- **Contrast:** the stripes are 1.2:1 on the marker in light mode (Lc 9.8) and 1.38:1 in dark. They're reported as a **decorative** pair, `mark-stripe` on `mark-list`, so they aren't held to a floor.
+- **A new text pair** checks the marker's letter where it crosses a stripe: `mark-list-ink` on `mark-stripe@mark-list` reaches 14.79:1 and Lc 92.3 in light mode, and 12.53:1 and Lc 92.6 in dark. Without stripes the figures are 17.76:1 and 17.33:1.
+- **A new test** holds the values: ink at 9% in light mode, dark mode's ink at 15% in dark, and the decorative pair present in both modes.
+- **Compared:** ink at 6, 9, 12 and 15% in both modes.
+
 ## What we rejected, and why
 
 | Direction | What it was | Why not |

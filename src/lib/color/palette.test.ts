@@ -104,6 +104,20 @@ test("the chart's edge is one value in both modes, about 1.28:1 on the chart's w
   assert.deepEqual(value("chart-edge", "dark").rgb, value("chart-edge", "light").rgb);
 });
 
+// The stripes in a whole-chart limit's marker: ink at 9% on the white marker in light mode,
+// dark mode's ink at 15% on the dark marker (2026-11-19, docs/decisions/color.md).
+test("the marker stripes are ink at 9% in light mode and light ink at 15% in dark mode", () => {
+  const light = value("mark-stripe", "light");
+  const dark = value("mark-stripe", "dark");
+  assert.equal(light.alpha, 0.09);
+  assert.equal(dark.alpha, 0.15);
+  assert.deepEqual(light.rgb, value("ink", "light").rgb);
+  assert.deepEqual(dark.rgb, value("ink", "dark").rgb);
+  for (const mode of ["light", "dark"] as const) {
+    assert.ok(contrast(mode).some((x) => x.fg === "mark-stripe" && x.bg === "mark-list" && x.kind === "decorative"));
+  }
+});
+
 test("every token's sRGB value is inside the sRGB gamut", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const name of Object.keys(tokens)) {

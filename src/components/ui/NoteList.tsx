@@ -3,7 +3,8 @@
 // named exports so server components can render them. The claims ("What it shows") or
 // limits ("What it can't tell you"). Each item has
 // its mark, the note's text, a meta row and the hairline under it (but the last in its list). Hovering or focusing an item activates its mark
-// pair; the band behind it and both marks light up together. Wrap in <MarkPairs> with the
+// pair; the band behind it and both marks light up together. A limit with no chart mark
+// (wholeChart) takes none of that: its striped marker is plain text. Wrap in <MarkPairs> with the
 // ChartFigure so the chart mark follows.
 //
 //   <NoteList kind="claim" aria-labelledby="shows">
@@ -45,15 +46,30 @@ export function NoteList({ kind, children, ...props }: NoteListProps) {
 export type NoteItemProps = {
   // The pair's id, shared with its chart mark: "1"–"9" for claims, "A"–"E" for limits.
   id: string;
-  // The marker button's label, e.g. "Show claim 1 on the chart". A limit that covers the
-  // whole chart has no chart mark: say so ("Limit E covers the whole chart").
-  description: string;
   children: ReactNode;
-};
+} & (
+  | {
+      // The marker button's label, e.g. "Show claim 1 on the chart".
+      description: string;
+      wholeChart?: never;
+    }
+  | {
+      // A limit with no chart mark: it covers the whole chart (2026-11-19). Its marker is
+      // striped plain text, hidden from screen readers, not a button: no tab stop, no pin, no
+      // band, no pastel. The note starts with a hidden "Limit C." instead.
+      wholeChart: true;
+      description?: never;
+    }
+);
 
-export function NoteItem({ id, description, children }: NoteItemProps) {
+// The row and its hairline. The last note in each list has no line under it, at every
+// width: transparent, not removed, so it keeps the same height as the others.
+const row = "hairline relative isolate flex gap-marker py-item last:border-b-transparent";
+
+export function NoteItem({ id, description, wholeChart, children }: NoteItemProps) {
   const kind = useContext(KindContext);
   if (!kind) throw new Error("NoteItem must be inside a NoteList");
+  if (wholeChart && kind !== "limit") throw new Error("Only a limit can cover the whole chart");
   const pair = useMarkPair(id);
   // Focus anywhere in the item (its marker, or the link in its meta row) activates the pair.
   const onBlur = (e: FocusEvent<HTMLLIElement>) => {
@@ -66,6 +82,19 @@ export function NoteItem({ id, description, children }: NoteItemProps) {
   const onClick = (e: MouseEvent<HTMLLIElement>) => {
     if (pointer.current === "touch" && !(e.target as Element).closest("button, a")) pair.togglePin();
   };
+  // Nothing on the chart to connect, so nothing here responds: no hover, focus, pin or band.
+  if (wholeChart)
+    return (
+      <li className={row}>
+        <span aria-hidden="true" className="flex h-lh shrink-0 items-center text-body">
+          <Mark kind="limit" placement="list" label={id} pastel={pastelFor(id)} wholeChart />
+        </span>
+        <div className="min-w-0">
+          <span className="sr-only">Limit {id}. </span>
+          <ItemContext.Provider value={id}>{children}</ItemContext.Provider>
+        </div>
+      </li>
+    );
   return (
     <li
       data-active={pair.active || undefined}
@@ -77,10 +106,7 @@ export function NoteItem({ id, description, children }: NoteItemProps) {
       onClick={onClick}
       {...pair.hoverProps}
       className={cx(
-        "hairline relative isolate flex gap-marker py-item",
-        // The last note in each list has no line under it, at every width. Transparent, not
-        // removed, so it keeps the same height as the others.
-        "last:border-b-transparent",
+        row,
         // The band bleeds past the text without moving the hairlines.
         "before:absolute before:-inset-x-highlight before:inset-y-1 before:-z-10 before:rounded-highlight before:bg-highlight before:opacity-0",
         "before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none data-active:before:opacity-100",

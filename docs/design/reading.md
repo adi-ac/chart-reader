@@ -57,11 +57,11 @@ The caption is how to use the marks, so it renders as a paragraph, not a `figcap
 
 **Where a mark goes.** Beside what it points at, never on it: next to the value, label, bar top or line it's about, not covering it. A bar's body, a gridline or empty plot are fine to sit on. Check at 320px, where the chart is drawn at about half size but a mark stays 26px, so it covers twice as much of the chart: on a 560-unit drawing a mark is 51 units across there. Keep marks **at least 44px apart, center to center, at 320px** (86 units of a 560-unit drawing), so their touch hit areas never overlap. Marks aren't placed by hand: `toReadingScreen` (`src/lib/reading/screen.ts`) places every reading's marks, the ferry's included, just above (or below) the region each points at and at least 44px apart at 320px, and warns when it can't. It can't see what's drawn around a region, so check the result on the chart (gaps.md, "Marks can't see the chart"; `docs/decisions/reading.md`, 2026-11-18).
 
-A limit that covers the whole chart (missing units, say) has no ChartMark. Its NoteItem says so instead.
+A limit that covers the whole chart (missing units, say) has no ChartMark. Its NoteItem takes `wholeChart` instead of `description`. Its marker is then striped plain text, never a button: no tab stop, no pin, no hover, no band and no pastel. It is hidden from screen readers, and the note starts with a hidden "Limit C." The stripes say "not on the chart" before anyone hovers (2026-11-19, `docs/decisions/reading.md`). Pass `wholeChart` for every limit whose screen note has `mark: null`, never by letter.
 
 ## Mark and pastelFor
 
-`Mark` is the visual only: a 26px circle (claim) or rounded square (limit) with a 12px numeral. It's white with an edge of ink at 60% at rest (4.64:1 on the chart's white, 3.83:1 from the active edge). When active it takes its pastel and a `#181818` edge, and a chart mark grows to 1.15×. While its pair is also pinned, the edge is 2px (`--mark-edge-pinned`) instead of 1px. Chart marks keep one value in both modes, because the chart image doesn't change. List markers follow the theme.
+`Mark` is the visual only: a 26px circle (claim) or rounded square (limit) with a 12px numeral. It's white with an edge of ink at 60% at rest (4.64:1 on the chart's white, 3.83:1 from the active edge). When active it takes its pastel and a `#181818` edge, and a chart mark grows to 1.15×. While its pair is also pinned, the edge is 2px (`--mark-edge-pinned`) instead of 1px. Chart marks keep one value in both modes, because the chart image doesn't change. List markers follow the theme. A whole-chart limit's list marker (`wholeChart`) is never active. It keeps the resting look, plus 1px stripes every 4px at 45° in `mark-stripe` (the `mark-stripes` utility), clipped to its shape, under the letter.
 
 **Don't render `<Mark>` in a screen.** ChartMark and NoteItem render it with the right placement, pastel and state. `/components` is the only place it's used bare.
 
@@ -73,6 +73,7 @@ A limit that covers the whole chart (missing units, say) has no ChartMark. Its N
 | `pastel` | `1`–`4`, from `pastelFor` |
 | `active` | boolean |
 | `pinned` | boolean: a 2px edge, shown only while `active` |
+| `wholeChart` | boolean: a limit's list marker with no chart mark: striped, never active. NoteItem sets it; anything but a list limit throws |
 
 `pastelFor(id)` picks the pastel for a pair. The four run aqua, coral, lavender, apricot (`mark-pair-1` … `-4`), so apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). Claims take them in order (1 aqua, 2 coral, 3 lavender, 4 apricot, 5 aqua …). Limits start from the third (A lavender, B apricot, C aqua, D coral, E lavender), so claim 1 and limit A never match. Pastels are shared because only the active pair is ever colored. A pastel shows which pair you're on; it doesn't mean anything. Never choose one by meaning or by hand.
 
@@ -98,7 +99,7 @@ Don't lay the two lists out by hand, and don't hide a NoteItem's hairline yourse
 One compound component, as separate named exports so server components can render them.
 
 - `NoteList`: `kind="claim"` renders an `ol`, `kind="limit"` a `ul`. Point `aria-labelledby` at the SectionHeader's id.
-- `NoteItem`: one note. It renders the list marker as a button, the hairline under the note (transparent on the last note in its list), 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
+- `NoteItem`: one note. It renders the list marker as a button (as striped plain text for a `wholeChart` limit, with none of the interaction below), the hairline under the note (transparent on the last note in its list), 16px above and below (`item`), 14px from marker to text (`marker`), and the `highlight` band behind it while its pair is active. Focus anywhere inside it, including its meta link, activates the pair. It must be inside a NoteList (it throws otherwise).
 - `NoteText`: the note, in `text-body ink`. One per item. It takes the id its chart mark points `aria-describedby` at.
 - `NoteMeta`: the row under the note, 10px below it, wrapping with 10px across and 8px down.
 - `NoteRange`: the span of the chart the note covers ("2019 to 2020", "Fare axis $2.00–$3.50"), in `text-caption ink-muted`.
@@ -106,7 +107,8 @@ One compound component, as separate named exports so server components can rende
 | NoteItem prop | Type | Notes |
 | --- | --- | --- |
 | `id` | string | the pair's id |
-| `description` | string | the marker's label: "Show claim 1 on the chart". For a limit with no chart mark: "Limit E covers the whole chart". |
+| `description` | string | the marker button's label: "Show claim 1 on the chart". Required unless `wholeChart`. |
+| `wholeChart` | `true` | a limit with no chart mark, instead of `description`: its marker is striped plain text, not a button. A claim can't take it (NoteItem throws). |
 
 **The meta row, in this order:** a Tag, then a NoteRange, then a StatusChip if the note has a state, and a `Link variant="meta"` ("Not right?") where the person can correct it. `/components` shows a note with one or the other, never both. Whether a note can have both, and where "Not right?" leads, are open ([gaps](gaps.md)). Every claim starts with a claim tag (Read off chart, Calculated or Interpretation). Every limit starts with a limit tag ([labels](labels.md)).
 

@@ -337,7 +337,7 @@ function Components() {
         <SectionHeader title="What it can’t tell you" />
       </Block>
 
-      <Block id="mark" title="Mark" count="2 kinds × 2 placements">
+      <Block id="mark" title="Mark" count="2 kinds × 2 placements, and whole chart">
         {(["claim", "limit"] as const).map((kind) =>
           (["chart", "list"] as const).map((placement) => (
             <Row key={`${kind}-${placement}`}>
@@ -355,7 +355,13 @@ function Components() {
             </Row>
           )),
         )}
+        <Row>
+          <Cell label="limit, list, whole chart (never active)">
+            <Mark kind="limit" placement="list" label="C" pastel={pastelFor("C")} wholeChart />
+          </Cell>
+        </Row>
         <span className="max-w-lede text-caption text-ink-muted">
+          A limit with no chart mark covers the whole chart: its list marker is striped and never lights up.
           Chart marks keep the same white in both themes, because the chart image doesn’t change; list markers follow
           the page. A chart mark grows when active. A pinned pair’s edge doubles to 2px, so a click, a tap or Enter
           shows. Pairs take the pastels in the order aqua, coral, lavender, apricot: claims from the first, limits
@@ -366,7 +372,8 @@ function Components() {
       <Block id="pairs" title="ChartFigure and NoteList" count="live">
         <span className="max-w-lede text-caption text-ink-muted">
           Hover, focus or tap a mark or a note: its partner lights up with it, and the other marks stay as they are.
-          Click or tap to pin. The notes sit in NoteColumns: side by side from 900px, stacked below. The note that ends
+          Click or tap to pin. Limit C covers the whole chart, so its striped marker is plain text: nothing to hover,
+          focus or pin. The notes sit in NoteColumns: side by side from 900px, stacked below. The note that ends
           lowest has no line under it; resize the window to watch it move between the columns.
         </span>
         <MarkPairs>
@@ -415,7 +422,7 @@ function Components() {
               </NoteList>
             </section>
             <section aria-labelledby="cant" className="min-w-0">
-              <SectionHeader id="cant" title="What it can’t tell you" count="2 limits" />
+              <SectionHeader id="cant" title="What it can’t tell you" count="3 limits" />
               <NoteList kind="limit" aria-labelledby="cant">
                 <NoteItem id="A" description="Show limit A on the chart">
                   <NoteText>
@@ -437,6 +444,16 @@ function Components() {
                     <Tag kind="misleading-axis" />
                     <NoteRange>Fare axis $2.00–$3.50</NoteRange>
                     <StatusChip kind="confirmed">Confirmed: the fare axis starts at $2.00</StatusChip>
+                  </NoteMeta>
+                </NoteItem>
+                <NoteItem id="C" wholeChart>
+                  <NoteText>
+                    No values are printed on the bars or the line, so every number here is estimated against the
+                    gridlines.
+                  </NoteText>
+                  <NoteMeta>
+                    <Tag kind="unchecked-value" />
+                    <NoteRange>Whole chart</NoteRange>
                   </NoteMeta>
                 </NoteItem>
               </NoteList>
