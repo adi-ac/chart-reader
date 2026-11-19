@@ -106,10 +106,10 @@
   --text-numeral--font-weight: 600;
 
   /* wordmark: "ChartReader" in the header row (NavBar), in the headline face. 19px
-     (2026-11-17, was 15). */
+     (2026-11-17, was 15). Tracking −0.005em (2026-11-19), the headline's. */
   --text-wordmark: 1.1875rem;
   --text-wordmark--line-height: 1.2;
-  --text-wordmark--letter-spacing: -0.0075em; /* 2026-11-18, was -0.01em */
+  --text-wordmark--letter-spacing: -0.005em; /* 2026-11-19, was -0.0075em */
   --text-wordmark--font-weight: 600;
 
   /*

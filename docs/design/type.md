@@ -32,7 +32,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |
 | `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers | running text |
 | `text-numeral` | 12px / 1 / 600 | the numeral inside a mark (Mark sets it) | anything else |
-| `text-wordmark` | 19px / 1.2 / 600 | "ChartReader" in the header row (NavBar sets it, trimmed to its capitals with `text-box-cap`) | anything else |
+| `text-wordmark` | 19px / 1.2 / 600, −0.005em (2026-11-19, was −0.0075em) | "ChartReader" in the header row (NavBar sets it, trimmed to its capitals with `text-box-cap`) | anything else |
 | `text-overline` | 12.26px / 1.4 / 450, +0.06em (2026-11-18, was +0.08em) | only through the `overline` utility | directly |
 
 `heading` (18px) and `lede` (16px) are 2px apart and differ mostly in face and weight. Don't put a chart title directly over a lede. If you need to, more size on `heading` is the fix, decided by Adi, not a new role.

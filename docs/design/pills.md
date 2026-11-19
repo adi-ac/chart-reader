@@ -8,7 +8,7 @@ The nav is a plain header row on the page. Nothing on the page is elevated. Floa
 
 The header row at the top of every page: the "ChartReader" wordmark at the content column's left edge (a link home), and the theme switch at its right edge. It's plain: no fill, no border, no shadow, no pill. It sits in the content column (`max-w-page`, `px-gutter`), 12px from the top (`nav-top`), 44px tall (`nav-height`), and it scrolls with the page. One per page.
 
-**The wordmark** is `text-wordmark`, 19px (Adi, 2026-11-17; it was 15px), in the headline face at 600. Its text is trimmed to its capitals (`text-box-cap`), so the row centers the capitals, not the font's taller ascent: they sit within 0.4px of the theme switch's center. The 36px switch is centered in the 44px row.
+**The wordmark** is `text-wordmark`, 19px (Adi, 2026-11-17; it was 15px), in the headline face at 600, tracked −0.005em (Adi, 2026-11-19; it was −0.0075em), the same as the headline. Its text is trimmed to its capitals (`text-box-cap`), so the row centers the capitals, not the font's taller ascent: they sit within 0.4px of the theme switch's center. The 36px switch is centered in the 44px row.
 
 Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing is fixed at the top, nothing covers a focused control as the page scrolls.
 
