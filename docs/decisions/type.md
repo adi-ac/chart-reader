@@ -564,6 +564,34 @@ Not chosen: sizes at 360 of 18 to 21, 23 and 24px (22 stays); tracking −0.025,
 
 Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: the headline's letters sit the same distance apart on every screen, and one tracking value is one less thing that changes at 640.
 
+## 2026-11-19: the wordmark opens to −0.005em
+
+Decided by Adi on a `/proto/wordmark` picker: the real NavBar on `/test-screen`, in light and dark, at 390 and 1440. The prototype is in git at commits 99d701b and 07dd7e7, and was deleted after. `wordmark` letter-spacing is **−0.005em** (−0.095px at 19px). It was −0.0075em. Size (19px), weight (600), line height (1.2) and face (Stack Sans Headline) don't change.
+
+**Two rounds.**
+- **Round 1:** −0.0075em (today), 0, +0.01, +0.02 and +0.03em.
+- **Round 2:** Adi narrowed the range to −0.0075, −0.005, −0.0025 and 0em, and chose from those.
+
+**Measured** in Chromium. The wordmark's width is the same at both screen widths and in both themes:
+
+| Tracking | Width of "ChartReader" |
+| --- | --- |
+| −0.0075em (was) | 113.0px |
+| **−0.005em (chosen)** | **113.6px** |
+| −0.0025em | 114.1px |
+| 0 | 114.6px |
+| +0.01em | 116.7px |
+| +0.02em | 118.8px |
+| +0.03em | 120.9px |
+
+At every preset the capitals stay centered on the theme switch (0.01px off), because tracking moves letters sideways only. With no logo in the slot, nothing else in the header row moves.
+
+**History:** this is the third look at the wordmark's tracking. The first, on 2026-11-18, moved it from −0.01em to −0.0075em ("the headline and the wordmark open up", above). The second, the same day, kept it ("the overline at +0.06em; the headline and wordmark kept"). Both of those passed over −0.005em.
+
+Not chosen: −0.0075em (the old one), −0.0025, 0, +0.01, +0.02 and +0.03em.
+
+Why: Adi picked it and gave no reason. Inferred by Claude, not stated by Adi: it is one more small step looser, the smallest change from −0.0075em. The positive values read as letter-spaced rather than as a word. And at −0.005em the wordmark now shares the headline's tracking, so the two headline-face roles on the page sit their letters alike.
+
 ## The trade-off: headline and body from one family
 
 - **The cost:** Stack Sans Headline and Stack Sans Text are two cuts of one design. Round 4 set a rule that two faces from one family only pair if the contrast is clearly visible. Round 5 flagged this pairing as the weakest on contrast: the page reads as one voice.
