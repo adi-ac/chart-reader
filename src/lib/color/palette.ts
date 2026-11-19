@@ -74,6 +74,10 @@ const PAGE_L = 0.985;
 const SURFACE_DARK_L = 0.12;
 // The pill's 1px ring in dark mode: white at this alpha, 1.5:1 or more against the page.
 const PILL_EDGE_DARK = { L: 1, alpha: 0.16 };
+// The stripes inside the list marker of a limit with no chart mark: ink at 9% on the white
+// marker, and dark mode's ink (light) at 15% on the dark one. Chosen 2026-11-19 on
+// /proto/offchart (docs/decisions/color.md).
+const STRIPE_ALPHA = { light: 0.09, dark: 0.15 };
 
 type Spec = {
   ramp: Ramp;
@@ -153,6 +157,13 @@ export const tokens: Record<string, Spec> = {
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
   "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
+  "mark-stripe": {
+    ramp: "neutral",
+    L: INK_L,
+    alpha: STRIPE_ALPHA.light,
+    dark: { L: remap(INK_L), alpha: STRIPE_ALPHA.dark },
+    note: "stripes in the list marker of a limit with no chart mark: ink at 9%, light ink at 15% in dark mode",
+  },
 };
 
 export function value(name: string, mode: Mode): Tone {
@@ -219,6 +230,8 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["mark-ink", "mark-pair-3", "text"],
   ["mark-ink", "mark-pair-4", "text"],
   ["mark-list-ink", "mark-list", "text"],
+  // A whole-chart limit's letter where it crosses a stripe: still body-text contrast.
+  ["mark-list-ink", "mark-stripe@mark-list", "text"],
   ["focus", "page", "ui"],
   ["focus", "surface", "ui"],
   ["primary", "page", "ui"],
@@ -255,6 +268,9 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["fill-hover", "surface", "decorative"],
   ["fill-pressed", "page", "decorative"],
   ["fill-pressed", "surface", "decorative"],
+  // The stripes in a whole-chart limit's marker: texture, not information. The letter and
+  // the hidden "Limit C." carry the meaning.
+  ["mark-stripe", "mark-list", "decorative"],
 ];
 
 const rgbOver = (fg: Tone, bg: RGB): RGB => (fg.alpha < 1 ? over(fg.rgb, fg.alpha, bg) : fg.rgb);

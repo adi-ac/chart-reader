@@ -180,6 +180,7 @@
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
   --color-mark-list-edge: oklch(0.21 0 0 / 0.6); /* list marker edge at rest: ink at 60%, following the theme */
+  --color-mark-stripe: oklch(0.21 0 0 / 0.09); /* stripes in the list marker of a limit with no chart mark: ink at 9%, light ink at 15% in dark mode */
 }
 
 @layer base {
@@ -236,6 +237,7 @@
     --color-mark-list: oklch(1 0 0);
     --color-mark-list-ink: oklch(0.209 0 0);
     --color-mark-list-edge: oklch(0.21 0 0 / 0.6);
+    --color-mark-stripe: oklch(0.21 0 0 / 0.09);
   }
   [data-theme="dark"] {
     color-scheme: dark;
@@ -278,6 +280,7 @@
     --color-mark-list: oklch(0.12 0 0);
     --color-mark-list-ink: oklch(0.946 0 0);
     --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
+    --color-mark-stripe: oklch(0.945 0 0 / 0.15);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -320,6 +323,7 @@
       --color-mark-list: oklch(0.12 0 0);
       --color-mark-list-ink: oklch(0.946 0 0);
       --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
+      --color-mark-stripe: oklch(0.945 0 0 / 0.15);
     }
   }
   @media (color-gamut: p3) {
@@ -534,6 +538,11 @@
     /* A mark's edge: 1px (ring-1) at rest and while its pair is active; 2px while its pair
        is pinned, so a pin shows (docs/decisions/color.md). */
     --mark-edge-pinned: 2px;
+
+    /* The stripes in a whole-chart limit's list marker (mark-stripes, below): 1px lines,
+       one every 4px measured across them, at 45° (docs/decisions/reading.md, 2026-11-19). */
+    --mark-stripe-width: 1px;
+    --mark-stripe-period: 4px;
   }
 
   @media (min-resolution: 2dppx) {
@@ -682,6 +691,21 @@
 @utility chart-edge {
   outline: var(--line-hairline) solid var(--color-chart-edge);
   outline-offset: calc(var(--line-hairline) * -1);
+}
+
+/*
+ * mark-stripes: faint 45° lines inside the list marker of a limit with no chart mark, so it
+ * reads as "not on the chart" before anyone hovers (2026-11-19, docs/decisions/reading.md).
+ * A background image on the marker itself, so its rounded corners clip the lines, its 1px
+ * edge (a ring, outside the box) stays clean, and its letter sits on top. mark-stripe is ink
+ * at 9%, and dark mode's ink at 15% on the dark marker.
+ */
+@utility mark-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-mark-stripe) 0 var(--mark-stripe-width),
+    transparent var(--mark-stripe-width) var(--mark-stripe-period)
+  );
 }
 
 /*

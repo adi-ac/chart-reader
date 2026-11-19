@@ -4,6 +4,10 @@
 // its list marker) takes one pastel and a #181818 edge together, and the edge doubles to
 // 2px while the pair is pinned (docs/decisions/color.md).
 //
+// A limit with no chart mark (it covers the whole chart) has a list marker that is never
+// active: white with faint 45° stripes at all times (wholeChart), so it reads as "not on the
+// chart" before anyone hovers (2026-11-19, docs/decisions/reading.md).
+//
 // <Mark> is the visual. <MarkPairs> holds which pair is active, so a chart mark and its
 // list marker light up together; ChartMark and NoteItem read it.
 import { type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext, useId, useMemo, useReducer } from "react";
@@ -25,6 +29,9 @@ export type MarkProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "sty
   // Pinned (clicked or tapped, not just hovered or focused). Shows only while active: the
   // edge is 2px (--mark-edge-pinned) instead of 1px.
   pinned?: boolean;
+  // A limit's list marker when the limit has no chart mark: striped, and never active or
+  // pinned. NoteItem sets it; only a list limit can take it.
+  wholeChart?: boolean;
 };
 
 const shape: Record<MarkKind, string> = { claim: "rounded-mark", limit: "rounded-mark-limit" };
@@ -43,7 +50,9 @@ const pastels: Record<Pastel, string> = {
   4: "bg-mark-pair-4",
 };
 
-export function Mark({ kind, placement, label, pastel, active = false, pinned = false, ...props }: MarkProps) {
+export function Mark({ kind, placement, label, pastel, active = false, pinned = false, wholeChart = false, ...props }: MarkProps) {
+  if (wholeChart && (kind !== "limit" || placement !== "list")) throw new Error("Only a limit's list marker can be wholeChart");
+  if (wholeChart) active = false;
   return (
     <span
       className={cx(
@@ -55,6 +64,7 @@ export function Mark({ kind, placement, label, pastel, active = false, pinned = 
           ? cx(pastels[pastel], "text-mark-ink ring-mark-edge-active", pinned ? "ring-(length:--mark-edge-pinned)" : "ring-1")
           : rest[placement],
         active && placement === "chart" && "scale-115",
+        wholeChart && "mark-stripes",
       )}
       {...props}
     >

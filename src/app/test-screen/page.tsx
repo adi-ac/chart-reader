@@ -153,11 +153,13 @@ export default function TestScreen() {
                 <section aria-labelledby="cant" className="min-w-0">
                   <SectionHeader id="cant" title="What it can’t tell you" count={plural(limits.length, "limit")} />
                   <NoteList kind="limit" aria-labelledby="cant">
+                    {/* A limit with no chart mark covers the whole chart: its marker is striped
+                        plain text, not a button (decisions/reading.md, 2026-11-19). */}
                     {limits.map((l) => (
                       <NoteItem
                         key={l.id}
                         id={l.id}
-                        description={l.mark ? `Show limit ${l.id} on the chart` : l.markDescription}
+                        {...(l.mark ? { description: `Show limit ${l.id} on the chart` } : { wholeChart: true as const })}
                       >
                         <NoteText>{l.text}</NoteText>
                         <Meta note={l} />
