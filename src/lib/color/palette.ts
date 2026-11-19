@@ -104,6 +104,12 @@ const washDark = { L: remap(0.93) };
 // dark mode keeps the washes' share, pinned here.
 const CHIP_FILL_K = 0.5;
 const chipFillDark = { ...washDark, k: TINT };
+// Confirmed's and Unconfirmed's icons: L 0.475 in light mode, not 0.45, because at 0.45 they
+// read darker than the Waiting icon (a solid disc and a half-filled one against Waiting's
+// thin outline). Chosen 2026-11-19 on /proto/icons (docs/decisions/color.md). Light mode
+// only: dark mode keeps the value the remap gave 0.45, pinned here.
+const CHIP_ICON_L = 0.475;
+const chipIconDark = { L: remap(0.45) };
 const washHoverDark = { L: remap(0.9) };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
@@ -143,12 +149,13 @@ export const tokens: Record<string, Spec> = {
 
   confirmed: { ramp: "mint", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Confirmed: chip fill" },
   // Each status icon: its status's hue at full share, L 0.45 (remapped in dark mode).
+  // Confirmed's and Unconfirmed's are at L 0.475 in light mode (CHIP_ICON_L, 2026-11-19).
   // Confirmed's is a solid circle; the check on it takes the chip fill's color.
   "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text" },
-  "confirmed-icon": { ramp: "mint", L: 0.45, note: "Confirmed: the solid check circle" },
+  "confirmed-icon": { ramp: "mint", L: CHIP_ICON_L, dark: chipIconDark, note: "Confirmed: the solid check circle" },
   unconfirmed: { ramp: "butter", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Unconfirmed: chip fill" },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
-  "unconfirmed-icon": { ramp: "butter", L: 0.45, note: "Unconfirmed: icon" },
+  "unconfirmed-icon": { ramp: "butter", L: CHIP_ICON_L, dark: chipIconDark, note: "Unconfirmed: icon" },
   unreadable: { ramp: "pink", L: WASH_L, k: TINT, dark: washDark, note: "Unreadable: chip fill" },
   "on-unreadable": { ramp: "neutral", L: 0.21, note: "Unreadable: chip text" },
   "unreadable-icon": { ramp: "pink", L: 0.45, note: "Unreadable: icon" },
