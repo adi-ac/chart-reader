@@ -91,6 +91,15 @@ type Spec = {
 
 const surfaceDark = { L: SURFACE_DARK_L };
 
+// The washes' lightness in light mode: secondary and the four status chips at rest, and the
+// secondary hover. Chosen 2026-11-19 on /proto/fills (docs/decisions/color.md): the rest
+// went from 0.93 to 0.94 and the hover from 0.90 to 0.915; pressed stays at 0.87. Light mode
+// only: dark mode keeps the values the remap gave the old lightness, pinned here.
+const WASH_L = 0.94;
+const WASH_HOVER_L = 0.915;
+const washDark = { L: remap(0.93) };
+const washHoverDark = { L: remap(0.9) };
+
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
   page: { ramp: "neutral", L: PAGE_L, note: "page background (#FAFAFA)" },
@@ -121,23 +130,23 @@ export const tokens: Record<string, Spec> = {
   "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },
   "primary-active": { ramp: "sky", L: 0.48, note: "primary button, pressed" },
   "on-primary": { ramp: "sky", L: 1, note: "primary button label" },
-  secondary: { ramp: "sky", L: 0.93, k: TINT, note: "secondary button fill (pale blue)" },
-  "secondary-hover": { ramp: "sky", L: 0.9, k: TINT, note: "secondary button, hovered" },
+  secondary: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "secondary button fill (pale blue)" },
+  "secondary-hover": { ramp: "sky", L: WASH_HOVER_L, k: TINT, dark: washHoverDark, note: "secondary button, hovered" },
   "secondary-active": { ramp: "sky", L: 0.87, k: TINT, note: "secondary button, pressed" },
   "on-secondary": { ramp: "sky", L: 0.45, note: "secondary button label" },
 
-  confirmed: { ramp: "mint", L: 0.93, k: TINT, note: "Confirmed: chip fill" },
+  confirmed: { ramp: "mint", L: WASH_L, k: TINT, dark: washDark, note: "Confirmed: chip fill" },
   // Each status icon: its status's hue at full share, L 0.45 (remapped in dark mode).
   // Confirmed's is a solid circle; the check on it takes the chip fill's color.
   "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text" },
   "confirmed-icon": { ramp: "mint", L: 0.45, note: "Confirmed: the solid check circle" },
-  unconfirmed: { ramp: "butter", L: 0.93, k: TINT, note: "Unconfirmed: chip fill" },
+  unconfirmed: { ramp: "butter", L: WASH_L, k: TINT, dark: washDark, note: "Unconfirmed: chip fill" },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
   "unconfirmed-icon": { ramp: "butter", L: 0.45, note: "Unconfirmed: icon" },
-  unreadable: { ramp: "pink", L: 0.93, k: TINT, note: "Unreadable: chip fill" },
+  unreadable: { ramp: "pink", L: WASH_L, k: TINT, dark: washDark, note: "Unreadable: chip fill" },
   "on-unreadable": { ramp: "neutral", L: 0.21, note: "Unreadable: chip text" },
   "unreadable-icon": { ramp: "pink", L: 0.45, note: "Unreadable: icon" },
-  question: { ramp: "sky", L: 0.93, k: TINT, note: "Open question: chip fill" },
+  question: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "Open question: chip fill" },
   "on-question": { ramp: "neutral", L: 0.21, note: "Open question: chip text" },
   "question-icon": { ramp: "sky", L: 0.45, note: "Open question: icon" },
 
