@@ -30,11 +30,12 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
 
-Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
+Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below).
 
-**Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are two deliberate exceptions:
+**Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
+- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values.
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
 
@@ -57,20 +58,20 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.93.
 | `--color-primary-hover` | `oklch(0.52 0.136 249)` | `oklch(0.784 0.108 249)` | primary button, hovered |
 | `--color-primary-active` | `oklch(0.48 0.125 249)` | `oklch(0.812 0.093 249)` | primary button, pressed |
 | `--color-on-primary` | `oklch(1 0 0)` | `oklch(0.17 0.044 249)` | primary button label |
-| `--color-secondary` | `oklch(0.93 0.026 249)` | `oklch(0.255 0.053 249)` | secondary button fill (pale blue) |
-| `--color-secondary-hover` | `oklch(0.9 0.038 249)` | `oklch(0.3 0.062 249)` | secondary button, hovered |
+| `--color-secondary` | `oklch(0.94 0.022 249)` | `oklch(0.255 0.053 249)` | secondary button fill (pale blue) |
+| `--color-secondary-hover` | `oklch(0.915 0.032 249)` | `oklch(0.3 0.062 249)` | secondary button, hovered |
 | `--color-secondary-active` | `oklch(0.87 0.05 249)` | `oklch(0.33 0.069 249)` | secondary button, pressed |
 | `--color-on-secondary` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | secondary button label |
-| `--color-confirmed` | `oklch(0.93 0.073 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
+| `--color-confirmed` | `oklch(0.94 0.061 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
 | `--color-confirmed-icon` | `oklch(0.45 0.089 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
-| `--color-unconfirmed` | `oklch(0.93 0.094 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
+| `--color-unconfirmed` | `oklch(0.94 0.081 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
 | `--color-unconfirmed-icon` | `oklch(0.45 0.083 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
-| `--color-unreadable` | `oklch(0.93 0.028 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
+| `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
 | `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
 | `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
-| `--color-question` | `oklch(0.93 0.026 249)` | `oklch(0.255 0.053 249)` | Open question: chip fill |
+| `--color-question` | `oklch(0.94 0.022 249)` | `oklch(0.255 0.053 249)` | Open question: chip fill |
 | `--color-on-question` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Open question: chip text |
 | `--color-question-icon` | `oklch(0.45 0.117 249)` | `oklch(0.83 0.084 249)` | Open question: icon |
 | `--color-mark` | `oklch(1 0 0)` | same | mark fill at rest (white) |
@@ -111,7 +112,7 @@ The closest calls:
 **Reported, not required.** These are separations that a label, a shape or a shadow already carries:
 - the hairline `line` (1.29:1)
 - the floating pill's edge (1.14:1). The resting mark edges were reported here at 1.14:1 too, until 2026-11-17, when they became ink at 60% and a required pair (below).
-- the secondary button's shape against the page (1.17:1); its label carries it
+- the secondary button's shape against the page (1.14:1 since 2026-11-19, was 1.17:1); its label carries it
 
 The test also checks four more things:
 - every mark pastel stays at least 30° from every status hue
@@ -257,6 +258,52 @@ Decided by Adi on `/proto/offchart` with the "Striped" version (`docs/decisions/
 - **A new text pair** checks the marker's letter where it crosses a stripe: `mark-list-ink` on `mark-stripe@mark-list` reaches 14.79:1 and Lc 92.3 in light mode, and 12.53:1 and Lc 92.6 in dark. Without stripes the figures are 17.76:1 and 17.33:1.
 - **A new test** holds the values: ink at 9% in light mode, dark mode's ink at 15% in dark, and the decorative pair present in both modes.
 - **Compared:** ink at 6, 9, 12 and 15% in both modes.
+
+## 2026-11-19: the washes lighten to 0.94, the secondary hover to 0.915
+
+Decided by Adi in two rounds on a `/proto/fills` picker (in git at commits c1a6f5a and 844eeb4, deleted after). The picker showed `/test-screen` and `/components`, in light mode.
+
+| Token | Light mode, was | Light mode, now | Dark mode |
+| --- | --- | --- | --- |
+| `secondary` (secondary buttons, the theme switch's selected button) | L 0.93 | **L 0.94** | unchanged, L 0.255 |
+| `confirmed`, `unconfirmed`, `unreadable`, `question` (status chips) | L 0.93 | **L 0.94** | unchanged, L 0.255 |
+| `secondary-hover` | L 0.90 | **L 0.915** | unchanged, L 0.30 |
+| `secondary-active` (pressed) | L 0.87 | L 0.87, unchanged | unchanged |
+
+- **Hue and tint share stay.** Every value comes from the same `tone()` at each token's hue and 0.8 of its share. Chroma falls a little with the lightness, because the share is of a smaller ceiling: mint goes from 0.073 to 0.061, butter from 0.094 to 0.081, sky from 0.026 to 0.022 and pink from 0.028 to 0.024 in sRGB.
+- **In `palette.ts`:** `WASH_L` (0.94) and `WASH_HOVER_L` (0.915). Dark mode is pinned to the old remap (`washDark`, `washHoverDark`), so every dark value is byte-for-byte what it was.
+
+**Round 1: the rest fill, all five washes together.** Compared at L 0.93 (today), 0.935, 0.94, 0.945 and 0.95, with the hover at 0.90.
+
+| Rest | Fill against the page / the white pill | Rest → hover (0.90) |
+| --- | --- | --- |
+| 0.93 (was) | 1.15–1.19:1 / 1.20–1.24:1 | 0.030, 1.10:1 |
+| **0.94 (chosen)** | **1.12–1.15:1 / 1.17–1.20:1** | 0.040, 1.13:1 |
+| 0.95 | 1.09–1.12:1 / 1.14–1.17:1 | 0.050, 1.16:1 |
+
+The ranges run from mint (lowest) to pink (highest). At 0.945 and 0.95 the hover became 1.5 to 1.7 times the press step, so hovering read as a bigger change than pressing. Chips on an active note's band (L 0.965) fall to 1.05–1.09:1 at 0.94, from 1.08–1.12:1.
+
+**Round 2: the hover, with the rest fixed at 0.94.** Compared at 0.90 (today), 0.905, 0.91 and 0.915, with pressed at 0.87.
+
+| Hover | Rest → hover | Hover → pressed | `on-secondary` on the hover |
+| --- | --- | --- | --- |
+| 0.90 (was) | 0.040, 1.13:1 | 0.030, 1.10:1 | 5.53:1, Lc 66.0 |
+| 0.905 | 0.035, 1.11:1 | 0.035, 1.12:1 | 5.61:1, Lc 67.0 |
+| 0.91 | 0.030, 1.09:1 | 0.040, 1.13:1 | 5.70:1, Lc 67.9 |
+| **0.915 (chosen)** | **0.025, 1.08:1** | **0.045, 1.15:1** | **5.79:1, Lc 68.8** |
+
+**Contrast now, in light mode:**
+- **Labels on the rest fills:** `on-secondary` on `secondary` is 6.24:1 (Lc 73.6). Chip text reaches 14.72 to 15.19:1.
+- **Pressed:** 5.03:1 (Lc 60.5), unchanged.
+- **The tests:** every required pair still passes. The secondary button's shape against the page, reported only, is 1.14:1.
+
+**Not chosen:**
+- **Rest:** 0.93 (the old one), 0.935, 0.945 and 0.95.
+- **Hover:** 0.90 (the old one), 0.905 and 0.91.
+
+**Why:** Adi picked them and gave no reason. Inferred by Claude, not stated by Adi:
+- **Rest at 0.94:** it's the lightest rest at which the step to hover stays close to the press step.
+- **Hover at 0.915:** it makes hover the quietest step and press the clearest one. Moving the pointer over a button barely changes it; pressing it does.
 
 ## What we rejected, and why
 

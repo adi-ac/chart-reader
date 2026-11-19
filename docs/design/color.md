@@ -45,6 +45,8 @@ Most of these are used only inside the components listed. A screen normally need
 | `fill-hover`, `fill-pressed` | quiet controls (text Button, unpressed IconButton) while hovered and pressed | a resting fill, a row or panel background |
 | `disabled`, `on-disabled` | disabled controls only: they're exempt from contrast | "muted" text: use `ink-muted` |
 
+In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 pressed, so hovering is the smallest step and pressing the clearest. Dark mode keeps 0.255, 0.30 and 0.33 (2026-11-19, `decisions/color.md`).
+
 ### Statuses (reserved)
 
 | Tokens | Status |
@@ -54,7 +56,7 @@ Most of these are used only inside the components listed. A screen normally need
 | `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
 
-Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
+The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
 
 ### Marks
 
