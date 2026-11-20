@@ -404,3 +404,20 @@ Recorded here because it shipped with the tap fix below. In dark mode the theme 
 - **A new utility, `tap-highlight-none`** (in `globals.css`), sets `-webkit-tap-highlight-color: transparent`. It's on the chart mark's button, the list marker's button and the note's row, which also takes a tap. With a red highlight forced on `html`, none of them shows it.
 - **The focus ring stays keyboard-only.** It was already drawn only on `:focus-visible`, so nothing changed. It's checked on every profile: Tab onto a mark shows the ring, and a tap or click on another mark shows none. A tap or a click on a mark that already has keyboard focus keeps its ring, with a mouse and on touch alike, so that isn't touch-only.
 
+## 2026-11-20: on touch, a pinned mark looks like a hovered one
+
+**The report (Adi):** an iPhone screenshot of mark 2 after a tap shows the extra stroke, which is the pinned 2px edge (entry above). On touch screens, a pinned mark should look like an active mark on desktop: the 1px edge, the pastel, the gradient and the scale, with no 2px edge.
+
+**Why.** Touch has no hover, so the pinned state is the only state a tap shows. With a mouse, hover lights the pair first (pastel, gradient, 1.15× disc, 1px `#181818` edge), and the 2px edge is what a click adds to that, so a pin shows. On touch there's nothing for it to add to: the 2px edge is just a heavier version of the one state you see, which read as a stray stroke.
+
+**The change:**
+- `--mark-edge-pinned` is now 1px under `@media (hover: none) and (pointer: coarse)` (in `globals.css`). Everywhere else it stays 2px, so desktop keeps the 2px edge on a click.
+- Mark reads the token for both placements, so chart marks and list markers follow the same rule.
+- Nothing else about the pin changes. A tap still pins (`aria-pressed`) and unpins on a second tap. The pastel, the gradient, the 1.15× chart-mark disc and the list row's band show as before.
+
+**Verified.** On the ferry on `/test-screen`, in light and dark, I compared a settled tap with a settled mouse hover and a mouse click, for the first chart mark and the first list marker. The taps were Chromium's iPhone 13 and Pixel 7 emulations at 390, and a touch screen at 1440. The mouse was at 390 and 1440. All 12 touch cases matched `(hover: none)` and `(pointer: coarse)`.
+- **A tapped mark is pixel-identical to a hovered one on desktop** in all 12 cases. Its edge is 1px, its pinned state still `true`.
+- **A mouse click still gives the 2px edge**, at both widths and in both modes. The click differs from the tap by up to 231 per channel, which is the 2px edge, except on dark list markers. There the `#181818` edge barely shows against the dark marker, so they differ by 1.
+
+The emulations are Chromium's; real Safari wasn't available here, and a check on a real iPhone is still worth doing.
+

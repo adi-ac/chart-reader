@@ -32,7 +32,8 @@ export type MarkProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "sty
   pastel: Pastel;
   active?: boolean;
   // Pinned (clicked or tapped, not just hovered or focused). Shows only while active: the
-  // edge is 2px (--mark-edge-pinned) instead of 1px.
+  // edge is 2px (--mark-edge-pinned) instead of 1px, except on a touch screen, where it stays
+  // 1px so a tapped mark looks like a hovered one on desktop (2026-11-20).
   pinned?: boolean;
   // A limit's list marker when the limit has no chart mark: striped, and never active or
   // pinned. NoteItem sets it; only a list limit can take it.
