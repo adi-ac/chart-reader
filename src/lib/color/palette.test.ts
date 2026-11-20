@@ -118,11 +118,11 @@ test("the marker stripes are ink at 9% in light mode and light ink at 15% in dar
   }
 });
 
-// Unconfirmed is butter at hue 95 in light mode and 98 in dark (2026-11-20). Its fill and icon
-// share the hue in each mode, and every status hue, in both modes, stays 30° or more from every
-// mark pastel: butter at 95 is 35° from apricot (60°).
-test("Unconfirmed is hue 95 in light mode and 98 in dark, 30°+ from every mark pastel", () => {
-  for (const [mode, H] of [["light", 95], ["dark", 98]] as const) {
+// Unconfirmed is butter at hue 95 in both modes (2026-11-20). Its fill and icon share the hue,
+// and every status hue, in both modes, stays 30° or more from every mark pastel: butter at 95
+// is 35° from apricot (60°).
+test("Unconfirmed is hue 95 in both modes, 30°+ from every mark pastel", () => {
+  for (const [mode, H] of [["light", 95], ["dark", 95]] as const) {
     for (const n of ["unconfirmed", "unconfirmed-icon"]) assert.equal(value(n, mode).H, H, `${mode} ${n}`);
   }
   assert.equal(hueGap(value("unconfirmed", "light").H, ramps.apricot.H), 35);

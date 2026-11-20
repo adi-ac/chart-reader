@@ -284,9 +284,9 @@
     --color-confirmed: oklch(0.255 0.04 155);
     --color-on-confirmed: oklch(0.945 0 0);
     --color-confirmed-icon: oklch(0.83 0.164 155);
-    --color-unconfirmed: oklch(0.27 0.04 98);
+    --color-unconfirmed: oklch(0.27 0.039 95);
     --color-on-unconfirmed: oklch(0.945 0 0);
-    --color-unconfirmed-icon: oklch(0.83 0.154 98);
+    --color-unconfirmed-icon: oklch(0.83 0.153 95);
     --color-unreadable: oklch(0.255 0.069 344);
     --color-on-unreadable: oklch(0.945 0 0);
     --color-unreadable-icon: oklch(0.83 0.096 344);
@@ -327,9 +327,9 @@
       --color-confirmed: oklch(0.255 0.04 155);
       --color-on-confirmed: oklch(0.945 0 0);
       --color-confirmed-icon: oklch(0.83 0.164 155);
-      --color-unconfirmed: oklch(0.27 0.04 98);
+      --color-unconfirmed: oklch(0.27 0.039 95);
       --color-on-unconfirmed: oklch(0.945 0 0);
-      --color-unconfirmed-icon: oklch(0.83 0.154 98);
+      --color-unconfirmed-icon: oklch(0.83 0.153 95);
       --color-unreadable: oklch(0.255 0.069 344);
       --color-on-unreadable: oklch(0.945 0 0);
       --color-unreadable-icon: oklch(0.83 0.096 344);
@@ -390,8 +390,8 @@
       --color-on-secondary: oklch(0.83 0.091 249);
       --color-confirmed: oklch(0.255 0.055 155);
       --color-confirmed-icon: oklch(0.83 0.227 155);
-      --color-unconfirmed: oklch(0.27 0.046 98);
-      --color-unconfirmed-icon: oklch(0.83 0.178 98);
+      --color-unconfirmed: oklch(0.27 0.046 95);
+      --color-unconfirmed-icon: oklch(0.83 0.177 95);
       --color-unreadable: oklch(0.255 0.077 344);
       --color-unreadable-icon: oklch(0.83 0.128 344);
       --color-question: oklch(0.255 0.069 249);
@@ -413,8 +413,8 @@
       --color-on-secondary: oklch(0.83 0.091 249);
       --color-confirmed: oklch(0.255 0.055 155);
       --color-confirmed-icon: oklch(0.83 0.227 155);
-      --color-unconfirmed: oklch(0.27 0.046 98);
-      --color-unconfirmed-icon: oklch(0.83 0.178 98);
+      --color-unconfirmed: oklch(0.27 0.046 95);
+      --color-unconfirmed-icon: oklch(0.83 0.177 95);
       --color-unreadable: oklch(0.255 0.077 344);
       --color-unreadable-icon: oklch(0.83 0.128 344);
       --color-question: oklch(0.255 0.069 249);

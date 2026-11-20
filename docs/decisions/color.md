@@ -26,8 +26,7 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | neutral | — | 0 | page, surface, ink, lines, mark fill and ink |
 | sky | 249° | 0.95 | primary, secondary, link, focus, open question |
 | mint | 155° | 0.80 | Confirmed |
-| butter | 95° (light mode; 98° until 2026-11-20) | 0.90 | Unconfirmed |
-| butterDark | 98° | 0.90 | Unconfirmed in dark mode |
+| butter | 95° (98° until 2026-11-20) | 0.90 | Unconfirmed |
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
 
@@ -36,7 +35,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
-- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475. Unconfirmed keeps hue 98 in dark mode (`butterDark`) while light mode moved to 95, and its dark fill sits at L 0.27 rather than 0.255 (2026-11-20).
+- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475. Unconfirmed's dark fill sits at L 0.27 rather than 0.255 (2026-11-20).
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
 
@@ -66,9 +65,9 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-confirmed` | `oklch(0.94 0.038 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
 | `--color-confirmed-icon` | `oklch(0.475 0.093 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
-| `--color-unconfirmed` | `oklch(0.94 0.042 95)` | `oklch(0.27 0.04 98)` | Unconfirmed: chip fill |
+| `--color-unconfirmed` | `oklch(0.94 0.042 95)` | `oklch(0.27 0.039 95)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
-| `--color-unconfirmed-icon` | `oklch(0.475 0.087 95)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
+| `--color-unconfirmed-icon` | `oklch(0.475 0.087 95)` | `oklch(0.83 0.153 95)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
 | `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
 | `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
@@ -420,7 +419,7 @@ Decided by Adi on a `/proto/butter` control panel (in git at commit 0eb2b2c, del
 
 **Why (Adi):** the Unconfirmed fill looked like urine. Hue 98 leans green. He wanted a warmer yellow, leaning a little toward orange.
 
-**Chosen:** the butter ramp moves to **hue 95** in light mode. The fill stays at share ×0.5 and the icon at L 0.475 with the full share. In dark mode Unconfirmed stays on 98, on its own ramp, `butterDark`.
+**Chosen:** the butter ramp moves to **hue 95** in light mode. The fill stays at share ×0.5 and the icon at L 0.475 with the full share. In dark mode Unconfirmed stayed on 98, on its own ramp, `butterDark`. *Dark mode moved to 95 too, later the same day ("Unconfirmed is hue 95 in dark mode too", below), and `butterDark` is gone.*
 
 | Token | Light mode, was | Light mode, now | Dark mode |
 | --- | --- | --- | --- |
@@ -462,7 +461,7 @@ Decided by Adi on a `/proto/dark-chips` control panel (in git at commit 0eb2b2c,
 
 **Why (Adi):** in dark mode the Confirmed and Unconfirmed fills were less visible than Waiting's. At L 0.255 Waiting's chroma is 0.053, Confirmed's 0.040 and Unconfirmed's 0.037.
 
-**Chosen:** Unconfirmed's dark fill at **L 0.27**, share ×0.8 as before, on hue 98: `oklch(0.27 0.04 98)` (P3 `oklch(0.27 0.046 98)`). Confirmed is unchanged. Light mode doesn't change.
+**Chosen:** Unconfirmed's dark fill at **L 0.27**, share ×0.8 as before, on hue 98: `oklch(0.27 0.04 98)` (P3 `oklch(0.27 0.046 98)`). Confirmed is unchanged. Light mode doesn't change. *The hue moved to 95 later the same day (below); the L holds.*
 
 **Contrast, dark mode:** chip text on the fill is 12.80:1 (Lc 92.7), and the icon on the fill is 8.96:1 (Lc 70.1). Both were 13.40:1 and 9.38:1 at L 0.255.
 
@@ -535,6 +534,28 @@ Chroma rises toward the bottom: the same share of a larger ceiling at lower L.
 See `docs/decisions/surfaces.md`, 2026-11-20.
 
 **Not chosen:** flat (the old look), ±0.01, ±0.015 and ±0.03.
+
+## 2026-11-20: Unconfirmed is hue 95 in dark mode too
+
+Decided by Adi, after the light-mode move to 95 (above), on Claude's recommendation.
+
+**Why:**
+- **The green lean shows most in dark mode.** It's strongest in bright, light yellows, and in dark mode Unconfirmed's icon is exactly that: L 0.83 at chroma 0.154.
+- **One hue in both themes.** A status should read as the same hue in either theme.
+- **It costs almost nothing.** The dark-mode figures barely move (table below).
+
+**Chosen:** the `butterDark` ramp is gone. Unconfirmed's dark fill and icon take the butter ramp, hue 95, so the status is one hue in both modes. The fill keeps L 0.27 at share ×0.8, and the icon keeps L 0.83 (the remap of 0.45) at full share.
+
+| Token, dark mode | Was (hue 98) | Now (hue 95) |
+| --- | --- | --- |
+| `unconfirmed` | `oklch(0.27 0.04 98)` | `oklch(0.27 0.039 95)` (P3 `oklch(0.27 0.046 95)`) |
+| `unconfirmed-icon` | `oklch(0.83 0.154 98)` | `oklch(0.83 0.153 95)` (P3 `oklch(0.83 0.177 95)`) |
+
+**Contrast, dark mode:** chip text on the fill is 12.82:1 (Lc 92.7), was 12.80:1. The icon on the fill is 8.93:1 (Lc 69.9), was 8.96:1.
+
+**What changed:**
+- **`globals.css`:** only these two dark-mode tokens changed, and light mode is identical.
+- **The tests:** the hue test now holds Unconfirmed's fill and icon at 95 in both modes. Every status fill and icon still keeps 30° or more from every mark pastel; butter is 35° from apricot.
 
 ## What we rejected, and why
 

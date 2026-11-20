@@ -16,9 +16,7 @@ export const ramps = {
   neutral: { H: 90, share: 0 }, // #FAFAFA page, near-black ink: no hue
   sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
   mint: { H: 155, share: 0.8 }, // Confirmed
-  butter: { H: 95, share: 0.9 }, // Unconfirmed (98 until 2026-11-20: it leaned green)
-  // Unconfirmed's dark-mode hue: 98, kept when light mode moved to 95 (2026-11-20).
-  butterDark: { H: 98, share: 0.9 },
+  butter: { H: 95, share: 0.9 }, // Unconfirmed, in both modes (98 until 2026-11-20: it leaned green)
   pink: { H: 344, share: 0.8 }, // Unreadable
   // Mark pastels: only on an active mark pair, each 30°+ from every status hue.
   aqua: { H: 200, share: 0.55 },
@@ -112,9 +110,8 @@ const chipFillDark = { ...washDark, k: TINT };
 // only: dark mode keeps the value the remap gave 0.45, pinned here.
 const CHIP_ICON_L = 0.475;
 const chipIconDark = { L: remap(0.45) };
-// Unconfirmed in dark mode keeps hue 98 (butterDark) while light mode is 95, and its fill sits
-// at L 0.27 rather than the washes' 0.255, so it reads as clearly as Waiting's (2026-11-20,
-// /proto/dark-chips and /proto/butter, docs/decisions/color.md).
+// Unconfirmed's dark fill sits at L 0.27 rather than the washes' 0.255, so it reads as clearly
+// as Waiting's (2026-11-20, /proto/dark-chips, docs/decisions/color.md).
 const UNCONFIRMED_DARK_L = 0.27;
 
 // The active mark pastels are a top-to-bottom gradient: L + this at the top, L - this at the
@@ -173,11 +170,11 @@ export const tokens: Record<string, Spec> = {
     ramp: "butter",
     L: WASH_L,
     k: CHIP_FILL_K,
-    dark: { ramp: "butterDark", L: UNCONFIRMED_DARK_L, k: TINT },
+    dark: { L: UNCONFIRMED_DARK_L, k: TINT },
     note: "Unconfirmed: chip fill",
   },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
-  "unconfirmed-icon": { ramp: "butter", L: CHIP_ICON_L, dark: { ...chipIconDark, ramp: "butterDark" }, note: "Unconfirmed: icon" },
+  "unconfirmed-icon": { ramp: "butter", L: CHIP_ICON_L, dark: chipIconDark, note: "Unconfirmed: icon" },
   unreadable: { ramp: "pink", L: WASH_L, k: TINT, dark: washDark, note: "Unreadable: chip fill" },
   "on-unreadable": { ramp: "neutral", L: 0.21, note: "Unreadable: chip text" },
   "unreadable-icon": { ramp: "pink", L: 0.45, note: "Unreadable: icon" },
