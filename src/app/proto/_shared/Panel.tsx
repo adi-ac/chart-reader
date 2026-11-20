@@ -5,7 +5,7 @@
 // readout lines, looked up by the current values of the controls they depend on.
 // Bottom-right from 768px; below that, a bar at the bottom that opens. Delete
 // src/app/proto with the prototype.
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 export type Line = { text: string; level?: "edge" | "fail" };
 export type PanelControl = {
@@ -50,15 +50,33 @@ function Panel({ title, prefix, controls, switches = [] }: Props) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Leaving the route (a client navigation) puts today's tokens back.
-  useEffect(
-    () => () => {
-      for (const c of controls) document.documentElement.removeAttribute(attr(prefix, c.id));
-      for (const s of switches) document.documentElement.removeAttribute(attr(prefix, s.id));
-      document.documentElement.removeAttribute(`data-${prefix}-view`);
-    },
-    [controls, switches, prefix],
-  );
+  // The panel's state lives in React; <html> only mirrors it, for the prototype's CSS. After
+  // every change the mirror is rewritten, and if anything else removes or changes one of these
+  // attributes, it's put back at once. (Until 2026-11-20 a cleanup effect keyed on a `switches`
+  // array that was new on every render wiped them on each re-render.)
+  const wanted = useRef<Record<string, string>>({});
+  useEffect(() => {
+    wanted.current = {
+      [`data-${prefix}-view`]: view,
+      ...Object.fromEntries(controls.map((c) => [attr(prefix, c.id), values[c.id]])),
+      ...Object.fromEntries(switches.map((s) => [attr(prefix, s.id), on[s.id] ? "on" : "off"])),
+    };
+    const el = document.documentElement;
+    for (const [k, v] of Object.entries(wanted.current)) if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+  });
+  useEffect(() => {
+    const el = document.documentElement;
+    const restore = () => {
+      for (const [k, v] of Object.entries(wanted.current)) if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+    };
+    const observer = new MutationObserver(restore);
+    observer.observe(el, { attributes: true });
+    // Leaving the route (a client navigation, unmount only) puts today's values back.
+    return () => {
+      observer.disconnect();
+      for (const k of Object.keys(wanted.current)) el.removeAttribute(k);
+    };
+  }, []);
 
   const set = (c: PanelControl, v: string) => {
     setValues((p) => ({ ...p, [c.id]: v }));
