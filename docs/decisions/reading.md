@@ -351,3 +351,35 @@ Decided by Adi on a `/proto/offchart` picker (in git at commit 977bd03, deleted 
 **Recommended with each version, as asked:**
 - **Band:** keep the button, because it still pins the band.
 - **Inert and Striped:** not a button, because a button that changes nothing is a dead tab stop and tells a screen reader there's an action when there isn't.
+
+## 2026-11-20: the numeral no longer moves when a mark lights up
+
+**The bug (Adi):** hovering a mark made its numeral shift by about a pixel while the chart mark grew to 1.15× over 150 ms. A screen recording showed it frame by frame.
+
+**Diagnosis.** The hover was measured frame by frame in Chromium:
+- **How:** every running CSS transition was paused and stepped through the frames at 60 fps (rest, 0–150 ms, settled), at 2× pixel density. At each frame the mark was captured twice, once with its numeral and once with the numeral's ink made transparent, so the difference is the numeral alone. That separates it from the fill fading behind it, and holds while the numeral changes color.
+- **What was compared:** the numeral's centre and its pixels. Each cause was switched off one at a time, on the ferry on `/test-screen` and on `/components`, in light and dark, at 390 and 1440, for chart marks and list markers.
+
+| Case | Numeral's centre moves | Numeral's pixels vs rest |
+| --- | --- | --- |
+| Chart mark, as it was | up to 0.45 CSS px across the frames | changed every frame, up to 69 (5 different outlines) |
+| Chart mark, scale off | 0.001 px | identical (noise, ≤ 0.1) |
+| Chart mark, gradient off | as it was | as it was |
+| List marker (no scale), with or without the gradient | 0.000 px | identical |
+
+**What causes it:**
+- **The 1.15× scale.** It was applied to the whole mark, numeral included. As soon as the transition started (on `/test-screen` from its first frame, while the scale was still 1.0), the browser drew the numeral through the transform. It re-rasterized it every frame as it grew, so its outline grew about a pixel on every side and its centre drifted.
+- **Not the gradient's fade.** The `::before` layer fading its opacity behind the numeral didn't move or redraw it, on chart marks or list markers.
+- **A separate, smaller effect** shows on dark-mode list markers. As a pair lights up, their letter changes from light ink on the dark marker to dark ink on the pastel. Light-on-dark and dark-on-light text antialias slightly differently, so the letter's pixels change a little (2.89) while its outline stays identical and its centre moves at most 0.018 px. It happens with or without the gradient, and isn't movement.
+
+**The fix (`Mark.tsx`):** the mark is now two layers.
+- **The mark itself** holds the numeral at its normal size and place. It's never transformed, and only its color fades over the same 150 ms (`transition-colors`).
+- **A disc layer behind it** (`absolute inset-0 -z-10` inside the mark's `isolate`, `aria-hidden`) carries everything that changes shape or fill: the fill, the 1px or 2px edge, the whole-chart stripes, the gradient on its `::before` (clipped by `overflow-hidden`, fading with `transition-opacity`), and the active chart mark's 1.15× scale (`transition-[background-color,box-shadow,scale]`, 150 ms ease-out).
+- **Unchanged:** reduced motion still switches instantly. The button, its 44px touch hit area and its focus ring are untouched. Nothing gets `will-change`.
+
+**Verified** with the same capture, in light and dark, at 390 and 1440, on `/test-screen` and `/components`, for chart marks and list markers:
+- **Outline:** the numeral's outline is identical in every frame of all 16 runs.
+- **Centre:** it moves at most 0.002 CSS px, which is measurement noise. Dark list markers show 0.018 px, the color-change effect above.
+- **Pixels:** they stay within 0.1 of rest.
+- **The disc** still grows to 1.15× and the gradient still fades in. The edge is ink at 60% at rest, `#181818` when active, and 2px when pinned. The mark stays 26×26.
+

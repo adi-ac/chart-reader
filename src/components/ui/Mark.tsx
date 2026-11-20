@@ -42,10 +42,15 @@ export type MarkProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "sty
 const shape: Record<MarkKind, string> = { claim: "rounded-mark", limit: "rounded-mark-limit" };
 
 // Chart marks keep one value in both modes (the chart image doesn't change); list markers
-// follow the theme.
-const rest: Record<MarkPlacement, string> = {
-  chart: "bg-mark text-mark-ink ring-1 ring-mark-edge",
-  list: "bg-mark-list text-mark-list-ink ring-1 ring-mark-list-edge",
+// follow the theme. The disc (fill and edge) and the numeral's color are set apart, because
+// they're drawn on separate layers (below).
+const restDisc: Record<MarkPlacement, string> = {
+  chart: "bg-mark ring-1 ring-mark-edge",
+  list: "bg-mark-list ring-1 ring-mark-list-edge",
+};
+const restInk: Record<MarkPlacement, string> = {
+  chart: "text-mark-ink",
+  list: "text-mark-list-ink",
 };
 
 const pastels: Record<Pastel, string> = {
@@ -63,10 +68,14 @@ const gradients: Record<Pastel, string> = {
   4: "before:from-mark-pair-4-top before:to-mark-pair-4-bottom",
 };
 
-// The gradient layer: the mark's own size, clipped to its shape (overflow-hidden on the mark),
-// behind the numeral (isolate, -z-10), hidden at rest and faded in with the pastel.
-const layer =
-  "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:opacity-0 before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none";
+// The disc: a layer the mark's own size, behind the numeral (-z-10 inside the mark's isolate),
+// that carries everything that changes shape or fill: the fill, the edge, the stripes, the
+// gradient (its ::before, clipped to the disc by overflow-hidden, faded in with the pastel)
+// and the active chart mark's 1.15× scale. The numeral sits on the mark itself and is never
+// transformed, so it doesn't move or re-rasterize while the disc grows (2026-11-20,
+// docs/decisions/reading.md).
+const disc =
+  "absolute inset-0 -z-10 overflow-hidden before:absolute before:inset-0 before:bg-linear-to-b before:opacity-0 before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none";
 
 export function Mark({ kind, placement, label, pastel, active = false, pinned = false, wholeChart = false, ...props }: MarkProps) {
   if (wholeChart && (kind !== "limit" || placement !== "list")) throw new Error("Only a limit's list marker can be wholeChart");
@@ -74,21 +83,29 @@ export function Mark({ kind, placement, label, pastel, active = false, pinned = 
   return (
     <span
       className={cx(
-        "inline-grid size-mark shrink-0 place-items-center text-numeral nums-tabular",
-        layer,
-        gradients[pastel],
-        // design-lint-allow: a list of properties to transition, not a design value
-        "transition-[background-color,color,box-shadow,scale] duration-150 ease-out motion-reduce:transition-none",
-        shape[kind],
-        active
-          ? cx(pastels[pastel], "text-mark-ink ring-mark-edge-active", pinned ? "ring-(length:--mark-edge-pinned)" : "ring-1")
-          : rest[placement],
-        active && "before:opacity-100",
-        active && placement === "chart" && "scale-115",
-        wholeChart && "mark-stripes",
+        // The numeral: its size and place never change; only its color fades.
+        "relative isolate inline-grid size-mark shrink-0 place-items-center text-numeral nums-tabular",
+        "transition-colors duration-150 ease-out motion-reduce:transition-none",
+        active ? "text-mark-ink" : restInk[placement],
       )}
       {...props}
     >
+      <span
+        aria-hidden="true"
+        className={cx(
+          disc,
+          gradients[pastel],
+          // design-lint-allow: a list of properties to transition, not a design value
+          "transition-[background-color,box-shadow,scale] duration-150 ease-out motion-reduce:transition-none",
+          shape[kind],
+          active
+            ? cx(pastels[pastel], "ring-mark-edge-active", pinned ? "ring-(length:--mark-edge-pinned)" : "ring-1")
+            : restDisc[placement],
+          active && "before:opacity-100",
+          active && placement === "chart" && "scale-115",
+          wholeChart && "mark-stripes",
+        )}
+      />
       {label}
     </span>
   );
