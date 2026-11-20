@@ -13,7 +13,7 @@ export type Mode = "light" | "dark";
 
 // Ramps: one fixed hue each, with chroma as a share of that hue's ceiling.
 export const ramps = {
-  neutral: { H: 90, share: 0 }, // #FAFAFA page, near-black ink: no hue
+  neutral: { H: 90, share: 0 }, // #FDFDFD page, near-black ink: no hue
   sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
   mint: { H: 155, share: 0.8 }, // Confirmed
   butter: { H: 95, share: 0.9 }, // Unconfirmed, in both modes (98 until 2026-11-20: it leaned green)
@@ -67,7 +67,11 @@ const MARK_EDGE_ALPHA = 0.6;
 // The chart image's edge: #181818 at this alpha, drawn inside the image. Chosen 2026-11-18
 // from the /test-screen review (docs/decisions/surfaces.md): 1.28:1 on the chart's white.
 const CHART_EDGE_ALPHA = 0.12;
-const PAGE_L = 0.985;
+// The page: L 0.993, #FDFDFD (2026-11-20; it was 0.985, #FAFAFA). Picked as 0.9925 on
+// /proto/light-tweaks, which the palette's three decimals render as 0.993, the #FDFDFD on
+// screen. Light mode only: dark mode keeps the page the remap gave 0.985, pinned below.
+const PAGE_L = 0.993;
+const pageDark = { L: remap(0.985) };
 // In dark mode floating pills sit below the page (L 0.12 against 0.185), so the sky-wash
 // selected button reads against them; their edge ring carries them against the page.
 // Chosen 2026-11-17 (option B, docs/decisions/color.md).
@@ -109,6 +113,9 @@ const chipFillDark = { ...washDark, k: TINT };
 // thin outline). Chosen 2026-11-19 on /proto/icons (docs/decisions/color.md). Light mode
 // only: dark mode keeps the value the remap gave 0.45, pinned here.
 const CHIP_ICON_L = 0.475;
+// Unconfirmed's icon sits a little darker, at L 0.45 (2026-11-20, /proto/light-tweaks);
+// Confirmed's stays at 0.475. Its dark value is chipIconDark, the remap of 0.45, as before.
+const UNCONFIRMED_ICON_L = 0.45;
 const chipIconDark = { L: remap(0.45) };
 // Unconfirmed's dark fill sits at L 0.27 rather than the washes' 0.255, so it reads as clearly
 // as Waiting's (2026-11-20, /proto/dark-chips, docs/decisions/color.md).
@@ -132,7 +139,7 @@ const washHoverDark = { L: remap(0.9) };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
-  page: { ramp: "neutral", L: PAGE_L, note: "page background (#FAFAFA)" },
+  page: { ramp: "neutral", L: PAGE_L, dark: pageDark, note: "page background (#FDFDFD)" },
   surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
   ink: { ramp: "neutral", L: INK_L, note: "text" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
@@ -167,7 +174,8 @@ export const tokens: Record<string, Spec> = {
 
   confirmed: { ramp: "mint", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Confirmed: chip fill" },
   // Each status icon: its status's hue at full share, L 0.45 (remapped in dark mode).
-  // Confirmed's and Unconfirmed's are at L 0.475 in light mode (CHIP_ICON_L, 2026-11-19).
+  // Confirmed's is at L 0.475 in light mode (CHIP_ICON_L, 2026-11-19); Unconfirmed's at 0.45
+  // (UNCONFIRMED_ICON_L, 2026-11-20).
   // Confirmed's is a solid circle; the check on it takes the chip fill's color.
   "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text" },
   "confirmed-icon": { ramp: "mint", L: CHIP_ICON_L, dark: chipIconDark, note: "Confirmed: the solid check circle" },
@@ -179,7 +187,7 @@ export const tokens: Record<string, Spec> = {
     note: "Unconfirmed: chip fill",
   },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
-  "unconfirmed-icon": { ramp: "butter", L: CHIP_ICON_L, dark: chipIconDark, note: "Unconfirmed: icon" },
+  "unconfirmed-icon": { ramp: "butter", L: UNCONFIRMED_ICON_L, dark: chipIconDark, note: "Unconfirmed: icon" },
   unreadable: { ramp: "pink", L: WASH_L, k: TINT, dark: washDark, note: "Unreadable: chip fill" },
   "on-unreadable": { ramp: "neutral", L: 0.21, note: "Unreadable: chip text" },
   "unreadable-icon": { ramp: "pink", L: 0.45, note: "Unreadable: icon" },

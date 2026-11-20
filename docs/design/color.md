@@ -28,7 +28,7 @@ Most of these are used only inside the components listed. A screen normally need
 
 | Token | For | Never for |
 | --- | --- | --- |
-| `page` | the page background, already set on `body` | setting again on a section |
+| `page` | the page background, `#FDFDFD` in light mode (L 0.993; `#FAFAFA` until 2026-11-20), already set on `body`. The white surfaces on it (the chart image, the theme pill, the list markers) are only 1.02:1 from it, so their edges carry them | setting again on a section |
 | `surface` | floating pills, through `FloatingPill`. In dark mode it sits below the page. | cards, panels, popovers, a "raised" section |
 | `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
 | `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |
@@ -56,7 +56,7 @@ In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 press
 | `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
 
-The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 95 in both modes (98 until 2026-11-20: it leaned green). In dark mode its fill is L 0.27, so it reads as clearly as Waiting's. In light mode Confirmed takes half its hue's share (chroma 0.038) and Unconfirmed sits a little lighter, at L 0.944 with chroma 0.038 (2026-11-20), so both sit closer to Waiting's quiet sky (0.022) instead of outshouting it. Unconfirmed's lighter fill is an opaque color, the one its fill at 90% opacity gave on the page: no chip fill carries an opacity. Their icons keep the full share, at L 0.475 in light mode rather than the other icons' 0.45. Confirmed's is a solid disc and Unconfirmed's half filled, so at 0.45 they read darker than Waiting's thin outline (2026-11-19). Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
+The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 95 in both modes (98 until 2026-11-20: it leaned green). In dark mode its fill is L 0.27, so it reads as clearly as Waiting's. In light mode Confirmed takes half its hue's share (chroma 0.038) and Unconfirmed sits a little lighter, at L 0.944 with chroma 0.038 (2026-11-20), so both sit closer to Waiting's quiet sky (0.022) instead of outshouting it. Unconfirmed's lighter fill is an opaque color, the one its fill at 90% opacity gave on the page: no chip fill carries an opacity. Their icons keep the full share. Confirmed's is a solid disc and Unconfirmed's half filled, so at the other icons' L 0.45 they read darker than Waiting's thin outline: both moved to 0.475 (2026-11-19), and Unconfirmed's came back to 0.45, a touch darker at Adi's request (2026-11-20). In light mode Confirmed's icon is L 0.475 and Unconfirmed's 0.45. Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
 
 ### Marks
 
