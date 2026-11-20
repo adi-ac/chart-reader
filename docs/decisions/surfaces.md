@@ -19,7 +19,7 @@ Superseded: see "2026-11-17: the nav becomes a header row" below. The nav floate
 | Mode | `--shadow-nav` |
 | --- | --- |
 | Light | a 1px ring at 6% black (`--color-nav-edge`) and a `0 1px 2px` shadow at 4% black (`--color-nav-shadow`) |
-| Dark | a 1px ring at 16% white (8% until 2026-11-17); the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
+| Dark | a 1px ring at 16% white (8% until 2026-11-17; 12% since 2026-11-20, below); the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
 
 The nav is a full pill, 44px tall, with 32px pill buttons inset 6px. Its 22px corners and the buttons' 16px corners stay concentric (22 − 6 = 16).
 
@@ -485,4 +485,21 @@ Decided by Adi on `/proto/mark-gradient` (`docs/decisions/color.md`, 2026-11-20)
   - Resting marks stay flat white.
   - The floating pill is still defined by its 1px edge alone.
   - Nothing else on the page is shaded or lifted.
+
+## 2026-11-20: the dark pill ring at 12%, held to 1.2:1
+
+Decided by Adi on `/proto/dark-tweaks` (`docs/decisions/color.md`, 2026-11-20). Light mode doesn't change.
+
+**Why (Adi):** a quieter pill ring in dark mode.
+
+**Chosen:** the floating pill's 1px ring (`nav-edge`) in dark mode is **white at 12%** (was 16%): 1.39:1 against the page, 1.52:1 against the pill's fill. The same review raised the whole-chart marker's dark stripes from 15% to 21% (`docs/decisions/color.md`).
+
+**The floor drops from 1.5:1 to 1.2:1 against the page.** Every value below 16% failed 1.5:1.
+- **The ring isn't what identifies the control.** The pill holds three icon buttons, and the selected one has its own filled background, so the 3:1 non-text rule doesn't apply to it.
+- **But the ring still carries the pill.** The pill's fill alone is only 1.09:1 from the dark page.
+- **1.2:1 matches the page's other faint edges.** It's about the light-mode chart edge (1.24:1), the faintest edge the page relies on to define a surface, and above the light-mode ring's 1.12:1.
+
+**Compared:** 16% (1.60:1, was), 14% (1.49), 12% (1.39, chosen), 10% (1.30), 8% (1.22) and 6% (1.15). Only 6% fails the new floor.
+
+**Not chosen:** 16%, 14%, 10%, 8% and 6%.
 

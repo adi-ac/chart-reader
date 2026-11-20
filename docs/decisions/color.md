@@ -54,7 +54,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-line` | `oklch(0.9 0 0)` | `oklch(0.3 0 0)` | hairline divider (decorative) |
 | `--color-link` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | link text |
 | `--color-focus` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | focus ring |
-| `--color-nav-edge` | `oklch(0 0 0 / 0.05)` | `oklch(1 0 0 / 0.16)` | a floating pill's 1px ring, its only edge (light was `0.06` until 2026-11-18, [surfaces](surfaces.md); `--color-nav-shadow` was removed then) |
+| `--color-nav-edge` | `oklch(0 0 0 / 0.05)` | `oklch(1 0 0 / 0.12)` | a floating pill's 1px ring, its only edge (dark was `0.16` until 2026-11-20; light was `0.06` until 2026-11-18, [surfaces](surfaces.md); `--color-nav-shadow` was removed then) |
 | `--color-primary` | `oklch(0.56 0.146 249)` | `oklch(0.752 0.126 249)` | primary button fill: deeper than the site's #0099FF so a white label passes |
 | `--color-primary-hover` | `oklch(0.52 0.136 249)` | `oklch(0.784 0.108 249)` | primary button, hovered |
 | `--color-primary-active` | `oklch(0.48 0.125 249)` | `oklch(0.812 0.093 249)` | primary button, pressed |
@@ -256,7 +256,7 @@ Decided by Adi on `/proto/offchart` with the "Striped" version (`docs/decisions/
 
 | Token | Light | Dark | For |
 | --- | --- | --- | --- |
-| `--color-mark-stripe` | `oklch(0.21 0 0 / 0.09)` (ink at 9%) | `oklch(0.945 0 0 / 0.15)` (dark mode's ink at 15%) | the stripes in the list marker of a limit with no chart mark |
+| `--color-mark-stripe` | `oklch(0.21 0 0 / 0.09)` (ink at 9%) | `oklch(0.945 0 0 / 0.15)` (dark mode's ink at 15%; 21% since 2026-11-20, below) | the stripes in the list marker of a limit with no chart mark |
 
 - **Built like the other edges in `palette.ts`:** neutral, at ink's lightness, with an explicit dark value. Dark mode's ink is `remap(0.21)` = 0.945. The alphas are `STRIPE_ALPHA` (0.09 light, 0.15 dark). The marker under the stripes is `mark-list`, white in light mode and the pills' 0.12 surface in dark.
 - **Contrast:** the stripes are 1.2:1 on the marker in light mode (Lc 9.8) and 1.38:1 in dark. They're reported as a **decorative** pair, `mark-stripe` on `mark-list`, so they aren't held to a floor.
@@ -761,6 +761,56 @@ Hue 90 is the warmest hue that needs no pastel to move.
 **Not chosen:**
 - **Hue:** 95 (the old value), 92, 87, 85, 82, 80, 75, 70 and 65.
 - **Share:** ×0.475 (the old value), 0.55, 0.75 and 0.85.
+
+## 2026-11-20: a quieter pill ring and stronger stripes in dark mode
+
+Decided by Adi on a `/proto/dark-tweaks` control panel (in git at commit 7ff6467, deleted after), in dark mode, with the ferry on `/test-screen` at 390 and 1440 and on `/components`. Light mode doesn't change.
+
+**Why (Adi):** a quieter pill ring, and more visible stripes in dark mode.
+
+| Token, dark mode | Was | Now |
+| --- | --- | --- |
+| `nav-edge` (the theme pill's 1px ring) | `oklch(1 0 0 / 0.16)`, white at 16% | **`oklch(1 0 0 / 0.12)`, white at 12%** (`PILL_EDGE_DARK`) |
+| `mark-stripe` (a whole-chart limit's marker stripes) | `oklch(0.945 0 0 / 0.15)`, dark mode's ink at 15% | **`oklch(0.945 0 0 / 0.21)`, at 21%** (`STRIPE_ALPHA.dark`) |
+
+**The ring:**
+- It's drawn over the page, just outside the pill. At 12% it's **1.39:1 against the page** (was 1.60:1) and 1.52:1 against the pill's fill (was 1.74:1).
+- **The test's floor drops from 1.5:1 to 1.2:1 against the page.** Every value below 16% failed 1.5:1. 1.2:1 is the floor Claude proposed, and why it's enough:
+  - **The ring isn't what identifies the control.** The pill groups three icon buttons, and the selected one has its own filled background, so WCAG's 3:1 rule for non-text controls doesn't apply to the ring.
+  - **But the ring still has to carry the pill.** The pill's fill alone is only 1.09:1 from the page.
+  - **1.2:1 sits with the page's other faint edges.** It's about the light-mode chart edge (1.24:1), the faintest edge the page already relies on to define a surface, and above the light-mode ring's 1.12:1.
+- At 12% the ring clears the new floor with room to spare.
+
+**The stripes:**
+- At 21% they're **1.68:1 against the marker** (was 1.38:1), still reported as decorative.
+- The letter on a stripe is **10.29:1** (Lc 89.3), was 12.53:1. It's still checked as body text and still passes.
+- The test pins the new value: ink at 9% in light mode, dark mode's ink at 21% in dark.
+
+**Compared:**
+
+| Ring (white) | Against the page | Against the pill | Against the old 1.5:1 floor | Against the new 1.2:1 floor |
+| --- | --- | --- | --- | --- |
+| 16% (was) | 1.60:1 | 1.74:1 | passes | passes |
+| 14% | 1.49 | 1.62 | fails | passes |
+| **12% (chosen)** | **1.39** | **1.52** | fails | **passes** |
+| 10% | 1.30 | 1.42 | fails | passes |
+| 8% | 1.22 | 1.33 | fails | passes |
+| 6% | 1.15 | 1.26 | fails | fails |
+
+| Stripes | Against the marker | Letter on a stripe |
+| --- | --- | --- |
+| 15% (was) | 1.38:1 | 12.53:1 (Lc 92.6) |
+| 18% | 1.52 | 11.39 (91.1) |
+| **21% (chosen)** | **1.68** | **10.29 (89.3)** |
+| 24% | 1.87 | 9.26 (87.2) |
+| 27% | 2.09 | 8.31 (85.0) |
+| 30% | 2.33 | 7.45 (82.6) |
+
+**By eye:** the ring still outlined the pill even at 6%, though faintly. The stripes grew clearly stronger toward 30%, and the letter stayed crisp throughout.
+
+**Not chosen:**
+- **Ring:** 16% (the old value), 14%, 10%, 8% and 6%.
+- **Stripes:** 15% (the old value), 18%, 24%, 27% and 30%.
 
 ## What we rejected, and why
 
