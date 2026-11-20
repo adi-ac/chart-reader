@@ -118,14 +118,14 @@ test("the marker stripes are ink at 9% in light mode and light ink at 15% in dar
   }
 });
 
-// Unconfirmed is butter at hue 95 in both modes (2026-11-20). Its fill and icon share the hue,
-// and every status hue, in both modes, stays 30° or more from every mark pastel: butter at 95
-// is 35° from apricot (60°).
-test("Unconfirmed is hue 95 in both modes, 30°+ from every mark pastel", () => {
-  for (const [mode, H] of [["light", 95], ["dark", 95]] as const) {
+// Unconfirmed is butter at hue 90 in both modes (2026-11-20). Its fill and icon share the hue,
+// and every status hue, in both modes, stays 30° or more from every mark pastel: butter at 90
+// is exactly 30° from apricot (60°), the minimum.
+test("Unconfirmed is hue 90 in both modes, 30°+ from every mark pastel", () => {
+  for (const [mode, H] of [["light", 90], ["dark", 90]] as const) {
     for (const n of ["unconfirmed", "unconfirmed-icon"]) assert.equal(value(n, mode).H, H, `${mode} ${n}`);
   }
-  assert.equal(hueGap(value("unconfirmed", "light").H, ramps.apricot.H), 35);
+  assert.equal(hueGap(value("unconfirmed", "light").H, ramps.apricot.H), 30);
   for (const mode of ["light", "dark"] as const) {
     for (const s of STATUSES) {
       for (const n of [s, `${s}-icon`]) {
@@ -138,13 +138,13 @@ test("Unconfirmed is hue 95 in both modes, 30°+ from every mark pastel", () => 
   }
 });
 
-// Unconfirmed's light fill is opaque: the color its fill at 90% opacity gave on the page,
-// L 0.944 at chroma 0.038 (2026-11-20). Its text and icon pass on it (checked above), and it's
-// reported against the page and an active note's band.
-test("light mode: Unconfirmed's fill is opaque oklch(0.944 0.038 95), reported on the page and the band", () => {
+// Unconfirmed's light fill is opaque, L 0.944 at 0.65 of butter's share, hue 90 (2026-11-20).
+// Its text and icon pass on it (checked above), and it's reported against the page and an
+// active note's band.
+test("light mode: Unconfirmed's fill is opaque oklch(0.944 0.041 90), reported on the page and the band", () => {
   const f = value("unconfirmed", "light");
   assert.equal(f.alpha, 1);
-  assert.equal(f.srgb, "oklch(0.944 0.038 95)");
+  assert.equal(f.srgb, "oklch(0.944 0.041 90)");
   for (const bg of ["page", "highlight"]) {
     assert.ok(contrast("light").some((x) => x.fg === "unconfirmed" && x.bg === bg && x.kind === "decorative"), `no unconfirmed on ${bg}`);
   }
@@ -169,13 +169,13 @@ test("each mark pastel's gradient stops are its L +/- 0.02, same hue, same in bo
   }
 });
 
-// The light page is #FDFDFD (L 0.993, 2026-11-20), so the white surfaces on it (the chart image,
-// the theme pill, the list markers) are within 1.02:1 of it and their edges carry them: the
+// The light page is #FCFCFC (L 0.99, 2026-11-20), so the white surfaces on it (the chart image,
+// the theme pill, the list markers) are within 1.03:1 of it and their edges carry them: the
 // pill's 5% ring, the chart's 12% edge on its white, and the markers' 60% edge.
-test("light mode: the page is #FDFDFD, and the edges of the white surfaces on it hold", () => {
+test("light mode: the page is #FCFCFC, and the edges of the white surfaces on it hold", () => {
   const page = value("page", "light");
-  assert.equal(page.srgb, "oklch(0.993 0 0)");
-  assert.deepEqual(page.rgb.map((c) => Math.round(c * 255)), [253, 253, 253]);
+  assert.equal(page.srgb, "oklch(0.99 0 0)");
+  assert.deepEqual(page.rgb.map((c) => Math.round(c * 255)), [252, 252, 252]);
   const p = page.rgb;
   const on = (n: string, base: number[]) => {
     const t = value(n, "light");

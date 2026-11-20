@@ -13,10 +13,10 @@ export type Mode = "light" | "dark";
 
 // Ramps: one fixed hue each, with chroma as a share of that hue's ceiling.
 export const ramps = {
-  neutral: { H: 90, share: 0 }, // #FDFDFD page, near-black ink: no hue
+  neutral: { H: 90, share: 0 }, // #FCFCFC page, near-black ink: no hue
   sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
   mint: { H: 155, share: 0.8 }, // Confirmed
-  butter: { H: 95, share: 0.9 }, // Unconfirmed, in both modes (98 until 2026-11-20: it leaned green)
+  butter: { H: 90, share: 0.9 }, // Unconfirmed, in both modes (98, then 95, until 2026-11-20: warmer)
   pink: { H: 344, share: 0.8 }, // Unreadable
   // Mark pastels: only on an active mark pair, each 30°+ from every status hue.
   aqua: { H: 200, share: 0.55 },
@@ -67,10 +67,10 @@ const MARK_EDGE_ALPHA = 0.6;
 // The chart image's edge: #181818 at this alpha, drawn inside the image. Chosen 2026-11-18
 // from the /test-screen review (docs/decisions/surfaces.md): 1.28:1 on the chart's white.
 const CHART_EDGE_ALPHA = 0.12;
-// The page: L 0.993, #FDFDFD (2026-11-20; it was 0.985, #FAFAFA). Picked as 0.9925 on
-// /proto/light-tweaks, which the palette's three decimals render as 0.993, the #FDFDFD on
-// screen. Light mode only: dark mode keeps the page the remap gave 0.985, pinned below.
-const PAGE_L = 0.993;
+// The page: L 0.99, #FCFCFC (2026-11-20, /proto/page-butter; it was 0.985, #FAFAFA, then
+// 0.993, #FDFDFD, the same day). Light mode only: dark mode keeps the page the remap gave
+// 0.985, pinned below.
+const PAGE_L = 0.99;
 const pageDark = { L: remap(0.985) };
 // In dark mode floating pills sit below the page (L 0.12 against 0.185), so the sky-wash
 // selected button reads against them; their edge ring carries them against the page.
@@ -120,11 +120,12 @@ const chipIconDark = { L: remap(0.45) };
 // Unconfirmed's dark fill sits at L 0.27 rather than the washes' 0.255, so it reads as clearly
 // as Waiting's (2026-11-20, /proto/dark-chips, docs/decisions/color.md).
 const UNCONFIRMED_DARK_L = 0.27;
-// Unconfirmed's fill in light mode: L 0.944 at 0.475 of butter's share, chroma 0.038. It's the
-// color the fill at 90% opacity gave on the page, shipped opaque so the contrast test checks
-// it and no token carries an opacity (2026-11-20, /proto/butter-opacity, docs/decisions/color.md).
+// Unconfirmed's fill in light mode: L 0.944 at 0.65 of butter's share, hue 90, chroma 0.041.
+// L 0.944 came from the opacity picker (the fill at 90% on the page, shipped opaque); hue 90
+// and the share from /proto/page-butter, a warmer, slightly richer yellow (2026-11-20,
+// docs/decisions/color.md).
 const UNCONFIRMED_L = 0.944;
-const UNCONFIRMED_K = 0.475;
+const UNCONFIRMED_K = 0.65;
 
 // The active mark pastels are a top-to-bottom gradient: L + this at the top, L - this at the
 // bottom, around the flat pastel, same hue and share (2026-11-20, /proto/mark-gradient).
@@ -139,7 +140,7 @@ const washHoverDark = { L: remap(0.9) };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
-  page: { ramp: "neutral", L: PAGE_L, dark: pageDark, note: "page background (#FDFDFD)" },
+  page: { ramp: "neutral", L: PAGE_L, dark: pageDark, note: "page background (#FCFCFC)" },
   surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
   ink: { ramp: "neutral", L: INK_L, note: "text" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },

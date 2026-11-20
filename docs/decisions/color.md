@@ -4,7 +4,7 @@ Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototy
 
 ## What we chose: Harbor 3
 
-- **A flat, neutral page.** The page is `#FDFDFD` (`oklch(0.993 0 0)`; `#FAFAFA` until 2026-11-20) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
+- **A flat, neutral page.** The page is `#FCFCFC` (`oklch(0.99 0 0)`; `#FAFAFA` until 2026-11-20, then briefly `#FDFDFD`) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
 - **One accent hue, sky 249°.** It comes from the marketing site's `#0099FF` and is used for primary and secondary buttons, links, focus and the open question. Nothing else in the interface is blue.
 - **States are pastel pills.** Each has near-black words and an icon in the state's hue:
   - **Confirmed:** mint 155°, with a solid mint check circle (lime 129° until 2026-11-17; see below).
@@ -26,16 +26,16 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | neutral | — | 0 | page, surface, ink, lines, mark fill and ink |
 | sky | 249° | 0.95 | primary, secondary, link, focus, open question |
 | mint | 155° | 0.80 | Confirmed |
-| butter | 95° (98° until 2026-11-20) | 0.90 | Unconfirmed |
+| butter | 90° (98°, then 95°, until 2026-11-20) | 0.90 | Unconfirmed |
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
 
-Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below). In light mode the Confirmed fill takes 0.5 of its hue's share instead (2026-11-19, below), and the Unconfirmed fill sits at L 0.944 with 0.475 of its share (2026-11-20, below).
+Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below). In light mode the Confirmed fill takes 0.5 of its hue's share instead (2026-11-19, below), and the Unconfirmed fill sits at L 0.944 with 0.65 of its share, on hue 90 (2026-11-20, below).
 
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are four deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
-- **The page** keeps the dark value the curve gave its old light lightness, L 0.185 from 0.985. Light mode moved to 0.993 on 2026-11-20, and `palette.ts` pins the dark value (`pageDark`).
+- **The page** keeps the dark value the curve gave its old light lightness, L 0.185 from 0.985. Light mode moved to 0.99 on 2026-11-20 (by way of 0.993), and `palette.ts` pins the dark value (`pageDark`).
 - **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475. Unconfirmed's dark fill sits at L 0.27 rather than 0.255 (2026-11-20).
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
@@ -46,7 +46,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `--color-page` | `oklch(0.993 0 0)` | `oklch(0.185 0 0)` | page background (#FDFDFD; #FAFAFA until 2026-11-20) |
+| `--color-page` | `oklch(0.99 0 0)` | `oklch(0.185 0 0)` | page background (#FCFCFC; #FAFAFA until 2026-11-20) |
 | `--color-surface` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | raised surface: floating pills (the nav bar, grouped controls) |
 | `--color-ink` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | text |
 | `--color-ink-muted` | `oklch(0.52 0 0)` | `oklch(0.784 0 0)` | secondary text: the subheading and overline |
@@ -66,9 +66,9 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-confirmed` | `oklch(0.94 0.038 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
 | `--color-confirmed-icon` | `oklch(0.475 0.093 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
-| `--color-unconfirmed` | `oklch(0.944 0.038 95)` | `oklch(0.27 0.039 95)` | Unconfirmed: chip fill |
+| `--color-unconfirmed` | `oklch(0.944 0.041 90)` | `oklch(0.27 0.039 90)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
-| `--color-unconfirmed-icon` | `oklch(0.45 0.083 95)` | `oklch(0.83 0.153 95)` | Unconfirmed: icon |
+| `--color-unconfirmed-icon` | `oklch(0.45 0.082 90)` | `oklch(0.83 0.152 90)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
 | `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
 | `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
@@ -115,9 +115,9 @@ The closest calls:
 `#181818` on the four pastels is 12.98:1 to 13.89:1.
 
 **Reported, not required.** These are separations that a label, a shape or a shadow already carries:
-- the hairline `line` (1.32:1 on the `#FDFDFD` page; 1.29:1 on `#FAFAFA`)
+- the hairline `line` (1.31:1 on the `#FCFCFC` page; 1.29:1 on `#FAFAFA`)
 - the floating pill's edge (1.12:1 on the page). The resting mark edges were reported here at 1.14:1 too, until 2026-11-17, when they became ink at 60% and a required pair (below).
-- the secondary button's shape against the page (1.17:1 on `#FDFDFD`, 2026-11-20); its label carries it
+- the secondary button's shape against the page (1.16:1 on `#FCFCFC`, 2026-11-20); its label carries it
 
 The test also checks four more things:
 - every mark pastel stays at least 30° from every status hue
@@ -624,6 +624,8 @@ Darker only added contrast.
 
 ## 2026-11-20: the page brightens to #FDFDFD
 
+*Superseded later the same day: the page went one step back, to `#FCFCFC` ("the page settles on #FCFCFC", below).*
+
 Decided by Adi on the same `/proto/light-tweaks` panel, in light mode.
 
 **Why (Adi):** a brighter page.
@@ -657,6 +659,108 @@ Text gains a little too: ink is 17.37:1 (was 16.97) and ink-muted 5.40:1 (was 5.
 - A new test pins the page at `#FDFDFD`, checks that the three whites sit within 1.03:1 of it, and holds their edges against it: the ring at 1.1:1 or more, the chart edge at 1.2:1 or more, the marker edge at 3:1 or more.
 
 **Not chosen:** 0.985 (`#FAFAFA`, the old value), 0.9875, 0.99, 0.9975 and 1.0 (`#FFFFFF`).
+
+## 2026-11-20: the page settles on #FCFCFC
+
+Decided by Adi on a `/proto/page-butter` control panel (in git at commit 0f7d099, deleted after), in light mode.
+
+**Why (Adi):** one step back from `#FDFDFD`.
+
+**Chosen:** the page at **L 0.99, `#FCFCFC`**. It was L 0.993, `#FDFDFD`, which had replaced `#FAFAFA` earlier the same day. Dark mode doesn't change: `pageDark` pins L 0.185.
+
+**Against the page now:**
+
+| Pair | Ratio |
+| --- | --- |
+| Chips (Confirmed, Unconfirmed, Unreadable, Waiting) | 1.14, 1.14, 1.17 and 1.16:1 |
+| Secondary button | 1.16:1 |
+| Band | 1.08:1 |
+| Hairline | 1.31:1 |
+| Text | ink 17.22:1, ink-muted 5.35:1 |
+| The chart image's, the pill's and the list markers' white | 1.03:1 |
+| Their edges | chart edge 1.24:1, pill ring 1.12:1, marker edge 4.60:1 |
+
+The page test now pins `#FCFCFC`. It also holds the three whites within 1.03:1 of the page (they're at 1.029) and their edges to the same floors as before: the ring at 1.1:1 or more, the chart edge at 1.2:1 or more, the marker edge at 3:1 or more.
+
+**Compared:** 0.985 (`#FAFAFA`), 0.9875 (`#FBFBFB`), 0.99 (`#FCFCFC`), 0.993 (`#FDFDFD`, the old value), 0.9975 (`#FEFEFE`) and 1.0 (`#FFFFFF`). The figures for each are in "the page brightens to #FDFDFD" (above).
+
+**Edge-only near white:** at `#FEFEFE` and `#FFFFFF` the whites became the same as the page (1.01 and 1.00:1), and only their edges carried them. At `#FCFCFC` they're 1.03:1, so the chart still reads as a white sheet.
+
+**Nothing else to update:** there's no `theme-color` meta tag and no page swatch on `/components`, so nothing outside the tokens and these docs names the page color.
+
+**Not chosen:** `#FAFAFA`, `#FBFBFB`, `#FDFDFD` (the old value), `#FEFEFE` and `#FFFFFF`.
+
+## 2026-11-20: Unconfirmed at hue 90, a richer fill, in both modes
+
+Decided by Adi on the same `/proto/page-butter` panel.
+
+**Why (Adi):** a warmer, slightly richer yellow.
+
+**Chosen:**
+- **The butter ramp moves to hue 90**, from 95, in both modes. Unconfirmed is one hue in both themes, as it has been since earlier today.
+- **The light fill** stays at L 0.944, with its share multiplier raised to **×0.65** (from ×0.475).
+- **The icon** follows hue 90 at L 0.45 and full share.
+- **Dark mode** keeps the fill's lightness (0.27) and share (×0.8), and the icon's L 0.83 and full share. Only the hue shifts there.
+
+**Light mode:**
+
+| Token | Was | Now |
+| --- | --- | --- |
+| `unconfirmed` (fill) | `oklch(0.944 0.038 95)` | **`oklch(0.944 0.041 90)`** (P3 `oklch(0.944 0.05 90)`) |
+| `unconfirmed-icon` | `oklch(0.45 0.083 95)` | **`oklch(0.45 0.082 90)`** (P3 `oklch(0.45 0.095 90)`) |
+
+Chip text on the fill is 15.05:1 (Lc 93.5), and the icon on the fill 6.34:1 (Lc 74.8). Against the page the fill is 1.14:1, and against an active note's band 1.06:1.
+
+**Dark mode, before and after (only the hue changes):**
+
+| Token | Before (hue 95) | After (hue 90) |
+| --- | --- | --- |
+| `unconfirmed` (fill) | `oklch(0.27 0.039 95)` | `oklch(0.27 0.039 90)` (P3 0.046 → 0.045) |
+| `unconfirmed-icon` | `oklch(0.83 0.153 95)` | `oklch(0.83 0.152 90)` (P3 0.177 → 0.176) |
+| Chip text on the fill | 12.82:1 | 12.83:1 (Lc 92.7) |
+| Icon on the fill | 8.93:1 | 8.90:1 (Lc 69.6) |
+
+**Hue spacing:** hue 90 is **exactly 30° from apricot** (60°), the minimum every status hue keeps from every mark pastel. The gap test passes at that minimum, and the hue test now holds Unconfirmed at 90 in both modes. Apricot and coral don't move.
+
+**Compared:** hue 95 (the old value), 92, 90, 87, 85, 82, 80, 75, 70 and 65. The fill's share multiplier was ×0.475 (the old value), 0.55, 0.65, 0.75 and 0.85, at L 0.944. The icon followed the hue at L 0.45, full share.
+
+| Hue | Fill chroma ×0.475 / 0.55 / 0.65 / 0.75 / 0.85 | Icon chroma | From apricot |
+| --- | --- | --- | --- |
+| 95 (was) | 0.038 / 0.044 / 0.052 / 0.060 / 0.068 | 0.083 | 35° |
+| 92 | 0.033 / 0.038 / 0.045 / 0.052 / 0.059 | 0.082 | 32° |
+| **90** | 0.030 / 0.035 / **0.041** / 0.048 / 0.054 | 0.082 | 30° |
+| 87 | 0.027 / 0.031 / 0.037 / 0.042 / 0.048 | 0.082 | 27° |
+| 85 | 0.025 / 0.029 / 0.034 / 0.040 / 0.045 | 0.083 | 25° |
+| 82 | 0.023 / 0.026 / 0.031 / 0.036 / 0.041 | 0.083 | 22° |
+| 80 | 0.021 / 0.025 / 0.030 / 0.034 / 0.039 | 0.083 | 20° |
+| 75 | 0.019 / 0.022 / 0.026 / 0.030 / 0.034 | 0.085 | 15° |
+| 70 | 0.017 / 0.020 / 0.024 / 0.027 / 0.031 | 0.087 | 10° |
+| 65 | 0.016 / 0.018 / 0.022 / 0.025 / 0.028 | 0.090 | 5° |
+
+Contrast was flat across every pair: chip text 14.98 to 15.09:1, and the icon on the fill 6.32 to 6.45:1.
+
+**Findings:**
+- **Orange can't be both light and saturated.** Near white, the gamut has little room for it. Matching 0.038 took about ×0.55 at 92, ×0.65 at 87, ×0.75 at 82 and ×0.85 at 80, and couldn't be reached below 80 in the range.
+- **How the hues looked:** 90 read as a warm yellow-cream, 85 apricot-cream, 80 peach, and 75 to 65 pale salmon.
+- **The icon turned brown, not orange.** A dark orange at L 0.45 is brown.
+
+**Apricot and coral limits below hue 90.** Every pastel keeps 30° from every status hue, so a butter hue under 90 would have moved apricot (60°) to hue − 30.
+
+| Butter | Apricot | Coral, to stay 30° from apricot | Problem |
+| --- | --- | --- | --- |
+| 87 | 57° | 27° | Works. |
+| 85 | 55° | 25° | Works. |
+| 82 | 52° | 22° | Works. |
+| 80 | 50° | 20° | Works. |
+| 75 | 45° | 15° | Works, but coral is 31° from pink (344°), at the edge. |
+| 70 | 40° | can't | Coral can go no lower than 14° (30° from pink), which is 26° from apricot. |
+| 65 | 35° | can't | Coral stuck at 14°, 21° from apricot. Butter is 5° from apricot itself, so an Unconfirmed chip could read as an active apricot mark. |
+
+Hue 90 is the warmest hue that needs no pastel to move.
+
+**Not chosen:**
+- **Hue:** 95 (the old value), 92, 87, 85, 82, 80, 75, 70 and 65.
+- **Share:** ×0.475 (the old value), 0.55, 0.75 and 0.85.
 
 ## What we rejected, and why
 
