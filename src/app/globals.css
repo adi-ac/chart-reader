@@ -562,6 +562,9 @@
     /* A mark's edge: 1px (ring-1) at rest and while its pair is active; 2px while its pair
        is pinned, so a pin shows (docs/decisions/color.md). 1.33px on touch screens (below). */
     --mark-edge-pinned: 2px;
+    /* Mark draws its edge as an SVG stroke centred on the disc's outline, half of it under
+       the fill, so the stroke is twice the edge (2026-11-20, docs/decisions/reading.md). */
+    --mark-edge-pinned-stroke: calc(var(--mark-edge-pinned) * 2);
 
     /* The stripes in a whole-chart limit's list marker (mark-stripes, below): 1px lines,
        one every 4px measured across them, at 45° (docs/decisions/reading.md, 2026-11-19). */

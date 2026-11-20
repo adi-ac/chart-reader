@@ -421,7 +421,9 @@ Recorded here because it shipped with the tap fix below. In dark mode the theme 
 
 The emulations are Chromium's; real Safari wasn't available here, and a check on a real iPhone is still worth doing.
 
-## 2026-11-20: the pinned edge on touch is 1.33px, and the ring isn't clipped
+## 2026-11-20: the pinned edge on touch is 1.33px
+
+*Corrected below ("the 1.33px edge drawn as an SVG stroke"): the ring check in this entry ran in Chromium only. In WebKit the 1.33px ring was squared off, and it's now fixed.*
 
 Decided by Adi on a `/proto/touch-edge` control panel (in git at commit 8db7d96, deleted after), checked on his iPhone, on the ferry at 390 in light and dark.
 
@@ -462,5 +464,46 @@ Both rings are concentric, round and even to within 1–2%. Nothing is clipped o
 - **The scale:** it doesn't distort the ring. The scaled chart marks are as even as the list markers.
 - **`overflow: hidden`:** with it removed, list markers change by 0 of 255 anywhere, and chart marks by at most 9 of 255, with no shape change. An element's own `box-shadow` isn't clipped by its own `overflow`; that clips only what's inside the disc (the gradient).
 
-**Not changed:** the ring stays a `box-shadow` on the disc, with its `overflow: hidden`, its gradient and its 1.15× scale. There was nothing to fix. Safari couldn't be run here; its result is the measurement of Adi's iPhone screenshot above.
+**Not changed:** the ring stays a `box-shadow` on the disc, with its `overflow: hidden`, its gradient and its 1.15× scale. That conclusion was wrong for Safari (next entry). Safari couldn't be run at the time; the measure used here also couldn't see the fault, as the next entry explains.
+
+## 2026-11-20: the 1.33px edge drawn as an SVG stroke
+
+**The report (Adi):** on his iPhone, in Safari, both pinned "2"s still looked clipped, the chart mark and the list marker. The ring flattened over a long stretch on the left and right, so the circle looked squared off. The resting "1", with its 1px ring, was round. The check in the entry above had run in Chromium only.
+
+**Reproduced in WebKit.** Playwright's WebKit (26.6, the engine behind Safari) was installed for this; the session's network now allows `cdn.playwright.dev`. The ferry was checked in iPhone 13 emulation at 3× and on a 2× touch screen, tapped, and with a mouse at 3× and 2×, in light and dark, at rest, on hover and pinned.
+
+**How it's measured.** The earlier measures (edge crossings, circle fits) were fooled by antialiasing: they called even a true SVG circle 0.9 device px "square" at 2px. The new measure counts how much ring ink falls in each 10° wedge, which antialiasing can't change, and divides by the arc. That gives the ring's true thickness at every angle.
+- **Squared off:** the ring is thicker at the diagonals than at the left, right, top and bottom.
+- **Calibration:** a true SVG circle reads 0 to 2% at 1px and 2px, and about 5% at 1.33px (antialiasing at a fractional width).
+
+**The cause: WebKit, a fractional width, and any CSS-drawn ring. Not clipping.**
+- **By width.** WebKit drew the 1.33px ring 9 to 16% thicker at the diagonals than at the sides, and up to 9% too thick overall. At 1px and 2px it was even (0 to 6%). Chromium was even at every width.
+- **Not clipping.** Removing `overflow: hidden`, `isolation`, the gradient layer, the scale or the transition left the squaring as it was. A list marker, which isn't scaled, showed it too.
+- **Every CSS way of drawing the ring does it:** a `box-shadow` (Tailwind's `ring-*`), an inset shadow on a disc grown by the edge's width, two stacked fills, or a border (which also snapped 1.33px down to 1px). So neither of the restructurings Adi suggested, a ring on an outer element without clipping or an inset ring on a grown disc, would have fixed it.
+- **Why.** WebKit appears to snap the straight-edge parts of a rounded shape to whole device pixels while keeping the curve's exact radius, so a ring 3.99 device px wide (1.33px at 3×) loses most of a pixel at the sides. 1px and 2px are whole device pixels at 2× and 3×, so they were unaffected.
+- **An SVG stroke stays round** at any width, in both engines: about 2% at 1.33px, the same as a true circle.
+
+**The fix (`Mark.tsx`).** The disc is now three layers:
+- **The disc itself** carries only the active chart mark's 1.15× scale. It has no edge and clips nothing.
+- **The edge** is an SVG rect the disc's size, with its corner radius from the radius tokens through CSS `rx`. Its stroke is twice the edge's width, centred on the disc's outline: `stroke-2` for the 1px edge, and for a pin `--mark-edge-pinned-stroke`, a new token, twice `--mark-edge-pinned`. The fill covers the stroke's inner half, so the visible edge sits just outside the 26px disc, as before. The SVG takes no pointer events. Colours and width transition over the same 150 ms ease-out.
+- **The fill** sits over the stroke's inner half: the white or pastel, the whole-chart stripes, and the gradient on its `::before`, still clipped to the shape by `overflow-hidden` and still fading in.
+
+**Unchanged:** the numeral is never transformed. It was re-checked frame by frame: its centre moves at most 0.001 px during a hover. The mark is still 26×26, the touch hit area 44×44, and the keyboard focus ring 2px with its 5px offset on chart marks. Reduced motion turns every transition off. Nothing has `will-change`.
+
+**Verified** in WebKit and Chromium, at 3× and 2×, light and dark. Chart marks 1 and 2 have the least chart artwork behind them; every list marker was measured. Each cell is how much thicker the ring is at the diagonals than at the axes, then measured thickness as a share of intended:
+
+| Engine | Device | State | Mark | Edge | Before | After |
+| --- | --- | --- | --- | --- | --- | --- |
+| WebKit | 3× touch | pinned | chart | 1.33px (×1.15) | 14%, 1.02 | **1%, 0.99** |
+| WebKit | 3× touch | pinned | list | 1.33px | 9%, 1.03 | **3%, 0.98** |
+| WebKit | 2× touch | pinned | chart | 1.33px (×1.15) | 16%, 0.87–1.07 | **1%, 0.95** |
+| WebKit | 2× touch | pinned | list | 1.33px | 10%, 1.09 | **1%, 0.96** |
+| WebKit | 3× / 2× touch | rest | both | 1px | 1–3% | 1–2% |
+| WebKit | 3× / 2× mouse | hover | both | 1px | 2–6% | 0–2% |
+| WebKit | 3× / 2× mouse | pinned | both | 2px | 0–6% | 0–4% |
+| Chromium | all | all | both | all | 0–12% | 0–13% (unchanged) |
+
+- **Chromium's highest figures are at 2×,** on 1px list markers and 2px chart marks. They're the same before and after, so they come from Chromium's own drawing, not the change.
+- **Dark-mode list markers can't be measured** while active: their `#181818` edge is almost the page's colour (`docs/decisions/color.md`). They use the same SVG edge as everything else.
+- **Before-and-after crops of the pinned "2"s** in WebKit, with a true circle drawn over each, were sent to Adi. The squared sides are plain in the before crops.
 
