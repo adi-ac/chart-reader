@@ -138,7 +138,7 @@ export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps
         )}
         style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
       >
-        <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} pinned={pair.pinned} />
+        <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} />
       </button>
     </>
   );

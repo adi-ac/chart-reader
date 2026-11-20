@@ -349,9 +349,6 @@ function Components() {
                   <Mark kind={kind} placement={placement} label={id} pastel={pastelFor(id)} active />
                 </Cell>
               ))}
-              <Cell label="active and pinned">
-                <Mark kind={kind} placement={placement} label={markIds[kind][0]} pastel={pastelFor(markIds[kind][0])} active pinned />
-              </Cell>
             </Row>
           )),
         )}
@@ -363,8 +360,8 @@ function Components() {
         <span className="max-w-lede text-caption text-ink-muted">
           A limit with no chart mark covers the whole chart: its list marker is striped and never lights up.
           Chart marks keep the same white in both themes, because the chart image doesn’t change; list markers follow
-          the page. A chart mark grows when active. A pinned pair’s edge doubles to 2px, so a click, a tap or Enter
-          shows. Pairs take the pastels in the order aqua, coral, lavender, apricot: claims from the first, limits
+          the page. A chart mark grows when active. Active marks have a 1.33px edge, hovered or pinned alike: a pinned
+          pair stays lit after the pointer leaves. Pairs take the pastels in the order aqua, coral, lavender, apricot: claims from the first, limits
           from the third. Apricot and coral, the closest two, are never neighbors.
         </span>
       </Block>

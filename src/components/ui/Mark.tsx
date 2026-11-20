@@ -1,8 +1,8 @@
 "use client";
 // Mark: the numbered circle (a claim) or lettered rounded square (a limit) that ties a
 // note to a spot on the chart. White at rest; when active, the pair (the chart mark and
-// its list marker) takes one pastel and a #181818 edge together, and the edge doubles to
-// 2px while the pair is pinned (docs/decisions/color.md).
+// its list marker) takes one pastel and a 1.33px #181818 edge together, the same whether the
+// pair is hovered, focused or pinned (2026-11-20, docs/decisions/reading.md).
 //
 // The active pastel is a soft top-to-bottom gradient, 0.02 lighter at the top and 0.02 darker
 // at the bottom (2026-11-20): a layer behind the numeral, clipped to the mark's shape, that
@@ -31,10 +31,6 @@ export type MarkProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "sty
   // Which of the four pastels this pair takes when active.
   pastel: Pastel;
   active?: boolean;
-  // Pinned (clicked or tapped, not just hovered or focused). Shows only while active: the
-  // edge is 2px (--mark-edge-pinned) instead of 1px, except on a touch screen, where it's
-  // 1.33px: a tap shows only the pinned state, so it stays close to a hovered mark (2026-11-20).
-  pinned?: boolean;
   // A limit's list marker when the limit has no chart mark: striped, and never active or
   // pinned. NoteItem sets it; only a list limit can take it.
   wholeChart?: boolean;
@@ -73,7 +69,7 @@ const gradients: Record<Pastel, string> = {
 // changes shape or fill, in three layers (2026-11-20, docs/decisions/reading.md):
 // - the disc itself: only the active chart mark's 1.15× scale. No clipping, no edge.
 // - the edge: an SVG rect the disc's size and shape, stroked at twice the edge's width and
-//   centred on the disc's outline, so its outer half is the edge. An SVG stroke stays a true
+//   centred on the disc's outline, so its outer half is the edge: 1px at rest, 1.33px active. An SVG stroke stays a true
 //   circle at any width; WebKit drew a 1.33px box-shadow ring squared off, thinner at the
 //   sides than at the diagonals.
 // - the fill, over the edge's inner half: the white or pastel, the stripes, and the gradient
@@ -89,7 +85,7 @@ const edgeShape =
 const fill =
   "absolute inset-0 overflow-hidden transition-colors duration-150 ease-out motion-reduce:transition-none before:absolute before:inset-0 before:bg-linear-to-b before:opacity-0 before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none";
 
-export function Mark({ kind, placement, label, pastel, active = false, pinned = false, wholeChart = false, ...props }: MarkProps) {
+export function Mark({ kind, placement, label, pastel, active = false, wholeChart = false, ...props }: MarkProps) {
   if (wholeChart && (kind !== "limit" || placement !== "list")) throw new Error("Only a limit's list marker can be wholeChart");
   if (wholeChart) active = false;
   return (
@@ -111,7 +107,7 @@ export function Mark({ kind, placement, label, pastel, active = false, pinned = 
             className={cx(
               edgeShape,
               active ? "stroke-mark-edge-active" : restEdge[placement],
-              active && pinned ? "stroke-(length:--mark-edge-pinned-stroke)" : "stroke-2",
+              active ? "stroke-(length:--mark-edge-active-stroke)" : "stroke-2",
             )}
           />
         </svg>

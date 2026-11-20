@@ -127,7 +127,7 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
             kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
           )}
         >
-          <Mark kind={kind} placement="list" label={id} pastel={pastelFor(id)} active={pair.active} pinned={pair.pinned} />
+          <Mark kind={kind} placement="list" label={id} pastel={pastelFor(id)} active={pair.active} />
         </button>
       </span>
       <div className="min-w-0">

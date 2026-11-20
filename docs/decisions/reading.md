@@ -507,3 +507,46 @@ Both rings are concentric, round and even to within 1–2%. Nothing is clipped o
 - **Dark-mode list markers can't be measured** while active: their `#181818` edge is almost the page's colour (`docs/decisions/color.md`). They use the same SVG edge as everything else.
 - **Before-and-after crops of the pinned "2"s** in WebKit, with a true circle drawn over each, were sent to Adi. The squared sides are plain in the before crops.
 
+## 2026-11-20: one 1.33px active edge on every device
+
+Decided by Adi on a `/proto/desktop-edge` control panel (in git at commit 6a892bd, deleted after). The panel ran on the ferry and on `/components`, light and dark, at 1440. Its rules applied only under `(hover: hover) and (pointer: fine)`.
+
+**Chosen:** an active mark's edge is **1.33px**, whether its pair is hovered, focused or pinned, on every device. The resting edge stays 1px. Chart marks and list markers alike; a chart mark's edge still grows with its 1.15× disc.
+
+| Edge | Desktop, was | Touch, was | Now, everywhere |
+| --- | --- | --- | --- |
+| Rest | 1px | 1px | 1px |
+| Hover, focus (active) | 1px | 1px | **1.33px** |
+| Pinned | 2px | 1.33px | **1.33px** |
+
+**Why (Adi):** one 1.33px active edge on every device. Touch already pinned at 1.33px; desktop now matches it.
+
+**Not chosen:**
+- **Hover edge on desktop:** 1px (the old value), 1.25, 1.5, 1.67 and 1.75px.
+- **Resting edge on desktop:** 1.25, 1.33 and 1.5px.
+- **Pinned edge on desktop:** keeping 2px.
+
+**What changes:**
+- **On desktop, a click no longer thickens the edge.** Hover takes the edge from 1px to 1.33px, and a pin keeps it there. A pinned pair shows it's pinned by staying lit after the pointer leaves, until it's clicked again; `aria-pressed` reports the pin to assistive technology.
+- **Touch doesn't change.** It rests at 1px and pins at 1.33px, as before. A mark focused from a keyboard on a touch device now also shows 1.33px.
+
+**Simplified:** hover and pinned now share one value everywhere, so the two tokens became one.
+- **The new token:** `--mark-edge-active` (1.33px), with `--mark-edge-active-stroke` (twice it, for the SVG stroke).
+- **Removed:** `--mark-edge-pinned`, its touch override under `(hover: none) and (pointer: coarse)`, and `--mark-edge-pinned-stroke`.
+- **Mark's `pinned` prop is gone,** since a pin no longer draws anything different. ChartMark and NoteItem still read the pin for `aria-pressed`, and `/components` drops its "active and pinned" cell.
+
+**Verified** in Chromium and WebKit, light and dark, at 1440, at 1× and 2×:
+- **Desktop widths:** rest 1px, hover 1.33px and pinned 1.33px, on chart marks and list markers.
+- **Touch:** iPhone emulation and a touch screen at 1440 still rest at 1px and pin at 1.33px.
+- **Pinned pairs stay lit:** a pinned pair keeps its 1.33px edge and pastel after the pointer leaves. `/components` shows only 1px and 1.33px edges, and the console is clean.
+- **Round:** measured by ring thickness at the diagonals against the axes (0% is a true ring), at rest, on hover and pinned, in both engines:
+
+| Device | Rest (1px) | Hover and pinned (1.33px) |
+| --- | --- | --- |
+| Desktop 2× | 2–8% | 0–6% |
+| Desktop 1× | 8–12% | 5–7% |
+| iPhone 3× (touch) | 1–2% | 1–4% |
+
+- **The 1× figures are the floor for such a thin ring:** today's 1px resting edge measured the same 9–12% at 1× before this change. A ring 1 to 2 device pixels wide can't measure more evenly.
+- **Dark-mode list markers can't be measured while active:** their `#181818` edge is almost the page's colour (`docs/decisions/color.md`).
+

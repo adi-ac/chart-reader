@@ -559,12 +559,12 @@
        pill's edge and the next button. */
     --focus-ring-offset-pill: 0px;
 
-    /* A mark's edge: 1px (ring-1) at rest and while its pair is active; 2px while its pair
-       is pinned, so a pin shows (docs/decisions/color.md). 1.33px on touch screens (below). */
-    --mark-edge-pinned: 2px;
-    /* Mark draws its edge as an SVG stroke centred on the disc's outline, half of it under
-       the fill, so the stroke is twice the edge (2026-11-20, docs/decisions/reading.md). */
-    --mark-edge-pinned-stroke: calc(var(--mark-edge-pinned) * 2);
+    /* A mark's edge: 1px at rest (stroke-2); 1.33px while its pair is active, hovered, focused
+       or pinned, on every device (2026-11-20, docs/decisions/reading.md). Mark draws it as an
+       SVG stroke centred on the disc's outline, half under the fill, so the stroke is twice the
+       edge. */
+    --mark-edge-active: 1.33px;
+    --mark-edge-active-stroke: calc(var(--mark-edge-active) * 2);
 
     /* The stripes in a whole-chart limit's list marker (mark-stripes, below): 1px lines,
        one every 4px measured across them, at 45° (docs/decisions/reading.md, 2026-11-19). */
@@ -575,16 +575,6 @@
   @media (min-resolution: 2dppx) {
     :root {
       --line-hairline: 0.5px;
-    }
-  }
-
-  /* On a touch screen a pinned mark keeps a lighter edge than desktop's 2px: 1.33px, chosen on
-     an iPhone (1px, like an active mark on desktop, until later on 2026-11-20). Touch has no
-     hover, so the pinned state is the only state a tap shows; with a mouse the 2px edge is
-     what a click adds to the hover (docs/decisions/reading.md, 2026-11-20). */
-  @media (hover: none) and (pointer: coarse) {
-    :root {
-      --mark-edge-pinned: 1.33px;
     }
   }
 
