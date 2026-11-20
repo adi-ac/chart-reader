@@ -33,7 +33,7 @@ Most of these are used only inside the components listed. A screen normally need
 | `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
 | `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |
 | `control-edge` | a text input's edge (3:1), through `TextInput` | dividers, outlines around groups |
-| `nav-edge` | a floating pill's 1px ring (`ring-1 ring-nav-edge` in FloatingPill), its only edge: black at 5%, white at 16% in dark mode | anything else |
+| `nav-edge` | a floating pill's 1px ring (`ring-1 ring-nav-edge` in FloatingPill), its only edge: black at 5%, white at 12% in dark mode (16% until 2026-11-20), at least 1.2:1 against the dark page | anything else |
 | `focus` | the global focus ring | anything else |
 
 ### Controls
@@ -68,7 +68,7 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 | `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
 | `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. |
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
-| `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 15%. Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
+| `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 21% (15% until 2026-11-20). Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
 
 Chart marks and the four pastels keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
 

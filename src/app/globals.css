@@ -188,7 +188,7 @@
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
   --color-mark-list-edge: oklch(0.21 0 0 / 0.6); /* list marker edge at rest: ink at 60%, following the theme */
-  --color-mark-stripe: oklch(0.21 0 0 / 0.09); /* stripes in the list marker of a limit with no chart mark: ink at 9%, light ink at 15% in dark mode */
+  --color-mark-stripe: oklch(0.21 0 0 / 0.09); /* stripes in the list marker of a limit with no chart mark: ink at 9%, light ink at 21% in dark mode */
 }
 
 @layer base {
@@ -266,7 +266,7 @@
     --color-link: oklch(0.8 0.1 249);
     --color-link-hover: oklch(0.835 0.081 249);
     --color-focus: oklch(0.8 0.1 249);
-    --color-nav-edge: oklch(1 0 0 / 0.16);
+    --color-nav-edge: oklch(1 0 0 / 0.12);
     --color-control-edge: oklch(0.69 0 0);
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
@@ -296,7 +296,7 @@
     --color-mark-list: oklch(0.12 0 0);
     --color-mark-list-ink: oklch(0.946 0 0);
     --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
-    --color-mark-stripe: oklch(0.945 0 0 / 0.15);
+    --color-mark-stripe: oklch(0.945 0 0 / 0.21);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -309,7 +309,7 @@
       --color-link: oklch(0.8 0.1 249);
       --color-link-hover: oklch(0.835 0.081 249);
       --color-focus: oklch(0.8 0.1 249);
-      --color-nav-edge: oklch(1 0 0 / 0.16);
+      --color-nav-edge: oklch(1 0 0 / 0.12);
       --color-control-edge: oklch(0.69 0 0);
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
@@ -339,7 +339,7 @@
       --color-mark-list: oklch(0.12 0 0);
       --color-mark-list-ink: oklch(0.946 0 0);
       --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
-      --color-mark-stripe: oklch(0.945 0 0 / 0.15);
+      --color-mark-stripe: oklch(0.945 0 0 / 0.21);
     }
   }
   @media (color-gamut: p3) {
@@ -722,7 +722,7 @@
  * reads as "not on the chart" before anyone hovers (2026-11-19, docs/decisions/reading.md).
  * A background image on the marker itself, so its rounded corners clip the lines, its 1px
  * edge (a ring, outside the box) stays clean, and its letter sits on top. mark-stripe is ink
- * at 9%, and dark mode's ink at 15% on the dark marker.
+ * at 9%, and dark mode's ink at 21% on the dark marker.
  */
 @utility mark-stripes {
   background-image: repeating-linear-gradient(

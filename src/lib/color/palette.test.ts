@@ -72,10 +72,14 @@ test("each status's fill, text and icon share one hue (within 1°)", () => {
 });
 
 // Floating pills sit below the dark page, so their ring is what separates them from it.
-test("dark mode: a floating pill's ring reaches 1.5:1 against the page", () => {
+// Floating pills sit below the dark page, but only 1.09:1 below it, so the ring still carries
+// the pill. It's held at 1.2:1 against the page (1.5:1 until 2026-11-20): about the light-mode
+// chart edge (1.24:1), the faintest edge the page already relies on to define a surface, and
+// above the light-mode ring's 1.12:1. At white 12% it's 1.39:1.
+test("dark mode: a floating pill's ring reaches 1.2:1 against the page", () => {
   const r = contrast("dark").find((x) => x.fg === "nav-edge" && x.bg === "page");
   assert.ok(r, "no check for nav-edge on page");
-  assert.ok(r.ratio >= 1.5, `nav-edge on page: ${r.ratio}:1`);
+  assert.ok(r.ratio >= 1.2, `nav-edge on page: ${r.ratio}:1`);
 });
 
 // A resting mark's edge must stay clearly apart from the active pair's #181818 edge, so rest
@@ -105,12 +109,13 @@ test("the chart's edge is one value in both modes, about 1.28:1 on the chart's w
 });
 
 // The stripes in a whole-chart limit's marker: ink at 9% on the white marker in light mode,
-// dark mode's ink at 15% on the dark marker (2026-11-19, docs/decisions/color.md).
-test("the marker stripes are ink at 9% in light mode and light ink at 15% in dark mode", () => {
+// dark mode's ink at 21% on the dark marker (2026-11-19; 15% in dark until 2026-11-20,
+// docs/decisions/color.md).
+test("the marker stripes are ink at 9% in light mode and light ink at 21% in dark mode", () => {
   const light = value("mark-stripe", "light");
   const dark = value("mark-stripe", "dark");
   assert.equal(light.alpha, 0.09);
-  assert.equal(dark.alpha, 0.15);
+  assert.equal(dark.alpha, 0.21);
   assert.deepEqual(light.rgb, value("ink", "light").rgb);
   assert.deepEqual(dark.rgb, value("ink", "dark").rgb);
   for (const mode of ["light", "dark"] as const) {
