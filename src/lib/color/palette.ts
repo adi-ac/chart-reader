@@ -76,10 +76,10 @@ const pageDark = { L: remap(0.985) };
 // selected button reads against them; their edge ring carries them against the page.
 // Chosen 2026-11-17 (option B, docs/decisions/color.md).
 const SURFACE_DARK_L = 0.12;
-// The pill's 1px ring in dark mode: white at this alpha, 1.39:1 against the page; the test
-// holds it at 1.2:1 or more. 12% since 2026-11-20 (was 16%), a quieter ring, chosen on
-// /proto/dark-tweaks (docs/decisions/surfaces.md).
-const PILL_EDGE_DARK = { L: 1, alpha: 0.12 };
+// The pill's 1px ring in dark mode: white at this alpha, 1.30:1 against the page; the test
+// holds it at 1.2:1 or more. 10% since 2026-11-20 (16%, then 12% earlier that day), a quieter
+// ring (docs/decisions/surfaces.md).
+const PILL_EDGE_DARK = { L: 1, alpha: 0.1 };
 // The stripes inside the list marker of a limit with no chart mark: ink at 9% on the white
 // marker, and dark mode's ink (light) at 21% on the dark one (15% until 2026-11-20, raised on
 // /proto/dark-tweaks so the stripes show more in dark mode). Chosen 2026-11-19 on
@@ -155,8 +155,8 @@ export const tokens: Record<string, Spec> = {
   link: { ramp: "sky", L: 0.5, note: "link text" },
   "link-hover": { ramp: "sky", L: 0.44, note: "link text, hovered" },
   focus: { ramp: "sky", L: 0.5, note: "focus ring" },
-  // Black at 5% in light mode (6% until 2026-11-18): 1.12:1 against the page. Dark mode stays
-  // at white 12% (1.39:1), above the 1.2:1 floor the test holds (2026-11-20; it was 16%, held
+  // Black at 5% in light mode (6% until 2026-11-18): 1.12:1 against the page. Dark mode is
+  // white at 10% (1.30:1), above the 1.2:1 floor the test holds (2026-11-20; it was 16%, held
   // to 1.5:1; docs/decisions/surfaces.md).
   "nav-edge": { ramp: "neutral", L: 0, alpha: 0.05, dark: PILL_EDGE_DARK, note: "a floating pill's 1px ring, its only edge" },
   "control-edge": { ramp: "neutral", L: 0.62, note: "an input's edge: 3:1, so the field reads as a field" },

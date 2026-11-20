@@ -128,8 +128,10 @@ export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps
         // reads over blue bars and clears the grown active mark. On a touch screen an
         // invisible 44px circle (size-hit) around the 26px mark takes the tap; marks are
         // placed at least 44px apart at 320px, so these never overlap (docs/design/reading.md).
+        // A tap looks exactly like a click: no tap highlight, and the ring is for keyboard
+        // focus only (focus-visible), never after a tap (2026-11-20, docs/decisions/reading.md).
         className={cx(
-          "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer",
+          "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer tap-highlight-none",
           "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-mark",
           kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
           "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",

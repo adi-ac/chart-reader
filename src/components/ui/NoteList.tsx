@@ -107,6 +107,8 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
       {...pair.hoverProps}
       className={cx(
         row,
+        // A tap on the note or its marker looks exactly like a click: no tap highlight.
+        "tap-highlight-none",
         // The band bleeds past the text without moving the hairlines.
         "before:absolute before:-inset-x-highlight before:inset-y-1 before:-z-10 before:rounded-highlight before:bg-highlight before:opacity-0",
         "before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none data-active:before:opacity-100",
@@ -121,7 +123,7 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
           aria-pressed={pair.pinned}
           onClick={pair.togglePin}
           className={cx(
-            "grid cursor-pointer focus-visible:outline-offset-(--focus-ring-offset-mark)",
+            "grid cursor-pointer tap-highlight-none focus-visible:outline-offset-(--focus-ring-offset-mark)",
             kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
           )}
         >

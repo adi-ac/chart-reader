@@ -19,7 +19,7 @@ Superseded: see "2026-11-17: the nav becomes a header row" below. The nav floate
 | Mode | `--shadow-nav` |
 | --- | --- |
 | Light | a 1px ring at 6% black (`--color-nav-edge`) and a `0 1px 2px` shadow at 4% black (`--color-nav-shadow`) |
-| Dark | a 1px ring at 16% white (8% until 2026-11-17; 12% since 2026-11-20, below); the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
+| Dark | a 1px ring at 16% white (8% until 2026-11-17; 12% on 2026-11-20, then 10% the same day, below); the shadow's color is fully transparent, because a shadow doesn't show on a dark page |
 
 The nav is a full pill, 44px tall, with 32px pill buttons inset 6px. Its 22px corners and the buttons' 16px corners stay concentric (22 − 6 = 16).
 
@@ -502,4 +502,10 @@ Decided by Adi on `/proto/dark-tweaks` (`docs/decisions/color.md`, 2026-11-20). 
 **Compared:** 16% (1.60:1, was), 14% (1.49), 12% (1.39, chosen), 10% (1.30), 8% (1.22) and 6% (1.15). Only 6% fails the new floor.
 
 **Not chosen:** 16%, 14%, 10%, 8% and 6%.
+
+## 2026-11-20: the dark pill ring at 10%
+
+**Why (Adi):** a still quieter ring, later the same day as the 12% above.
+
+**Chosen:** the floating pill's ring (`nav-edge`) in dark mode is **white at 10%** (was 12%): **1.30:1 against the page**, 1.42:1 against the pill's fill. It stays above the 1.2:1 floor, for the reasons above. Light mode stays black at 5%. The values compared are in the 12% entry above; the color record is in `docs/decisions/color.md`.
 
