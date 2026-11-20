@@ -26,7 +26,8 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | neutral | — | 0 | page, surface, ink, lines, mark fill and ink |
 | sky | 249° | 0.95 | primary, secondary, link, focus, open question |
 | mint | 155° | 0.80 | Confirmed |
-| butter | 98° | 0.90 | Unconfirmed |
+| butter | 95° (light mode; 98° until 2026-11-20) | 0.90 | Unconfirmed |
+| butterDark | 98° | 0.90 | Unconfirmed in dark mode |
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
 
@@ -35,7 +36,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
-- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475.
+- **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475. Unconfirmed keeps hue 98 in dark mode (`butterDark`) while light mode moved to 95, and its dark fill sits at L 0.27 rather than 0.255 (2026-11-20).
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
 
@@ -65,9 +66,9 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-confirmed` | `oklch(0.94 0.038 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
 | `--color-confirmed-icon` | `oklch(0.475 0.093 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
-| `--color-unconfirmed` | `oklch(0.94 0.05 98)` | `oklch(0.255 0.037 98)` | Unconfirmed: chip fill |
+| `--color-unconfirmed` | `oklch(0.94 0.042 95)` | `oklch(0.27 0.04 98)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
-| `--color-unconfirmed-icon` | `oklch(0.475 0.088 98)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
+| `--color-unconfirmed-icon` | `oklch(0.475 0.087 95)` | `oklch(0.83 0.154 98)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
 | `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
 | `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
@@ -83,6 +84,10 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-mark-pair-2` | `oklch(0.9 0.044 30)` | same | active mark pair: coral 30° (lavender until 2026-11-18) |
 | `--color-mark-pair-3` | `oklch(0.9 0.05 292)` | same | active mark pair: lavender 292° (apricot until 2026-11-18) |
 | `--color-mark-pair-4` | `oklch(0.91 0.054 60)` | same | active mark pair: apricot 60° (coral until 2026-11-18) |
+| `--color-mark-pair-1-top`, `-bottom` | `oklch(0.93 0.048 200)`, `oklch(0.89 0.076 200)` | same | aqua's gradient stops (2026-11-20) |
+| `--color-mark-pair-2-top`, `-bottom` | `oklch(0.92 0.034 30)`, `oklch(0.88 0.054 30)` | same | coral's gradient stops |
+| `--color-mark-pair-3-top`, `-bottom` | `oklch(0.92 0.039 292)`, `oklch(0.88 0.06 292)` | same | lavender's gradient stops |
+| `--color-mark-pair-4-top`, `-bottom` | `oklch(0.93 0.042 60)`, `oklch(0.89 0.068 60)` | same | apricot's gradient stops |
 | `--color-mark-list` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | list marker fill at rest (follows the nav) |
 | `--color-mark-list-ink` | `oklch(0.209 0 0)` | `oklch(0.946 0 0)` | list marker numeral at rest |
 | `--color-mark-list-edge` | `oklch(0.21 0 0 / 0.6)` | `oklch(0.945 0 0 / 0.6)` | list marker edge at rest: ink at 60%, following the theme (was the pill's ring until 2026-11-17) |
@@ -408,6 +413,128 @@ Every value stayed at 3:1 or more. The tightest was Confirmed at 0.60: 3.18:1, L
 - **The solid-disc finding.** Shape matters as much as color. Confirmed is a solid disc and Unconfirmed is half filled, while Waiting is a thin outline. At the same lightness a solid shape carries far more ink, so it reads darker and heavier. Matching Waiting's weight takes much less than matching its chroma, which is why a small step was enough.
 
 **Not chosen:** 0.40, 0.425, 0.45 (the old value), 0.50, 0.525, 0.55, 0.575 and 0.60, for each icon.
+
+## 2026-11-20: Unconfirmed is hue 95 in light mode
+
+Decided by Adi on a `/proto/butter` control panel (in git at commit 0eb2b2c, deleted after), with Confirmed, Unconfirmed and Waiting side by side on `/test-screen` and every chip on `/components`, in light mode.
+
+**Why (Adi):** the Unconfirmed fill looked like urine. Hue 98 leans green. He wanted a warmer yellow, leaning a little toward orange.
+
+**Chosen:** the butter ramp moves to **hue 95** in light mode. The fill stays at share ×0.5 and the icon at L 0.475 with the full share. In dark mode Unconfirmed stays on 98, on its own ramp, `butterDark`.
+
+| Token | Light mode, was | Light mode, now | Dark mode |
+| --- | --- | --- | --- |
+| `unconfirmed` (fill) | `oklch(0.94 0.05 98)` | **`oklch(0.94 0.042 95)`** | hue 98, see the next entry for its new L |
+| `unconfirmed-icon` | `oklch(0.475 0.088 98)` | **`oklch(0.475 0.087 95)`** | unchanged, `oklch(0.83 0.154 98)` |
+
+In P3 they're `oklch(0.94 0.051 95)` and `oklch(0.475 0.101 95)`.
+
+**Contrast, light mode:** chip text on the fill is 14.89:1 (Lc 92.8), and the icon on the fill is 5.61:1 (Lc 71.1).
+
+**Hue spacing:** butter at 95 is **35° from apricot** (60°), above the 30° every status hue keeps from every mark pastel. A new test checks that gap on the generated values of every status fill and icon, in both modes. It also checks Unconfirmed's hue directly: 95 in light mode, 98 in dark, with fill and icon matching in each.
+
+**Compared:** hue 98 (today), 95, 92, 90, 87, 85, 82 and 80. The fill's share multiplier was ×0.5 (today), 0.6, 0.7 and 0.8. The icon followed the hue at L 0.475 and full share.
+
+| Hue | Icon chroma | Fill chroma at ×0.5 / 0.6 / 0.7 / 0.8 | Distance from apricot |
+| --- | --- | --- | --- |
+| 98 (was) | 0.088 | 0.050 / 0.060 / 0.070 / 0.081 | 38° |
+| **95 (chosen)** | 0.087 | **0.042** / 0.051 / 0.060 / 0.068 | 35° |
+| 92 | 0.087 | 0.037 / 0.044 / 0.052 / 0.059 | 32° |
+| 90 | 0.087 | 0.034 / 0.041 / 0.048 / 0.054 | 30° |
+| 87 | 0.087 | 0.030 / 0.036 / 0.043 / 0.049 | 27° |
+| 85 | 0.087 | 0.028 / 0.034 / 0.040 / 0.045 | 25° |
+| 82 | 0.088 | 0.026 / 0.031 / 0.036 / 0.041 | 22° |
+| 80 | 0.088 | 0.024 / 0.029 / 0.034 / 0.039 | 20° |
+
+**Findings:**
+- **Contrast:** icon on fill was 5.60 to 5.66:1 at every pair.
+- **Chroma:** warmer hues lose chroma at the same share, because the gamut's ceiling near white is lower there. Today's 0.050 came back at about ×0.6 on 95, ×0.7 on 92 or ×0.8 on 90. The chosen ×0.5 on 95 is a little quieter, at 0.042.
+- **Looks** (judged by eye from renders, not by a formula): 95 to 90 read as a warmer yellow with the green gone. From 87 down they shaded toward peach. 80 at ×0.8 read as peach-cream, close to the apricot and coral marks.
+- **Hues below 90 come within 30° of apricot.** Apricot would have had to move to hue − 30, which narrows the apricot–coral gap from 30° to 27° (at 87), 25° (85), 22° (82) or 20° (80). Coral could have moved down with it, as far as 14°, 30° from pink. Apricot didn't move.
+
+**Not chosen:**
+- **Hue:** 98 (the old value), 92, 90, 87, 85, 82 and 80.
+- **Share:** ×0.6, 0.7 and 0.8.
+
+## 2026-11-20: Unconfirmed's dark fill at L 0.27
+
+Decided by Adi on a `/proto/dark-chips` control panel (in git at commit 0eb2b2c, deleted after), in dark mode.
+
+**Why (Adi):** in dark mode the Confirmed and Unconfirmed fills were less visible than Waiting's. At L 0.255 Waiting's chroma is 0.053, Confirmed's 0.040 and Unconfirmed's 0.037.
+
+**Chosen:** Unconfirmed's dark fill at **L 0.27**, share ×0.8 as before, on hue 98: `oklch(0.27 0.04 98)` (P3 `oklch(0.27 0.046 98)`). Confirmed is unchanged. Light mode doesn't change.
+
+**Contrast, dark mode:** chip text on the fill is 12.80:1 (Lc 92.7), and the icon on the fill is 8.96:1 (Lc 70.1). Both were 13.40:1 and 9.38:1 at L 0.255.
+
+**Compared, per chip:** lightness 0.255 (today), 0.27, 0.285, 0.30, 0.315 and 0.33, and share ×0.8 (today), 0.9 and 1.0.
+
+| Lightness | Confirmed chroma ×0.8 / 0.9 / 1.0 | Unconfirmed chroma ×0.8 / 0.9 / 1.0 | Chip text, Confirmed / Unconfirmed |
+| --- | --- | --- | --- |
+| 0.255 (was) | 0.040 / 0.045 / 0.050 | 0.037 / 0.042 / 0.047 | 13.24 / 13.40:1 |
+| **0.27** | 0.042 / 0.048 / 0.053 | **0.040** / 0.045 / 0.050 | 12.63 / **12.80:1** |
+| 0.285 | 0.045 / 0.050 / 0.056 | 0.042 / 0.047 / 0.053 | 12.01 / 12.20:1 |
+| 0.30 | 0.047 / 0.053 / 0.059 | 0.044 / 0.050 / 0.055 | 11.39 / 11.58:1 |
+| 0.315 | 0.049 / 0.056 / 0.062 | 0.046 / 0.052 / 0.058 | 10.77 / 10.97:1 |
+| 0.33 | 0.052 / 0.058 / 0.065 | 0.049 / 0.055 / 0.061 | 10.16 / 10.37:1 |
+
+**Findings:**
+- **Contrast:** share barely moved the text contrast; lightness set it. Every step kept chip text above 10:1 and icons above 7.2:1 on their fills.
+- **Matching Waiting's 0.053:** Confirmed would have reached it at L 0.27 ×1.0 or L 0.30 ×0.9, and Unconfirmed at L 0.285 ×1.0. The chosen Unconfirmed reaches 0.040: brighter by lightness, not by chroma.
+
+**Not chosen:**
+- **Unconfirmed:** L 0.285 to 0.33, and share ×0.9 or 1.0.
+- **Confirmed:** every change (it stays at L 0.255, ×0.8).
+
+## 2026-11-20: active mark pastels are a soft gradient
+
+Decided by Adi on a `/proto/mark-gradient` control panel (in git at commit 0eb2b2c, deleted after), on chart marks and list markers, in both modes.
+
+**Why:** Adi chose it.
+
+**Chosen:** each active pastel runs top to bottom from **0.02 lighter** to **0.02 darker** in L, centered on the flat pastel, with the same hue and share. It applies to chart marks and list markers alike, in both modes, since the pastels sit on the chart image and don't change with the theme.
+
+**The stops are tokens:** `mark-pair-1-top` … `mark-pair-4-bottom` (eight, fixed in both modes), generated from `MARK_GRADIENT` (0.02) in `palette.ts`.
+
+| Pastel | Top | Flat (unchanged) | Bottom |
+| --- | --- | --- | --- |
+| aqua 200° | `oklch(0.93 0.048 200)` | `oklch(0.91 0.062 200)` | `oklch(0.89 0.076 200)` |
+| coral 30° | `oklch(0.92 0.034 30)` | `oklch(0.9 0.044 30)` | `oklch(0.88 0.054 30)` |
+| lavender 292° | `oklch(0.92 0.039 292)` | `oklch(0.9 0.05 292)` | `oklch(0.88 0.06 292)` |
+| apricot 60° | `oklch(0.93 0.042 60)` | `oklch(0.91 0.054 60)` | `oklch(0.89 0.068 60)` |
+
+Chroma rises toward the bottom: the same share of a larger ceiling at lower L.
+
+**How it fades:**
+- `Mark` keeps the flat pastel as its background, fading over 150 ms as before.
+- It adds a `::before` layer with the gradient (`bg-linear-to-b`, interpolated in oklab). The layer is clipped to the mark's shape by `overflow-hidden`, and sits behind the numeral (`isolate`, `-z-10`).
+- The layer's opacity goes from 0 to 1 when the pair lights up, over the same 150 ms ease-out. It fades back out the same way.
+- Under reduced motion it switches instantly, like the rest of the mark.
+- A gradient set straight as a background image would have snapped on, because background images can't be faded that way.
+- A whole-chart limit's striped marker is never active, so it never shows the gradient.
+
+**Contrast:**
+- **The numeral** (`mark-ink`) on each darkest stop: aqua 13.12:1 (Lc 84.9), coral 12.15:1 (80.3), lavender 12.21:1 (80.6), apricot 12.61:1 (82.5). The flat pastels give 12.98 to 13.89:1.
+- **The active edge** (`mark-edge-active`) on each darkest stop shows the same figures.
+- **The tests** now require both pairs on every `-bottom` stop, and check that each stop is its pastel's L ± 0.02 on the same hue, identical in both modes.
+
+**Compared:** spreads of none (today, flat), ±0.01, ±0.015, ±0.02 and ±0.03. The numeral on the darkest stop ran from 13.89:1 at flat to 11.74:1 at coral ±0.03.
+
+**Findings:**
+- ±0.01 was barely visible.
+- ±0.02 reads as soft shading: lit from above, starting to read as raised.
+- ±0.03 reads clearly as a bead, especially in light mode, where the dark edge outlines it.
+
+**The exception to "nothing is elevated."** This is the one deliberate exception, and it's Adi's choice.
+- **What changes:** only an active mark is shaded, so the pair you're on stands slightly forward from the chart and the list.
+- **What still holds:**
+  - No shadow token exists, and nothing else is shaded or lifted.
+  - Resting marks stay flat white.
+  - The floating pill still has only its 1px edge.
+  - Every other surface stays flat.
+
+See `docs/decisions/surfaces.md`, 2026-11-20.
+
+**Not chosen:** flat (the old look), ±0.01, ±0.015 and ±0.03.
 
 ## What we rejected, and why
 

@@ -473,3 +473,16 @@ At 320, 390 and 639 (24px) and at 1024 and 1440 (48px) nothing in the header or 
 Not chosen: 20, 16, 12 and 8px on phones (24 stays); 48 (the old one), 40, 32 and 16px on tablets. No reasons were recorded.
 
 Why: Adi picked them and gave no reason beyond the brief: on phones and tablets the space under the header row felt too big, and the bar's buttons sat close to the bottom of the page. Inferred by Claude, not stated by Adi: 24px on tablets matches phones, so the header starts at the same place under 1024px, and 48px stays only where the header sits beside the chart and shares its top with it.
+
+## 2026-11-20: active marks are shaded, the one exception to "nothing is elevated"
+
+Decided by Adi on `/proto/mark-gradient` (`docs/decisions/color.md`, 2026-11-20). An active mark's pastel is a soft top-to-bottom gradient, 0.02 lighter at the top and 0.02 darker at the bottom, which reads as lit from above.
+
+**What it means for the rule:**
+- **The exception:** only the active pair's two marks are shaded, so the pair you're on stands slightly forward. It's a deliberate exception, and Adi's choice.
+- **What still holds:**
+  - Nothing has a shadow; no shadow token exists.
+  - Resting marks stay flat white.
+  - The floating pill is still defined by its 1px edge alone.
+  - Nothing else on the page is shaded or lifted.
+

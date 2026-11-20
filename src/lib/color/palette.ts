@@ -16,7 +16,9 @@ export const ramps = {
   neutral: { H: 90, share: 0 }, // #FAFAFA page, near-black ink: no hue
   sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
   mint: { H: 155, share: 0.8 }, // Confirmed
-  butter: { H: 98, share: 0.9 }, // Unconfirmed
+  butter: { H: 95, share: 0.9 }, // Unconfirmed (98 until 2026-11-20: it leaned green)
+  // Unconfirmed's dark-mode hue: 98, kept when light mode moved to 95 (2026-11-20).
+  butterDark: { H: 98, share: 0.9 },
   pink: { H: 344, share: 0.8 }, // Unreadable
   // Mark pastels: only on an active mark pair, each 30°+ from every status hue.
   aqua: { H: 200, share: 0.55 },
@@ -110,6 +112,20 @@ const chipFillDark = { ...washDark, k: TINT };
 // only: dark mode keeps the value the remap gave 0.45, pinned here.
 const CHIP_ICON_L = 0.475;
 const chipIconDark = { L: remap(0.45) };
+// Unconfirmed in dark mode keeps hue 98 (butterDark) while light mode is 95, and its fill sits
+// at L 0.27 rather than the washes' 0.255, so it reads as clearly as Waiting's (2026-11-20,
+// /proto/dark-chips and /proto/butter, docs/decisions/color.md).
+const UNCONFIRMED_DARK_L = 0.27;
+
+// The active mark pastels are a top-to-bottom gradient: L + this at the top, L - this at the
+// bottom, around the flat pastel, same hue and share (2026-11-20, /proto/mark-gradient).
+const MARK_GRADIENT = 0.02;
+const stop = (ramp: Ramp, L: number, end: "top" | "bottom", name: string): Spec => ({
+  ramp,
+  L: Math.round((end === "top" ? L + MARK_GRADIENT : L - MARK_GRADIENT) * 1000) / 1000,
+  fixed: true,
+  note: `active mark pair gradient, ${end}: ${name} at L ${end === "top" ? "+" : "-"}${MARK_GRADIENT}`,
+});
 const washHoverDark = { L: remap(0.9) };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
@@ -153,9 +169,15 @@ export const tokens: Record<string, Spec> = {
   // Confirmed's is a solid circle; the check on it takes the chip fill's color.
   "on-confirmed": { ramp: "neutral", L: 0.21, note: "Confirmed: chip text" },
   "confirmed-icon": { ramp: "mint", L: CHIP_ICON_L, dark: chipIconDark, note: "Confirmed: the solid check circle" },
-  unconfirmed: { ramp: "butter", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Unconfirmed: chip fill" },
+  unconfirmed: {
+    ramp: "butter",
+    L: WASH_L,
+    k: CHIP_FILL_K,
+    dark: { ramp: "butterDark", L: UNCONFIRMED_DARK_L, k: TINT },
+    note: "Unconfirmed: chip fill",
+  },
   "on-unconfirmed": { ramp: "neutral", L: 0.21, note: "Unconfirmed: chip text" },
-  "unconfirmed-icon": { ramp: "butter", L: CHIP_ICON_L, dark: chipIconDark, note: "Unconfirmed: icon" },
+  "unconfirmed-icon": { ramp: "butter", L: CHIP_ICON_L, dark: { ...chipIconDark, ramp: "butterDark" }, note: "Unconfirmed: icon" },
   unreadable: { ramp: "pink", L: WASH_L, k: TINT, dark: washDark, note: "Unreadable: chip fill" },
   "on-unreadable": { ramp: "neutral", L: 0.21, note: "Unreadable: chip text" },
   "unreadable-icon": { ramp: "pink", L: 0.45, note: "Unreadable: icon" },
@@ -176,6 +198,15 @@ export const tokens: Record<string, Spec> = {
   "mark-pair-2": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
   "mark-pair-3": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
   "mark-pair-4": { ramp: "apricot", L: 0.91, fixed: true, note: "active mark pair: apricot 60°" },
+  // Each pastel's gradient stops, for the layer Mark fades in over the flat pastel.
+  "mark-pair-1-top": stop("aqua", 0.91, "top", "aqua"),
+  "mark-pair-1-bottom": stop("aqua", 0.91, "bottom", "aqua"),
+  "mark-pair-2-top": stop("coral", 0.9, "top", "coral"),
+  "mark-pair-2-bottom": stop("coral", 0.9, "bottom", "coral"),
+  "mark-pair-3-top": stop("lavender", 0.9, "top", "lavender"),
+  "mark-pair-3-bottom": stop("lavender", 0.9, "bottom", "lavender"),
+  "mark-pair-4-top": stop("apricot", 0.91, "top", "apricot"),
+  "mark-pair-4-bottom": stop("apricot", 0.91, "bottom", "apricot"),
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
   "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
@@ -251,6 +282,11 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["mark-ink", "mark-pair-2", "text"],
   ["mark-ink", "mark-pair-3", "text"],
   ["mark-ink", "mark-pair-4", "text"],
+  // The gradient's darkest stop under the numeral and the dark edge (2026-11-20).
+  ["mark-ink", "mark-pair-1-bottom", "text"],
+  ["mark-ink", "mark-pair-2-bottom", "text"],
+  ["mark-ink", "mark-pair-3-bottom", "text"],
+  ["mark-ink", "mark-pair-4-bottom", "text"],
   ["mark-list-ink", "mark-list", "text"],
   // A whole-chart limit's letter where it crosses a stripe: still body-text contrast.
   ["mark-list-ink", "mark-stripe@mark-list", "text"],
@@ -273,6 +309,10 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["mark-edge-active", "mark-pair-2", "ui"],
   ["mark-edge-active", "mark-pair-3", "ui"],
   ["mark-edge-active", "mark-pair-4", "ui"],
+  ["mark-edge-active", "mark-pair-1-bottom", "ui"],
+  ["mark-edge-active", "mark-pair-2-bottom", "ui"],
+  ["mark-edge-active", "mark-pair-3-bottom", "ui"],
+  ["mark-edge-active", "mark-pair-4-bottom", "ui"],
   // A mark's resting edge, ink at 60%: on the chart's white (the mark fill, which chart marks
   // sit on), and a list marker's on the page in either theme.
   ["mark-edge", "mark", "ui"],
