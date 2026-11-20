@@ -266,7 +266,7 @@
     --color-link: oklch(0.8 0.1 249);
     --color-link-hover: oklch(0.835 0.081 249);
     --color-focus: oklch(0.8 0.1 249);
-    --color-nav-edge: oklch(1 0 0 / 0.12);
+    --color-nav-edge: oklch(1 0 0 / 0.1);
     --color-control-edge: oklch(0.69 0 0);
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
@@ -309,7 +309,7 @@
       --color-link: oklch(0.8 0.1 249);
       --color-link-hover: oklch(0.835 0.081 249);
       --color-focus: oklch(0.8 0.1 249);
-      --color-nav-edge: oklch(1 0 0 / 0.12);
+      --color-nav-edge: oklch(1 0 0 / 0.1);
       --color-control-edge: oklch(0.69 0 0);
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
@@ -715,6 +715,15 @@
 @utility chart-edge {
   outline: var(--line-hairline) solid var(--color-chart-edge);
   outline-offset: calc(var(--line-hairline) * -1);
+}
+
+/*
+ * tap-highlight-none: no browser tap highlight, so a tap on a mark or a note looks exactly
+ * like the same click with a mouse (2026-11-20, docs/decisions/reading.md). Tailwind's
+ * preflight already sets it on html and it inherits; this says so where it matters.
+ */
+@utility tap-highlight-none {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /*

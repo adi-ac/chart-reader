@@ -54,7 +54,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-line` | `oklch(0.9 0 0)` | `oklch(0.3 0 0)` | hairline divider (decorative) |
 | `--color-link` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | link text |
 | `--color-focus` | `oklch(0.5 0.131 249)` | `oklch(0.8 0.1 249)` | focus ring |
-| `--color-nav-edge` | `oklch(0 0 0 / 0.05)` | `oklch(1 0 0 / 0.12)` | a floating pill's 1px ring, its only edge (dark was `0.16` until 2026-11-20; light was `0.06` until 2026-11-18, [surfaces](surfaces.md); `--color-nav-shadow` was removed then) |
+| `--color-nav-edge` | `oklch(0 0 0 / 0.05)` | `oklch(1 0 0 / 0.1)` | a floating pill's 1px ring, its only edge (dark was `0.16` until 2026-11-20, then `0.12` that day; light was `0.06` until 2026-11-18, [surfaces](surfaces.md); `--color-nav-shadow` was removed then) |
 | `--color-primary` | `oklch(0.56 0.146 249)` | `oklch(0.752 0.126 249)` | primary button fill: deeper than the site's #0099FF so a white label passes |
 | `--color-primary-hover` | `oklch(0.52 0.136 249)` | `oklch(0.784 0.108 249)` | primary button, hovered |
 | `--color-primary-active` | `oklch(0.48 0.125 249)` | `oklch(0.812 0.093 249)` | primary button, pressed |
@@ -853,3 +853,18 @@ On branch `claude/charming-johnson-8qe5vq`:
 | 622e7c8 | Harbor 3: one centered chart, white marks with hover pastels |
 | ac868d0 | Harbor 3: dark edge on the active pair |
 | 89e32ab | Harbor 3: the chart fixed at 560px |
+
+## 2026-11-20: the dark pill ring at 10%
+
+Adi's call, later the same day as the 12% ring above. Light mode doesn't change.
+
+**Why (Adi):** a still quieter ring.
+
+| Token, dark mode | Was | Now |
+| --- | --- | --- |
+| `nav-edge` (the theme pill's 1px ring) | `oklch(1 0 0 / 0.12)`, white at 12% | **`oklch(1 0 0 / 0.1)`, white at 10%** (`PILL_EDGE_DARK`) |
+
+- **Against the page:** 1.30:1 (was 1.39:1), above the 1.2:1 floor the test holds. The floor and its reasons are unchanged (above).
+- **Against the pill's fill:** 1.42:1 (was 1.52:1).
+- 10% was one of the values compared on `/proto/dark-tweaks` (the table above).
+

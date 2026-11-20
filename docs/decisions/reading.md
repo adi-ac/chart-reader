@@ -383,3 +383,24 @@ Decided by Adi on a `/proto/offchart` picker (in git at commit 977bd03, deleted 
 - **Pixels:** they stay within 0.1 of rest.
 - **The disc** still grows to 1.15× and the gradient still fades in. The edge is ink at 60% at rest, `#181818` when active, and 2px when pinned. The mark stays 26×26.
 
+## 2026-11-20: the dark pill ring at 10%
+
+Recorded here because it shipped with the tap fix below. In dark mode the theme pill's ring (`nav-edge`) is now **white at 10%** (was 12%; `PILL_EDGE_DARK`): 1.30:1 against the page, above the 1.2:1 floor the color test holds, and 1.42:1 against the pill. Light mode is unchanged. The full record is in `docs/decisions/color.md` and `docs/decisions/surfaces.md`.
+
+## 2026-11-20: a tap looks exactly like a click
+
+**The report (Adi):** tapping a mark adds an extra stroke around it that a mouse doesn't. A tap should look exactly like the same action with a mouse.
+
+**Diagnosis.** On the ferry on `/test-screen`, in light and dark, I tapped and clicked the first chart mark and the first list marker. The emulations were Chromium's iPhone 13 and Pixel 7 at 390, and a touch screen at 1440; the mouse was at 390 and 1440. I captured each mark at rest, while pressed, just after release and settled. Each suspect, in turn:
+- **The browser's tap highlight: not it.** Tailwind's preflight already sets `-webkit-tap-highlight-color: transparent` on `html`, and every mark inherits it. To check that the capture would show a highlight, I forced a red one: the capture showed it as a square over the mark, from release on. With the page's own styles, no frame showed one.
+- **The focus ring after a tap: not it.** A tap focuses the mark's button in Chromium, but `:focus-visible` doesn't match, so no ring is drawn. iOS Safari doesn't focus a button on tap at all.
+- **The pinned 2px edge: this is what a tap shows,** and a mouse click shows it too. Once settled, a tapped mark and a clicked one are pixel-identical in every case, chart marks and list markers, light and dark, 390 and 1440.
+
+**Why it reads as touch-only.** A mouse lights the pair on hover first: the pastel with a 1px `#181818` edge. The click then only thickens that edge to 2px. Touch has no hover, so a tap goes straight from rest to pinned, and the 2px edge is the first thing you see. It's the same state a click reaches, with no hover step before it.
+
+**Kept:** the pinned 2px edge, unchanged.
+
+**Changed, so it holds without relying on preflight:**
+- **A new utility, `tap-highlight-none`** (in `globals.css`), sets `-webkit-tap-highlight-color: transparent`. It's on the chart mark's button, the list marker's button and the note's row, which also takes a tap. With a red highlight forced on `html`, none of them shows it.
+- **The focus ring stays keyboard-only.** It was already drawn only on `:focus-visible`, so nothing changed. It's checked on every profile: Tab onto a mark shows the ring, and a tap or click on another mark shows none. A tap or a click on a mark that already has keyboard focus keeps its ring, with a mouse and on touch alike, so that isn't touch-only.
+

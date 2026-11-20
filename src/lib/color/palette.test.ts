@@ -71,11 +71,10 @@ test("each status's fill, text and icon share one hue (within 1°)", () => {
   }
 });
 
-// Floating pills sit below the dark page, so their ring is what separates them from it.
 // Floating pills sit below the dark page, but only 1.09:1 below it, so the ring still carries
 // the pill. It's held at 1.2:1 against the page (1.5:1 until 2026-11-20): about the light-mode
 // chart edge (1.24:1), the faintest edge the page already relies on to define a surface, and
-// above the light-mode ring's 1.12:1. At white 12% it's 1.39:1.
+// above the light-mode ring's 1.12:1. At white 10% it's 1.30:1.
 test("dark mode: a floating pill's ring reaches 1.2:1 against the page", () => {
   const r = contrast("dark").find((x) => x.fg === "nav-edge" && x.bg === "page");
   assert.ok(r, "no check for nav-edge on page");
