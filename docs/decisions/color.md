@@ -30,7 +30,7 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 | pink | 344° | 0.80 | Unreadable |
 | aqua, lavender, apricot, coral | 200°, 292°, 60°, 30° | 0.55, 0.95, 0.95, 0.85 | active mark pairs |
 
-Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below). In light mode the Confirmed and Unconfirmed fills take 0.5 of their hue's share instead (2026-11-19, below).
+Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below). In light mode the Confirmed fill takes 0.5 of its hue's share instead (2026-11-19, below), and the Unconfirmed fill sits at L 0.944 with 0.475 of its share (2026-11-20, below).
 
 **Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
@@ -65,7 +65,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-confirmed` | `oklch(0.94 0.038 155)` | `oklch(0.255 0.04 155)` | Confirmed: chip fill |
 | `--color-on-confirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Confirmed: chip text |
 | `--color-confirmed-icon` | `oklch(0.475 0.093 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
-| `--color-unconfirmed` | `oklch(0.94 0.042 95)` | `oklch(0.27 0.039 95)` | Unconfirmed: chip fill |
+| `--color-unconfirmed` | `oklch(0.944 0.038 95)` | `oklch(0.27 0.039 95)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
 | `--color-unconfirmed-icon` | `oklch(0.475 0.087 95)` | `oklch(0.83 0.153 95)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
@@ -556,6 +556,49 @@ Decided by Adi, after the light-mode move to 95 (above), on Claude's recommendat
 **What changed:**
 - **`globals.css`:** only these two dark-mode tokens changed, and light mode is identical.
 - **The tests:** the hue test now holds Unconfirmed's fill and icon at 95 in both modes. Every status fill and icon still keeps 30° or more from every mark pastel; butter is 35° from apricot.
+
+## 2026-11-20: a lighter Unconfirmed, shipped opaque
+
+Decided by Adi on a `/proto/butter-opacity` control panel (in git at commit b8a76ce, deleted after), in light mode. The `/test-screen` copy showed Confirmed, Unconfirmed and Waiting side by side on the page and again on an active note's highlight band, with every chip on `/components`.
+
+**Why (Adi):** a lighter Unconfirmed.
+
+**Chosen:** the color the Unconfirmed fill gives **at 90% opacity on the page**, shipped as an **opaque** color: `oklch(0.944 0.038 95)`. That's L 0.944 at 0.475 of butter's share (`UNCONFIRMED_L`, `UNCONFIRMED_K` in `palette.ts`). It was `oklch(0.94 0.042 95)`, at L 0.94 and ×0.5. In P3 it's `oklch(0.944 0.045 95)`, the same share of the P3 ceiling, as for every token. The hue stays 95. The icon and dark mode don't change.
+
+**Why it ships opaque:**
+- **The contrast test checks it.** As an opaque color, the token is exactly what's on screen.
+- **The rule holds.** DESIGN.md forbids opacity on a token, because it makes a color the contrast test never checked.
+- **It looks the same everywhere.** A translucent fill shows what's under it: on an active note's band it mixed in the band's gray and went duller than on the page. The opaque color matches the 90% look on the page exactly, and stays that color on the band.
+
+**Contrast, light mode:**
+- **Chip text on the fill:** 15.07:1 (Lc 93.6). It was 14.89:1.
+- **The icon on the fill:** 5.67:1 (Lc 71.9). It was 5.61:1.
+- **The fill against what it sits on:** 1.13:1 against the page and 1.06:1 against the band. These are now reported as decorative pairs (`unconfirmed` on `page` and on `highlight`).
+- **A new test** pins the exact opaque value, with no alpha.
+
+**Compared:** the fill at 100% (today), 95, 90, 85, 80, 75, 70, 65 and 60% opacity, over the page (L 0.985) and the band (L 0.965), composited in gamma-encoded sRGB as browsers blend. The values were measured from the 8-bit result, so the last digit can wobble.
+
+| Opacity | On the page | Text / icon there | Against the page | On the band | Against the band |
+| --- | --- | --- | --- | --- | --- |
+| 100% (was) | `oklch(0.94 0.042 95)` | 14.89 / 5.61:1 | 1.14:1 | same | 1.07:1 |
+| 95% | `oklch(0.942 0.039 94)` | 14.99 / 5.64:1 | 1.13:1 | `oklch(0.942 0.04 95)` | 1.07:1 |
+| **90% (chosen)** | **`oklch(0.944 0.038 95)`** | 15.09 / 5.68:1 | 1.12:1 | `oklch(0.942 0.038 94)` | 1.07:1 |
+| 85% | `oklch(0.948 0.036 95)` | 15.19 / 5.72:1 | 1.12:1 | `oklch(0.945 0.036 95)` | 1.06:1 |
+| 80% | `oklch(0.948 0.034 94)` | 15.29 / 5.76:1 | 1.11:1 | `oklch(0.945 0.034 94)` | 1.06:1 |
+| 75% | `oklch(0.951 0.031 95)` | 15.39 / 5.79:1 | 1.10:1 | `oklch(0.946 0.031 93)` | 1.06:1 |
+| 70% | `oklch(0.954 0.03 94)` | 15.49 / 5.83:1 | 1.10:1 | `oklch(0.948 0.03 94)` | 1.05:1 |
+| 65% | `oklch(0.956 0.028 96)` | 15.59 / 5.87:1 | 1.09:1 | `oklch(0.948 0.027 93)` | 1.05:1 |
+| 60% | `oklch(0.957 0.024 94)` | 15.70 / 5.91:1 | 1.08:1 | `oklch(0.951 0.026 95)` | 1.04:1 |
+
+The shipped opaque color's own figures (15.07:1 and 5.67:1) differ from the 90% row in the second decimal: they're computed from the exact token rather than the 8-bit composite.
+
+**Findings:**
+- **Contrast:** lowering the opacity only ever raised text and icon contrast. What it reduced was how much the chip stands apart from what's under it, down to 1.04:1 on the band at 60%.
+- **Background shift:** the same opacity looked different on the page and on the band.
+
+**Not chosen:**
+- **Opacities:** 100% (the old fill), 95, 85, 80, 75, 70, 65 and 60%.
+- **A translucent fill at any value:** ruled out by the opacity rule.
 
 ## What we rejected, and why
 

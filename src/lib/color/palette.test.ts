@@ -138,6 +138,18 @@ test("Unconfirmed is hue 95 in both modes, 30°+ from every mark pastel", () => 
   }
 });
 
+// Unconfirmed's light fill is opaque: the color its fill at 90% opacity gave on the page,
+// L 0.944 at chroma 0.038 (2026-11-20). Its text and icon pass on it (checked above), and it's
+// reported against the page and an active note's band.
+test("light mode: Unconfirmed's fill is opaque oklch(0.944 0.038 95), reported on the page and the band", () => {
+  const f = value("unconfirmed", "light");
+  assert.equal(f.alpha, 1);
+  assert.equal(f.srgb, "oklch(0.944 0.038 95)");
+  for (const bg of ["page", "highlight"]) {
+    assert.ok(contrast("light").some((x) => x.fg === "unconfirmed" && x.bg === bg && x.kind === "decorative"), `no unconfirmed on ${bg}`);
+  }
+});
+
 // Unconfirmed's dark fill sits at L 0.27, on the washes' 0.8 share (2026-11-20).
 test("dark mode: Unconfirmed's fill is L 0.27", () => {
   assert.equal(value("unconfirmed", "dark").L, 0.27);

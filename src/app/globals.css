@@ -159,7 +159,7 @@
   --color-confirmed: oklch(0.94 0.038 155); /* Confirmed: chip fill */
   --color-on-confirmed: oklch(0.21 0 0); /* Confirmed: chip text */
   --color-confirmed-icon: oklch(0.475 0.093 155); /* Confirmed: the solid check circle */
-  --color-unconfirmed: oklch(0.94 0.042 95); /* Unconfirmed: chip fill */
+  --color-unconfirmed: oklch(0.944 0.038 95); /* Unconfirmed: chip fill */
   --color-on-unconfirmed: oklch(0.21 0 0); /* Unconfirmed: chip text */
   --color-unconfirmed-icon: oklch(0.475 0.087 95); /* Unconfirmed: icon */
   --color-unreadable: oklch(0.94 0.024 344); /* Unreadable: chip fill */
@@ -224,7 +224,7 @@
     --color-confirmed: oklch(0.94 0.038 155);
     --color-on-confirmed: oklch(0.21 0 0);
     --color-confirmed-icon: oklch(0.475 0.093 155);
-    --color-unconfirmed: oklch(0.94 0.042 95);
+    --color-unconfirmed: oklch(0.944 0.038 95);
     --color-on-unconfirmed: oklch(0.21 0 0);
     --color-unconfirmed-icon: oklch(0.475 0.087 95);
     --color-unreadable: oklch(0.94 0.024 344);
@@ -357,7 +357,7 @@
       --color-on-secondary: oklch(0.45 0.152 249);
       --color-confirmed: oklch(0.94 0.043 155);
       --color-confirmed-icon: oklch(0.475 0.13 155);
-      --color-unconfirmed: oklch(0.94 0.051 95);
+      --color-unconfirmed: oklch(0.944 0.045 95);
       --color-unconfirmed-icon: oklch(0.475 0.101 95);
       --color-unreadable: oklch(0.94 0.032 344);
       --color-unreadable-icon: oklch(0.45 0.171 344);

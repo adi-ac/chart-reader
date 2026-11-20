@@ -113,6 +113,11 @@ const chipIconDark = { L: remap(0.45) };
 // Unconfirmed's dark fill sits at L 0.27 rather than the washes' 0.255, so it reads as clearly
 // as Waiting's (2026-11-20, /proto/dark-chips, docs/decisions/color.md).
 const UNCONFIRMED_DARK_L = 0.27;
+// Unconfirmed's fill in light mode: L 0.944 at 0.475 of butter's share, chroma 0.038. It's the
+// color the fill at 90% opacity gave on the page, shipped opaque so the contrast test checks
+// it and no token carries an opacity (2026-11-20, /proto/butter-opacity, docs/decisions/color.md).
+const UNCONFIRMED_L = 0.944;
+const UNCONFIRMED_K = 0.475;
 
 // The active mark pastels are a top-to-bottom gradient: L + this at the top, L - this at the
 // bottom, around the flat pastel, same hue and share (2026-11-20, /proto/mark-gradient).
@@ -168,8 +173,8 @@ export const tokens: Record<string, Spec> = {
   "confirmed-icon": { ramp: "mint", L: CHIP_ICON_L, dark: chipIconDark, note: "Confirmed: the solid check circle" },
   unconfirmed: {
     ramp: "butter",
-    L: WASH_L,
-    k: CHIP_FILL_K,
+    L: UNCONFIRMED_L,
+    k: UNCONFIRMED_K,
     dark: { L: UNCONFIRMED_DARK_L, k: TINT },
     note: "Unconfirmed: chip fill",
   },
@@ -330,6 +335,9 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The stripes in a whole-chart limit's marker: texture, not information. The letter and
   // the hidden "Limit C." carry the meaning.
   ["mark-stripe", "mark-list", "decorative"],
+  // The Unconfirmed chip's fill against what it sits on: the page, and an active note's band.
+  ["unconfirmed", "page", "decorative"],
+  ["unconfirmed", "highlight", "decorative"],
 ];
 
 const rgbOver = (fg: Tone, bg: RGB): RGB => (fg.alpha < 1 ? over(fg.rgb, fg.alpha, bg) : fg.rgb);
