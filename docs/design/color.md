@@ -63,7 +63,7 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 | Token | For |
 | --- | --- |
 | `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
-| `mark-edge-active` | the edge of either mark in the active pair: 1px, or 2px (`--mark-edge-pinned`) while the pair is pinned; 1.33px pinned on touch screens (2026-11-20, `docs/decisions/reading.md`) |
+| `mark-edge-active` | the edge of either mark in the active pair: 1px, or 2px (`--mark-edge-pinned`) while the pair is pinned; 1.33px pinned on touch screens (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke (`stroke-mark-edge-active`), never a `ring-*` |
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
 | `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
 | `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. |
