@@ -4,6 +4,11 @@
 // its list marker) takes one pastel and a #181818 edge together, and the edge doubles to
 // 2px while the pair is pinned (docs/decisions/color.md).
 //
+// The active pastel is a soft top-to-bottom gradient, 0.02 lighter at the top and 0.02 darker
+// at the bottom (2026-11-20): a layer behind the numeral, clipped to the mark's shape, that
+// fades in with the pastel over 150ms. It's the one deliberate exception to "nothing is
+// elevated" (DESIGN.md): only an active mark is shaded, so the pair you're on stands forward.
+//
 // A limit with no chart mark (it covers the whole chart) has a list marker that is never
 // active: white with faint 45° stripes at all times (wholeChart), so it reads as "not on the
 // chart" before anyone hovers (2026-11-19, docs/decisions/reading.md).
@@ -50,6 +55,19 @@ const pastels: Record<Pastel, string> = {
   4: "bg-mark-pair-4",
 };
 
+// Each pastel's gradient, on the layer that fades in over it while active.
+const gradients: Record<Pastel, string> = {
+  1: "before:from-mark-pair-1-top before:to-mark-pair-1-bottom",
+  2: "before:from-mark-pair-2-top before:to-mark-pair-2-bottom",
+  3: "before:from-mark-pair-3-top before:to-mark-pair-3-bottom",
+  4: "before:from-mark-pair-4-top before:to-mark-pair-4-bottom",
+};
+
+// The gradient layer: the mark's own size, clipped to its shape (overflow-hidden on the mark),
+// behind the numeral (isolate, -z-10), hidden at rest and faded in with the pastel.
+const layer =
+  "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:opacity-0 before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none";
+
 export function Mark({ kind, placement, label, pastel, active = false, pinned = false, wholeChart = false, ...props }: MarkProps) {
   if (wholeChart && (kind !== "limit" || placement !== "list")) throw new Error("Only a limit's list marker can be wholeChart");
   if (wholeChart) active = false;
@@ -57,12 +75,15 @@ export function Mark({ kind, placement, label, pastel, active = false, pinned = 
     <span
       className={cx(
         "inline-grid size-mark shrink-0 place-items-center text-numeral nums-tabular",
+        layer,
+        gradients[pastel],
         // design-lint-allow: a list of properties to transition, not a design value
         "transition-[background-color,color,box-shadow,scale] duration-150 ease-out motion-reduce:transition-none",
         shape[kind],
         active
           ? cx(pastels[pastel], "text-mark-ink ring-mark-edge-active", pinned ? "ring-(length:--mark-edge-pinned)" : "ring-1")
           : rest[placement],
+        active && "before:opacity-100",
         active && placement === "chart" && "scale-115",
         wholeChart && "mark-stripes",
       )}

@@ -19,8 +19,8 @@ for (const mode of ["light", "dark"] as const) {
   }
 }
 
-test("#181818 passes body-text contrast on every mark pastel", () => {
-  for (const n of ["mark-pair-1", "mark-pair-2", "mark-pair-3", "mark-pair-4"]) {
+test("#181818 passes body-text contrast on every mark pastel, and on each gradient's darkest stop", () => {
+  for (const n of [1, 2, 3, 4].flatMap((i) => [`mark-pair-${i}`, `mark-pair-${i}-bottom`])) {
     const r = contrast("light").find((x) => x.fg === "mark-ink" && x.bg === n);
     assert.ok(r, `no check for mark-ink on ${n}`);
     assert.ok(r.lc >= 60 && r.ratio >= 4.5, `mark-ink on ${n}: Lc ${r.lc}, ${r.ratio}:1`);
@@ -115,6 +115,45 @@ test("the marker stripes are ink at 9% in light mode and light ink at 15% in dar
   assert.deepEqual(dark.rgb, value("ink", "dark").rgb);
   for (const mode of ["light", "dark"] as const) {
     assert.ok(contrast(mode).some((x) => x.fg === "mark-stripe" && x.bg === "mark-list" && x.kind === "decorative"));
+  }
+});
+
+// Unconfirmed is butter at hue 95 in light mode and 98 in dark (2026-11-20). Its fill and icon
+// share the hue in each mode, and every status hue, in both modes, stays 30° or more from every
+// mark pastel: butter at 95 is 35° from apricot (60°).
+test("Unconfirmed is hue 95 in light mode and 98 in dark, 30°+ from every mark pastel", () => {
+  for (const [mode, H] of [["light", 95], ["dark", 98]] as const) {
+    for (const n of ["unconfirmed", "unconfirmed-icon"]) assert.equal(value(n, mode).H, H, `${mode} ${n}`);
+  }
+  assert.equal(hueGap(value("unconfirmed", "light").H, ramps.apricot.H), 35);
+  for (const mode of ["light", "dark"] as const) {
+    for (const s of STATUSES) {
+      for (const n of [s, `${s}-icon`]) {
+        for (const p of PASTELS) {
+          const gap = hueGap(value(n, mode).H, ramps[p].H);
+          assert.ok(gap >= 30, `${mode} ${n} (${value(n, mode).H}°) is ${gap}° from ${p} (${ramps[p].H}°)`);
+        }
+      }
+    }
+  }
+});
+
+// Unconfirmed's dark fill sits at L 0.27, on the washes' 0.8 share (2026-11-20).
+test("dark mode: Unconfirmed's fill is L 0.27", () => {
+  assert.equal(value("unconfirmed", "dark").L, 0.27);
+});
+
+// The active mark gradient: each pastel's stops sit 0.02 above and below it in L, on its hue
+// and share, the same in both modes (2026-11-20).
+test("each mark pastel's gradient stops are its L +/- 0.02, same hue, same in both modes", () => {
+  for (const i of [1, 2, 3, 4]) {
+    const mid = value(`mark-pair-${i}`, "light");
+    for (const [end, d] of [["top", 0.02], ["bottom", -0.02]] as const) {
+      const t = value(`mark-pair-${i}-${end}`, "light");
+      assert.ok(Math.abs(t.L - (mid.L + d)) < 1e-9, `mark-pair-${i}-${end} L ${t.L}`);
+      assert.equal(t.H, mid.H);
+      assert.deepEqual(value(`mark-pair-${i}-${end}`, "dark").rgb, t.rgb);
+    }
   }
 });
 

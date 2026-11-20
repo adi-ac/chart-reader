@@ -56,7 +56,7 @@ In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 press
 | `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
 
-The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. In light mode Confirmed and Unconfirmed take half their hue's share (chroma 0.038 and 0.050), so they sit closer to Waiting's quiet sky (0.022) instead of outshouting it. Their icons keep the full share, at L 0.475 in light mode rather than the other icons' 0.45. Confirmed's is a solid disc and Unconfirmed's half filled, so at 0.45 they read darker than Waiting's thin outline (2026-11-19). Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
+The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 95 in light mode (98 until 2026-11-20: it leaned green) and stays 98 in dark, where its fill is L 0.27 so it reads as clearly as Waiting's. In light mode Confirmed and Unconfirmed take half their hue's share (chroma 0.038 and 0.050), so they sit closer to Waiting's quiet sky (0.022) instead of outshouting it. Their icons keep the full share, at L 0.475 in light mode rather than the other icons' 0.45. Confirmed's is a solid disc and Unconfirmed's half filled, so at 0.45 they read darker than Waiting's thin outline (2026-11-19). Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
 
 ### Marks
 
@@ -65,6 +65,7 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 | `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
 | `mark-edge-active` | the edge of either mark in the active pair: 1px, or 2px (`--mark-edge-pinned`) while the pair is pinned |
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
+| `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
 | `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. |
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
 | `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 15%. Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
