@@ -560,7 +560,7 @@
     --focus-ring-offset-pill: 0px;
 
     /* A mark's edge: 1px (ring-1) at rest and while its pair is active; 2px while its pair
-       is pinned, so a pin shows (docs/decisions/color.md). */
+       is pinned, so a pin shows (docs/decisions/color.md). 1px on touch screens (below). */
     --mark-edge-pinned: 2px;
 
     /* The stripes in a whole-chart limit's list marker (mark-stripes, below): 1px lines,
@@ -572,6 +572,15 @@
   @media (min-resolution: 2dppx) {
     :root {
       --line-hairline: 0.5px;
+    }
+  }
+
+  /* On a touch screen a pinned mark looks like an active mark on desktop: a 1px edge, not
+     2px. Touch has no hover, so the pinned state is the only state a tap shows; with a mouse
+     the 2px edge is what a click adds to the hover (docs/decisions/reading.md, 2026-11-20). */
+  @media (hover: none) and (pointer: coarse) {
+    :root {
+      --mark-edge-pinned: 1px;
     }
   }
 
