@@ -421,3 +421,46 @@ Recorded here because it shipped with the tap fix below. In dark mode the theme 
 
 The emulations are Chromium's; real Safari wasn't available here, and a check on a real iPhone is still worth doing.
 
+## 2026-11-20: the pinned edge on touch is 1.33px, and the ring isn't clipped
+
+Decided by Adi on a `/proto/touch-edge` control panel (in git at commit 8db7d96, deleted after), checked on his iPhone, on the ferry at 390 in light and dark.
+
+**Chosen:** on touch screens a pinned mark's edge is **1.33px**: `--mark-edge-pinned` under `@media (hover: none) and (pointer: coarse)`, for chart marks and list markers alike. It was 1px earlier the same day (entry above). Desktop keeps 2px.
+
+**Why (Adi):** a tap shows only the pinned state, because touch has no hover. A 2px edge read as a stray stroke there, and 1px left no sign of the pin. 1.33px sits between them.
+
+**Not chosen:** 1px (the earlier value), 1.25, 1.5, 1.67, 1.75 and 2px.
+
+**Device pixels.** List markers draw the edge at the value; chart marks draw it 1.15× wider, because the edge grows with the disc.
+
+| Value | List marker at 2× | List marker at 3× | Chart mark at 2× | Chart mark at 3× |
+| --- | --- | --- | --- | --- |
+| 1px | 2 (whole) | 3 (whole) | 2.3 | 3.45 |
+| **1.33px (chosen)** | 2.66 | **3.99 (≈ 4)** | 3.06 | 4.59 |
+| 1.5px | 3 (whole) | 4.5 | 3.45 | 5.18 |
+| 2px | 4 (whole) | 6 (whole) | 4.6 | 6.9 |
+
+Most iPhones are 3×, where 1.33px is 4 device pixels to within 0.01. Android phones are often neither 2× nor 3× (the Pixel 7 is 2.625×).
+
+### The uneven ring: what was checked
+
+**The report (Adi):** on his iPhone, zoomed into a screenshot, the 1.33px ring looked uneven, thinner and flattened in places, on chart marks and list markers. His guess was that the disc's `overflow: hidden`, added for the gradient layer, clips the ring (a `box-shadow` outside the disc), made worse by the chart marks' 1.15× scale.
+
+**How it was measured.** A ring is even when its inner and outer edges are concentric circles. The edges were found along 72 rays from the mark's centre, where the ring's darkness crosses halfway to the fill inside and the background outside. A circle was fitted to each edge, and the ring's thickness was averaged over each 45° slice. The measure was checked on bare test circles first. There, the two edges' centres sit 0.02–0.15 device px apart; single rays vary much more than that, because a thin ring's antialiasing changes pixel by pixel. So evenness is read from the slices, not from single rays.
+
+**Adi's screenshot.** It's 921px wide, so it was resized from the iPhone's 1170 (3×) before it got here.
+
+| Mark | Thickness by 45° slice | Edges' centres apart | Outer edge, off a circle (rms) |
+| --- | --- | --- | --- |
+| Chart mark 1, pinned (1.33px × 1.15) | 3.17–3.25 px | 0.00 px | 0.14 px |
+| List marker 1, pinned (1.33px) | 2.80–2.85 px | 0.02 px | 0.10 px |
+
+Both rings are concentric, round and even to within 1–2%. Nothing is clipped or flattened. Single rays vary more (2.6–3.5px): that's antialiasing, coarsened by the resize, and it's what shows when the screenshot is zoomed. A Chromium screenshot resized the same way (1170 to 921) shows the same pattern.
+
+**In Chromium.** The ferry was measured in iPhone 13 emulation (3×) and on a 2× touch screen, tapped. A mouse was used at 3× and 2×. Each ran in light and dark, at rest, on hover and pinned, on chart marks (scaled) and list markers (unscaled):
+- **Even:** every measurable ring is even to within about ±4% by slice, and its edges' centres are within 0.1 device px. The exceptions are where the chart's own artwork (a bar or a line) sits under the measuring window.
+- **The scale:** it doesn't distort the ring. The scaled chart marks are as even as the list markers.
+- **`overflow: hidden`:** with it removed, list markers change by 0 of 255 anywhere, and chart marks by at most 9 of 255, with no shape change. An element's own `box-shadow` isn't clipped by its own `overflow`; that clips only what's inside the disc (the gradient).
+
+**Not changed:** the ring stays a `box-shadow` on the disc, with its `overflow: hidden`, its gradient and its 1.15× scale. There was nothing to fix. Safari couldn't be run here; its result is the measurement of Adi's iPhone screenshot above.
+
