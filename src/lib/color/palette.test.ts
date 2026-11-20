@@ -169,6 +169,25 @@ test("each mark pastel's gradient stops are its L +/- 0.02, same hue, same in bo
   }
 });
 
+// The light page is #FDFDFD (L 0.993, 2026-11-20), so the white surfaces on it (the chart image,
+// the theme pill, the list markers) are within 1.02:1 of it and their edges carry them: the
+// pill's 5% ring, the chart's 12% edge on its white, and the markers' 60% edge.
+test("light mode: the page is #FDFDFD, and the edges of the white surfaces on it hold", () => {
+  const page = value("page", "light");
+  assert.equal(page.srgb, "oklch(0.993 0 0)");
+  assert.deepEqual(page.rgb.map((c) => Math.round(c * 255)), [253, 253, 253]);
+  const p = page.rgb;
+  const on = (n: string, base: number[]) => {
+    const t = value(n, "light");
+    return t.alpha < 1 ? over(t.rgb, t.alpha, base as [number, number, number]) : t.rgb;
+  };
+  const white = value("mark", "light").rgb;
+  for (const n of ["surface", "mark-list", "mark"]) assert.ok(wcagRatio(value(n, "light").rgb, p) < 1.03, `${n} is no longer near the page`);
+  assert.ok(wcagRatio(on("nav-edge", p), p) >= 1.1, "the pill's ring under 1.1:1 on the page");
+  assert.ok(wcagRatio(on("chart-edge", white), p) >= 1.2, "the chart's edge under 1.2:1 against the page");
+  assert.ok(wcagRatio(on("mark-list-edge", p), p) >= 3, "a list marker's edge under 3:1 on the page");
+});
+
 test("every token's sRGB value is inside the sRGB gamut", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const name of Object.keys(tokens)) {

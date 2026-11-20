@@ -4,7 +4,7 @@ Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototy
 
 ## What we chose: Harbor 3
 
-- **A flat, neutral page.** The page is `#FAFAFA` (`oklch(0.985 0 0)`) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
+- **A flat, neutral page.** The page is `#FDFDFD` (`oklch(0.993 0 0)`; `#FAFAFA` until 2026-11-20) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
 - **One accent hue, sky 249°.** It comes from the marketing site's `#0099FF` and is used for primary and secondary buttons, links, focus and the open question. Nothing else in the interface is blue.
 - **States are pastel pills.** Each has near-black words and an icon in the state's hue:
   - **Confirmed:** mint 155°, with a solid mint check circle (lime 129° until 2026-11-17; see below).
@@ -32,9 +32,10 @@ All tokens are generated: `src/lib/color/palette.ts` is the source, and `npm run
 
 Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in light mode, with the secondary hover at 0.915 and pressed at 0.87 (2026-11-19; they were 0.93 and 0.90, below). In light mode the Confirmed fill takes 0.5 of its hue's share instead (2026-11-19, below), and the Unconfirmed fill sits at L 0.944 with 0.475 of its share (2026-11-20, below).
 
-**Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are three deliberate exceptions:
+**Dark mode** follows the system setting (`prefers-color-scheme`). Every light-mode lightness runs through one remap curve, keeping hue and share. The curve is steeper in the text range than a straight mirror, because light text on a dark page needs a bigger lightness gap to reach the same APCA score. There are four deliberate exceptions:
 - **Raised surfaces** (floating pills and the list markers) don't follow the curve. They lifted 0.07 above the dark page until 2026-11-17; they now sit below it at L 0.12, with a stronger ring (see below).
 - **Chart marks and the four pastels** keep one value in both modes, because the chart image under them doesn't change with the theme.
+- **The page** keeps the dark value the curve gave its old light lightness, L 0.185 from 0.985. Light mode moved to 0.993 on 2026-11-20, and `palette.ts` pins the dark value (`pageDark`).
 - **The washes** (secondary and the four status fills, and the secondary hover) keep the dark values the curve gave their old light lightness: L 0.255 at rest and 0.30 hovered. Their light lightness changed on 2026-11-19, in light mode only, so `palette.ts` pins those dark values. Confirmed and Unconfirmed also keep the washes' 0.8 share in dark mode, while light mode moved to 0.5 (a dark override can carry its own share multiplier, `k`). Their icons keep the dark value the curve gave L 0.45 (L 0.83), while light mode moved to 0.475. Unconfirmed's dark fill sits at L 0.27 rather than 0.255 (2026-11-20).
 
 **Wide gamut.** On P3 screens each chromatic token takes the same share of the P3 ceiling, behind `@media (color-gamut: p3)`. The source is oklch. Next's CSS step also writes a hex fallback for every token and restores the full color inside `@supports (color: lab(…))`, which keeps the P3 values.
@@ -45,7 +46,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `--color-page` | `oklch(0.985 0 0)` | `oklch(0.185 0 0)` | page background (#FAFAFA) |
+| `--color-page` | `oklch(0.993 0 0)` | `oklch(0.185 0 0)` | page background (#FDFDFD; #FAFAFA until 2026-11-20) |
 | `--color-surface` | `oklch(1 0 0)` | `oklch(0.12 0 0)` | raised surface: floating pills (the nav bar, grouped controls) |
 | `--color-ink` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | text |
 | `--color-ink-muted` | `oklch(0.52 0 0)` | `oklch(0.784 0 0)` | secondary text: the subheading and overline |
@@ -67,7 +68,7 @@ Status and secondary fills are washes: 0.8 of their hue's share, at L 0.94 in li
 | `--color-confirmed-icon` | `oklch(0.475 0.093 155)` | `oklch(0.83 0.164 155)` | Confirmed: the solid check circle; the check is cut out in `confirmed` |
 | `--color-unconfirmed` | `oklch(0.944 0.038 95)` | `oklch(0.27 0.039 95)` | Unconfirmed: chip fill |
 | `--color-on-unconfirmed` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unconfirmed: chip text |
-| `--color-unconfirmed-icon` | `oklch(0.475 0.087 95)` | `oklch(0.83 0.153 95)` | Unconfirmed: icon |
+| `--color-unconfirmed-icon` | `oklch(0.45 0.083 95)` | `oklch(0.83 0.153 95)` | Unconfirmed: icon |
 | `--color-unreadable` | `oklch(0.94 0.024 344)` | `oklch(0.255 0.069 344)` | Unreadable: chip fill |
 | `--color-on-unreadable` | `oklch(0.21 0 0)` | `oklch(0.945 0 0)` | Unreadable: chip text |
 | `--color-unreadable-icon` | `oklch(0.45 0.153 344)` | `oklch(0.83 0.096 344)` | Unreadable: icon |
@@ -114,9 +115,9 @@ The closest calls:
 `#181818` on the four pastels is 12.98:1 to 13.89:1.
 
 **Reported, not required.** These are separations that a label, a shape or a shadow already carries:
-- the hairline `line` (1.29:1)
-- the floating pill's edge (1.14:1). The resting mark edges were reported here at 1.14:1 too, until 2026-11-17, when they became ink at 60% and a required pair (below).
-- the secondary button's shape against the page (1.14:1 since 2026-11-19, was 1.17:1); its label carries it
+- the hairline `line` (1.32:1 on the `#FDFDFD` page; 1.29:1 on `#FAFAFA`)
+- the floating pill's edge (1.12:1 on the page). The resting mark edges were reported here at 1.14:1 too, until 2026-11-17, when they became ink at 60% and a required pair (below).
+- the secondary button's shape against the page (1.17:1 on `#FDFDFD`, 2026-11-20); its label carries it
 
 The test also checks four more things:
 - every mark pastel stays at least 30° from every status hue
@@ -599,6 +600,63 @@ The shipped opaque color's own figures (15.07:1 and 5.67:1) differ from the 90% 
 **Not chosen:**
 - **Opacities:** 100% (the old fill), 95, 85, 80, 75, 70, 65 and 60%.
 - **A translucent fill at any value:** ruled out by the opacity rule.
+
+## 2026-11-20: Unconfirmed's icon at L 0.45
+
+Decided by Adi on a `/proto/light-tweaks` control panel (in git at commit 8db4a15, deleted after), in light mode.
+
+**Why (Adi):** a slightly darker Unconfirmed icon.
+
+**Chosen:** `unconfirmed-icon` at **L 0.45** in light mode, `oklch(0.45 0.083 95)` (P3 `oklch(0.45 0.096 95)`). It was L 0.475. Hue 95 and the full share stay. Confirmed's icon stays at 0.475. Dark mode doesn't change: the icon's dark value is the remap of 0.45 (L 0.83), as it already was.
+
+**Contrast:** the icon on its fill is **6.32:1** (Lc 74.8). It was 5.67:1.
+
+**Compared:** L 0.475 (the old value), 0.47, 0.465, 0.46, 0.455, 0.45, 0.445 and 0.44.
+
+| L | 0.475 | 0.47 | 0.465 | 0.46 | 0.455 | **0.45** | 0.445 | 0.44 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Chroma | 0.087 | 0.086 | 0.085 | 0.085 | 0.084 | **0.083** | 0.082 | 0.081 |
+| Icon on fill | 5.67:1 | 5.80 | 5.92 | 6.05 | 6.18 | **6.32** | 6.46 | 6.60 |
+
+Darker only added contrast.
+
+**Not chosen:** 0.475 (the old value), 0.47, 0.465, 0.46, 0.455, 0.445 and 0.44.
+
+## 2026-11-20: the page brightens to #FDFDFD
+
+Decided by Adi on the same `/proto/light-tweaks` panel, in light mode.
+
+**Why (Adi):** a brighter page.
+
+**Chosen:** the page at **L 0.993, `#FDFDFD`**. It was L 0.985, `#FAFAFA`.
+- **Why 0.993 and not 0.9925:** it was picked as 0.9925, but the palette writes three decimals, so that rendered as 0.993. 0.993 is the `#FDFDFD` on screen and in `palette.ts`; 0.9925 exactly would be `#FCFCFC`.
+- **Dark mode doesn't change:** `pageDark` pins the remap of 0.985, L 0.185.
+- **Nothing else needed updating:** no other code hard-codes the page color. There's no `theme-color` meta tag, and `/components` has no page swatch. The "#FAFAFA" in the design lint's test is an example hex, not the page.
+
+**What changed against the page.** All figures are against the page, as ratios to 1:
+
+| Page | Chips | Secondary | Band | Chart white | Chart edge | Pill white | Pill ring | Marker white | Marker edge | Stripes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.985, #FAFAFA (was) | 1.13–1.15 | 1.14 | 1.06 | 1.04 | 1.23 | 1.04 | 1.12 | 1.04 | 4.57 | 1.15 |
+| 0.9875 | 1.14–1.16 | 1.15 | 1.07 | 1.04 | 1.24 | 1.04 | 1.12 | 1.04 | 4.59 | 1.16 |
+| 0.99 | 1.14–1.17 | 1.16 | 1.08 | 1.03 | 1.24 | 1.03 | 1.12 | 1.03 | 4.60 | 1.17 |
+| **0.993, #FDFDFD** | **1.15–1.18** | **1.17** | **1.08** | **1.02** | **1.25** | **1.02** | **1.12** | **1.02** | **4.61** | **1.18** |
+| 0.9975 | 1.17–1.20 | 1.18 | 1.10 | 1.01 | 1.27 | 1.01 | 1.12 | 1.01 | 4.63 | 1.19 |
+| 1.0, #FFFFFF | 1.18–1.20 | 1.19 | 1.11 | 1.00 | 1.28 | 1.00 | 1.12 | 1.00 | 4.64 | 1.20 |
+
+Text gains a little too: ink is 17.37:1 (was 16.97) and ink-muted 5.40:1 (was 5.28).
+
+**The edge-only flags near white.** Three white surfaces sit on the page: the chart image, the theme pill and the list markers.
+- **At 0.9975 and 1.0** their white became the same as the page (1.01:1, then 1.00:1). Only their edges set them apart: the chart's 12% edge, the pill's 5% ring and the markers' 60% edge.
+- **At #FFFFFF the chart changes character.** It read as a hairline frame drawn straight on the page rather than a white sheet, and the pill as an outline only.
+- **At the chosen 0.993** the whites are 1.02:1 from the page, so the chart still reads, barely, as a sheet. The edges hold: chart edge 1.25:1, pill ring 1.12:1, marker edge 4.61:1.
+
+**The tests:**
+- Every pair on the page now checks against `#FDFDFD`, and all pass.
+- The pill ring's dark floor (1.5:1) and the chart edge's 1.28:1 on its white still hold.
+- A new test pins the page at `#FDFDFD`, checks that the three whites sit within 1.03:1 of it, and holds their edges against it: the ring at 1.1:1 or more, the chart edge at 1.2:1 or more, the marker edge at 3:1 or more.
+
+**Not chosen:** 0.985 (`#FAFAFA`, the old value), 0.9875, 0.99, 0.9975 and 1.0 (`#FFFFFF`).
 
 ## What we rejected, and why
 
