@@ -7,8 +7,9 @@
 //   over 320ms, ease-in-out; instant under reduced motion.
 // - Cutout: the rest of the chart washes 60% toward white around the region, which stays
 //   clear inside a sky ring 6px out (a white line either side, so it reads over blue bars).
-// - Choices: best guess first, then Skip. Focus lands on the best guess when a question opens;
-//   Tab and the arrow keys move through the choices and Skip, Enter picks, Escape skips.
+// - Choices: best guess first, then Skip. Tab and the arrow keys move through the choices and
+//   Skip, Enter picks, Escape skips. Each answer says whether it came from the keyboard, so
+//   the page can decide where focus goes next (Questions.tsx).
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
 import type { Question, Region } from "@/lib/reading/contract";
@@ -106,7 +107,8 @@ export function Cutout({ rect, size, measure }: { rect: Rect | null; size: Size 
     <svg
       ref={measure}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+      // Clipped to the chart's 8px corners, so the wash doesn't square them off on the page.
+      className="proto-wash-clip pointer-events-none absolute inset-0 size-full"
       viewBox={size ? `0 0 ${size.w} ${size.h}` : undefined}
     >
       {ring && size ? (
@@ -124,19 +126,27 @@ export function Cutout({ rect, size, measure }: { rect: Rect | null; size: Size 
 
 export const bestGuess = (q: Question) => q.choices.find((c) => c.id === q.bestGuessChoiceId)!;
 
-export function Choices({ question, onPick, onSkip }: { question: Question; onPick: (id: string) => void; onSkip: () => void }) {
+/**
+ * The choices. Each reports whether it came from the keyboard: a click from Enter or Space
+ * has detail 0, a mouse click or a tap 1 or more; Escape is always the keyboard. The page
+ * moves focus when the next question opens.
+ */
+export function Choices({
+  question,
+  onPick,
+  onSkip,
+}: {
+  question: Question;
+  onPick: (id: string, viaKeyboard: boolean) => void;
+  onSkip: (viaKeyboard: boolean) => void;
+}) {
   const group = useRef<HTMLDivElement>(null);
   const ordered = [bestGuess(question), ...question.choices.filter((c) => c.id !== question.bestGuessChoiceId)];
-
-  // preventScroll: the page decides what scrolls into view.
-  useEffect(() => {
-    group.current?.querySelector<HTMLButtonElement>("[data-choice]")?.focus({ preventScroll: true });
-  }, [question.id]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      onSkip();
+      onSkip(true);
       return;
     }
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -157,11 +167,11 @@ export function Choices({ question, onPick, onSkip }: { question: Question; onPi
       className="flex flex-col gap-inline sm:flex-row sm:flex-wrap sm:items-center"
     >
       {ordered.map((c) => (
-        <Button key={c.id} data-choice variant="secondary" size="action" width="full-on-phone" onClick={() => onPick(c.id)}>
+        <Button key={c.id} data-choice variant="secondary" size="action" width="full-on-phone" onClick={(e) => onPick(c.id, e.detail === 0)}>
           {c.label}
         </Button>
       ))}
-      <Button variant="text" size="action" width="full-on-phone" aria-keyshortcuts="Escape" onClick={onSkip}>
+      <Button variant="text" size="action" width="full-on-phone" aria-keyshortcuts="Escape" onClick={(e) => onSkip(e.detail === 0)}>
         Skip
       </Button>
     </div>
