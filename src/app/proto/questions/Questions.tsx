@@ -124,7 +124,7 @@ export function Questions({ image }: { image: StaticImageData }) {
           </div>
 
           {/* proto-questions-figure: the image's own 12% edge is off here (questions.css). */}
-          <div className="proto-questions-figure mx-auto mt-8 w-full max-w-chart side:max-w-lede">
+          <div className="proto-questions-figure proto-col mx-auto mt-8 w-full max-w-chart side:max-w-lede">
             <ChartFigure layout="side" image={image} alt={chartAlt(protoReading.chart)}>
               <Cutout rect={spot.rect} size={spot.size} measure={measure} />
               {/* The chart's edge, over the wash, so the wash doesn't fade it: the same hairline
@@ -140,7 +140,7 @@ export function Questions({ image }: { image: StaticImageData }) {
             ref={block}
             role="group"
             aria-labelledby="prompt"
-            className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-lede"
+            className="proto-col proto-qblock mx-auto mt-6 flex w-full max-w-chart flex-col gap-4 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-lede"
           >
             {/* The page's one heading is the question it's asking. It takes focus (tabindex -1)
                 on load and after a click or tap, and never shows a ring (questions.css). */}
@@ -178,7 +178,7 @@ export function Questions({ image }: { image: StaticImageData }) {
  */
 function Stepper({ current, answers }: { current: number; answers: Record<string, ProtoAnswer> }) {
   return (
-    <ol aria-label="Questions" className="mx-auto grid w-full max-w-chart grid-cols-3 items-start gap-2 side:max-w-lede">
+    <ol aria-label="Questions" className="proto-col mx-auto grid w-full max-w-chart grid-cols-3 items-start gap-2 side:max-w-lede">
       {questions.map((q, i) => {
         const state = i < current ? "done" : i === current ? "current" : "upcoming";
         const a = answers[q.id];
@@ -200,9 +200,11 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
                 className={cx(
                   "text-label transition-colors duration-150 ease-out motion-reduce:transition-none",
                   state === "current" ? "text-on-secondary" : state === "done" ? "text-ink" : "text-ink-muted",
-                  // Done and current labels at 510, half a notch over text-label's 460 (PROPOSED,
-                  // questions.css). Upcoming labels and the answer line stay at 460.
-                  state !== "upcoming" && "proto-label-strong",
+                  // Current labels at 510, half a notch over text-label's 460 (PROPOSED,
+                  // questions.css); done labels take the panel's weight and color (options.ts),
+                  // 510 and ink today. Upcoming labels and the answer line stay at 460.
+                  state === "current" && "proto-label-strong",
+                  state === "done" && "proto-label-done",
                 )}
               >
                 Question {i + 1}
