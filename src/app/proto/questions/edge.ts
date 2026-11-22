@@ -1,13 +1,15 @@
 // PROTOTYPE (2026-11-22): /proto/questions, the chart-edge picker. The edge is drawn over the
-// wash (Questions.tsx, .proto-chart-edge in questions.css) at #181818 and one of five
-// opacities, the same in both modes. Today on this page: 16%. The reading screen's
-// chart-edge stays 12% throughout. Delete src/app/proto with the prototype.
+// wash (Questions.tsx, .proto-chart-edge in questions.css) at #181818 and one of six
+// opacities, two points apart so each step shows on a 0.5px hairline, the same in both
+// modes. Today on this page: 16%. The image's own chart-edge (12%) is switched off on this
+// page, so it doesn't add to this one under the wash; the reading screen's stays 12%.
+// Delete src/app/proto with the prototype.
 import { over, toSrgb, wcagRatio } from "@/lib/color/oklch";
 import type { Line, PanelControl } from "./panel/Panel";
 
 export const PREFIX = "qe";
 export const TITLE = "Chart edge";
-const OPACITIES = ["12", "13", "14", "15", "16"];
+const OPACITIES = ["6", "8", "10", "12", "14", "16"];
 
 // The edge sits inside the image, so it's #181818 at that opacity over the chart's white;
 // it's measured against the page around the chart.
@@ -41,6 +43,6 @@ export function css() {
   return OPACITIES.map(
     (v) =>
       // design-lint-allow: the picker's candidate values, PROPOSED, prototype only
-      `:root[data-${PREFIX}-view="picks"][data-${PREFIX}-edge="${v}"] { --proto-chart-edge: oklch(0.209 0 0 / 0.${v}); }`,
+      `:root[data-${PREFIX}-view="picks"][data-${PREFIX}-edge="${v}"] { --proto-chart-edge: oklch(0.209 0 0 / ${Number(v) / 100}); }`,
   ).join("\n");
 }

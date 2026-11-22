@@ -12,7 +12,7 @@ export {
 } from "./ChartFigure";
 export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
-export { MoonIcon, SunIcon, SystemIcon } from "./icons";
+export { ArrowLeftIcon, MoonIcon, SunIcon, SystemIcon } from "./icons";
 export { Link, type LinkProps } from "./Link";
 export { Mark, MarkPairs, useMarkPair, type MarkKind, type MarkPlacement, type MarkProps } from "./Mark";
 export { pastelFor, type Pastel } from "./pastel";

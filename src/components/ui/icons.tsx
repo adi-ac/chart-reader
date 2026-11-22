@@ -99,3 +99,13 @@ export function MoonIcon() {
     </svg>
   );
 }
+
+// A left arrow, for going back a step: the same 16-unit grid, 1.75 stroke and round caps and
+// joins as the other icons, shown at 14px, the size of a button's words.
+export function ArrowLeftIcon() {
+  return (
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
+      <path d="M13 8H3M7.5 3.5L3 8l4.5 4.5" />
+    </svg>
+  );
+}

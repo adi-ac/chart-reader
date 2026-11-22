@@ -20,6 +20,12 @@
   outline-offset: calc(var(--line-hairline) * -1);
 }
 
+/* The image's own edge (chart-edge, 12%) is off on this page: under the wash it still showed
+   at about 5% and added to the edge drawn above it, so 12% looked like 16%. */
+.proto-questions-figure .chart-edge {
+  outline: none;
+}
+
 /* The wash and ring, clipped to the chart image's corners. */
 .proto-wash-clip {
   clip-path: inset(0 round var(--radius-chart));
