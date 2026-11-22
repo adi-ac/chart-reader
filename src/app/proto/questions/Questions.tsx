@@ -1,15 +1,20 @@
 "use client";
 // PROTOTYPE (2026-11-22): /proto/questions, the questions as a page of their own: Stage from
 // /proto/spotlight, picked by Adi on 2026-11-22, presented differently. Top to bottom: the
-// header row, a stepper (one segment per question), the chart with the Stage spotlight, and
-// the question under it. No overline, headline, subheading or notes: the reading comes
-// after. After the last answer or Skip it goes to /proto/questions/reading with the answers
-// in the URL. Delete src/app/proto with the prototype.
+// header row; Back and a stepper (one segment per question); the chart with the Stage
+// spotlight; and the question under it. No overline, headline, subheading or notes: the
+// reading comes after. After the last answer or Skip it goes to /proto/questions/reading with
+// the answers in the URL. Delete src/app/proto with the prototype.
+//
+// Layout: from 640px the stepper, chart and question are one group, centered vertically in
+// the window under the header row (it fits without scrolling at 1280 × 800 and up). Stepper → chart 32px (spacing 8),
+// chart → question 24px (spacing 6), and at least page-start (24px, 48px from 1024px) above
+// and below the group. Under 640px Back has its own row over the stepper, 8px above it.
 import type { StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { ChartFigure, NavBar } from "@/components/ui";
+import { Button, ChartFigure, NavBar } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { chartAlt, chipWords } from "@/lib/reading/screen";
 import { type ProtoAnswer, answersToSearch, protoReading } from "./reading";
@@ -18,19 +23,21 @@ import "./questions.css";
 
 const questions = protoReading.questions;
 
+type Event = { kind: "answer" | "back"; id: string; n: number };
+
 export function Questions({ image }: { image: StaticImageData }) {
   const router = useRouter();
   const reduced = useReducedMotion();
   const [answers, setAnswers] = useState<Record<string, ProtoAnswer>>({});
-  const [last, setLast] = useState<string | null>(null);
+  const [event, setEvent] = useState<Event | null>(null);
   const svg = useRef<SVGSVGElement | null>(null);
   const block = useRef<HTMLDivElement | null>(null);
   const heading = useRef<HTMLHeadingElement | null>(null);
-  // Where focus goes when the next question opens: its best guess after a keyboard answer
-  // (Enter, Space or Escape), so the ring stays where the keys are; its heading after a click
-  // or tap, so no ring appears, a screen reader reads the new question, and Tab goes on to
-  // the choices. The first question opens on its best guess.
-  const focusTo = useRef<"choice" | "heading">("choice");
+  // Where focus goes when a question opens, after an answer, Skip or Back: its best guess
+  // when that came from the keyboard (Enter, Space or Escape), ring included, so focus stays
+  // where the keys are; its heading after a click or tap, with no ring, so a screen reader
+  // reads the question and Tab goes on to the choices. The page opens on the heading too.
+  const focusTo = useRef<"choice" | "heading">("heading");
 
   const answered = questions.filter((q) => q.id in answers).length;
   const done = answered === questions.length;
@@ -51,12 +58,22 @@ export function Questions({ image }: { image: StaticImageData }) {
     focusTo.current = viaKeyboard ? "choice" : "heading";
     const next = { ...answers, [question.id]: a };
     setAnswers(next);
-    setLast(question.id);
+    setEvent({ kind: "answer", id: question.id, n: (event?.n ?? 0) + 1 });
     if (Object.keys(next).length === questions.length) {
       // A forced ?theme= comes along, so the reading opens in the same mode.
       const theme = new URLSearchParams(window.location.search).get("theme");
       router.push(`/proto/questions/reading?${answersToSearch(next)}${theme ? `&theme=${encodeURIComponent(theme)}` : ""}`);
     }
+  };
+
+  // Back reopens the previous question and takes its answer off the stepper. A click from
+  // Enter or Space has detail 0; a mouse click or a tap, 1 or more.
+  const back = (e: MouseEvent<HTMLButtonElement>) => {
+    if (answered === 0 || done) return;
+    focusTo.current = e.detail === 0 ? "choice" : "heading";
+    const previous = questions[answered - 1];
+    setAnswers((p) => Object.fromEntries(Object.entries(p).filter(([id]) => id !== previous.id)));
+    setEvent({ kind: "back", id: previous.id, n: (event?.n ?? 0) + 1 });
   };
 
   useEffect(() => {
@@ -77,24 +94,42 @@ export function Questions({ image }: { image: StaticImageData }) {
       <NavBar>
         <ThemeToggle />
       </NavBar>
-      <main className="flex w-full flex-col">
-        <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
-          <Stepper current={answered} answers={answers} />
+      {/* main fills the window under the header row. From 640px the group centers in it
+          (sm:my-auto), and grows past it, scrolling, when the window is too short. Under 640px it
+          starts at the top: there a question heading can wrap to two lines, and a centered
+          group would move the chart by half a line between questions. */}
+      <main className="flex w-full flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-page flex-col px-gutter py-page-start sm:my-auto">
+          {/* Back and the stepper. Under 640px, Back on its own row, then the stepper. From
+              640px, Back sits at the content column's left edge, its center on the stepper's
+              line, and the stepper keeps 64px clear either side of it (centered, up to 560px). */}
+          <div className="relative flex flex-col gap-2 sm:block">
+            {/* Pulled left by the button's own padding, so the word "Back" starts where
+                "ChartReader" does. */}
+            <div className="flex -ms-control-action-x sm:absolute sm:top-0 sm:left-0 sm:h-1 sm:items-center">
+              <Button variant="text" size="action" disabled={answered === 0} onClick={back}>
+                Back
+              </Button>
+            </div>
+            <div className="sm:px-16">
+              <Stepper current={answered} answers={answers} />
+            </div>
+          </div>
 
-          <div className="mt-block">
+          <div className="mt-8">
             <ChartFigure image={image} alt={chartAlt(protoReading.chart)}>
               <Cutout rect={spot.rect} size={spot.size} measure={measure} />
               {/* The chart's edge, over the wash, so the wash doesn't fade it: the same hairline
-                  as chart-edge, at #181818 16% (PROPOSED, questions.css). */}
+                  as chart-edge, at #181818 and the opacity picked in the panel (PROPOSED). */}
               <span aria-hidden="true" className="proto-chart-edge pointer-events-none absolute inset-0 rounded-chart" />
             </ChartFigure>
           </div>
 
           {/* The question: as wide as the chart and centered under it, its text on the
               chart's left edge. */}
-          <div ref={block} role="group" aria-labelledby="prompt" className="mx-auto mt-block flex w-full max-w-chart flex-col gap-4">
+          <div ref={block} role="group" aria-labelledby="prompt" className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4">
             {/* The page's one heading is the question it's asking. It takes focus (tabindex -1)
-                after a click or tap, and never shows a ring (questions.css). */}
+                on load and after a click or tap, and never shows a ring (questions.css). */}
             <h1 ref={heading} id="prompt" tabIndex={-1} className="proto-question-heading text-heading text-ink">
               {question.prompt}
             </h1>
@@ -109,21 +144,22 @@ export function Questions({ image }: { image: StaticImageData }) {
           </div>
         </div>
       </main>
-      <Announcer last={last} answers={answers} />
+      <Announcer event={event} answers={answers} />
     </>
   );
 }
 
 /**
- * One segment per question, three equal columns 8px apart, as wide as the chart (560px) and
- * centered, the full content width on phones. Each is a 4px line and "Question 1"… under it.
- * - Done: an on-secondary line, "Question 1" in ink, and under it the picked answer, or
- *   "Skipped", in ink-muted at the label's size (12px, the type floor: one step smaller
- *   would be under it). Long answers wrap inside their column.
+ * One segment per question, three equal columns 8px apart, up to 560px and centered. Each is
+ * a 4px line and "Question 1"… under it.
+ * - Done: an on-secondary line, "Question 1" in ink, and from 640px the picked answer, or
+ *   "Skipped", in ink-muted at the label's size (12px, the type floor), cut to one line with
+ *   an ellipsis. That line is reserved under every label from the start, so nothing moves
+ *   when an answer lands. Under 640px there's no answer line and no space for it.
  * - Current: an on-secondary line and label.
  * - Upcoming: a line-gray line, its label in ink-muted.
  * An ordered list with aria-current="step", so a screen reader hears "Question 2, current
- * step, 2 of 3", and each done step's answer after its label.
+ * step, 2 of 3", and each done step's full answer after its label, at every width.
  */
 function Stepper({ current, answers }: { current: number; answers: Record<string, ProtoAnswer> }) {
   return (
@@ -131,7 +167,8 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
       {questions.map((q, i) => {
         const state = i < current ? "done" : i === current ? "current" : "upcoming";
         const a = answers[q.id];
-        const picked = a === undefined ? null : a === "skipped" ? "Skipped" : q.choices.find((c) => c.id === a.choiceId)!.label;
+        const picked =
+          state !== "done" || a === undefined ? null : a === "skipped" ? "Skipped" : q.choices.find((c) => c.id === a.choiceId)!.label;
         return (
           <li key={q.id} aria-current={state === "current" ? "step" : undefined} className="flex min-w-0 flex-col gap-2">
             <span
@@ -142,7 +179,7 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
                 state === "upcoming" ? "bg-line" : "bg-on-secondary",
               )}
             />
-            <span className="flex flex-col">
+            <span className="flex min-w-0 flex-col">
               <span
                 className={cx(
                   "text-label transition-colors duration-150 ease-out motion-reduce:transition-none",
@@ -151,12 +188,12 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
               >
                 Question {i + 1}
               </span>
-              {state === "done" && picked ? (
-                <span className="text-label text-pretty break-words text-ink-muted">
-                  <span className="sr-only">{a === "skipped" ? ", " : ", answered: "}</span>
-                  {picked}
-                </span>
-              ) : null}
+              {/* For screen readers, the full answer at every width. */}
+              {picked ? <span className="sr-only">{a === "skipped" ? `, ${picked}` : `, answered: ${picked}`}</span> : null}
+              {/* On screen from 640px: one line, held whether or not there's an answer yet. */}
+              <span aria-hidden="true" className="hidden text-label text-ink-muted sm:block sm:h-lh sm:truncate">
+                {picked}
+              </span>
             </span>
           </li>
         );
@@ -165,12 +202,14 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
   );
 }
 
-/** Says what each answer did, and what's next, for screen readers. */
-function Announcer({ last, answers }: { last: string | null; answers: Record<string, ProtoAnswer> }) {
+/** Says what each answer or Back did, and what's next, for screen readers. */
+function Announcer({ event, answers }: { event: Event | null; answers: Record<string, ProtoAnswer> }) {
   let text = "";
-  const q = questions.find((x) => x.id === last);
-  const a = last ? answers[last] : undefined;
-  if (q && a) {
+  const q = questions.find((x) => x.id === event?.id);
+  if (event && q && event.kind === "back") {
+    text = `Back to question ${questions.indexOf(q) + 1} of ${questions.length}.`;
+  } else if (event && q && answers[q.id]) {
+    const a = answers[q.id];
     const what =
       a === "skipped"
         ? `Skipped, so the reading assumes: ${bestGuess(q).label}.`
