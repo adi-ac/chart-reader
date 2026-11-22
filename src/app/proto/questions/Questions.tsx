@@ -7,8 +7,10 @@
 // the answers in the URL. Delete src/app/proto with the prototype.
 //
 // Layout: one column, top-aligned under the header row: 560px (max-w-chart) up to 1024px and
-// 620px (max-w-lede, borrowed) from 1024px, where the chart grows to fill it; it fits without
-// scrolling at 1280 × 800 and 1440 × 900. The header row → the Back / stepper row: nothing
+// 618px from 1024px (max-w-lede's 620, narrowed in questions.css so the question block's 18px
+// gaps still fit at 1280 × 800), where the chart grows to fill it; it fits without scrolling
+// at 1280 × 800 and 1440 × 900. The question block: 18px (spacing 4.5) from the heading to
+// the choices and from the choices to the best-guess line (Adi, 2026-11-22; was 16px). The header row → the Back / stepper row: nothing
 // under 640px (Back's own 48px box gives the room), 24px (spacing 6) from 640px. Under 640px
 // Back has its own row over the stepper, 8px above it.
 //
@@ -171,7 +173,7 @@ export function Questions({ image }: { image: StaticImageData }) {
             ref={block}
             role="group"
             aria-labelledby="prompt"
-            className="proto-col proto-qblock mx-auto mt-6 flex w-full max-w-chart flex-col gap-4 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-lede"
+            className="proto-col mx-auto mt-6 flex w-full max-w-chart flex-col gap-4.5 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-lede"
           >
             {/* The page's one heading is the question it's asking. It takes focus (tabindex -1)
                 on load and after a click or tap, and never shows a ring (questions.css). */}
