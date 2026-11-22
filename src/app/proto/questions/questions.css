@@ -75,3 +75,13 @@
 .proto-label-done {
   font-weight: 510;
 }
+
+/* PROPOSED: from 1024px the column (stepper, chart and question) is 618px, not max-w-lede's
+   620: with the question block's 18px gaps (Adi, 2026-11-22) the page scrolled by 1px at
+   1280 × 800, so the chart is 2px narrower (618 × 441). Shipping it needs a width token, or
+   the chart sized from the window's height. */
+@media (min-width: 64rem) {
+  .proto-col {
+    max-width: 38.625rem;
+  }
+}
