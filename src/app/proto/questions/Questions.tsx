@@ -14,7 +14,8 @@ import type { StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { Button, ChartFigure, NavBar } from "@/components/ui";
+import { ChartFigure, NavBar } from "@/components/ui";
+import { BackButton } from "./BackButton";
 import { cx } from "@/components/ui/cx";
 import { chartAlt, chipWords } from "@/lib/reading/screen";
 import { type ProtoAnswer, answersToSearch, protoReading } from "./reading";
@@ -102,21 +103,20 @@ export function Questions({ image }: { image: StaticImageData }) {
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter py-page-start sm:my-auto">
           {/* Back and the stepper. Under 640px, Back on its own row, then the stepper. From
               640px, Back sits at the content column's left edge, its center on the stepper's
-              line, and the stepper keeps 64px clear either side of it (centered, up to 560px). */}
+              line, and the stepper keeps 48px clear either side of it (centered, up to 560px). */}
           <div className="relative flex flex-col gap-2 sm:block">
-            {/* Pulled left by the button's own padding, so the word "Back" starts where
-                "ChartReader" does. */}
-            <div className="flex -ms-control-action-x sm:absolute sm:top-0 sm:left-0 sm:h-1 sm:items-center">
-              <Button variant="text" size="action" disabled={answered === 0} onClick={back}>
-                Back
-              </Button>
+            {/* Pulled left so the arrow's tip starts where "ChartReader" does: 18px under
+                640px (in a 48px button the 14px arrow's tip is 19px in), 14px from 640px (38px). */}
+            <div className="flex -ms-4.5 sm:absolute sm:top-0 sm:left-0 sm:-ms-3.5 sm:h-1 sm:items-center">
+              <BackButton disabled={answered === 0} onClick={back} />
             </div>
-            <div className="sm:px-16">
+            <div className="sm:px-12">
               <Stepper current={answered} answers={answers} />
             </div>
           </div>
 
-          <div className="mt-8">
+          {/* proto-questions-figure: the image's own 12% edge is off here (questions.css). */}
+          <div className="proto-questions-figure mt-8">
             <ChartFigure image={image} alt={chartAlt(protoReading.chart)}>
               <Cutout rect={spot.rect} size={spot.size} measure={measure} />
               {/* The chart's edge, over the wash, so the wash doesn't fade it: the same hairline
