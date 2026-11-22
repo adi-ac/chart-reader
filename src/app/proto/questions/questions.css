@@ -1,0 +1,27 @@
+/* PROTOTYPE (2026-11-22): /proto/questions. Delete src/app/proto with the prototype.
+   PROPOSED token, not in globals.css: the spotlight ring's sky, one value in both modes,
+   because it sits on the chart image, which doesn't change with the theme (like the chart
+   marks). The light-mode focus sky; dark mode's (0.8) would be 1.9:1 on the chart's white. */
+:root {
+  /* design-lint-allow: PROPOSED token, prototype only */
+  --proto-spotlight: oklch(0.5 0.131 249);
+}
+
+.proto-spot-stroke {
+  stroke: var(--proto-spotlight);
+}
+
+/* A receipt, as an answer lands. */
+.proto-fade-in {
+  animation: proto-fade-in 200ms ease-out both;
+}
+@keyframes proto-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-fade-in {
+    animation: none;
+  }
+}
