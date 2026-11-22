@@ -51,8 +51,7 @@ export function Questions({ image }: { image: StaticImageData }) {
   // when that came from the keyboard (Enter, Space or Escape), ring included, so focus stays
   // where the keys are; its heading after a click or tap, with no ring, so a screen reader
   // reads the question and Tab goes on to the choices. The page opens on the heading too.
-  // "none": the change came from the panel's preview switch, so focus stays in the panel.
-  const focusTo = useRef<"choice" | "heading" | "none">("heading");
+  const focusTo = useRef<"choice" | "heading">("heading");
 
   const answered = questions.filter((q) => q.id in answers).length;
   const done = answered === questions.length;
@@ -91,37 +90,7 @@ export function Questions({ image }: { image: StaticImageData }) {
     setEvent({ kind: "back", id: previous.id, n: (event?.n ?? 0) + 1 });
   };
 
-  // PROTOTYPE: the panel's "Preview a done step" switch (options.ts, data-q-done on <html>).
-  // On, the flow starts over on question 2, with question 1 answered with its best guess, so a
-  // done step shows from the start; off, it starts over on question 1.
   useEffect(() => {
-    const root = document.documentElement;
-    let last: string | null = null;
-    const sync = () => {
-      const on = root.getAttribute("data-q-done") === "on";
-      const now = on ? "on" : "off";
-      if (now === last) return;
-      const first = last === null;
-      last = now;
-      if (first && !on) return;
-      if (!first) focusTo.current = "none";
-      setAnswers(on ? { [questions[0].id]: { choiceId: questions[0].bestGuessChoiceId } } : {});
-      setEvent(null);
-    };
-    const raf = requestAnimationFrame(sync);
-    const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-q-done"] });
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (focusTo.current === "none") {
-      focusTo.current = "heading";
-      return;
-    }
     if (focusTo.current === "heading") heading.current?.focus({ preventScroll: true });
     else block.current?.querySelector<HTMLButtonElement>("[data-choice]")?.focus({ preventScroll: true });
   }, [question.id]);
@@ -200,7 +169,7 @@ export function Questions({ image }: { image: StaticImageData }) {
  * One segment per question, three equal columns 8px apart, as wide as the column and
  * centered. Each is a 4px line and "Question 1"… under it, and from 640px the answer line,
  * 4px under the label.
- * - Done: an on-secondary line, "Question 1" in ink at 510, and from 640px the picked answer, or
+ * - Done: an on-secondary line, "Question 1" in ink at 525, and from 640px the picked answer, or
  *   "Skipped", in ink-muted at the label's size (12px, the type floor), cut to one line with
  *   an ellipsis. That line is reserved under every label from the start, so nothing moves
  *   when an answer lands. Under 640px there's no answer line and no space for it.
@@ -233,9 +202,8 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
                 className={cx(
                   "text-label transition-colors duration-150 ease-out motion-reduce:transition-none",
                   state === "current" ? "text-on-secondary" : state === "done" ? "text-ink" : "text-ink-muted",
-                  // Current labels at 510, half a notch over text-label's 460 (PROPOSED,
-                  // questions.css); done labels take the panel's weight (options.ts), 510 today.
-                  // Upcoming labels and the answer line stay at 460.
+                  // Current labels at 510, done labels at 525, over text-label's 460 (both
+                  // PROPOSED, questions.css). Upcoming labels and the answer line stay at 460.
                   state === "current" && "proto-label-strong",
                   state === "done" && "proto-label-done",
                 )}
