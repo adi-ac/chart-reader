@@ -64,18 +64,14 @@
   }
 }
 
-/* PROPOSED: the done and current stepper labels at 510, half a notch over text-label's 460
-   (Adi, 2026-11-22). Same size and line height, so nothing moves. If it ships, it's a role
-   of its own (a label-strong, say), since roles carry their weight. */
+/* PROPOSED: the done and current stepper labels at 525, over text-label's 460 (Adi,
+   2026-11-22: done picked from 400-700, current matched to it; was 510). Done in ink,
+   current in on-secondary. Same size and line height, so nothing moves. If it ships, it's a
+   role of its own (a label-strong, say), since roles carry their weight. */
 .proto-label-strong {
-  font-weight: 510;
-}
-
-/* PROPOSED: a done step's label at 525 (Adi, 2026-11-22, picked from 400-700), in ink. The
-   current label stays at 510 in on-secondary. Like 510, it would be a role of its own. */
-.proto-label-done {
   font-weight: 525;
 }
+
 
 /* PROPOSED: from 1024px the column (stepper, chart and question) is 618px, not max-w-lede's
    620: with the question block's 18px gaps (Adi, 2026-11-22) the page scrolled by 1px at
