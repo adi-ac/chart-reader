@@ -7,21 +7,33 @@
   --proto-spotlight: oklch(0.5 0.131 249);
 }
 
+/* PROPOSED: the chart's edge on the questions page, drawn over the wash, #181818 at 16% in
+   both modes (chart-edge, on the reading, stays at 12%). Over the chart's white it comes to
+   #DADADA: 1.36:1 against the light page (#FCFCFC), 13.3:1 against the dark page. Today's
+   12% edge is 1.24:1 and 14.6:1, and under the 60% wash it fell to 1.07:1 on light. */
+:root {
+  /* design-lint-allow: PROPOSED token, prototype only */
+  --proto-chart-edge: oklch(0.209 0 0 / 0.16);
+}
+.proto-chart-edge {
+  outline: var(--line-hairline) solid var(--proto-chart-edge);
+  outline-offset: calc(var(--line-hairline) * -1);
+}
+
+/* The wash and ring, clipped to the chart image's corners. */
+.proto-wash-clip {
+  clip-path: inset(0 round var(--radius-chart));
+}
+
 .proto-spot-stroke {
   stroke: var(--proto-spotlight);
 }
 
-/* A receipt, as an answer lands. */
-.proto-fade-in {
-  animation: proto-fade-in 200ms ease-out both;
-}
-@keyframes proto-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .proto-fade-in {
-    animation: none;
-  }
+/* The question heading takes focus only after a click or tap (tabindex -1), so a screen reader
+   reads the new question and Tab goes on to the choices. It never shows a ring: it isn't a
+   control. Chrome's own heuristic isn't enough here: the page opens with focus, and its ring,
+   on question 1's best guess, and when script moves focus on from a ringed element, Chrome
+   rings the next one too, so the heading would ring after the first click. */
+.proto-question-heading:focus {
+  outline: none;
 }
