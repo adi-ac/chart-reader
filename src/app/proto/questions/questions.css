@@ -71,7 +71,7 @@
   font-weight: 510;
 }
 
-/* A done step's label: 510 today, its weight and color picked in the panel (options.ts). */
+/* A done step's label: 510 today, its weight picked in the panel (options.ts). */
 .proto-label-done {
   font-weight: 510;
 }
