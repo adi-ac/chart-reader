@@ -7,13 +7,13 @@
   --proto-spotlight: oklch(0.5 0.131 249);
 }
 
-/* PROPOSED: the chart's edge on the questions page, drawn over the wash, #181818 at 16% in
-   both modes (chart-edge, on the reading, stays at 12%). Over the chart's white it comes to
-   #DADADA: 1.36:1 against the light page (#FCFCFC), 13.3:1 against the dark page. Today's
-   12% edge is 1.24:1 and 14.6:1, and under the 60% wash it fell to 1.07:1 on light. */
+/* PROPOSED: the chart's edge on the questions page, drawn over the wash, #181818 at 10% in
+   both modes (Adi, 2026-11-22, picked from 6-16%; chart-edge, on the reading, stays 12%). Over
+   the chart's white it comes to #E7E7E7: 1.19:1 against the light page (#FCFCFC), 15.2:1
+   against the dark page. */
 :root {
   /* design-lint-allow: PROPOSED token, prototype only */
-  --proto-chart-edge: oklch(0.209 0 0 / 0.16);
+  --proto-chart-edge: oklch(0.209 0 0 / 0.1);
 }
 .proto-chart-edge {
   outline: var(--line-hairline) solid var(--proto-chart-edge);
@@ -42,4 +42,24 @@
    rings the next one too, so the heading would ring after the first click. */
 .proto-question-heading:focus {
   outline: none;
+}
+
+/* PROPOSED: a disabled control with no fill (Back's arrow). on-disabled (0.62 light, 0.69
+   dark) sits too close to ink-muted (0.52, 0.784), the enabled text button's color, so a
+   disabled arrow read as clickable. Light 0.8 is 1.82:1 on the page, dark 0.42 is 2.20:1
+   (on-disabled: 3.54:1 and 6.72:1; ink-muted: 5.35:1 and 9.44:1);
+   disabled controls are exempt from contrast minimums (WCAG 1.4.3, 1.4.11). */
+:root {
+  /* design-lint-allow: PROPOSED token, prototype only */
+  --proto-on-disabled-quiet: oklch(0.8 0 0);
+}
+[data-theme="dark"] {
+  /* design-lint-allow: PROPOSED token, prototype only */
+  --proto-on-disabled-quiet: oklch(0.42 0 0);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* design-lint-allow: PROPOSED token, prototype only */
+    --proto-on-disabled-quiet: oklch(0.42 0 0);
+  }
 }

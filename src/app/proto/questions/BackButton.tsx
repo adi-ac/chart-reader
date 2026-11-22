@@ -1,8 +1,8 @@
 "use client";
 // PROTOTYPE (2026-11-22): /proto/questions, Back as a square icon button. Button has no
 // square, icon-only size, so this copies Button's text variant at the action size
-// (src/components/ui/Button.tsx: the same classes for its fill, label color, hover, press,
-// press scale and disabled state) and makes it as wide as it is tall: 48px under 640px,
+// (src/components/ui/Button.tsx: the same classes for its fill, label color, hover, press
+// and press scale; its disabled color is fainter, questions.css) and makes it as wide as it is tall: 48px under 640px,
 // 38px from 640px. On a touch screen an invisible 44px circle (size-hit, as on a chart mark)
 // takes the tap from 640px up, where the button is 38px. If Back ships as an icon, this
 // belongs in Button as a size, not here. Delete src/app/proto with the prototype.
@@ -16,8 +16,9 @@ const classes = [
   "relative inline-flex shrink-0 select-none items-center justify-center rounded-button transition-[color,background-color,scale] duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed",
   // Square at the action size's heights.
   "size-control-action-phone sm:size-control-action",
-  // Button's text variant.
-  "bg-transparent text-ink-muted enabled:hover:bg-fill-hover enabled:hover:text-ink enabled:active:bg-fill-pressed enabled:active:text-ink disabled:text-on-disabled",
+  // Button's text variant, but for its disabled color: fainter than on-disabled, which is
+  // too close to ink-muted on a control with no fill (PROPOSED, questions.css).
+  "bg-transparent text-ink-muted enabled:hover:bg-fill-hover enabled:hover:text-ink enabled:active:bg-fill-pressed enabled:active:text-ink disabled:text-(--proto-on-disabled-quiet)",
   // Button's press scale for a button that fits its contents.
   "motion-safe:enabled:active:scale-98",
   // 44px on touch screens from 640px.

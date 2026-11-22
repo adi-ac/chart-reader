@@ -6,10 +6,21 @@
 // reading comes after. After the last answer or Skip it goes to /proto/questions/reading with
 // the answers in the URL. Delete src/app/proto with the prototype.
 //
-// Layout: from 640px the stepper, chart and question are one group, centered vertically in
-// the window under the header row (it fits without scrolling at 1280 × 800 and up). Stepper → chart 32px (spacing 8),
-// chart → question 24px (spacing 6), and at least page-start (24px, 48px from 1024px) above
-// and below the group. Under 640px Back has its own row over the stepper, 8px above it.
+// Layout: one column, top-aligned under the header row: 560px (max-w-chart) up to 1024px and
+// 620px (max-w-lede, borrowed) from 1024px, where the chart grows to fill it; it fits without
+// scrolling at 1280 × 800 and 1440 × 900. The header row → the Back / stepper row: nothing
+// under 640px (Back's own 48px box gives the room), 24px (spacing 6) from 640px. Under 640px
+// Back has its own row over the stepper, 8px above it.
+//
+// GAPS: stepper → chart and chart → question are set so what the eye sees is equal, measured
+// from ink, not boxes (a pixel scan at 2x, 2026-11-22): the stepper's lowest ink (its labels
+// under 640px, 2.3px above the box; its answer line from 640px, 3.6px above), the chart
+// image's edge, and the question heading's first ink (5.0px under its box under 640px, 4.1px
+// from 640px; 4.9 at 768).
+// - From 640px: 32px (spacing 8) and 32px, which read 35.6px and 36.1px (36.9 at 768).
+// - Under 640px: 32px (spacing 8) and 30px (spacing 6 + 1.5), which read 34.3px and 35.0px.
+// On question 1 the answer line is still empty, so from 640px the top gap reads about 20px
+// more until the first answer.
 import type { StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -95,15 +106,12 @@ export function Questions({ image }: { image: StaticImageData }) {
       <NavBar>
         <ThemeToggle />
       </NavBar>
-      {/* main fills the window under the header row. From 640px the group centers in it
-          (sm:my-auto), and grows past it, scrolling, when the window is too short. Under 640px it
-          starts at the top: there a question heading can wrap to two lines, and a centered
-          group would move the chart by half a line between questions. */}
       <main className="flex w-full flex-1 flex-col">
-        <div className="mx-auto flex w-full max-w-page flex-col px-gutter py-page-start sm:my-auto">
+        <div className="mx-auto flex w-full max-w-page flex-col px-gutter pb-page-start sm:pt-6">
           {/* Back and the stepper. Under 640px, Back on its own row, then the stepper. From
               640px, Back sits at the content column's left edge, its center on the stepper's
-              line, and the stepper keeps 48px clear either side of it (centered, up to 560px). */}
+              line, and the stepper keeps 48px clear either side of it (centered, as wide as the
+              column). */}
           <div className="relative flex flex-col gap-2 sm:block">
             {/* Pulled left so the arrow's tip starts where "ChartReader" does: 18px under
                 640px (in a 48px button the 14px arrow's tip is 19px in), 14px from 640px (38px). */}
@@ -116,21 +124,27 @@ export function Questions({ image }: { image: StaticImageData }) {
           </div>
 
           {/* proto-questions-figure: the image's own 12% edge is off here (questions.css). */}
-          <div className="proto-questions-figure mt-8">
-            <ChartFigure image={image} alt={chartAlt(protoReading.chart)}>
+          <div className="proto-questions-figure mx-auto mt-8 w-full max-w-chart side:max-w-lede">
+            <ChartFigure layout="side" image={image} alt={chartAlt(protoReading.chart)}>
               <Cutout rect={spot.rect} size={spot.size} measure={measure} />
               {/* The chart's edge, over the wash, so the wash doesn't fade it: the same hairline
-                  as chart-edge, at #181818 and the opacity picked in the panel (PROPOSED). */}
+                  as chart-edge, at #181818 10% (PROPOSED, questions.css). */}
               <span aria-hidden="true" className="proto-chart-edge pointer-events-none absolute inset-0 rounded-chart" />
             </ChartFigure>
           </div>
 
-          {/* The question: as wide as the chart and centered under it, its text on the
-              chart's left edge. */}
-          <div ref={block} role="group" aria-labelledby="prompt" className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4">
+          {/* The question: as wide as the chart and centered under it. From 640px its text
+              starts on the chart's left edge; under 640px the heading and the best-guess line
+              are centered over and under the full-width choices. */}
+          <div
+            ref={block}
+            role="group"
+            aria-labelledby="prompt"
+            className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-lede"
+          >
             {/* The page's one heading is the question it's asking. It takes focus (tabindex -1)
                 on load and after a click or tap, and never shows a ring (questions.css). */}
-            <h1 ref={heading} id="prompt" tabIndex={-1} className="proto-question-heading text-heading text-ink">
+            <h1 ref={heading} id="prompt" tabIndex={-1} className="proto-question-heading text-heading text-ink max-sm:text-center">
               {question.prompt}
             </h1>
             <Choices
@@ -138,7 +152,7 @@ export function Questions({ image }: { image: StaticImageData }) {
               onPick={(id, viaKeyboard) => answer({ choiceId: id }, viaKeyboard)}
               onSkip={(viaKeyboard) => answer("skipped", viaKeyboard)}
             />
-            <p className="text-caption text-ink-muted">
+            <p className="text-caption text-ink-muted max-sm:text-center">
               Best guess: {chipWords(bestGuess(question).label)}. Skip goes ahead with it, unconfirmed.
             </p>
           </div>
@@ -150,8 +164,9 @@ export function Questions({ image }: { image: StaticImageData }) {
 }
 
 /**
- * One segment per question, three equal columns 8px apart, up to 560px and centered. Each is
- * a 4px line and "Question 1"… under it.
+ * One segment per question, three equal columns 8px apart, as wide as the column and
+ * centered. Each is a 4px line and "Question 1"… under it, and from 640px the answer line,
+ * 4px under the label.
  * - Done: an on-secondary line, "Question 1" in ink, and from 640px the picked answer, or
  *   "Skipped", in ink-muted at the label's size (12px, the type floor), cut to one line with
  *   an ellipsis. That line is reserved under every label from the start, so nothing moves
@@ -163,7 +178,7 @@ export function Questions({ image }: { image: StaticImageData }) {
  */
 function Stepper({ current, answers }: { current: number; answers: Record<string, ProtoAnswer> }) {
   return (
-    <ol aria-label="Questions" className="mx-auto grid w-full max-w-chart grid-cols-3 items-start gap-2">
+    <ol aria-label="Questions" className="mx-auto grid w-full max-w-chart grid-cols-3 items-start gap-2 side:max-w-lede">
       {questions.map((q, i) => {
         const state = i < current ? "done" : i === current ? "current" : "upcoming";
         const a = answers[q.id];
@@ -179,7 +194,8 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
                 state === "upcoming" ? "bg-line" : "bg-on-secondary",
               )}
             />
-            <span className="flex min-w-0 flex-col">
+            {/* 4px (spacing 1) between the label and the answer line from 640px. */}
+            <span className="flex min-w-0 flex-col gap-1">
               <span
                 className={cx(
                   "text-label transition-colors duration-150 ease-out motion-reduce:transition-none",
