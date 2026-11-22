@@ -1,6 +1,6 @@
 "use client";
 // PROTOTYPE (2026-11-22): the control panel (CONTROLS.md), restored from /proto/desktop-edge
-// (commit 6a892bd) for /proto/questions' heading-size picker.
+// (commit 6a892bd) for /proto/questions' pickers.
 // Discrete sliders and on/off switches, each kept in the URL, plus Today / Picks and Copy. Picks go onto <html> as data-<prefix>-<id> attributes; each
 // prototype's CSS does the rest, so the page itself never re-renders. Each control can show
 // readout lines, looked up by the current values of the controls they depend on.
