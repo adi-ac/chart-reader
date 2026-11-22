@@ -63,3 +63,10 @@
     --proto-on-disabled-quiet: oklch(0.42 0 0);
   }
 }
+
+/* PROPOSED: the done and current stepper labels at 510, half a notch over text-label's 460
+   (Adi, 2026-11-22). Same size and line height, so nothing moves. If it ships, it's a role
+   of its own (a label-strong, say), since roles carry their weight. */
+.proto-label-strong {
+  font-weight: 510;
+}
