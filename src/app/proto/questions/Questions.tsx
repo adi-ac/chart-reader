@@ -167,11 +167,11 @@ export function Questions({ image }: { image: StaticImageData }) {
  * One segment per question, three equal columns 8px apart, as wide as the column and
  * centered. Each is a 4px line and "Question 1"… under it, and from 640px the answer line,
  * 4px under the label.
- * - Done: an on-secondary line, "Question 1" in ink, and from 640px the picked answer, or
+ * - Done: an on-secondary line, "Question 1" in ink at 510, and from 640px the picked answer, or
  *   "Skipped", in ink-muted at the label's size (12px, the type floor), cut to one line with
  *   an ellipsis. That line is reserved under every label from the start, so nothing moves
  *   when an answer lands. Under 640px there's no answer line and no space for it.
- * - Current: an on-secondary line and label.
+ * - Current: an on-secondary line and label, the label at 510.
  * - Upcoming: a line-gray line, its label in ink-muted.
  * An ordered list with aria-current="step", so a screen reader hears "Question 2, current
  * step, 2 of 3", and each done step's full answer after its label, at every width.
@@ -200,6 +200,9 @@ function Stepper({ current, answers }: { current: number; answers: Record<string
                 className={cx(
                   "text-label transition-colors duration-150 ease-out motion-reduce:transition-none",
                   state === "current" ? "text-on-secondary" : state === "done" ? "text-ink" : "text-ink-muted",
+                  // Done and current labels at 510, half a notch over text-label's 460 (PROPOSED,
+                  // questions.css). Upcoming labels and the answer line stay at 460.
+                  state !== "upcoming" && "proto-label-strong",
                 )}
               >
                 Question {i + 1}
