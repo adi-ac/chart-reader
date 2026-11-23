@@ -550,3 +550,62 @@ Decided by Adi on a `/proto/desktop-edge` control panel (in git at commit 6a892b
 - **The 1× figures are the floor for such a thin ring:** today's 1px resting edge measured the same 9–12% at 1× before this change. A ring 1 to 2 device pixels wide can't measure more evenly.
 - **Dark-mode list markers can't be measured while active:** their `#181818` edge is almost the page's colour (`docs/decisions/color.md`).
 
+
+## 2026-11-22: the spotlight question
+
+Decided by Adi on `/proto/spotlight` (deleted), gaps.md item 12. Built on `/test-questions` (`src/app/test-questions/`) with ChartSpotlight, Stepper and an icon Button; the rules for agents are in [questions](../design/questions.md).
+
+Three directions were built on the ferry, each a different answer to how the spotlight marks the region, where the question sits, and what happens after an answer:
+
+- **Anchored:** a tight sky ring round the region; a floating popover under it, gliding with it, flipping above only when the two can't fit in the window; chips swap in place. It matched PRODUCT.md's wording ("the popover sits below the circle"), but it covered the notes and, on a phone, much of the chart, and it needed a new floating surface the system doesn't allow ("nothing is elevated").
+- **Stage (chosen):** the rest of the chart washes toward white around a ringed cutout, and the question sits in the page under the chart, so it never covers the chart and never has to flip.
+- **Margin:** viewfinder brackets; the question in one seat (beside the chart from 1024px, a bar at the bottom under it); the first changed note's mark pinned after each answer. Two highlights at once, and on a phone the bar took a third of the screen.
+
+Adi picked Stage, "presented differently": the questions on a page of their own, before the reading, rather than over it. No reason was recorded for passing on Anchored and Margin beyond that.
+
+The wash first sat at 75% and was lowered to 60%: at 75% the chart was too faint to answer from. The glide is 320ms, ease-in-out (something already on screen moving), and instant under reduced motion. Those weren't put to Adi separately.
+
+## 2026-11-22: the questions page
+
+Decided by Adi over seven rounds on `/proto/questions` (deleted). The page is the spotlight's Stage on a page of its own: the header row, Back and a stepper, the chart, the question. No overline, headline, subheading or notes: the reading comes after.
+
+**The stepper.** One segment per question, an ordered list with `aria-current="step"`, so a screen reader hears "Question 2, current step, 2 of 3". Done and current lines are `on-secondary` (the secondary button's label); upcoming lines are `line`, the hairline gray (Adi accepted it over `control-edge`, the 3:1 gray). The current label is `on-secondary`, done labels `ink`, upcoming `ink-muted`.
+- **Answers live in the stepper**, not as Confirmed/Skipped chips over the question (round 2): a done step shows its answer, or "Skipped", under its label, in `ink-muted` at the label's 12px (one step smaller would be under the type floor).
+- **No jump** (round 3): from 640px every step holds one line for its answer from the start, 4px under its label (round 5), cut with an ellipsis; a screen reader hears it whole. On phones there's no answer line at all (round 3).
+- **Weights** (rounds 6 to 8): done and current labels went from 460 to 510, then, from a picker over 400 to 700 with a "preview a done step" switch, done labels to 525, then current ones to 525 too. Upcoming labels and the answer line stay at 460. 525 is a role of its own, `text-label-strong` ([type](type.md)). The first weight picker stepped 25 units at a time and "didn't seem to work": this face keeps nearly the same width at every weight ("Question 1" is 63.5px at 400 and 64.7px at 700), so steps that small don't show; the second picker stepped 50 to 90.
+- **Color:** done labels stay `ink`; `ink-muted` and `on-secondary` were tried (round 7) and not taken.
+
+**Back** (rounds 3 and 4). Always there, disabled on question 1, styled like Skip (a text Button). First the word "Back", then a left arrow (`ArrowLeftIcon`, 14px) in a square icon Button (`size="icon"`, `aria-label="Previous question"`, a 44px touch target). From 640px it sits at the page's left edge, its arrow lined up with "ChartReader" and centered on the stepper's line; on phones it has its own row above the stepper. It reopens the previous question: the spotlight glides back and that step's answer comes off. No tooltip: the arrow's meaning comes from the convention and its place (gaps.md item 2). Its disabled state "looked clickable" (round 5), so a disabled control with no fill now has its own fainter color, `on-disabled-quiet` ([color](color.md)).
+
+**Focus** (rounds 2 and 3). On load, and after a click or tap, the new question's heading (`tabindex -1`, no ring): a screen reader reads it and Tab goes to the choices. After the keyboard (Enter, Space, Escape), the new question's best guess, with its ring. The page first opened on the best guess with a ring, and Chrome carried that ring onto the heading after the first click; opening on the heading ended both.
+
+**The question.** Its heading is `text-heading`, 18px: a picker over 18, 17, 16 and 15px (round 6) changed no line counts (the ferry's questions are one line in the 620px column at every size, and the stand-in wrapped at 390 at every size), and Adi kept 18. The gaps from the heading to the choices and from the choices to the best-guess sentence went from 16px to 18px (`gap-4.5`), picked from 16, 18, 20, 24 and 28 (round 7). The best-guess sentence was to be italic (round 5): Stack Sans Text has no italic and no slant axis (Google Fonts and Fontsource list only an upright file with a weight axis), synthesis is off, so it stays upright, Adi's pick from the options (another family's italic, a faked slant, another treatment). On phones the heading and the sentence are centered over the full-width choices.
+
+**Layout.**
+- **Centered, then top-aligned** (rounds 3 and 5). The stepper, chart and question were first centered in the window; that left 65 to 177px under the header row, so they're top-aligned, 24px under it from 640px and with nothing over Back's row on phones. Adi kept top alignment.
+- **Equal gaps, measured from ink** (round 5). Stepper → chart and chart → question looked different at 32 and 24px. Measured from what the eye sees (the stepper's lowest ink, the chart's edge, the heading's first ink), they're now 32 and 32px from 640px (reading 35.6 and 36.1px) and 32 and 30px on phones (34.3 and 35.0px).
+- **A wider chart** (rounds 5 and 7). With the room under the header row, the column (stepper, chart, question) went to 620px from 1024px, then 618px, so the 18px gaps still fit 1280 × 800 without scrolling (`max-w-question`).
+
+**The chart's edge** (rounds 2 to 5). The wash made the image's 12% edge look fainter, so the edge is redrawn over the wash. It went to 16% (round 2), was "too intense" (round 3); a picker over 12 to 16% looked dead, because the image's own 12% edge was still drawn under the wash at about 5% and stacked with the new one (12% sampled 217, not 227); with that edge off and steps of 6 to 16%, Adi picked 10% (`chart-edge-washed`, [color](color.md)).
+
+**The questions.** Only the reading's own, through `toQuestionScreens`: the ferry has two, so the stepper has two steps. The prototype added a made-up stand-in about the 2020 bar to show a long glide; it's gone.
+
+## 2026-11-23: the handoff into the reading
+
+Decided by Adi on `/proto/questions`' handoff picker (deleted). Before, the last answer navigated to the reading's route, and the page went blank, header row included, for about 320ms (measured on a local production build) before the reading appeared. Adi found that abrupt.
+
+Four versions:
+
+- **Today:** the route change, as it was.
+- **Fullscreen (chosen):** the page fades out, a full-page loader runs, fades out, and the reading fades in.
+- **Seamless:** no wait. The question fades, the wash lifts, and the reading's header, marks and notes fade in around the chart, which doesn't move. 425ms to a readable reading, but the headline sat under the chart, not above or beside it as on `/test-screen`: a second reading layout.
+- **Pause:** a short loader in the question's place under the chart, then as Seamless.
+
+Adi picked Fullscreen, "but not the recreated loader": the first build reproduced his reference loader from its description (four 16 × 48px bars), and he wanted the original pen's animation exactly, with only its colors and words changed. The Loader is now "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT, as CodePen's public pens are), to the pen's numbers: an SVG, viewBox 0 0 311 120, four 74.6161228 × 119 tracks, bars animating `y` with SMIL over 1.5s (values Y; 0; Y; Y; Y, keyTimes 0; .25; .5; .75; 1, keySplines .75 .06 .38 .99, begins 0 to 0.3s). Tracks `secondary`, bars `on-secondary`, 96px tall (`h-loader`).
+
+- **Words:** "Putting your reading together…", static, the ellipsis one character. Picked from five wordings ("Applying your answers", "Writing up what the chart shows", "Checking your answers against the chart", "Almost ready"); the pen's animated ellipsis was dropped. `text-ui` in `ink-muted`, in a `role="status"`.
+- **Timing:** fades of 300ms in and 210ms out (exits at 0.7 of the fade, quicker to leave than to arrive), on `ease-fade`, cubic-bezier(0.32, 0.72, 0, 1); two loops, 2 × 1.5s plus the 0.3s stagger, so the last bar ends its second cycle: 3.3s. Picked from fades of 150 to 400ms, three curves and one to three loops. From the last tap to a readable reading: 210 + 3300 + 210 + 300 = 4.02s.
+- **On the same page:** `/test-questions` fades into `ReadingView`, the screen `/test-screen` shows, with no route change, so there's no blank page. Focus goes to the Loader, then the reading's header; "Your reading is ready." is announced.
+- **Reduced motion:** no fades; the Loader still shows for 3.3s, its bars still (SMIL ignores the media query, so the Loader pauses its own clock).
+
+The reading is computed the moment the last answer lands, so the 3.3s is a pause the product doesn't need; Adi chose it knowingly (gaps.md). Seamless remains the no-wait option if that changes.

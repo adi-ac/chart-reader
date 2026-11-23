@@ -509,3 +509,14 @@ Decided by Adi on `/proto/dark-tweaks` (`docs/decisions/color.md`, 2026-11-20). 
 
 **Chosen:** the floating pill's ring (`nav-edge`) in dark mode is **white at 10%** (was 12%): **1.30:1 against the page**, 1.42:1 against the pill's fill. It stays above the 1.2:1 floor, for the reasons above. Light mode stays black at 5%. The values compared are in the 12% entry above; the color record is in `docs/decisions/color.md`.
 
+
+## 2026-11-22: the questions page's spaces, the spotlight and the Loader
+
+Decided by Adi on `/proto/spotlight` and `/proto/questions` (both deleted); the page is in [reading](reading.md).
+
+- **The spotlight is drawn on the chart, not over the page.** A wash (white at 60%) over the rest of the chart and a 2px sky ring 6px outside the region with 8px corners, a white line either side, clipped to the chart's 8px corners. No popover, so nothing floats: the question sits in the page under the chart (the Stage direction; Anchored's floating popover would have been a new elevated surface).
+- **The chart's edge goes over the wash** while a spotlight is up (`chart-edge-washed`, 10%), and the image's own edge is off, so the two don't stack ([color](color.md)).
+- **Spacing.** The header row → the Back / stepper row: nothing on phones (Back's own 48px box gives the room), 24px from 640px; 65 to 177px when the group was centered in the window, which Adi replaced with top alignment. Stepper → chart 32px; chart → question 32px from 640px and 30px on phones, set so the visible gaps, measured from ink, are equal (35.6 and 36.1px; 34.3 and 35.0px). Heading → choices → best-guess sentence: 18px (`spacing-4.5`), picked from 16 to 28. Label → answer line in the Stepper: 4px (`spacing-1`).
+- **`max-w-question`: 618px from 1024px** for the stepper, the chart and the question together, so their edges line up. 560px (`max-w-chart`) left room on a laptop; 620px (`max-w-lede`) scrolled by 1px at 1280 × 800 once the question's gaps were 18px.
+- **`h-loader`: 96px**, the Loader's height, as tall as the pen it comes from; its width follows its viewBox (about 249px). Centered in the window under the header row while it shows.
+- **The Stepper's lines borrow `rounded-chip`**, the full pill; there's no stepper radius.

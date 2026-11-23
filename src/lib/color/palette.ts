@@ -85,6 +85,22 @@ const PILL_EDGE_DARK = { L: 1, alpha: 0.1 };
 // /proto/dark-tweaks so the stripes show more in dark mode). Chosen 2026-11-19 on
 // /proto/offchart (docs/decisions/color.md).
 const STRIPE_ALPHA = { light: 0.09, dark: 0.21 };
+// The spotlight question (2026-11-22, /proto/spotlight then /proto/questions,
+// docs/decisions/reading.md). Everything drawn on the chart image is fixed in both modes:
+// - the ring: the light-mode focus sky, L 0.5 (dark mode's focus sky, 0.8, would be 1.9:1 on
+//   the chart's white);
+// - the wash over the rest of the chart: white at 60%;
+// - the chart's edge, drawn over the wash: #181818 at 10% (Adi picked it from 6-16%; under the
+//   wash the image's own 12% edge fell to 1.07:1 on the page).
+const SPOTLIGHT_L = 0.5;
+const SPOTLIGHT_WASH_ALPHA = 0.6;
+const CHART_EDGE_WASHED_ALPHA = 0.1;
+// A disabled control with no fill (a text button, an icon button): fainter than on-disabled,
+// which sits too close to ink-muted (0.52, 0.784), the color those controls have when
+// enabled, so a disabled Back arrow read as clickable (2026-11-22, /proto/questions,
+// docs/decisions/color.md). Filled controls keep on-disabled: their gray fill already says
+// "disabled".
+const ON_DISABLED_QUIET = { light: 0.8, dark: 0.42 };
 
 type Spec = {
   ramp: Ramp;
@@ -162,6 +178,12 @@ export const tokens: Record<string, Spec> = {
   "control-edge": { ramp: "neutral", L: 0.62, note: "an input's edge: 3:1, so the field reads as a field" },
   disabled: { ramp: "neutral", L: 0.93, note: "disabled control fill" },
   "on-disabled": { ramp: "neutral", L: 0.62, note: "disabled control label (exempt from contrast)" },
+  "on-disabled-quiet": {
+    ramp: "neutral",
+    L: ON_DISABLED_QUIET.light,
+    dark: { L: ON_DISABLED_QUIET.dark },
+    note: "disabled control with no fill: a text button, an icon button (exempt from contrast)",
+  },
   highlight: { ramp: "neutral", L: 0.965, note: "the band behind a note while its mark pair is active" },
   // Quiet controls (text buttons, unselected icon buttons) take these fills on hover and
   // press. Translucent, so one value reads on the page and on a floating pill alike.
@@ -206,6 +228,16 @@ export const tokens: Record<string, Spec> = {
   "mark-ink": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral (#181818)" },
   // The chart's own edge sits on the chart image too, so it's fixed like the marks.
   "chart-edge": { ramp: "neutral", L: MARK_INK_L, alpha: CHART_EDGE_ALPHA, fixed: true, note: "the chart image's 1px edge, inside it: #181818 at 12%" },
+  // The spotlight question's ring, wash and edge (SPOTLIGHT_L above).
+  spotlight: { ramp: "sky", L: SPOTLIGHT_L, fixed: true, note: "the spotlight's ring on the chart: sky, the same in both modes" },
+  "spotlight-wash": { ramp: "neutral", L: 1, alpha: SPOTLIGHT_WASH_ALPHA, fixed: true, note: "the wash over the chart around the spotlight: white at 60%" },
+  "chart-edge-washed": {
+    ramp: "neutral",
+    L: MARK_INK_L,
+    alpha: CHART_EDGE_WASHED_ALPHA,
+    fixed: true,
+    note: "the chart's edge drawn over the spotlight's wash: #181818 at 10%",
+  },
   "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
   // The pastels in the order pairs take them (pastelFor). Apricot and coral, the closest
   // pair at 30° apart, are never neighbors (decisions/color.md, 2026-11-18).
@@ -331,6 +363,10 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // A mark's resting edge, ink at 60%: on the chart's white (the mark fill, which chart marks
   // sit on), and a list marker's on the page in either theme.
   ["mark-edge", "mark", "ui"],
+  // The spotlight's ring on the chart's white (the wash is white too, so the ring reads the
+  // same over it), and a current step's label in the stepper.
+  ["spotlight", "mark", "ui"],
+  ["on-secondary", "page", "text"],
   ["mark-list-edge", "page", "ui"],
   // Reported, not required: separation a label, a shape or the shadow already carries.
   ["line", "page", "decorative"],
@@ -340,6 +376,12 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["nav-edge", "page", "decorative"],
   ["secondary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],
+  // A disabled control with no fill: on the page and on a floating pill. Exempt from contrast
+  // (WCAG 1.4.3); reported, so the faintness stays a choice.
+  ["on-disabled-quiet", "page", "decorative"],
+  ["on-disabled-quiet", "surface", "decorative"],
+  // The chart's edge over the spotlight's wash, on the chart's white.
+  ["chart-edge-washed", "mark", "decorative"],
   ["highlight", "page", "decorative"],
   ["fill-hover", "page", "decorative"],
   ["fill-hover", "surface", "decorative"],

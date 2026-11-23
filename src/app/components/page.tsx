@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
   ActionBar,
+  ArrowLeftIcon,
   Button,
   FloatingPill,
   IconButton,
@@ -18,6 +19,7 @@ import {
   ChartFigure,
   ChartMark,
   Link,
+  Loader,
   Mark,
   MarkPairs,
   NavBar,
@@ -31,6 +33,7 @@ import {
   ReadingHeader,
   SectionHeader,
   StatusChip,
+  Stepper,
   TableNumber,
   Tag,
   TextInput,
@@ -38,6 +41,7 @@ import {
   type Pastel,
 } from "@/components/ui";
 import chart from "./sample-chart.svg";
+import { SpotlightDemo } from "./SpotlightDemo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export const metadata: Metadata = {
@@ -75,7 +79,7 @@ const markIds = { claim: ["1", "2", "3", "4"], limit: ["A", "B", "C", "D"] } as 
 function Components() {
   return (
     <div className="flex min-w-0 flex-col gap-section px-gutter pb-section">
-      <Block id="button" title="Button" count="3 variants × 2 sizes">
+      <Block id="button" title="Button" count="3 variants × 3 sizes">
         {(["primary", "secondary", "text"] as const).map((variant) => (
           <Row key={variant}>
             <Cell label={`${variant}`}>
@@ -133,6 +137,36 @@ function Components() {
             </Cell>
           </Row>
         ))}
+        {/* size="icon": square at the action size's heights, one icon, an aria-label, a 44px
+            touch target. Back on /test-questions. Disabled, a text button with no fill goes to
+            on-disabled-quiet, fainter than a filled button's on-disabled. */}
+        <Row>
+          <Cell label='size="icon", text'>
+            <Button variant="text" size="icon" aria-label="Previous question">
+              <ArrowLeftIcon />
+            </Button>
+          </Cell>
+          <Cell label="hover">
+            <Button variant="text" size="icon" aria-label="Previous question" data-preview="hover" tabIndex={-1}>
+              <ArrowLeftIcon />
+            </Button>
+          </Cell>
+          <Cell label="pressed">
+            <Button variant="text" size="icon" aria-label="Previous question" data-preview="active" tabIndex={-1}>
+              <ArrowLeftIcon />
+            </Button>
+          </Cell>
+          <Cell label="focus">
+            <Button variant="text" size="icon" aria-label="Previous question" data-preview="focus" tabIndex={-1}>
+              <ArrowLeftIcon />
+            </Button>
+          </Cell>
+          <Cell label="disabled">
+            <Button variant="text" size="icon" aria-label="Previous question" disabled>
+              <ArrowLeftIcon />
+            </Button>
+          </Cell>
+        </Row>
         {/* Width: each in a lede-wide parent, so "fills its parent" shows. */}
         <div className="flex max-w-lede flex-col items-start gap-2">
           <Button width="full">Copy reading as image</Button>
@@ -157,6 +191,49 @@ function Components() {
             A full-width text button, hovered then pressed: the fill spans the row, as on a phone&apos;s action bar
           </span>
         </div>
+      </Block>
+
+      <Block id="stepper" title="Stepper" count="done, current, upcoming">
+        <div className="flex max-w-question flex-col gap-block">
+          <Cell label="Question 1 open: nothing done; each step holds an empty answer line from the sm breakpoint">
+            <Stepper aria-label="Questions" current={0} steps={[{ label: "Question 1" }, { label: "Question 2" }, { label: "Question 3" }]} />
+          </Cell>
+          <Cell label="Question 3 open: one answered, one skipped">
+            <Stepper
+              aria-label="Questions"
+              current={2}
+              steps={[
+                { label: "Question 1", answer: "The right axis, $2.00 to $3.50" },
+                { label: "Question 2", skipped: true },
+                { label: "Question 3" },
+              ]}
+            />
+          </Cell>
+          <Cell label="All done, a long answer cut with an ellipsis (whole for a screen reader)">
+            <Stepper
+              aria-label="Questions"
+              current={3}
+              steps={[
+                { label: "Question 1", answer: "The right axis, $2.00 to $3.50" },
+                { label: "Question 2", answer: "The fare axis starts at $2.00, the lowest printed label" },
+                { label: "Question 3", answer: "Trust the printed labels over the drawn marks" },
+              ]}
+            />
+          </Cell>
+          <Cell label="Two questions, the second open">
+            <Stepper aria-label="Questions" current={1} steps={[{ label: "Question 1", answer: "The right axis, $2.00 to $3.50" }, { label: "Question 2" }]} />
+          </Cell>
+        </div>
+      </Block>
+
+      <Block id="spotlight" title="ChartSpotlight" count="live">
+        <SpotlightDemo />
+      </Block>
+
+      <Block id="loader" title="Loader" count="live">
+        <Cell label="Two loops, 3.3s, run before the reading; under reduced motion the bars hold still">
+          <Loader>Putting your reading together…</Loader>
+        </Cell>
       </Block>
 
       <Block id="icon-button" title="IconButton" count="unselected or selected">

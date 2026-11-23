@@ -30,7 +30,8 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
 | `text-button` | 14px / 1.2 / 460 | button labels (Button sets it) | anything else |
 | `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |
-| `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers | running text |
+| `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers, an upcoming step's label and every answer line in the Stepper | running text |
+| `text-label-strong` | 12px / 1.4 / 525 | a done or current step's "Question N" in the Stepper (Stepper sets it; 2026-11-22, `decisions/type.md`) | anything else: emphasis in a label is a different role, not a heavier one |
 | `text-numeral` | 12px / 1 / 600 | the numeral inside a mark (Mark sets it) | anything else |
 | `text-wordmark` | 19px / 1.2 / 600, −0.005em (2026-11-19, was −0.0075em) | "ChartReader" in the header row (NavBar sets it, trimmed to its capitals with `text-box-cap`) | anything else |
 | `text-overline` | 12.26px / 1.4 / 450, +0.06em (2026-11-18, was +0.08em) | only through the `overline` utility | directly |

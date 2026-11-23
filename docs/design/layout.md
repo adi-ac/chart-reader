@@ -101,6 +101,6 @@ Never close a gap with a border or a fill. If two sections run together, the spa
 
 ## Other screens
 
-The paste screen, the reading stepper, the spotlight question and its popover, and the three named failure paths (not supported, can't read reliably, crop to a single chart) aren't designed yet. Don't infer them from this layout. Ask.
+The questions page, before the reading, and the handoff into it are designed: [questions](questions.md) (2026-11-22 and 23). The paste screen, the reading stepper (the read's progress under the image, not the questions' Stepper) and the three named failure paths (not supported, can't read reliably, crop to a single chart) aren't designed yet. Don't infer them from this layout. Ask.
 
 The home page (`src/app/page.tsx`) is a placeholder: the headline and lede, centered in `max-w-headline`.
