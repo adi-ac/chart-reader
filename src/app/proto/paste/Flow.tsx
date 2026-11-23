@@ -17,8 +17,8 @@
 //   never moves again: the progress sits where the question will, then the stepper, the
 //   spotlight and the question fade in around the chart. On a phone the empty chart is a paste
 //   field: touch and hold, then Paste.
-// - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): a centered heading
-//   (five wordings on the panel), centered supporting text, a drop box with Choose file, "or
+// - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): a centered heading,
+//   "What does this chart say?" (Adi), centered supporting text, a drop box with Choose file, "or
 //   try a sample", test-set charts in a 3 × 2 grid, and Load more. After a choice the image
 //   takes the chart's place beside "Reading your chart", as the reading lays it out.
 //
@@ -51,15 +51,8 @@ export type Sample = {
   credit?: string;
 };
 
-// The Samples heading, picked on the panel (Adi, 2026-11-23).
-export const HEADINGS = {
-  a: "Know what a chart really says before you pass it on",
-  b: "Read any chart you didn’t make, with the numbers checked",
-  c: "Charts get misread. Make sure this one isn’t.",
-  d: "Turn a forwarded chart into numbers you can trust",
-  e: "See what a chart shows, and what it can’t",
-} as const;
-export type HeadingKey = keyof typeof HEADINGS;
+// The Samples heading (Adi, 2026-11-23).
+const SAMPLES_HEADING = "What does this chart say?";
 
 export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
 
@@ -68,7 +61,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  heading: HeadingKey;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -621,7 +613,7 @@ function Samples(p: ScreenProps) {
         {/* The heading and the supporting text, centered. */}
         <div className="flex w-full max-w-headline flex-col items-center gap-stack text-center">
           <h1 id={HEADING} tabIndex={-1} className="focus-target text-display text-ink">
-            {HEADINGS[p.settings.heading]}
+            {SAMPLES_HEADING}
           </h1>
           <p className="max-w-lede text-lede text-pretty text-ink-muted">
             {p.touch
