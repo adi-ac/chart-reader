@@ -82,3 +82,96 @@
     max-width: 38.625rem;
   }
 }
+
+/* ── The handoff picker (Harness.tsx, handoff.ts), 2026-11-23 ─────────────────────────── */
+
+/* Today's timing; the panel's picks override these on <html> (handoff.ts). */
+:root {
+  --h-fade: 250ms;
+  --h-exit: calc(var(--h-fade) * 0.7);
+  --h-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --h-loop: 1200ms;
+  --h-loops: 2;
+  --h-words: "Writing your reading";
+}
+
+/* Leaving: fades out at the exit's speed (0.7 of the fade). */
+.proto-h-out {
+  transition: opacity var(--h-exit) var(--h-ease);
+}
+.proto-h-out[data-out] {
+  opacity: 0;
+}
+/* Arriving: fades in over the fade. */
+.proto-h-in {
+  animation: proto-h-in var(--h-fade) var(--h-ease) both;
+}
+@keyframes proto-h-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The wash and the ring lift off the chart over the fade. */
+.proto-wash {
+  transition: opacity var(--h-fade) var(--h-ease);
+}
+.proto-wash[data-lifted] {
+  opacity: 0;
+}
+
+/* The loader's bars (Loader.tsx): each the full height of its track, slid down so the part
+   showing is its height, in a loop of --h-loop, ease-in-out (something on screen moving). At
+   rest (and under reduced motion) they hold at 30, 75, 50 and 90%. */
+.proto-loader-bar {
+  animation: var(--h-loop) ease-in-out infinite;
+}
+.proto-loader-bar[data-bar="0"] {
+  transform: translateY(70%);
+  animation-name: proto-bar-0;
+}
+.proto-loader-bar[data-bar="1"] {
+  transform: translateY(25%);
+  animation-name: proto-bar-1;
+}
+.proto-loader-bar[data-bar="2"] {
+  transform: translateY(50%);
+  animation-name: proto-bar-2;
+}
+.proto-loader-bar[data-bar="3"] {
+  transform: translateY(10%);
+  animation-name: proto-bar-3;
+}
+@keyframes proto-bar-0 {
+  50% {
+    transform: translateY(15%);
+  }
+}
+@keyframes proto-bar-1 {
+  50% {
+    transform: translateY(75%);
+  }
+}
+@keyframes proto-bar-2 {
+  33% {
+    transform: translateY(0%);
+  }
+  66% {
+    transform: translateY(80%);
+  }
+}
+@keyframes proto-bar-3 {
+  50% {
+    transform: translateY(55%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-h-out,
+  .proto-wash {
+    transition: none;
+  }
+  .proto-h-in,
+  .proto-loader-bar {
+    animation: none;
+  }
+}

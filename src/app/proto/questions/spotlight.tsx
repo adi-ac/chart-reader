@@ -100,7 +100,18 @@ function roundedRectPath({ x, y, w, h }: Rect, rad: number) {
 }
 
 /** The spotlight, drawn over the chart image. */
-export function Cutout({ rect, size, measure }: { rect: Rect | null; size: Size | null; measure: (el: SVGSVGElement | null) => void }) {
+export function Cutout({
+  rect,
+  size,
+  measure,
+  lifted = false,
+}: {
+  rect: Rect | null;
+  size: Size | null;
+  measure: (el: SVGSVGElement | null) => void;
+  /** The handoff: the wash and the ring fade off the chart (questions.css, .proto-wash). */
+  lifted?: boolean;
+}) {
   const p = 6;
   const ring = rect ? roundedRectPath({ x: rect.x - p, y: rect.y - p, w: rect.w + 2 * p, h: rect.h + 2 * p }, 8) : null;
   return (
@@ -112,11 +123,11 @@ export function Cutout({ rect, size, measure }: { rect: Rect | null; size: Size 
       viewBox={size ? `0 0 ${size.w} ${size.h}` : undefined}
     >
       {ring && size ? (
-        <>
+        <g className="proto-wash" data-lifted={lifted || undefined}>
           <path d={`M0,0 H${size.w} V${size.h} H0 Z ${ring}`} fillRule="evenodd" className="fill-mark opacity-60" />
           <path d={ring} className="fill-none stroke-mark stroke-6" />
           <path d={ring} className="proto-spot-stroke fill-none stroke-2" />
-        </>
+        </g>
       ) : null}
     </svg>
   );
