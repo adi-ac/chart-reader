@@ -46,8 +46,10 @@ Four steps. Two of them, the user just watches. Well under a minute.
 
 1. **Get the image in.** Paste (Cmd+V) or drop it on the first screen. No account, no upload dialog, no chart-type picker. The app detects the type.
 2. **It reads the chart.** A one-line stepper under the image for a few seconds. No input.
-3. **Questions.** Zero to three, one at a time. A clean chart with everything printed gets none and goes straight to the reading. Each is a spotlight on the exact spot, with a popover offering one-tap choices and Skip. They're ordered by how many claims each answer changes. The headline appears as soon as the first answer lands, so time to value doesn't depend on finishing the questions.
+3. **Questions.** Zero to three, one at a time, on a page of their own. A clean chart with everything printed gets none and goes straight to the reading. A stepper shows where you are, one step per question, with each answer under its step. Under it, the chart, washed toward white except a sky-ringed spotlight on the exact spot; under the chart, the question, with one-tap choices (the best guess first) and Skip. They're ordered by how many claims each answer changes. Back reopens the previous question. After the last answer or Skip, a short loader runs and the reading fades in: the reading, headline included, appears after the last question, not with the first answer.
 4. **The reading.** A headline, the chart with numbered marks, What it shows, and What it can't tell you.
+
+*2026-11-23: the questions step was a spotlight with a popover over the chart, flipping when there was no room, with the headline appearing as soon as the first answer landed. It's now its own page, then a loader handoff into the reading, decided by Adi on prototypes of both (`docs/decisions/reading.md`, "The spotlight question", "The questions page" and "The handoff into the reading"). Time to value now waits for the last question and the loader ([gaps](docs/design/gaps.md)).*
 
 ## When it asks
 
@@ -153,12 +155,12 @@ No invite prompts, no sign-up to export, no watermark that gets in the way.
 
 **The irrational investment: the spotlight question.** It's the one moment the product asks something of the user, it's where link 1's catches become visible, and it carries the whole idea of checking before explaining. The bar:
 
-- The spotlight lands exactly on the ticks, label or region in question.
-- The popover sits below the circle, never covers what it's asking about, and flips when there's no room.
-- The choices use the chart's own units ("Starts at 0" / "Starts at 80").
-- On tap, the answer redraws the affected marks and claims in place.
+- The spotlight lands exactly on the ticks, label or region in question: the rest of the chart washes toward white, and a sky ring, the one place the accent touches the chart, circles the spot.
+- The question sits under the chart, on its own page, so it never covers what it's asking about. (It was a popover below the spot that flipped when there was no room, until 2026-11-23; see the note under The flow.)
+- The choices use the chart's own units ("Starts at 0" / "Starts at 80"), the best guess first.
+- On tap, the answer lands in the stepper, and the reading's claims carry it once the reading appears. (An answer other than the best guess needs a re-read, which isn't built yet.)
 - Between questions the spotlight glides rather than jumps.
-- It works fully by keyboard: focus moves into the popover, and Esc and Skip are reachable. It respects reduced motion.
+- It works fully by keyboard: focus moves to the question, the arrow keys move through the choices, Enter picks, Esc skips, and Back is reachable. It respects reduced motion.
 
 **The reading screen** gets real hierarchy and spacing, but not the same depth of interaction work, and only **after link 1 passes**.
 
