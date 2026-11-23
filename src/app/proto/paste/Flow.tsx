@@ -1,0 +1,594 @@
+"use client";
+// PROTOTYPE (2026-11-23): /proto/paste, the paste screen and the reading step (PRODUCT.md, The
+// flow, steps 1 and 2), three directions behind the picker, leading into the questions page
+// (Questions.tsx, a copy of /test-questions' flow) or straight to the reading when the read
+// asks nothing. No model call: a paste is "read" by a stored reading (page.tsx). Delete
+// src/app/proto with the prototype.
+//
+// The directions:
+// - Statement: the words are the screen. Centered under the header row, a display heading and
+//   a lede; the whole window is the drop target (a sky ring inside the window while a file is
+//   over it). A primary Paste button for phones and the keyboard. After a paste the words fade
+//   out and the image fades in, top-aligned, with the progress under it; then the questions
+//   page fades in.
+// - Slot: the screen is the questions page before its chart arrives. The chart's place is an
+//   empty chart (axes and gridlines, no box) where the chart will sit, the question's place
+//   holds the invitation, and the stepper's row is held empty. The image lands in the slot and
+//   never moves again: the progress sits where the question will, then the stepper, the
+//   spotlight and the question fade in around the chart. On a phone the empty chart is a paste
+//   field: touch and hold, then Paste.
+// - Samples: the screen is shaped like the reading (words left, chart right from 1024px), and
+//   it offers four charts from the test set to try, as well as Paste. After a paste the image
+//   takes the chart's place and the words become "Reading your chart".
+//
+// Paste works from anywhere on the page (a document listener), except inside a text field.
+// A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
+// screen reader reads the invitation; during the read, the progress (a status); then the
+// questions page takes it, as on /test-questions.
+import type { StaticImageData } from "next/image";
+import NextImage from "next/image";
+import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button, ChartFigure, ReadingHeader, SectionHeader, Stepper } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
+import { AlertIcon, ArrowLeftIcon } from "@/components/ui/icons";
+import type { ChartReading } from "@/lib/reading/contract";
+import { toQuestionScreens } from "@/lib/reading/screen";
+import { type Verdict, judgeClipboard, judgeDrag, judgeFiles, measure, readClipboard } from "./intake";
+import { type Enter, Questions } from "./Questions";
+import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
+
+export type Variant = "statement" | "slot" | "samples";
+
+export type Sample = {
+  id: string;
+  name: string;
+  // What the tile says under the name.
+  note: string;
+  image: StaticImageData;
+  reading: ChartReading;
+};
+
+export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
+
+export type Settings = {
+  progress: ProgressStyle;
+  readMs: number;
+  freeze: Freeze;
+  touch: "auto" | "on";
+};
+
+// What the harness hears about a paste, for the panel's note.
+export type PasteNote = { width: number; height: number; matched: string | null };
+
+type Chart = { image: StaticImageData; reading: ChartReading };
+type Stage = { kind: "empty" } | { kind: "reading"; chart: Chart; step: number; leaving: boolean } | { kind: "questions"; chart: Chart };
+
+const HEADING = "paste-heading";
+const PROGRESS = "read-progress";
+const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
+
+const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transition-none";
+const fadeIn = "animate-fade-in motion-reduce:animate-none";
+
+// ---- Small hooks ----
+
+const subscribers = new Map<string, (cb: () => void) => () => void>();
+const subscribeMq = (q: string) => {
+  if (!subscribers.has(q))
+    subscribers.set(q, (cb) => {
+      const mq = window.matchMedia(q);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    });
+  return subscribers.get(q)!;
+};
+const useMedia = (q: string) =>
+  useSyncExternalStore(subscribeMq(q), () => window.matchMedia(q).matches, () => false);
+
+const noop = () => () => {};
+/** "⌘V" on a Mac, iPhone or iPad; "Ctrl+V" elsewhere. "⌘V" on the server, fixed after hydration. */
+function usePasteKeys() {
+  return useSyncExternalStore(
+    noop,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘V" : "Ctrl+V"),
+    () => "⌘V",
+  );
+}
+
+/** A sample as a pasted file: fetched from its static URL, so it takes the paste's own path. */
+export async function sampleFile(s: Sample) {
+  const b = await (await fetch(s.image.src)).blob();
+  return new File([b], s.id, { type: b.type || "image/png" });
+}
+
+// ---- The flow ----
+
+export function Flow({
+  variant,
+  samples,
+  settings,
+  pasteRef,
+  onPasted,
+}: {
+  variant: Variant;
+  samples: Sample[];
+  settings: Settings;
+  // The harness's sample buttons paste through this, the same path a real paste takes.
+  pasteRef: { current: ((v: Verdict, sampleId?: string) => void) | null };
+  onPasted: (n: PasteNote) => void;
+}) {
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
+  const coarse = useMedia("(pointer: coarse)");
+  const touch = settings.touch === "on" || coarse;
+  const [stage, setStage] = useState<Stage>({ kind: "empty" });
+  const [message, setMessage] = useState<string | null>(null);
+  const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
+  const timers = useRef<number[]>([]);
+  const urls = useRef<string[]>([]);
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      urls.current.forEach((u) => URL.revokeObjectURL(u));
+    },
+    [],
+  );
+
+  // The read, faked: the steps run over readMs, then the read "returns" the stored reading.
+  const start = useCallback(
+    async (file: File, sampleId?: string) => {
+      const src = URL.createObjectURL(file);
+      urls.current.push(src);
+      const size = await measure(src);
+      const sample =
+        samples.find((s) => s.id === sampleId) ??
+        samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
+        null;
+      onPasted({ ...size, matched: sample?.id ?? null });
+      const chart: Chart = { image: { src, ...size }, reading: (sample ?? samples[0]).reading };
+      setMessage(null);
+      setStage({ kind: "reading", chart, step: 0, leaving: false });
+
+      const stepMs = settings.readMs / STEPS.length;
+      const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+      for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
+      // Slot keeps the chart where it is and fades only the progress out; the others fade the
+      // whole step out. Reduced motion: no fade.
+      const out = reduced ? 0 : EXIT_MS;
+      at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
+      at(settings.readMs + out, () => setStage({ kind: "questions", chart }));
+    },
+    [samples, settings.readMs, reduced, onPasted],
+  );
+
+  const take = useCallback(
+    (v: Verdict, sampleId?: string) => {
+      if (stage.kind !== "empty") return;
+      if (v.ok) void start(v.file, sampleId);
+      else setMessage(v.message);
+    },
+    [stage.kind, start],
+  );
+  useEffect(() => {
+    pasteRef.current = take;
+  }, [pasteRef, take]);
+
+  // Paste from anywhere on the page, except a text field (the Slot paste field is ours).
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target instanceof HTMLElement ? e.target : null;
+      let ours = false;
+      for (let el = t; el; el = el.parentElement) if (el.dataset.pasteField !== undefined) ours = true;
+      if (t?.closest("input, textarea") || (t?.isContentEditable && !ours)) return;
+      e.preventDefault();
+      take(judgeClipboard(e.clipboardData));
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [take]);
+
+  // A drop anywhere in the window. The enter/leave counter stops the state flickering as the
+  // file crosses child elements; a drag that isn't files (selected text) is ignored; the
+  // browser's own drop (opening the file in the tab) is always stopped.
+  useEffect(() => {
+    let depth = 0;
+    const files = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
+    const enter = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      depth++;
+      if (stage.kind === "empty") setDrag(judgeDrag(e.dataTransfer) as "image" | "not-image" | "unknown");
+    };
+    const over = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = stage.kind === "empty" && judgeDrag(e.dataTransfer) !== "not-image" ? "copy" : "none";
+    };
+    const leave = (e: DragEvent) => {
+      if (!files(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDrag(null);
+    };
+    const drop = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDrag(null);
+      take(judgeFiles([...(e.dataTransfer?.files ?? [])]));
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+    };
+  }, [stage.kind, take]);
+
+  // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
+  // while the read runs.
+  useEffect(() => {
+    if (stage.kind === "empty") document.getElementById(HEADING)?.focus({ preventScroll: true });
+    if (stage.kind === "reading" && stage.step === 0) {
+      window.scrollTo({ top: 0 });
+      document.getElementById(PROGRESS)?.focus({ preventScroll: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.kind]);
+
+  const pasteButton = async () => take(await readClipboard());
+
+  // The panel can hold the screen in one state, for review and screenshots.
+  const f = settings.freeze;
+  const frozenChart: Chart = { image: samples[0].image, reading: samples[0].reading };
+  const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
+  const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
+  const messageShown =
+    f === "rejected" ? "That’s a PDF, not an image. Take a screenshot of the one chart you need, then paste it." : message;
+
+  if (shown.kind === "questions") {
+    const enter: Enter = variant === "slot" ? "around" : "fade";
+    // No questions: straight to the reading (Questions does this itself), faded in.
+    const asks = toQuestionScreens(shown.chart.reading).length > 0;
+    return <Questions reading={shown.chart.reading} image={shown.chart.image} enter={asks ? enter : "fade"} />;
+  }
+
+  const props: ScreenProps = {
+    stage: shown,
+    drag: dragShown,
+    message: messageShown,
+    touch,
+    reduced,
+    settings,
+    samples,
+    onPasteButton: pasteButton,
+    onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
+  };
+  return (
+    <>
+      {variant === "statement" ? <Statement {...props} /> : variant === "slot" ? <Slot {...props} /> : <Samples {...props} />}
+      {/* Statement and Samples: the whole window is the target, so a drag shows on the
+          window: a sky ring just inside it (the focus ring's color and width). */}
+      {variant !== "slot" && dragShown === "image" ? (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-2 rounded-chart ring-2 ring-focus" />
+      ) : null}
+    </>
+  );
+}
+
+type ScreenProps = {
+  stage: Exclude<Stage, { kind: "questions" }>;
+  drag: "image" | "not-image" | "unknown" | null;
+  message: string | null;
+  touch: boolean;
+  reduced: boolean;
+  settings: Settings;
+  samples: Sample[];
+  onPasteButton: () => void;
+  onSample: (s: Sample) => void;
+};
+
+// ---- Shared parts ----
+
+/** The rejection: ink words after the alert icon, no color (DESIGN.md: there's no error color).
+ *  role="alert", so it's heard without moving focus. Always in the DOM, so it's announced. */
+function Rejection({ message, center }: { message: string | null; center?: boolean }) {
+  return (
+    <div role="alert" className={cx("min-h-lh text-ui text-ink", center && "text-center")}>
+      {message ? (
+        <p className={cx("inline-flex items-start gap-2 text-left", fadeIn)}>
+          <span className="mt-0.5 flex">
+            <AlertIcon />
+          </span>
+          <span>{message}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** What the heading says, by state. */
+function headingFor(drag: ScreenProps["drag"], rest: string) {
+  if (drag === "image" || drag === "unknown") return "Drop it to read it";
+  if (drag === "not-image") return "Only an image can be read";
+  return rest;
+}
+
+/** The step's chart: the pasted image, named for what it is until the read names it. */
+function PastedChart({ chart, layout = "side" }: { chart: Chart; layout?: "side" | "stacked" }) {
+  return <ChartFigure layout={layout} image={chart.image} alt="The chart you pasted, being read." />;
+}
+
+function Progress({ p, stage }: { p: ScreenProps; stage: Extract<Stage, { kind: "reading" }> }) {
+  return (
+    <div id={PROGRESS} tabIndex={-1} className="focus-target">
+      <ReadProgress
+        style={p.settings.progress}
+        step={stage.step}
+        stepMs={p.settings.readMs / STEPS.length}
+        frozen={p.settings.freeze === "reading"}
+        reduced={p.reduced}
+      />
+    </div>
+  );
+}
+
+// ---- 1. Statement ----
+
+function Statement(p: ScreenProps) {
+  const keys = usePasteKeys();
+  if (p.stage.kind === "reading") {
+    const s = p.stage;
+    return (
+      <main className={cx(fadeOut, "flex w-full flex-1 flex-col", s.leaving && "opacity-0")}>
+        <div className={cx(fadeIn, "mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section")}>
+          <div className="mx-auto w-full max-w-chart side:max-w-question">
+            <PastedChart chart={s.chart} />
+            <div className="mt-8">
+              <Progress p={p} stage={s} />
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+  return (
+    // Centered in the window under the header row: the invitation is all there is.
+    <main className="flex w-full flex-1 flex-col justify-center px-gutter pb-section">
+      <div className="mx-auto flex w-full max-w-lede flex-col items-center gap-stack text-center">
+        <h1 id={HEADING} tabIndex={-1} className="focus-target text-display text-ink">
+          {headingFor(p.drag, "Paste a chart")}
+        </h1>
+        <p className="text-lede text-pretty text-ink-muted">
+          {p.touch
+            ? "Copy a chart from Slack, an email or a deck, then tap Paste."
+            : `Copy a chart from Slack, an email or a deck, then press ${keys}. Or drop the image anywhere on this page.`}
+        </p>
+        <div className="mt-2 flex w-full flex-col items-center gap-4">
+          <Button size="action" width="full-on-phone" onClick={p.onPasteButton}>
+            Paste
+          </Button>
+          {/* The rejection hangs under the caption, out of the flow, so the centered block
+              doesn't move when it appears. */}
+          <div className="relative w-full">
+            <p className="text-caption text-ink-muted">One chart at a time: line, bar, area, donut, histogram or scatter. No account.</p>
+            <div className="absolute inset-x-0 top-full pt-4">
+              <Rejection message={p.message} center />
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+// ---- 2. Slot ----
+
+/** The empty chart: a y axis, an x axis and three gridlines, drawn at the chart's place in its
+ *  proportions (the ferry's 560 × 400), in hairline gray, sky while an image is over it. No box
+ *  around it: it's a chart with nothing in it, not a container. */
+function EmptyChart({ hot }: { hot: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 560 400" className={cx("block h-auto w-full transition-colors duration-150 ease-out motion-reduce:transition-none", hot ? "text-focus" : "text-line")}>
+      {[90, 170, 250].map((y) => (
+        <line key={y} x1="48" x2="536" y1={y} y2={y} stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
+      ))}
+      <path d="M48 24 V340 H536" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {[48, 170, 292, 414, 536].map((x) => (
+        <line key={x} x1={x} x2={x} y1="340" y2="348" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      ))}
+    </svg>
+  );
+}
+
+/** The stepper's row, held empty, so the chart sits exactly where the questions page puts it. */
+function HeldStepperRow() {
+  return (
+    <div aria-hidden="true" className="invisible relative flex flex-col gap-2 sm:block">
+      <div className="flex -ms-4.5 sm:absolute sm:top-0 sm:left-0 sm:-ms-3.5 sm:h-1 sm:items-center">
+        <Button variant="text" size="icon" aria-label="Previous question" disabled tabIndex={-1}>
+          <ArrowLeftIcon />
+        </Button>
+      </div>
+      <div className="sm:px-12">
+        <div className="mx-auto w-full max-w-chart side:max-w-question">
+          <Stepper aria-label="Questions" current={0} steps={[{ label: "Question 1" }]} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SlotFrame({ children, below }: { children: ReactNode; below: ReactNode }) {
+  // The questions page's column, to the class (Questions.tsx).
+  return (
+    <main className="flex w-full flex-1 flex-col">
+      <div className="mx-auto flex w-full max-w-page flex-col px-gutter pb-page-start sm:pt-6">
+        <HeldStepperRow />
+        <div className="mx-auto mt-8 w-full max-w-chart side:max-w-question">{children}</div>
+        <div className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4.5 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-question">{below}</div>
+      </div>
+    </main>
+  );
+}
+
+function Slot(p: ScreenProps) {
+  const keys = usePasteKeys();
+  if (p.stage.kind === "reading") {
+    const s = p.stage;
+    return (
+      <SlotFrame
+        below={
+          <div className={cx(fadeOut, s.leaving && "opacity-0")}>
+            <Progress p={p} stage={s} />
+          </div>
+        }
+      >
+        <div className={fadeIn}>
+          <PastedChart chart={s.chart} />
+        </div>
+      </SlotFrame>
+    );
+  }
+  const hot = p.drag === "image" || p.drag === "unknown";
+  const target = (
+    <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-6 text-center">
+      <span className="text-heading text-ink">{headingFor(p.drag, p.touch ? "Touch and hold to paste" : "Paste a chart here")}</span>
+      <span className="text-caption text-ink-muted">{p.touch ? "Then tap Paste in the menu." : `Press ${keys}, click, or drop an image.`}</span>
+    </span>
+  );
+  return (
+    <SlotFrame
+      below={
+        <>
+          <h1 id={HEADING} tabIndex={-1} className="focus-target text-heading text-ink max-sm:text-center">
+            Paste the chart you need to check
+          </h1>
+          <p className="text-body text-pretty text-ink-muted max-sm:text-center">
+            Copy it from Slack, an email or a deck. ChartReader reads it, asks about anything it can’t read clearly, then
+            explains what it shows and what it can’t.
+          </p>
+          <Rejection message={p.message} />
+        </>
+      }
+    >
+      {p.touch ? (
+        // A phone: the empty chart is a paste field. Touch and hold shows the system's Paste.
+        // inputmode="none" keeps the keyboard down; nothing typed lands in it.
+        <div
+          data-paste-field
+          contentEditable
+          suppressContentEditableWarning
+          inputMode="none"
+          role="textbox"
+          aria-label="Paste a chart here"
+          aria-describedby="slot-hint"
+          onBeforeInput={(e) => e.preventDefault()}
+          onInput={(e) => (e.currentTarget.textContent = "")}
+          className="relative block cursor-text rounded-chart caret-transparent"
+        >
+          <EmptyChart hot={hot} />
+          <span id="slot-hint">{target}</span>
+        </div>
+      ) : (
+        // A mouse or the keyboard: the empty chart is a button that pastes from the clipboard
+        // (the browser asks once); ⌘V and a drop work from anywhere.
+        <button
+          type="button"
+          onClick={p.onPasteButton}
+          className="relative block w-full cursor-pointer rounded-chart"
+        >
+          <EmptyChart hot={hot} />
+          {target}
+        </button>
+      )}
+    </SlotFrame>
+  );
+}
+
+// ---- 3. Samples ----
+
+function Samples(p: ScreenProps) {
+  const keys = usePasteKeys();
+  const reading = p.stage.kind === "reading" ? p.stage : null;
+  return (
+    // The reading's own frame (ReadingView): the content column, the words on the left and the
+    // chart on the right from 1024px, stacked below it.
+    <main className={cx(fadeOut, "flex w-full flex-col", reading?.leaving && "opacity-0")}>
+      <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
+        <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
+          {reading ? (
+            <>
+              <div className={cx(fadeIn, "min-w-0")}>
+                <ReadingHeader
+                  layout="side"
+                  overline="Reading"
+                  headline="Reading your chart"
+                  subheading="It takes a few seconds. If anything on it isn’t clear, ChartReader asks before it explains."
+                />
+              </div>
+              <div className={cx(fadeIn, "min-w-0")}>
+                <PastedChart chart={reading.chart} />
+                <div className="mt-8">
+                  <Progress p={p} stage={reading} />
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex min-w-0 flex-col gap-6">
+                <ReadingHeader
+                  layout="side"
+                  // A drag changes only the overline (one line), so nothing under it moves.
+                  overline={headingFor(p.drag, "Paste or drop a chart")}
+                  headline={<span id={HEADING} tabIndex={-1} className="focus-target">Check a chart before you repeat its numbers</span>}
+                  subheading={
+                    p.touch
+                      ? "Copy a chart from Slack, an email or a deck, then tap Paste. ChartReader asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+                      : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop the image anywhere here. ChartReader asks about anything it can’t read clearly, then explains what it shows and what it can’t.`
+                  }
+                />
+                <div className="flex flex-col items-start gap-4">
+                  <Button size="action" width="full-on-phone" onClick={p.onPasteButton}>
+                    Paste
+                  </Button>
+                  <Rejection message={p.message} />
+                </div>
+              </div>
+              <section aria-labelledby="samples" className="min-w-0">
+                <SectionHeader id="samples" title="Or try one from the test set" count={`${p.samples.length} charts`} />
+                <ul className="mt-4 grid grid-cols-2 items-start gap-x-4 gap-y-6">
+                  {p.samples.map((s) => (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        onClick={() => p.onSample(s)}
+                        className="group flex w-full cursor-pointer flex-col gap-2 rounded-chart text-left"
+                      >
+                        <NextImage
+                          src={s.image}
+                          alt=""
+                          // design-lint-allow: next/image builds its srcset from pixel widths (two tiles across the column)
+                          sizes="(min-width: 1024px) 290px, 50vw"
+                          className="chart-edge block h-auto w-full rounded-chart"
+                          loading="eager"
+                        />
+                        <span className="flex flex-col">
+                          <span className="text-ui text-ink group-hover:text-link">{s.name}</span>
+                          <span className="text-caption text-ink-muted">{s.note}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
