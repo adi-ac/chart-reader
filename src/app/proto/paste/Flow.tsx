@@ -37,6 +37,7 @@ import type { ChartReading } from "@/lib/reading/contract";
 import { toQuestionScreens } from "@/lib/reading/screen";
 import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure, readClipboard } from "./intake";
 import { Illustration } from "./art/Illustration";
+import { OwidLogo } from "./art/OwidLogo";
 import { StatistaLogo } from "./art/StatistaLogo";
 import { type Enter, Questions } from "./Questions";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
@@ -64,11 +65,10 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The Samples screen's look, on the panel (Adi, 2026-11-23).
-  illo: "50" | "58" | "67";
-  edge: "control-edge" | "on-disabled-quiet" | "line" | "chart-edge-washed";
-  stroke: "1.75" | "1.5" | "1.25" | "1";
-  logo: "on-secondary" | "ink" | "ink-muted";
+  // The credit row's Our World in Data logo and separator, on the panel (2026-11-23).
+  owidHeight: "cap" | "over" | "line";
+  owidBar: "10" | "20" | "30";
+  separator: "amp" | "dot";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -535,30 +535,31 @@ function Slot(p: ScreenProps) {
 
 // ---- 3. Samples ----
 
-// The drop box's edge and the logo's color, from the panel: whole class names, so Tailwind
-// generates each.
-const EDGES: Record<Settings["edge"], string> = {
-  "control-edge": "border-control-edge",
-  "on-disabled-quiet": "border-on-disabled-quiet",
-  line: "border-line",
-  "chart-edge-washed": "border-chart-edge-washed",
-};
-const LOGO_COLORS: Record<Settings["logo"], string> = {
-  "on-secondary": "text-on-secondary",
-  ink: "text-ink",
-  "ink-muted": "text-ink-muted",
+// Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
+// 67% of the heading's width; the drop box's edge in line (1.31:1 on the light page, 1.37:1 on
+// the dark one; control-edge, on-disabled-quiet and the 10% chart edge weren't taken); the
+// upload icon's stroke at 1.25 (1.88px at 24px; 1.75, 1.5 and 1.0 weren't taken); the Statista
+// wordmark in the "Charts by" gray (on-secondary and ink weren't taken).
+const ILLUSTRATION_WIDTH = "67%";
+
+// The Our World in Data logo's height in the credit line (the panel): the cap height, a little
+// over it, or the whole line (text-lede is 16px at 1.75).
+const OWID_HEIGHTS: Record<Settings["owidHeight"], string> = {
+  cap: "0.703em",
+  over: "1.125em",
+  line: "1.75em",
 };
 
 /** Upload: a tray and an arrow up out of it, on the icons' 16-unit grid with their round caps
- *  and joins (src/components/ui/icons.tsx), shown at 24px, so one unit is 1.5px. The stroke is
- *  on the panel: 1.75 like the other icons (2.63px here), down to 1.0 (1.5px). Decorative. */
-function UploadIcon({ stroke }: { stroke: number }) {
+ *  and joins (src/components/ui/icons.tsx), shown at 24px, so one unit is 1.5px; the stroke is
+ *  1.25 (1.88px), lighter than the other icons' 1.75 at this size (Adi). Decorative. */
+function UploadIcon() {
   return (
     <svg
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth={stroke}
+      strokeWidth={1.25}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -610,10 +611,10 @@ function Samples(p: ScreenProps) {
       <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section">
         {/* The illustration and the heading. The grid is as wide as the heading: the
             illustration's box is w-0 min-w-full, so it adds nothing to that width and then fills
-            it, and the illustration is a share of it (the panel: 50, 58 or 67%), centered. */}
+            it, and the illustration is 67% of it, centered. */}
         <div className="inline-grid max-w-headline justify-items-center gap-6">
           <div className="flex w-0 min-w-full justify-center">
-            <Illustration width={`${p.settings.illo}%`} />
+            <Illustration width={ILLUSTRATION_WIDTH} />
           </div>
           <h1 id={HEADING} tabIndex={-1} className="focus-target text-center text-display text-ink">
             {SAMPLES_HEADING}
@@ -626,8 +627,8 @@ function Samples(p: ScreenProps) {
         </p>
 
         {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
-            2026-11-23). It's a functional drop target, not a card: a dashed edge (the panel
-            offers four, from today's 3:1 down), no fill at rest; while an image is over the
+            2026-11-23). It's a functional drop target, not a card: a dashed edge in line (the
+            hairline gray), no fill at rest; while an image is over the
             window, a solid sky edge and the pale sky fill. A drop anywhere in the window lands
             here. A click anywhere in it opens the file picker too; the button is the keyboard's
             way in. */}
@@ -641,10 +642,10 @@ function Samples(p: ScreenProps) {
           className={cx(
             "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            hot ? "border-solid border-focus bg-secondary" : EDGES[p.settings.edge],
+            hot ? "border-solid border-focus bg-secondary" : "border-line",
           )}
         >
-          <UploadIcon stroke={Number(p.settings.stroke)} />
+          <UploadIcon />
           <p id="drop-line" className="mt-4 text-heading text-ink">
             {hot
               ? "Drop it to read it"
@@ -691,8 +692,11 @@ function Samples(p: ScreenProps) {
 
         {/* The samples. Above them, "or try a sample" at the left and the credit at the right, on
             one baseline; under 640px they stack, the credit under the overline. The credit names
-            both sources (the nine include two Our World in Data charts), Statista as its
-            wordmark, sized as a word in the line (StatistaLogo). Each chart's own credit is in its
+            both sources (the nine include two Our World in Data charts) by their logos, both in
+            the "Charts by" gray (recolored, Adi's call: decisions/color.md): Statista's bare
+            wordmark sized as a word in the line, Our World in Data's box centered on the line's
+            capitals at a height from the panel. Between them "&" or "·" (the panel), heard as
+            "and": "Charts by Statista and Our World in Data". Each chart's own credit is in its
             name, for a screen reader. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
@@ -700,11 +704,8 @@ function Samples(p: ScreenProps) {
               or try a sample
             </Overline>
             <p className="text-lede text-ink-muted">
-              Charts by{" "}
-              <span className={LOGO_COLORS[p.settings.logo]}>
-                <StatistaLogo />
-              </span>{" "}
-              and Our World in Data
+              Charts by <StatistaLogo /> <span aria-hidden="true">{p.settings.separator === "amp" ? "&" : "·"}</span>
+              <span className="sr-only">and</span> <OwidLogo height={OWID_HEIGHTS[p.settings.owidHeight]} darker={Number(p.settings.owidBar)} />
             </p>
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
