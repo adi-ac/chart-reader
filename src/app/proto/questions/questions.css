@@ -83,16 +83,15 @@
   }
 }
 
-/* ── The handoff picker (Harness.tsx, handoff.ts), 2026-11-23 ─────────────────────────── */
+/* ── The handoff (Harness.tsx, handoff.ts), 2026-11-23: Fullscreen ───────────────────── */
 
 /* Today's timing; the panel's picks override these on <html> (handoff.ts). */
 :root {
   --h-fade: 250ms;
   --h-exit: calc(var(--h-fade) * 0.7);
   --h-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --h-loop: 1200ms;
   --h-loops: 2;
-  --h-words: "Writing your reading";
+  --h-words: "Putting your reading together";
 }
 
 /* Leaving: fades out at the exit's speed (0.7 of the fade). */
@@ -119,49 +118,36 @@
   opacity: 0;
 }
 
-/* The loader's bars (Loader.tsx): each the full height of its track, slid down so the part
-   showing is its height, in a loop of --h-loop, ease-in-out (something on screen moving). At
-   rest (and under reduced motion) they hold at 30, 75, 50 and 90%. */
-.proto-loader-bar {
-  animation: var(--h-loop) ease-in-out infinite;
+/* The loader (Loader.tsx), from "Loading Segments" by drachdesigns
+   (codepen.io/drachdesigns/pen/AqemGB, MIT). The SVG is 96px tall (6rem: no spacing step
+   that size), its width from the viewBox (about 249px). */
+.proto-loader-svg {
+  display: block;
+  height: 6rem;
+  width: auto;
 }
-.proto-loader-bar[data-bar="0"] {
-  transform: translateY(70%);
-  animation-name: proto-bar-0;
+/* The pen's ellipsis after the words: a faint "…" clipped to a growing width, 0.25em, 0.6em,
+   1em over 2s, again and again. It animates width (layout), as the pen does: a 1em inline box
+   at the end of a line, so nothing else moves. Under reduced motion it holds at 1em. */
+.proto-loader-words:not(:empty)::after {
+  content: "\2026";
+  display: inline-block;
+  overflow: hidden;
+  padding-left: 0.25em;
+  vertical-align: bottom;
+  opacity: 0.3;
+  width: 1em;
+  animation: proto-ellipsis 2s infinite;
 }
-.proto-loader-bar[data-bar="1"] {
-  transform: translateY(25%);
-  animation-name: proto-bar-1;
-}
-.proto-loader-bar[data-bar="2"] {
-  transform: translateY(50%);
-  animation-name: proto-bar-2;
-}
-.proto-loader-bar[data-bar="3"] {
-  transform: translateY(10%);
-  animation-name: proto-bar-3;
-}
-@keyframes proto-bar-0 {
+@keyframes proto-ellipsis {
+  0% {
+    width: 0.25em;
+  }
   50% {
-    transform: translateY(15%);
+    width: 0.6em;
   }
-}
-@keyframes proto-bar-1 {
-  50% {
-    transform: translateY(75%);
-  }
-}
-@keyframes proto-bar-2 {
-  33% {
-    transform: translateY(0%);
-  }
-  66% {
-    transform: translateY(80%);
-  }
-}
-@keyframes proto-bar-3 {
-  50% {
-    transform: translateY(55%);
+  100% {
+    width: 1em;
   }
 }
 
@@ -171,7 +157,7 @@
     transition: none;
   }
   .proto-h-in,
-  .proto-loader-bar {
+  .proto-loader-words:not(:empty)::after {
     animation: none;
   }
 }
