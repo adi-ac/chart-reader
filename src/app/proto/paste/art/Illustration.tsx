@@ -1,7 +1,8 @@
 // PROTOTYPE (2026-11-23): Adi's ChartReader illustration (illustration.svg, 503 × 348), recolored
 // to follow the theme. Generated from the SVG: each path's fill, set both as an attribute and as
-// an inline style, is stripped; black parts draw in currentColor (the root's text-on-secondary)
-// and white parts in the page color (var(--color-page)), so the "white" stays the page in dark
+// an inline style, is stripped; black parts draw in currentColor (the root's text-primary, the
+// Choose file fill: Adi, 2026-11-23; 4.51:1 on the light page, 8.49:1 on the dark one, as line
+// art) and white parts in the page color (var(--color-page)), so the "white" stays the page in dark
 // mode instead of reading as holes or as a white slab. Decorative: aria-hidden. Delete with
 // src/app/proto.
 
@@ -129,7 +130,7 @@ export function Illustration({ width }: { width: string }) {
       fill="none"
       aria-hidden="true"
       focusable="false"
-      className="block h-auto text-on-secondary"
+      className="block h-auto text-primary"
       style={{ width }}
     >
       {PATHS.map(([d, ink], i) => (

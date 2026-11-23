@@ -881,3 +881,12 @@ Decided by Adi on `/proto/spotlight` and `/proto/questions` (both deleted); the 
 One pair is new for an existing token: `on-secondary` on `page` (`text`, 7.22:1 light, 11.11:1 dark), for the Stepper's current label.
 
 Not chosen: `control-edge` (3:1) for the Stepper's upcoming line, where `line` (decorative, 1.29:1) was kept, since the label carries the state.
+
+## 2026-11-23: the paste screen's illustration and the two source logos, recolored
+
+Decided by Adi on `/proto/paste`'s Samples direction (still a prototype; gaps.md item 12). None of these colors is a token yet beyond the ones named.
+
+- **Adi's illustration in `primary`**, the Choose file fill, over the page, its white parts in `page` so they stay the page in both modes (in dark mode it reads as line art, not as holes). Picked over `on-secondary`. As line art it's 4.51:1 on the light page and 8.49:1 on the dark (`ui`: graphics need 3:1). Decorative (aria-hidden).
+- **The upload icon** stays `ink-muted`, at a 1.25 stroke on its 16 grid (1.88px at 24px), lighter than the other icons' 1.75.
+- **Both source logos recolored in the "Charts by" credit, Adi's call.** Statista's wordmark (black) is drawn in `ink-muted`, the gray of "Charts by" (picked over `on-secondary` and `ink`). Our World in Data's logo is recolored whole: its navy box in `ink-muted`, its white lettering in `page`, cut out of the box in both modes, and its red bar in the box's gray mixed toward black in OKLab (10, 20 or 30% on the panel: 6.69, 8.36 and 10.39:1 on the light page and 1.25, 1.56 and 1.94:1 against the box; 7.13, 5.26 and 3.83:1 and 1.32, 1.79 and 2.47:1 in dark). Every fill attribute and inline style was stripped, the logo's display-p3 `color()` fills included.
+- **The caution, on record:** both are trademarks, and brand rules usually allow a logo only in its own colors or in a single neutral. A gray Statista wordmark is a single neutral. Our World in Data's in two grays with its lettering knocked out to the page isn't its own colors, and arguably isn't one neutral either. Adi chose it knowingly, for a credit row that doesn't compete with the charts; check each brand's guidelines before this ships, or swap in the logos' own colors.
