@@ -17,10 +17,11 @@
 //   never moves again: the progress sits where the question will, then the stepper, the
 //   spotlight and the question fade in around the chart. On a phone the empty chart is a paste
 //   field: touch and hold, then Paste.
-// - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): a centered heading,
-//   "What does this chart say?" (Adi), centered supporting text, a drop box with Choose file, "or
-//   try a sample", test-set charts in a 3 × 2 grid, and Load more. After a choice the image
-//   takes the chart's place beside "Reading your chart", as the reading lays it out.
+// - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
+//   over a centered heading, "What does this chart say?", centered supporting text, a drop box
+//   with Choose file, "or try a sample" beside "Charts by Statista and Our World in Data", and
+//   nine test-set charts in a 3 × 3 grid. After a choice the image takes the chart's place
+//   beside "Reading your chart", as the reading lays it out.
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
@@ -35,6 +36,8 @@ import { AlertIcon, ArrowLeftIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
 import { toQuestionScreens } from "@/lib/reading/screen";
 import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure, readClipboard } from "./intake";
+import { Illustration } from "./art/Illustration";
+import { StatistaLogo } from "./art/StatistaLogo";
 import { type Enter, Questions } from "./Questions";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
 
@@ -61,6 +64,11 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // The Samples screen's look, on the panel (Adi, 2026-11-23).
+  illo: "50" | "58" | "67";
+  edge: "control-edge" | "on-disabled-quiet" | "line" | "chart-edge-washed";
+  stroke: "1.75" | "1.5" | "1.25" | "1";
+  logo: "on-secondary" | "ink" | "ink-muted";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -527,20 +535,30 @@ function Slot(p: ScreenProps) {
 
 // ---- 3. Samples ----
 
-// Load more shows six more each time, to at most 18 (3 × 6), and stops early when the samples
-// run out (Adi, 2026-11-23).
-const PAGE = 6;
-const MOST = 18;
+// The drop box's edge and the logo's color, from the panel: whole class names, so Tailwind
+// generates each.
+const EDGES: Record<Settings["edge"], string> = {
+  "control-edge": "border-control-edge",
+  "on-disabled-quiet": "border-on-disabled-quiet",
+  line: "border-line",
+  "chart-edge-washed": "border-chart-edge-washed",
+};
+const LOGO_COLORS: Record<Settings["logo"], string> = {
+  "on-secondary": "text-on-secondary",
+  ink: "text-ink",
+  "ink-muted": "text-ink-muted",
+};
 
-/** Upload: a tray and an arrow up out of it, on the icons' 16-unit grid with their 1.75 stroke
- *  and round caps and joins (src/components/ui/icons.tsx), shown at 24px. Decorative. */
-function UploadIcon() {
+/** Upload: a tray and an arrow up out of it, on the icons' 16-unit grid with their round caps
+ *  and joins (src/components/ui/icons.tsx), shown at 24px, so one unit is 1.5px. The stroke is
+ *  on the panel: 1.75 like the other icons (2.63px here), down to 1.0 (1.5px). Decorative. */
+function UploadIcon({ stroke }: { stroke: number }) {
   return (
     <svg
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -555,18 +573,6 @@ function UploadIcon() {
 function Samples(p: ScreenProps) {
   const keys = usePasteKeys();
   const input = useRef<HTMLInputElement>(null);
-  const tiles = useRef<(HTMLButtonElement | null)[]>([]);
-  const focusFrom = useRef<number | null>(null);
-  const [count, setCount] = useState(PAGE);
-  const [said, setSaid] = useState("");
-
-  // After Load more, focus the first new sample, so the keyboard carries on where the new ones
-  // start (with its ring: it came from a key or a click on Load more, which keeps focus there).
-  useEffect(() => {
-    if (focusFrom.current === null) return;
-    tiles.current[focusFrom.current]?.focus();
-    focusFrom.current = null;
-  }, [count]);
 
   const reading = p.stage.kind === "reading" ? p.stage : null;
   if (reading) {
@@ -596,37 +602,35 @@ function Samples(p: ScreenProps) {
     );
   }
 
-  const limit = Math.min(MOST, p.samples.length);
-  const visible = p.samples.slice(0, Math.min(count, limit));
-  const more = () => {
-    const next = Math.min(count + PAGE, limit);
-    focusFrom.current = count;
-    setCount(next);
-    setSaid(`${next - count} more samples. Showing ${next} of ${limit}.`);
-  };
   const hot = p.drag === "image" || p.drag === "unknown";
   const choose = () => input.current?.click();
 
   return (
     <main className="flex w-full flex-col">
       <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section">
-        {/* The heading and the supporting text, centered. */}
-        <div className="flex w-full max-w-headline flex-col items-center gap-stack text-center">
-          <h1 id={HEADING} tabIndex={-1} className="focus-target text-display text-ink">
+        {/* The illustration and the heading. The grid is as wide as the heading: the
+            illustration's box is w-0 min-w-full, so it adds nothing to that width and then fills
+            it, and the illustration is a share of it (the panel: 50, 58 or 67%), centered. */}
+        <div className="inline-grid max-w-headline justify-items-center gap-6">
+          <div className="flex w-0 min-w-full justify-center">
+            <Illustration width={`${p.settings.illo}%`} />
+          </div>
+          <h1 id={HEADING} tabIndex={-1} className="focus-target text-center text-display text-ink">
             {SAMPLES_HEADING}
           </h1>
-          <p className="max-w-lede text-lede text-pretty text-ink-muted">
-            {p.touch
-              ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
-              : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
-          </p>
         </div>
+        <p className="mt-stack max-w-lede text-center text-lede text-pretty text-ink-muted">
+          {p.touch
+            ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+            : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+        </p>
 
-        {/* The drop box: a deliberate exception to "no containers". It's a functional drop target,
-            not a card: a dashed 3:1 edge (control-edge, an input's), no fill at rest; while an
-            image is over the window, a solid sky edge and the pale sky fill. A drop anywhere in
-            the window lands here. A click anywhere in it opens the file picker too; the button is
-            the keyboard's way in. */}
+        {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
+            2026-11-23). It's a functional drop target, not a card: a dashed edge (the panel
+            offers four, from today's 3:1 down), no fill at rest; while an image is over the
+            window, a solid sky edge and the pale sky fill. A drop anywhere in the window lands
+            here. A click anywhere in it opens the file picker too; the button is the keyboard's
+            way in. */}
         <div
           role="group"
           aria-labelledby="drop-line"
@@ -637,10 +641,10 @@ function Samples(p: ScreenProps) {
           className={cx(
             "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            hot ? "border-solid border-focus bg-secondary" : "border-control-edge",
+            hot ? "border-solid border-focus bg-secondary" : EDGES[p.settings.edge],
           )}
         >
-          <UploadIcon />
+          <UploadIcon stroke={Number(p.settings.stroke)} />
           <p id="drop-line" className="mt-4 text-heading text-ink">
             {hot
               ? "Drop it to read it"
@@ -685,43 +689,45 @@ function Samples(p: ScreenProps) {
           </div>
         </div>
 
-        {/* The samples: test-set charts, each image as it is, with its source's credit. */}
-        <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col items-center">
-          <Overline as="h2" id="samples-heading">
-            or try a sample
-          </Overline>
-          <ul className="mt-6 grid w-full grid-cols-1 items-start gap-x-6 gap-y-8 sm:grid-cols-2 side:grid-cols-3">
-            {visible.map((s, i) => (
+        {/* The samples. Above them, "or try a sample" at the left and the credit at the right, on
+            one baseline; under 640px they stack, the credit under the overline. The credit names
+            both sources (the nine include two Our World in Data charts), Statista as its
+            wordmark, sized as a word in the line (StatistaLogo). Each chart's own credit is in its
+            name, for a screen reader. */}
+        <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+            <Overline as="h2" id="samples-heading">
+              or try a sample
+            </Overline>
+            <p className="text-lede text-ink-muted">
+              Charts by{" "}
+              <span className={LOGO_COLORS[p.settings.logo]}>
+                <StatistaLogo />
+              </span>{" "}
+              and Our World in Data
+            </p>
+          </div>
+          <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
+            {p.samples.map((s) => (
               <li key={s.id}>
                 <button
-                  ref={(el) => {
-                    tiles.current[i] = el;
-                  }}
                   type="button"
                   onClick={() => p.onSample(s)}
-                  className="group flex w-full cursor-pointer flex-col gap-2 rounded-chart text-left"
+                  aria-label={`Sample chart: ${s.reading.chart?.title ?? s.name}. ${s.credit}.`}
+                  className="flex w-full cursor-pointer rounded-chart"
                 >
                   <NextImage
                     src={s.image}
-                    alt={`Sample chart: ${s.reading.chart?.title ?? s.name}.`}
+                    alt=""
                     // design-lint-allow: next/image builds its srcset from pixel widths (a third of the 900px column)
                     sizes="(min-width: 1024px) 284px, (min-width: 640px) 50vw, 100vw"
                     loading="eager"
                     className="chart-edge block h-auto w-full rounded-chart object-contain"
                   />
-                  <span className="text-caption text-ink-muted group-hover:text-ink">{s.credit}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex w-full justify-center">
-            <Button variant="secondary" size="action" width="full-on-phone" disabled={visible.length >= limit} onClick={more}>
-              Load more
-            </Button>
-          </div>
-          <p aria-live="polite" className="sr-only">
-            {said}
-          </p>
         </section>
       </div>
     </main>
