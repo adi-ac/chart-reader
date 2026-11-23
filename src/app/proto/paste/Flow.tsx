@@ -19,9 +19,11 @@
 //   field: touch and hold, then Paste.
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
-//   with Choose file, "or try a sample" beside "Charts by Statista and Our World in Data", and
-//   nine test-set charts in a 3 × 3 grid. After a choice the image takes the chart's place
-//   beside "Reading your chart", as the reading lays it out.
+//   with Choose file, "or try a sample" beside "Charts by [Statista]", and nine Statista
+//   test-set charts in a 3 × 3 grid (2 × 4 on tablets and 1 × 8 on phones: the ninth, the
+//   multi-chart image, is hidden there). After a choice the image takes the chart's place beside
+//   "Reading your chart", as the reading lays it out. The multi-chart sample's read ends in its
+//   stored "crop to a single chart" message, on a plain stand-in (CropStandIn).
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
@@ -33,11 +35,10 @@ import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExtern
 import { Button, ChartFigure, Overline, ReadingHeader, Stepper } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { AlertIcon, ArrowLeftIcon } from "@/components/ui/icons";
-import type { ChartReading } from "@/lib/reading/contract";
+import type { ChartReading, CropToSingleChart } from "@/lib/reading/contract";
 import { toQuestionScreens } from "@/lib/reading/screen";
 import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure, readClipboard } from "./intake";
 import { Illustration } from "./art/Illustration";
-import { OwidLogo } from "./art/OwidLogo";
 import { StatistaLogo } from "./art/StatistaLogo";
 import { type Enter, Questions } from "./Questions";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
@@ -50,7 +51,9 @@ export type Sample = {
   // What the panel says beside the name.
   note: string;
   image: StaticImageData;
-  reading: ChartReading;
+  // What the read "returns": a reading, or, for the multi-chart sample, the stored "crop to a
+  // single chart" outcome.
+  reading: ChartReading | CropToSingleChart;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
 };
@@ -65,17 +68,18 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The credit row's Our World in Data logo and separator, on the panel (2026-11-23).
-  owidHeight: "cap" | "over" | "line";
-  owidBar: "10" | "20" | "30";
-  separator: "amp" | "dot";
 };
 
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
 
-type Chart = { image: StaticImageData; reading: ChartReading };
-type Stage = { kind: "empty" } | { kind: "reading"; chart: Chart; step: number; leaving: boolean } | { kind: "questions"; chart: Chart };
+type Chart = { image: StaticImageData; reading: ChartReading | CropToSingleChart };
+type ReadChart = { image: StaticImageData; reading: ChartReading };
+type Stage =
+  | { kind: "empty" }
+  | { kind: "reading"; chart: Chart; step: number; leaving: boolean }
+  | { kind: "questions"; chart: ReadChart }
+  | { kind: "crop"; image: StaticImageData; message: string };
 
 const HEADING = "paste-heading";
 const PROGRESS = "read-progress";
@@ -178,7 +182,14 @@ export function Flow({
       // whole step out. Reduced motion: no fade.
       const out = reduced ? 0 : EXIT_MS;
       at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
-      at(settings.readMs + out, () => setStage({ kind: "questions", chart }));
+      const r = chart.reading;
+      at(settings.readMs + out, () =>
+        setStage(
+          r.path === "read"
+            ? { kind: "questions", chart: { image: chart.image, reading: r } }
+            : { kind: "crop", image: chart.image, message: r.message },
+        ),
+      );
     },
     [samples, settings.readMs, reduced, onPasted],
   );
@@ -271,6 +282,8 @@ export function Flow({
   const messageShown =
     f === "rejected" ? "That’s a PDF, not an image. Take a screenshot of the one chart you need, then paste it." : message;
 
+  if (shown.kind === "crop") return <CropStandIn image={shown.image} message={shown.message} onBack={() => setStage({ kind: "empty" })} />;
+
   if (shown.kind === "questions") {
     const enter: Enter = variant === "slot" ? "around" : "fade";
     // No questions: straight to the reading (Questions does this itself), faded in.
@@ -303,7 +316,7 @@ export function Flow({
 }
 
 type ScreenProps = {
-  stage: Exclude<Stage, { kind: "questions" }>;
+  stage: Exclude<Stage, { kind: "questions" } | { kind: "crop" }>;
   drag: "image" | "not-image" | "unknown" | null;
   message: string | null;
   touch: boolean;
@@ -533,6 +546,34 @@ function Slot(p: ScreenProps) {
   );
 }
 
+// ---- The crop stand-in ----
+
+/** GAP: the "crop to a single chart" path isn't designed (gaps.md item 12, the three failure
+ *  paths). Until it is, the multi-chart sample's read ends here: the image, its stored message
+ *  as it came from the read, and a way back to the samples, from existing components only.
+ *  Not a design for that screen. Focus goes to the message, so it's heard. */
+function CropStandIn({ image, message, onBack }: { image: StaticImageData; message: string; onBack: () => void }) {
+  useEffect(() => {
+    document.getElementById("crop-message")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, []);
+  return (
+    <main className={cx(fadeIn, "flex w-full flex-col")}>
+      <div className="mx-auto flex w-full max-w-chart flex-col gap-6 px-gutter pt-page-start pb-section">
+        <ChartFigure image={image} alt="The image you chose: several charts on one image." />
+        <p id="crop-message" tabIndex={-1} className="focus-target text-body text-ink">
+          {message}
+        </p>
+        <div>
+          <Button variant="text" size="action" onClick={onBack}>
+            Back to the samples
+          </Button>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 // ---- 3. Samples ----
 
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
@@ -542,13 +583,6 @@ function Slot(p: ScreenProps) {
 // wordmark in the "Charts by" gray (on-secondary and ink weren't taken).
 const ILLUSTRATION_WIDTH = "67%";
 
-// The Our World in Data logo's height in the credit line (the panel): the cap height, a little
-// over it, or the whole line (text-lede is 16px at 1.75).
-const OWID_HEIGHTS: Record<Settings["owidHeight"], string> = {
-  cap: "0.703em",
-  over: "1.125em",
-  line: "1.75em",
-};
 
 /** Upload: a tray and an arrow up out of it, on the icons' 16-unit grid with their round caps
  *  and joins (src/components/ui/icons.tsx), shown at 24px, so one unit is 1.5px; the stroke is
@@ -691,30 +725,29 @@ function Samples(p: ScreenProps) {
         </div>
 
         {/* The samples. Above them, "or try a sample" at the left and the credit at the right, on
-            one baseline; under 640px they stack, the credit under the overline. The credit names
-            both sources (the nine include two Our World in Data charts) by their logos, both in
-            the "Charts by" gray (recolored, Adi's call: decisions/color.md): Statista's bare
-            wordmark sized as a word in the line, Our World in Data's box centered on the line's
-            capitals at a height from the panel. Between them "&" or "·" (the panel), heard as
-            "and": "Charts by Statista and Our World in Data". Each chart's own credit is in its
-            name, for a screen reader. */}
+            one baseline; under 640px they stack, the credit under the overline. Every sample is
+            a Statista chart (Adi, 2026-11-23: no Our World in Data charts), so the credit is
+            "Charts by" and Statista's wordmark, in the "Charts by" gray (recolored, Adi's call:
+            decisions/color.md), sized as a word in the line; a screen reader hears "Charts by
+            Statista". Each chart's own credit (Statista, CC BY-ND) is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
             <Overline as="h2" id="samples-heading">
               or try a sample
             </Overline>
             <p className="text-lede text-ink-muted">
-              Charts by <StatistaLogo /> <span aria-hidden="true">{p.settings.separator === "amp" ? "&" : "·"}</span>
-              <span className="sr-only">and</span> <OwidLogo height={OWID_HEIGHTS[p.settings.owidHeight]} darker={Number(p.settings.owidBar)} />
+              Charts by <StatistaLogo />
             </p>
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
-            {p.samples.map((s) => (
-              <li key={s.id}>
+            {p.samples.map((s, i) => (
+              // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last
+              // is hidden, not removed, for a clean 2 × 4 and 1 × 8.
+              <li key={s.id} className={cx(i === 8 && "hidden side:block")}>
                 <button
                   type="button"
                   onClick={() => p.onSample(s)}
-                  aria-label={`Sample chart: ${s.reading.chart?.title ?? s.name}. ${s.credit}.`}
+                  aria-label={`Sample chart: ${(s.reading.path === "read" && s.reading.chart.title) || s.name}. ${s.credit}.`}
                   className="flex w-full cursor-pointer rounded-chart"
                 >
                   <NextImage
