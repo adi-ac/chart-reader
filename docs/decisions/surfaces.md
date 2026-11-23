@@ -520,3 +520,13 @@ Decided by Adi on `/proto/spotlight` and `/proto/questions` (both deleted); the 
 - **`max-w-question`: 618px from 1024px** for the stepper, the chart and the question together, so their edges line up. 560px (`max-w-chart`) left room on a laptop; 620px (`max-w-lede`) scrolled by 1px at 1280 × 800 once the question's gaps were 18px.
 - **`h-loader`: 96px**, the Loader's height, as tall as the pen it comes from; its width follows its viewBox (about 249px). Centered in the window under the header row while it shows.
 - **The Stepper's lines borrow `rounded-chip`**, the full pill; there's no stepper radius.
+
+## 2026-11-23: the drop box, a deliberate exception to "no containers"
+
+Decided by Adi for the paste screen's Samples direction on `/proto/paste` (gaps.md item 12), from a reference he likes. Still a prototype: no component yet.
+
+- **What it is:** the paste screen's file target, a large rounded area with a dashed edge holding an upload icon, "Drop a chart image here", the accepted formats and size, and the primary Choose file button. It's the one box on the page.
+- **Why it's allowed:** it's a functional drop target, not a card. The edge tells you where a file goes and that the area takes one. It groups nothing and decorates nothing, so the rule's reason (an edge around a note competes with the chart's lines) doesn't apply: there's no chart on the screen yet.
+- **Its look, as built:** a 1px dashed edge in `control-edge` (an input's 3:1 gray, since it's a target, like a field), no fill at rest, and corners borrowed from `rounded-input` (10px). While an image is dragged over the window, the edge turns solid `focus` and the area takes `secondary`, the pale sky. A drop anywhere in the window lands in it.
+- **What it isn't:** a pattern for anything else. No other group gets a box, dashed or not. A drop box elsewhere needs a decision of its own.
+- **Open:** it borrows the input's radius and the secondary button's fill; a component (`DropBox`, say) would need its own radius token and a check of the drag-over fill against the page. The fill sits under ink text and the primary button.

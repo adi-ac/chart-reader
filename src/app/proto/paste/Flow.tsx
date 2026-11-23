@@ -17,9 +17,10 @@
 //   never moves again: the progress sits where the question will, then the stepper, the
 //   spotlight and the question fade in around the chart. On a phone the empty chart is a paste
 //   field: touch and hold, then Paste.
-// - Samples: the screen is shaped like the reading (words left, chart right from 1024px), and
-//   it offers four charts from the test set to try, as well as Paste. After a paste the image
-//   takes the chart's place and the words become "Reading your chart".
+// - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): a centered heading
+//   (five wordings on the panel), centered supporting text, a drop box with Choose file, "or
+//   try a sample", test-set charts in a 3 × 2 grid, and Load more. After a choice the image
+//   takes the chart's place beside "Reading your chart", as the reading lays it out.
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
@@ -28,12 +29,12 @@
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
 import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, ChartFigure, ReadingHeader, SectionHeader, Stepper } from "@/components/ui";
+import { Button, ChartFigure, Overline, ReadingHeader, Stepper } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { AlertIcon, ArrowLeftIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
 import { toQuestionScreens } from "@/lib/reading/screen";
-import { type Verdict, judgeClipboard, judgeDrag, judgeFiles, measure, readClipboard } from "./intake";
+import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure, readClipboard } from "./intake";
 import { type Enter, Questions } from "./Questions";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
 
@@ -42,11 +43,23 @@ export type Variant = "statement" | "slot" | "samples";
 export type Sample = {
   id: string;
   name: string;
-  // What the tile says under the name.
+  // What the panel says beside the name.
   note: string;
   image: StaticImageData;
   reading: ChartReading;
+  // In the Samples grid, with its source's credit (test-set/README.md requires one).
+  credit?: string;
 };
+
+// The Samples heading, picked on the panel (Adi, 2026-11-23).
+export const HEADINGS = {
+  a: "Know what a chart really says before you pass it on",
+  b: "Read any chart you didn’t make, with the numbers checked",
+  c: "Charts get misread. Make sure this one isn’t.",
+  d: "Turn a forwarded chart into numbers you can trust",
+  e: "See what a chart shows, and what it can’t",
+} as const;
+export type HeadingKey = keyof typeof HEADINGS;
 
 export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
 
@@ -55,6 +68,7 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  heading: HeadingKey;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -106,12 +120,15 @@ export async function sampleFile(s: Sample) {
 export function Flow({
   variant,
   samples,
+  grid,
   settings,
   pasteRef,
   onPasted,
 }: {
   variant: Variant;
   samples: Sample[];
+  // The Samples direction's grid, in order: test-set charts only.
+  grid: Sample[];
   settings: Settings;
   // The harness's sample buttons paste through this, the same path a real paste takes.
   pasteRef: { current: ((v: Verdict, sampleId?: string) => void) | null };
@@ -140,6 +157,11 @@ export function Flow({
       const src = URL.createObjectURL(file);
       urls.current.push(src);
       const size = await measure(src);
+      const tooBig = judgeSize(size);
+      if (tooBig) {
+        setMessage(tooBig);
+        return;
+      }
       const sample =
         samples.find((s) => s.id === sampleId) ??
         samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
@@ -263,16 +285,17 @@ export function Flow({
     touch,
     reduced,
     settings,
-    samples,
+    samples: grid,
     onPasteButton: pasteButton,
+    onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
   };
   return (
     <>
       {variant === "statement" ? <Statement {...props} /> : variant === "slot" ? <Slot {...props} /> : <Samples {...props} />}
-      {/* Statement and Samples: the whole window is the target, so a drag shows on the
-          window: a sky ring just inside it (the focus ring's color and width). */}
-      {variant !== "slot" && dragShown === "image" ? (
+      {/* Statement: the whole window is the target, so a drag shows on the window: a sky ring
+          just inside it (the focus ring's color and width). Samples shows it on its box. */}
+      {variant === "statement" && dragShown === "image" ? (
         <div aria-hidden="true" className="pointer-events-none fixed inset-2 rounded-chart ring-2 ring-focus" />
       ) : null}
     </>
@@ -289,6 +312,7 @@ type ScreenProps = {
   samples: Sample[];
   onPasteButton: () => void;
   onSample: (s: Sample) => void;
+  onFile: (f: File) => void;
 };
 
 // ---- Shared parts ----
@@ -511,83 +535,202 @@ function Slot(p: ScreenProps) {
 
 // ---- 3. Samples ----
 
+// Load more shows six more each time, to at most 18 (3 × 6), and stops early when the samples
+// run out (Adi, 2026-11-23).
+const PAGE = 6;
+const MOST = 18;
+
+/** Upload: a tray and an arrow up out of it, on the icons' 16-unit grid with their 1.75 stroke
+ *  and round caps and joins (src/components/ui/icons.tsx), shown at 24px. Decorative. */
+function UploadIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className="size-6 shrink-0 text-ink-muted"
+    >
+      <path d="M8 10V2.75M4.75 6 8 2.75 11.25 6M2.75 9.75v2.5a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-2.5" />
+    </svg>
+  );
+}
+
 function Samples(p: ScreenProps) {
   const keys = usePasteKeys();
+  const input = useRef<HTMLInputElement>(null);
+  const tiles = useRef<(HTMLButtonElement | null)[]>([]);
+  const focusFrom = useRef<number | null>(null);
+  const [count, setCount] = useState(PAGE);
+  const [said, setSaid] = useState("");
+
+  // After Load more, focus the first new sample, so the keyboard carries on where the new ones
+  // start (with its ring: it came from a key or a click on Load more, which keeps focus there).
+  useEffect(() => {
+    if (focusFrom.current === null) return;
+    tiles.current[focusFrom.current]?.focus();
+    focusFrom.current = null;
+  }, [count]);
+
   const reading = p.stage.kind === "reading" ? p.stage : null;
-  return (
-    // The reading's own frame (ReadingView): the content column, the words on the left and the
-    // chart on the right from 1024px, stacked below it.
-    <main className={cx(fadeOut, "flex w-full flex-col", reading?.leaving && "opacity-0")}>
-      <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
-        <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
-          {reading ? (
-            <>
-              <div className={cx(fadeIn, "min-w-0")}>
-                <ReadingHeader
-                  layout="side"
-                  overline="Reading"
-                  headline="Reading your chart"
-                  subheading="It takes a few seconds. If anything on it isn’t clear, ChartReader asks before it explains."
-                />
+  if (reading) {
+    // The read: the reading's own frame (ReadingView), words on the left and the chart on the
+    // right from 1024px, stacked below it.
+    return (
+      <main className={cx(fadeOut, "flex w-full flex-col", reading.leaving && "opacity-0")}>
+        <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
+          <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
+            <div className={cx(fadeIn, "min-w-0")}>
+              <ReadingHeader
+                layout="side"
+                overline="Reading"
+                headline="Reading your chart"
+                subheading="It takes a few seconds. If anything on it isn’t clear, ChartReader asks before it explains."
+              />
+            </div>
+            <div className={cx(fadeIn, "min-w-0")}>
+              <PastedChart chart={reading.chart} />
+              <div className="mt-8">
+                <Progress p={p} stage={reading} />
               </div>
-              <div className={cx(fadeIn, "min-w-0")}>
-                <PastedChart chart={reading.chart} />
-                <div className="mt-8">
-                  <Progress p={p} stage={reading} />
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex min-w-0 flex-col gap-6">
-                <ReadingHeader
-                  layout="side"
-                  // A drag changes only the overline (one line), so nothing under it moves.
-                  overline={headingFor(p.drag, "Paste or drop a chart")}
-                  headline={<span id={HEADING} tabIndex={-1} className="focus-target">Check a chart before you repeat its numbers</span>}
-                  subheading={
-                    p.touch
-                      ? "Copy a chart from Slack, an email or a deck, then tap Paste. ChartReader asks about anything it can’t read clearly, then explains what it shows and what it can’t."
-                      : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop the image anywhere here. ChartReader asks about anything it can’t read clearly, then explains what it shows and what it can’t.`
-                  }
-                />
-                <div className="flex flex-col items-start gap-4">
-                  <Button size="action" width="full-on-phone" onClick={p.onPasteButton}>
-                    Paste
-                  </Button>
-                  <Rejection message={p.message} />
-                </div>
-              </div>
-              <section aria-labelledby="samples" className="min-w-0">
-                <SectionHeader id="samples" title="Or try one from the test set" count={`${p.samples.length} charts`} />
-                <ul className="mt-4 grid grid-cols-2 items-start gap-x-4 gap-y-6">
-                  {p.samples.map((s) => (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        onClick={() => p.onSample(s)}
-                        className="group flex w-full cursor-pointer flex-col gap-2 rounded-chart text-left"
-                      >
-                        <NextImage
-                          src={s.image}
-                          alt=""
-                          // design-lint-allow: next/image builds its srcset from pixel widths (two tiles across the column)
-                          sizes="(min-width: 1024px) 290px, 50vw"
-                          className="chart-edge block h-auto w-full rounded-chart"
-                          loading="eager"
-                        />
-                        <span className="flex flex-col">
-                          <span className="text-ui text-ink group-hover:text-link">{s.name}</span>
-                          <span className="text-caption text-ink-muted">{s.note}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </>
-          )}
+            </div>
+          </div>
         </div>
+      </main>
+    );
+  }
+
+  const limit = Math.min(MOST, p.samples.length);
+  const visible = p.samples.slice(0, Math.min(count, limit));
+  const more = () => {
+    const next = Math.min(count + PAGE, limit);
+    focusFrom.current = count;
+    setCount(next);
+    setSaid(`${next - count} more samples. Showing ${next} of ${limit}.`);
+  };
+  const hot = p.drag === "image" || p.drag === "unknown";
+  const choose = () => input.current?.click();
+
+  return (
+    <main className="flex w-full flex-col">
+      <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section">
+        {/* The heading and the supporting text, centered. */}
+        <div className="flex w-full max-w-headline flex-col items-center gap-stack text-center">
+          <h1 id={HEADING} tabIndex={-1} className="focus-target text-display text-ink">
+            {HEADINGS[p.settings.heading]}
+          </h1>
+          <p className="max-w-lede text-lede text-pretty text-ink-muted">
+            {p.touch
+              ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+              : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+          </p>
+        </div>
+
+        {/* The drop box: a deliberate exception to "no containers". It's a functional drop target,
+            not a card: a dashed 3:1 edge (control-edge, an input's), no fill at rest; while an
+            image is over the window, a solid sky edge and the pale sky fill. A drop anywhere in
+            the window lands here. A click anywhere in it opens the file picker too; the button is
+            the keyboard's way in. */}
+        <div
+          role="group"
+          aria-labelledby="drop-line"
+          aria-describedby="drop-formats"
+          onClick={(e) => {
+            if (!(e.target instanceof Element && e.target.closest("button"))) choose();
+          }}
+          className={cx(
+            "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
+            "transition-colors duration-150 ease-out motion-reduce:transition-none",
+            hot ? "border-solid border-focus bg-secondary" : "border-control-edge",
+          )}
+        >
+          <UploadIcon />
+          <p id="drop-line" className="mt-4 text-heading text-ink">
+            {hot
+              ? "Drop it to read it"
+              : p.drag === "not-image"
+                ? "Only an image can be read"
+                : p.touch
+                  ? "Choose a chart image"
+                  : "Drop a chart image here"}
+          </p>
+          <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
+            {FORMATS}
+          </p>
+          <div className="mt-6">
+            <Button size="action" onClick={choose}>
+              Choose file
+            </Button>
+          </div>
+          {/* The system's file picker, images the read takes only. Cleared after each pick, so
+              choosing the same file again still counts. */}
+          <input
+            ref={input}
+            type="file"
+            accept={ACCEPT}
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) p.onFile(file);
+            }}
+          />
+          {/* The rejection, under the button; empty, it takes no room, so the box's padding
+              stays even. role="alert" is always there, so a message is heard when it lands. */}
+          <div role="alert" className={cx("w-full max-w-lede text-ui text-ink", p.message && "mt-4")}>
+            {p.message ? (
+              <p className={cx("inline-flex items-start gap-2 text-left", fadeIn)}>
+                <span className="mt-0.5 flex">
+                  <AlertIcon />
+                </span>
+                <span>{p.message}</span>
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        {/* The samples: test-set charts, each image as it is, with its source's credit. */}
+        <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col items-center">
+          <Overline as="h2" id="samples-heading">
+            or try a sample
+          </Overline>
+          <ul className="mt-6 grid w-full grid-cols-1 items-start gap-x-6 gap-y-8 sm:grid-cols-2 side:grid-cols-3">
+            {visible.map((s, i) => (
+              <li key={s.id}>
+                <button
+                  ref={(el) => {
+                    tiles.current[i] = el;
+                  }}
+                  type="button"
+                  onClick={() => p.onSample(s)}
+                  className="group flex w-full cursor-pointer flex-col gap-2 rounded-chart text-left"
+                >
+                  <NextImage
+                    src={s.image}
+                    alt={`Sample chart: ${s.reading.chart?.title ?? s.name}.`}
+                    // design-lint-allow: next/image builds its srcset from pixel widths (a third of the 900px column)
+                    sizes="(min-width: 1024px) 284px, (min-width: 640px) 50vw, 100vw"
+                    loading="eager"
+                    className="chart-edge block h-auto w-full rounded-chart object-contain"
+                  />
+                  <span className="text-caption text-ink-muted group-hover:text-ink">{s.credit}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex w-full justify-center">
+            <Button variant="secondary" size="action" width="full-on-phone" disabled={visible.length >= limit} onClick={more}>
+              Load more
+            </Button>
+          </div>
+          <p aria-live="polite" className="sr-only">
+            {said}
+          </p>
+        </section>
       </div>
     </main>
   );
