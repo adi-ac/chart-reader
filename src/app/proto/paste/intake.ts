@@ -6,6 +6,27 @@
 
 export const READABLE = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];
 
+// What the Choose file picker offers: the four types the read takes (no SVG).
+export const ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
+
+// The read's limits are the Claude API's (platform.claude.com/docs/en/build-with-claude/vision,
+// read 2026-11-23): 10 MB per image base64-encoded on the Claude API, and 8000 × 8000 px. Base64
+// is 4/3 the file, so a file can be about 7.5 MB; 7 MB leaves room whichever megabyte the
+// docs mean. There's no read route yet (src/app has no API), so nothing else sets a limit; a
+// host's own request limit could be lower (gaps).
+export const MAX_BYTES = 7_000_000;
+export const MAX_SIDE = 8000;
+export const FORMATS = "PNG, JPEG, WebP or GIF, up to 7 MB";
+
+const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
+
+/** After decoding: the pixel limit, which a file's type and size can't tell. */
+export function judgeSize(size: { width: number; height: number }): string | null {
+  const side = Math.max(size.width, size.height);
+  if (side <= MAX_SIDE) return null;
+  return `That image is ${side.toLocaleString("en-US")} px ${size.width >= size.height ? "wide" : "tall"}. The most ChartReader can read is 8,000 px a side: take a screenshot of just the chart.`;
+}
+
 const TEXT = "That’s text, not an image. Copy the chart itself, or take a screenshot of it.";
 const EMPTY = "There’s nothing on the clipboard to read. Copy the chart first.";
 
@@ -18,6 +39,8 @@ function extension(name: string) {
 
 /** One file: readable, or the reason it isn't, in words that say what to do instead. */
 export function judgeFile(file: File): Verdict {
+  if (READABLE.includes(file.type) && file.size > MAX_BYTES)
+    return { ok: false, message: `That image is ${mb(file.size)}. The most ChartReader can read is 7 MB: take a screenshot of just the chart, or save it smaller.` };
   if (READABLE.includes(file.type)) return { ok: true, file };
   const ext = extension(file.name);
   if (file.type === "application/pdf" || ext === "PDF")
@@ -35,7 +58,7 @@ export function judgeFile(file: File): Verdict {
 /** Several files (a drop): the first readable image wins; otherwise the first file's reason. */
 export function judgeFiles(files: File[]): Verdict {
   const image = files.find((f) => READABLE.includes(f.type));
-  if (image) return { ok: true, file: image };
+  if (image) return judgeFile(image);
   if (files.length) return judgeFile(files[0]);
   return { ok: false, message: EMPTY };
 }
