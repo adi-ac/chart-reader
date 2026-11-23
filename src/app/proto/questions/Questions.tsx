@@ -7,8 +7,8 @@
 //
 // HANDOFF (2026-11-23, Fullscreen, Adi's pick from Today, Fullscreen, Seamless and Pause):
 // after the last answer the page fades out (the exit), the loader (Loader.tsx) fills it for
-// its loops, fades out, and the /test-screen reading fades in (ReadingMain). The timing is on
-// the panel (handoff.ts). The harness opens on question 3, questions 1 and 2 answered.
+// two loops, fades out, and the /test-screen reading fades in (ReadingMain): fades of 300ms in
+// and 210ms out, ease-out (handoff.ts, questions.css). The harness opens on question 3, questions 1 and 2 answered.
 //
 // Layout: one column, top-aligned under the header row: 560px (max-w-chart) up to 1024px and
 // 618px from 1024px (max-w-lede's 620, narrowed in questions.css so the question block's 18px
@@ -34,7 +34,7 @@ import { ChartFigure, NavBar } from "@/components/ui";
 import { BackButton } from "./BackButton";
 import { cx } from "@/components/ui/cx";
 import { chartAlt, chipWords, toReadingScreen } from "@/lib/reading/screen";
-import { timing } from "./handoff";
+import { WORDS, timing } from "./handoff";
 import { Loader } from "./Loader";
 import { type ProtoAnswer, forScreen, protoReading } from "./reading";
 import { ReadingMain } from "./ReadingParts";
@@ -65,7 +65,6 @@ export function Questions({
   const [answers, setAnswers] = useState<Record<string, ProtoAnswer>>(startOnLast ? openOnLast : {});
   const [event, setEvent] = useState<Event | null>(null);
   const [phase, setPhase] = useState<Phase>("questions");
-  const [words, setWords] = useState("");
   const svg = useRef<SVGSVGElement | null>(null);
   const block = useRef<HTMLDivElement | null>(null);
   const heading = useRef<HTMLHeadingElement | null>(null);
@@ -100,11 +99,10 @@ export function Questions({
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
 
-  // The handoff, timed from the panel's values as they stand at the tap (handoff.ts).
+  // The handoff, timed from questions.css's fade at the tap (handoff.ts).
   const startHandoff = () => {
     (window as unknown as { __protoTap?: number }).__protoTap = performance.now();
     const t = timing();
-    setWords(t.words);
     setPhase("leaving");
     at(t.exit, () => setPhase("loader"));
     at(t.exit + t.loader, () => setPhase("loader-leaving"));
@@ -169,7 +167,7 @@ export function Questions({
       <main className="flex w-full flex-1 flex-col items-center justify-center px-gutter pb-section">
         <div className="proto-h-out" data-out={phase === "loader-leaving" || undefined}>
           <div className="proto-h-in">
-            <Loader words={words} loaderRef={loaderRef} />
+            <Loader words={WORDS} loaderRef={loaderRef} />
           </div>
         </div>
       </main>

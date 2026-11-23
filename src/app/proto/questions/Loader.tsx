@@ -8,10 +8,11 @@
 //   on-secondary (the pen's blue, orange, green and red), each animating y with SMIL: 1.5s,
 //   values Y; 0; Y; Y; Y, keyTimes 0; .25; .5; .75; 1, keySplines .75 .06 .38 .99 on each,
 //   begins 0, 0.1, 0.2 and 0.3s, resting Y 74.618705, 37, 57.3021583, 97.3093525.
-// - Words: text-ui in ink-muted, centered, with the pen's ellipsis (questions.css). In a
-//   role="status", filled a frame after it mounts, so a screen reader hears them.
-// - Reduced motion: SMIL ignores the media query, so the animations are paused at time 0
-//   (each bar at its resting y) and the ellipsis holds still (questions.css).
+// - Words: text-ui in ink-muted, centered, static, the ellipsis one "…" in the string (Adi,
+//   2026-11-23: not the pen's animated one). In a role="status", filled a frame after it
+//   mounts, so a screen reader hears them.
+// - Reduced motion: SMIL ignores the media query, so the animations are paused at time 0, each
+//   bar at its resting y.
 // Delete src/app/proto with the prototype.
 import { type Ref, useEffect, useRef, useState } from "react";
 
@@ -71,7 +72,7 @@ export function Loader({ words, loaderRef }: { words: string; loaderRef?: Ref<HT
           </rect>
         ))}
       </svg>
-      <p role="status" className="proto-loader-words min-h-lh text-center text-ui text-ink-muted">
+      <p role="status" className="min-h-lh text-center text-ui text-ink-muted">
         {said}
       </p>
     </div>

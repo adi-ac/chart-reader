@@ -85,13 +85,12 @@
 
 /* ── The handoff (Harness.tsx, handoff.ts), 2026-11-23: Fullscreen ───────────────────── */
 
-/* Today's timing; the panel's picks override these on <html> (handoff.ts). */
+/* The handoff's timing (Adi, 2026-11-23): fades of 300ms in and 210ms out (0.7 of the fade),
+   ease-out. handoff.ts reads --h-fade for its timers. */
 :root {
-  --h-fade: 250ms;
+  --h-fade: 300ms;
   --h-exit: calc(var(--h-fade) * 0.7);
   --h-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --h-loops: 2;
-  --h-words: "Putting your reading together";
 }
 
 /* Leaving: fades out at the exit's speed (0.7 of the fade). */
@@ -126,38 +125,12 @@
   height: 6rem;
   width: auto;
 }
-/* The pen's ellipsis after the words: a faint "…" clipped to a growing width, 0.25em, 0.6em,
-   1em over 2s, again and again. It animates width (layout), as the pen does: a 1em inline box
-   at the end of a line, so nothing else moves. Under reduced motion it holds at 1em. */
-.proto-loader-words:not(:empty)::after {
-  content: "\2026";
-  display: inline-block;
-  overflow: hidden;
-  padding-left: 0.25em;
-  vertical-align: bottom;
-  opacity: 0.3;
-  width: 1em;
-  animation: proto-ellipsis 2s infinite;
-}
-@keyframes proto-ellipsis {
-  0% {
-    width: 0.25em;
-  }
-  50% {
-    width: 0.6em;
-  }
-  100% {
-    width: 1em;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .proto-h-out,
   .proto-wash {
     transition: none;
   }
-  .proto-h-in,
-  .proto-loader-words:not(:empty)::after {
+  .proto-h-in {
     animation: none;
   }
 }
