@@ -43,7 +43,8 @@ Most of these are used only inside the components listed. A screen normally need
 | `primary`, `primary-hover`, `primary-active`, `on-primary` | the primary Button | any other fill or text |
 | `secondary`, `secondary-hover`, `secondary-active`, `on-secondary` | the secondary Button, and a pressed IconButton | backgrounds, tinted sections |
 | `fill-hover`, `fill-pressed` | quiet controls (text Button, unpressed IconButton) while hovered and pressed | a resting fill, a row or panel background |
-| `disabled`, `on-disabled` | disabled controls only: they're exempt from contrast | "muted" text: use `ink-muted` |
+| `disabled`, `on-disabled` | disabled filled controls only (a primary or secondary Button, a TextInput): they're exempt from contrast | "muted" text: use `ink-muted` |
+| `on-disabled-quiet` | a disabled control with no fill: a text Button (Skip, Back's arrow) and an IconButton. Light L 0.80 (1.82:1 on the page), dark L 0.42 (2.20:1). Fainter than `on-disabled` (0.62, 0.69), which sat too close to `ink-muted` (0.52, 0.784), the color those controls have when enabled, so a disabled arrow read as clickable (2026-11-22, `decisions/color.md`). Button and IconButton set it | a filled control's label: its gray fill already says "disabled" |
 
 In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 pressed, so hovering is the smallest step and pressing the clearest. Dark mode keeps 0.255, 0.30 and 0.33 (2026-11-19, `decisions/color.md`).
 
@@ -66,11 +67,14 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 | `mark-edge-active` | the edge of either mark in the active pair: 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke (`stroke-mark-edge-active`), never a `ring-*` |
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
 | `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
-| `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. |
+| `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. While a spotlight is up it's off, and `chart-edge-washed` takes its place. |
+| `spotlight` | the spotlight's ring on the chart: sky at L 0.5, the light-mode focus sky, the same in both modes (5.99:1 on the chart's white; dark mode's focus sky would be 1.9:1). The one place the accent touches the chart. Only ChartSpotlight uses it (2026-11-22) |
+| `spotlight-wash` | the wash over the rest of the chart around the spotlight: white at 60%, the same in both modes. Only ChartSpotlight |
+| `chart-edge-washed` | the chart's edge drawn over the spotlight's wash: `#181818` at 10%, the same in both modes (1.23:1 on the chart's white). Only ChartSpotlight, through the `chart-edge-washed` utility (2026-11-22) |
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
 | `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 21% (15% until 2026-11-20). Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
 
-Chart marks and the four pastels keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
+Chart marks, the four pastels and the spotlight's ring, wash and edge keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
 
 ## Which text color?
 

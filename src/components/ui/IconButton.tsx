@@ -23,7 +23,7 @@ export type IconButtonProps = Omit<
 };
 
 const base =
-  "inline-flex size-pill-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed focus-visible:outline-offset-(--focus-ring-offset-pill) data-[preview=focus]:outline-offset-(--focus-ring-offset-pill) disabled:text-on-disabled";
+  "inline-flex size-pill-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed focus-visible:outline-offset-(--focus-ring-offset-pill) data-[preview=focus]:outline-offset-(--focus-ring-offset-pill) disabled:text-on-disabled-quiet";
 
 const tone = {
   pressed:

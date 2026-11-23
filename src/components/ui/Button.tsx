@@ -8,6 +8,8 @@
 //   <Button loading>Copying…</Button>                      primary only
 //   <Button width="full-on-phone">…</Button>               as wide as its parent under 640px
 //   <Button variant="secondary" size="action">…</Button>   48px under 640px, 38px from 640px, for the action bar
+//   <Button variant="text" size="icon" aria-label="Previous question"><ArrowLeftIcon /></Button>
+//                                                          square, the action size's heights, icon only
 import { type ButtonHTMLAttributes, type MouseEvent, forwardRef } from "react";
 import { cx } from "./cx";
 import { Spinner } from "./icons";
@@ -23,8 +25,14 @@ export type ButtonWidth = "auto" | "full" | "full-on-phone";
 // 640px (control-action-phone), where the action bar stacks its buttons full width, and 38px
 // from 640px (control-action), with 16px side padding on every variant (control-action-x), for
 // the action bar at the bottom of a reading. The label is 14px (text-button) at both sizes.
-export type ButtonSize = "default" | "action";
+// "icon": square at the action size's heights (48px under 640px, 38px from 640px), holding one
+// icon from ./icons and no words, so it needs an aria-label; on a touch screen an invisible
+// 44px circle (size-hit) takes the tap where the button is 38px. For a single icon action
+// whose icon is a convention, like Back's arrow beside the stepper (2026-11-22,
+// docs/decisions/reading.md); anything else gets words.
+export type ButtonSize = "default" | "action" | "icon";
 
+// size="icon" needs an aria-label and one icon as its child; Button throws without the label.
 export type ButtonProps = Native & { width?: ButtonWidth; size?: ButtonSize } &
   (
     | { variant?: "primary"; loading?: boolean }
@@ -51,6 +59,10 @@ const widths: Record<ButtonWidth, string> = {
 const sizes: Record<ButtonSize, string> = {
   default: "h-control",
   action: "h-control-action-phone sm:h-control-action px-control-action-x",
+  icon: cx(
+    "size-control-action-phone sm:size-control-action",
+    "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-button",
+  ),
 };
 
 // Side padding at the default size: 14px, or 10px on text, which widened shifts its
@@ -69,13 +81,17 @@ const variants = {
   secondary:
     "bg-secondary text-on-secondary enabled:hover:bg-secondary-hover enabled:active:bg-secondary-active data-[preview=hover]:bg-secondary-hover data-[preview=active]:bg-secondary-active disabled:bg-disabled disabled:text-on-disabled",
   // The same padding at rest and on hover, so the fill appears without moving anything.
-  text: "bg-transparent text-ink-muted enabled:hover:bg-fill-hover enabled:hover:text-ink enabled:active:bg-fill-pressed enabled:active:text-ink data-[preview=hover]:bg-fill-hover data-[preview=hover]:text-ink data-[preview=active]:bg-fill-pressed data-[preview=active]:text-ink disabled:text-on-disabled",
+  // Disabled, it has no fill to say so, so its label goes fainter than a filled button's:
+  // on-disabled-quiet, not on-disabled (2026-11-22, docs/decisions/color.md).
+  text: "bg-transparent text-ink-muted enabled:hover:bg-fill-hover enabled:hover:text-ink enabled:active:bg-fill-pressed enabled:active:text-ink data-[preview=hover]:bg-fill-hover data-[preview=hover]:text-ink data-[preview=active]:bg-fill-pressed data-[preview=active]:text-ink disabled:text-on-disabled-quiet",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "primary", size = "default", width = "auto", loading = false, type = "button", onClick, children, ...props },
   ref,
 ) {
+  // An icon has no visible name, so the button must carry one.
+  if (size === "icon" && !props["aria-label"]) throw new Error('Button size="icon" needs an aria-label');
   // A loading button keeps its color and stays focusable, but ignores clicks, so a
   // second press can't send the request twice.
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {

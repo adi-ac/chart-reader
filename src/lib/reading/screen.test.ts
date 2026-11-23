@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { ferryAnswers, ferryReading } from "../../app/test-screen/ferry-reading";
 import type { ChartReading, Claim, Limit, Reading, Region } from "./contract";
 import { validateReading } from "./validate";
-import { MARK_LAYOUT, chipWords, limitTag, placeMarks, toReadingScreen, type Answers } from "./screen";
+import { MARK_LAYOUT, chipWords, limitTag, placeMarks, toQuestionScreens, toReadingScreen, type Answers } from "./screen";
 
 const image = { width: 560, height: 400 };
 
@@ -224,4 +224,33 @@ test("when the image is full, it warns instead of failing", () => {
   const tiny = { width: 400, height: 40 };
   placeMarks(Array(30).fill(region(0.5, 0.5, 0.01, 0.01)), tiny, Array(30).fill("x"), warnings);
   assert.ok(warnings.some((w) => w.includes("44 pixels")));
+});
+
+// ── The questions page ───────────────────────────────────────────────────────
+
+test("the ferry's questions come in the contract's order, labelled, best guess first", () => {
+  const qs = toQuestionScreens(ferryReading);
+  assert.deepEqual(
+    qs.map((q) => [q.id, q.label, q.choices[0].id, q.bestGuess.id]),
+    [
+      ["q-line-axis", "Question 1", "right", "right"],
+      ["q-fare-start", "Question 2", "two", "two"],
+    ],
+  );
+  assert.deepEqual(qs[0].spotlight, ferryReading.questions[0].spotlight);
+  assert.equal(qs[1].prompt, "Does the fare axis start at $2.00 or at 0?");
+});
+
+test("a best guess that isn't first in the contract moves to the front; the rest keep their order", () => {
+  const q = ferryReading.questions[0];
+  const reading: ChartReading = {
+    ...ferryReading,
+    questions: [{ ...q, choices: [{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C" }], bestGuessChoiceId: "c" }],
+  };
+  assert.deepEqual(toQuestionScreens(reading)[0].choices.map((c) => c.id), ["c", "a", "b"]);
+});
+
+test("a reading that asks nothing, or isn't a read, has no questions", () => {
+  assert.deepEqual(toQuestionScreens({ ...ferryReading, questions: [] }), []);
+  assert.deepEqual(toQuestionScreens({ path: "crop_to_single_chart", message: "Crop to one chart." }), []);
 });

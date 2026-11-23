@@ -1,0 +1,80 @@
+# The questions page: Stepper, ChartSpotlight, Loader
+
+Rules: [DESIGN.md](../../DESIGN.md). Reasons: [decisions/reading.md](../decisions/reading.md) ("The spotlight question", "The questions page", "The handoff"). The page is `/test-questions` (`src/app/test-questions/QuestionsFlow.tsx`), for the ferry.
+
+A reading that needs answers opens on the questions page, one question at a time, then hands off into the reading. Its questions come from the contract through `toQuestionScreens` (`src/lib/reading/screen.ts`): the contract's order, labels "Question 1"…, the best guess first. Never read `reading.questions` on a page.
+
+## The page, top to bottom
+
+1. The NavBar.
+2. Back (`Button variant="text" size="icon" aria-label="Previous question"` with `ArrowLeftIcon`) and the Stepper. Under 640px Back has its own row, 8px over the stepper. From 640px Back sits at the column's left edge, its arrow lined up with "ChartReader" (pulled left 14px; 18px under 640px), centered on the stepper's line, and the stepper keeps 48px clear of it either side. Back is disabled on question 1 and during the handoff.
+3. The chart, with a ChartSpotlight on the open question's region.
+4. The question: its prompt as the page's `h1` in `text-heading` (18px), then the choices (secondary, `size="action"`, `width="full-on-phone"`, best guess first) and Skip (text), then "Best guess: … Skip goes ahead with it, unconfirmed." in `text-caption ink-muted`, upright. The three are 18px apart (`gap-4.5`). Under 640px the heading and the sentence are centered.
+
+No overline, headline, subheading or notes: the reading comes after.
+
+**Width.** One column: `max-w-chart` (560px) up to 1024px, `max-w-question` (618px) from it, where the chart fills it. It fits without scrolling at 1280 × 800 and 1440 × 900. Don't make it wider: 620px already scrolled at 1280 × 800.
+
+**Vertical.** Top-aligned, not centered: the header row → the Back / stepper row is 0 under 640px (Back's own 48px box gives the room) and 24px from 640px (`sm:pt-6`). Stepper → chart is 32px (`mt-8`). Chart → question is 32px from 640px (`sm:mt-8`) and 30px under it (`mt-6 pt-1.5`): what the eye sees then is equal, because the ink sits inside the boxes by different amounts (35.6 and 36.1px from 640px; 34.3 and 35.0px on phones; measured by pixel scan, 2026-11-22). Keep those classes together; change one and measure again.
+
+**Keys.** In the choices, the arrow keys move focus through the choices and Skip, wrapping; Escape skips; Enter and Space are the buttons' own. Focus rules are in [accessibility](accessibility.md) (Focus).
+
+## Stepper
+
+Where the person is in the questions. One segment per question, equal columns 8px apart, filling the width it's given. Use it only for the questions; a stepper for anything else needs a decision ([gaps](gaps.md)).
+
+| State | Line | Label | Under the label, from 640px |
+| --- | --- | --- | --- |
+| done | `on-secondary` | `text-label-strong` (525), `ink` | the answer, or "Skipped", in `text-label ink-muted`, one line, cut with an ellipsis |
+| current | `on-secondary` | `text-label-strong` (525), `on-secondary` | an empty line, held |
+| upcoming | `line` | `text-label` (460), `ink-muted` | an empty line, held |
+
+The lines are 4px (`h-1`) with the status chip's full pill (`rounded-chip`, borrowed). From 640px every step holds its answer line, 4px under the label, from the start, so nothing moves when an answer lands. Under 640px there's no answer line and no space for it. A screen reader hears every step's whole answer ("Question 1, answered: …"), and the current step from `aria-current="step"` on an ordered list.
+
+```tsx
+// Correct
+<Stepper aria-label="Questions" current={1} steps={[
+  { label: "Question 1", answer: "The right axis, $2.00 to $3.50" },
+  { label: "Question 2" },
+]} />
+
+// Incorrect: a done step without its answer, and a label that isn't "Question N"
+<Stepper aria-label="Questions" current={1} steps={[{ label: "Axis" }, { label: "Start" }]} />
+```
+
+## ChartSpotlight
+
+The spotlight on the exact region a question is about, inside a ChartFigure, on top of the image: the rest of the chart under `spotlight-wash` (white at 60%), the region clear inside a `spotlight` ring (2px, 6px out, 8px corners, a white line either side), and the chart's edge redrawn over the wash in `chart-edge-washed` (the image's own `chart-edge` goes off while it's up). The ring is the one place the accent touches the chart. A new `region` glides there over 320ms, ease-in-out; under reduced motion it moves at once. `region={null}` removes it.
+
+```tsx
+// Correct: the open question's region, as fractions of the image (the contract's Region)
+<ChartFigure layout="side" image={chart} alt={alt}>
+  <ChartSpotlight region={question.spotlight} />
+</ChartFigure>
+
+// Incorrect: outside a ChartFigure (it throws), and a ring drawn by hand
+<ChartSpotlight region={question.spotlight} />
+<span className="absolute ring-2 ring-focus" />
+```
+
+Don't put chart marks on the chart while a spotlight is up: the questions page has none, and the reading adds them.
+
+## Loader
+
+Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `secondary`, bars in `on-secondary`, 96px tall (`h-loader`). The words are its children, in `text-ui ink-muted`, centered, in a `role="status"`: use "Putting your reading together…", with the ellipsis as the one character. Under reduced motion the bars hold still. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
+
+```tsx
+// Correct
+<Loader ref={loaderRef}>Putting your reading together…</Loader>
+
+// Incorrect: an animated ellipsis, words in a heading role, a spinner in its place
+<Loader><h2 className="text-heading">Loading<span className="animate-pulse">...</span></h2></Loader>
+```
+
+It's only for the handoff into the reading. A wait anywhere else needs a decision first ([gaps](gaps.md), "No loading state off primary").
+
+## The handoff into the reading
+
+After the last answer or Skip, on the same page (no route change, so no blank page): the questions fade out (210ms), the Loader runs two loops (3.3s), fades out (210ms), and the reading fades in (300ms, `animate-fade-in`). The fades are `ease-fade`. Focus goes to the Loader, then the reading's header; "Your reading is ready." is announced. Under reduced motion there are no fades, only the Loader. From the last tap to a readable reading: 4.02s (3.3s).
+
+The reading is `ReadingView` (`src/app/test-screen/ReadingView.tsx`), the same screen `/test-screen` shows. An answer other than the best guess needs a re-read that isn't built: until it is, that question goes to the reading as skipped and a line under the chart says so ([gaps](gaps.md)).

@@ -180,6 +180,43 @@ export function toReadingScreen<I extends ChartImage>(
   };
 }
 
+// ── The questions ───────────────────────────────────────────────────────────
+
+/**
+ * One question as the questions page shows it (2026-11-22, docs/decisions/reading.md, "The
+ * spotlight question"): the stepper's label, the heading, the region the spotlight marks, and
+ * the choices with the best guess first. The contract's order is kept: questions come ordered
+ * by how many claims their answer changes.
+ */
+export type ScreenQuestion = {
+  /** The contract's id ("q-line-axis"), the key its answer goes under in Answers. */
+  id: string;
+  /** "Question 1", "Question 2"… */
+  label: string;
+  prompt: string;
+  spotlight: Region;
+  /** Best guess first, then the rest in the contract's order. */
+  choices: { id: string; label: string }[];
+  bestGuess: { id: string; label: string };
+};
+
+/** The questions a reading asks, ready for the questions page. None for any other path. */
+export function toQuestionScreens(reading: Reading): ScreenQuestion[] {
+  if (reading.path !== "read") return [];
+  return reading.questions.map((q, i) => {
+    const best = q.choices.find((c) => c.id === q.bestGuessChoiceId);
+    if (!best) throw new Error(`Question ${q.id} has no choice ${q.bestGuessChoiceId}, its best guess`);
+    return {
+      id: q.id,
+      label: `Question ${i + 1}`,
+      prompt: q.prompt,
+      spotlight: q.spotlight,
+      choices: [best, ...q.choices.filter((c) => c !== best)].map((c) => ({ id: c.id, label: c.label })),
+      bestGuess: { id: best.id, label: best.label },
+    };
+  });
+}
+
 // ── Tags ────────────────────────────────────────────────────────────────────
 
 const CLAIM_TAG: Record<Claim["basis"], ClaimTagKind> = {

@@ -10,10 +10,12 @@ export {
   type ChartMarkProps,
   type ChartRange,
 } from "./ChartFigure";
+export { ChartSpotlight, type ChartSpotlightProps, type SpotlightRegion } from "./ChartSpotlight";
 export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { ArrowLeftIcon, MoonIcon, SunIcon, SystemIcon } from "./icons";
 export { Link, type LinkProps } from "./Link";
+export { LOADER_LOOP_MS, LOADER_STAGGER_MS, Loader, type LoaderProps } from "./Loader";
 export { Mark, MarkPairs, useMarkPair, type MarkKind, type MarkPlacement, type MarkProps } from "./Mark";
 export { pastelFor, type Pastel } from "./pastel";
 export { NavBar, type NavBarProps } from "./NavBar";
@@ -23,6 +25,7 @@ export { Overline, type OverlineProps } from "./Overline";
 export { ReadingHeader, type ReadingHeaderLayout, type ReadingHeaderProps } from "./ReadingHeader";
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { StatusChip, type StatusChipProps, type StatusKind } from "./StatusChip";
+export { Stepper, type StepperProps, type StepperStep } from "./Stepper";
 export { TableNumber } from "./TableNumber";
 export { Tag, type ClaimTagKind, type LimitTagKind, type TagKind } from "./Tag";
 export { TextInput, type TextInputProps } from "./TextInput";

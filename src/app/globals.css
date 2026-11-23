@@ -96,6 +96,14 @@
   --text-label--letter-spacing: 0.005em;
   --text-label--font-weight: 460;
 
+  /* label-strong: a done or current step's "Question N" in the stepper. The label's size, line
+     height and tracking at 525, so a step that's done or open stands a half-notch over the
+     ones to come (Adi, 2026-11-22, picked from 400-700 on /proto/questions). */
+  --text-label-strong: 0.75rem;
+  --text-label-strong--line-height: 1.4;
+  --text-label-strong--letter-spacing: 0.005em;
+  --text-label-strong--font-weight: 525;
+
   /*
    * numeral: the number or letter inside a 26px mark, in the body face with tabular
    * figures. (Not "mark": text-mark would collide with the --color-mark token.)
@@ -145,6 +153,7 @@
   --color-control-edge: oklch(0.62 0 0); /* an input's edge: 3:1, so the field reads as a field */
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
+  --color-on-disabled-quiet: oklch(0.8 0 0); /* disabled control with no fill: a text button, an icon button (exempt from contrast) */
   --color-highlight: oklch(0.965 0 0); /* the band behind a note while its mark pair is active */
   --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
   --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
@@ -172,6 +181,9 @@
   --color-mark-edge: oklch(0.21 0 0 / 0.6); /* chart mark edge at rest: ink at 60% */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
   --color-chart-edge: oklch(0.209 0 0 / 0.12); /* the chart image's 1px edge, inside it: #181818 at 12% */
+  --color-spotlight: oklch(0.5 0.131 249); /* the spotlight's ring on the chart: sky, the same in both modes */
+  --color-spotlight-wash: oklch(1 0 0 / 0.6); /* the wash over the chart around the spotlight: white at 60% */
+  --color-chart-edge-washed: oklch(0.209 0 0 / 0.1); /* the chart's edge drawn over the spotlight's wash: #181818 at 10% */
   --color-mark-edge-active: oklch(0.209 0 0); /* mark edge when active (#181818) */
   --color-mark-pair-1: oklch(0.91 0.062 200); /* active mark pair: aqua 200° */
   --color-mark-pair-2: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
@@ -210,6 +222,7 @@
     --color-control-edge: oklch(0.62 0 0);
     --color-disabled: oklch(0.93 0 0);
     --color-on-disabled: oklch(0.62 0 0);
+    --color-on-disabled-quiet: oklch(0.8 0 0);
     --color-highlight: oklch(0.965 0 0);
     --color-fill-hover: oklch(0 0 0 / 0.06);
     --color-fill-pressed: oklch(0 0 0 / 0.1);
@@ -237,6 +250,9 @@
     --color-mark-edge: oklch(0.21 0 0 / 0.6);
     --color-mark-ink: oklch(0.209 0 0);
     --color-chart-edge: oklch(0.209 0 0 / 0.12);
+    --color-spotlight: oklch(0.5 0.131 249);
+    --color-spotlight-wash: oklch(1 0 0 / 0.6);
+    --color-chart-edge-washed: oklch(0.209 0 0 / 0.1);
     --color-mark-edge-active: oklch(0.209 0 0);
     --color-mark-pair-1: oklch(0.91 0.062 200);
     --color-mark-pair-2: oklch(0.9 0.044 30);
@@ -270,6 +286,7 @@
     --color-control-edge: oklch(0.69 0 0);
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
+    --color-on-disabled-quiet: oklch(0.42 0 0);
     --color-highlight: oklch(0.209 0 0);
     --color-fill-hover: oklch(1 0 0 / 0.1);
     --color-fill-pressed: oklch(1 0 0 / 0.16);
@@ -313,6 +330,7 @@
       --color-control-edge: oklch(0.69 0 0);
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
+      --color-on-disabled-quiet: oklch(0.42 0 0);
       --color-highlight: oklch(0.209 0 0);
       --color-fill-hover: oklch(1 0 0 / 0.1);
       --color-fill-pressed: oklch(1 0 0 / 0.16);
@@ -363,6 +381,7 @@
       --color-unreadable-icon: oklch(0.45 0.171 344);
       --color-question: oklch(0.94 0.025 249);
       --color-question-icon: oklch(0.45 0.152 249);
+      --color-spotlight: oklch(0.5 0.169 249);
       --color-mark-pair-1: oklch(0.91 0.067 200);
       --color-mark-pair-2: oklch(0.9 0.057 30);
       --color-mark-pair-3: oklch(0.9 0.055 292);
@@ -510,13 +529,16 @@
   --spacing-input: 2.25rem; /* 36px */
   --spacing-tag: 1.5rem; /* 24px: tags and status chips */
   --spacing-mark: 1.625rem; /* 26px: claim and limit marks */
-  --spacing-hit: 2.75rem; /* 44px: a chart mark's invisible hit area on touch screens */
+  --spacing-hit: 2.75rem; /* 44px: a chart mark's or an icon button's invisible hit area on touch screens */
+  --spacing-loader: 6rem; /* 96px: the Loader's bars, as tall as the pen they come from (2026-11-23) */
 
   /* Widths. (Names differ from every spacing name: max-w-* reads both.) */
   --container-page: 81.25rem; /* 1300px content column */
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
+  --container-question: 38.625rem; /* 618px: the questions page's column from 1024px, stepper, chart and question
+                                      (2026-11-22): 620 scrolled by 1px at 1280 × 800 */
 
   /* Breakpoints: Tailwind's defaults stay on; these two are added. reading: puts the two
      explanation columns side by side, from 900px (Harbor 3's split; 2026-11-17). side: puts
@@ -524,6 +546,23 @@
      was xl, 1280px). */
   --breakpoint-reading: 56.25rem; /* 900px */
   --breakpoint-side: 64rem; /* 1024px */
+}
+
+/*
+ * Motion (2026-11-23, docs/decisions/reading.md, "The handoff"). Tailwind's durations stay;
+ * these add the one curve and the one entrance the handoff into the reading uses. Everything
+ * that moves also carries motion-reduce:transition-none or motion-reduce:animate-none.
+ */
+@theme {
+  /* ease-fade: the handoff's fades, in and out. A soft ease-out (fast start, long settle). */
+  --ease-fade: cubic-bezier(0.32, 0.72, 0, 1);
+  /* fade-in: the reading's entrance after the loader, 300ms. */
+  --animate-fade-in: fade-in 300ms var(--ease-fade) both;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /*
@@ -718,6 +757,36 @@
 @utility chart-edge {
   outline: var(--line-hairline) solid var(--color-chart-edge);
   outline-offset: calc(var(--line-hairline) * -1);
+}
+
+/*
+ * The spotlight question (ChartSpotlight, 2026-11-22). chart-edge-washed: the chart's edge drawn
+ * over the spotlight's wash, the same hairline as chart-edge at #181818 10%; while a spotlight
+ * is up the image's own edge is off, so the two don't stack (under the wash the 12% edge still
+ * showed at about 5% and added to the one above it). clip-chart: the wash and ring stop at the
+ * chart's 8px corners.
+ */
+@utility chart-edge-washed {
+  outline: var(--line-hairline) solid var(--color-chart-edge-washed);
+  outline-offset: calc(var(--line-hairline) * -1);
+}
+[data-chart-figure]:has([data-chart-spotlight]) .chart-edge {
+  outline-color: transparent;
+}
+@utility clip-chart {
+  clip-path: inset(0 round var(--radius-chart));
+}
+
+/*
+ * focus-target: an element that only script focuses (tabindex -1) so a screen reader lands on
+ * it, never a control: the question's heading on /test-questions, the Loader, the reading's
+ * header after the handoff. It shows no ring, because nothing on it can be pressed and the
+ * focus followed a click. Every control keeps the ring (accessibility.md). 2026-11-22.
+ */
+@utility focus-target {
+  &:focus {
+    outline: none;
+  }
 }
 
 /*

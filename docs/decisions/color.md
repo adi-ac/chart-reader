@@ -868,3 +868,16 @@ Adi's call, later the same day as the 12% ring above. Light mode doesn't change.
 - **Against the pill's fill:** 1.42:1 (was 1.52:1).
 - 10% was one of the values compared on `/proto/dark-tweaks` (the table above).
 
+
+## 2026-11-22: the spotlight's colors, and a fainter disabled color
+
+Decided by Adi on `/proto/spotlight` and `/proto/questions` (both deleted); the questions page is in [reading](reading.md). Four tokens, in `palette.ts`, each with its contrast pair in the test:
+
+- **`spotlight`: sky at L 0.5, the same in both modes.** The ring round the region a question is about, the one place the accent touches the chart. It's on the chart image, which doesn't change with the theme, so it's fixed like the marks: 5.99:1 on the chart's white (`ui`, both modes). Dark mode's focus sky (L 0.8) would be 1.9:1 there.
+- **`spotlight-wash`: white at 60%, the same in both modes.** The rest of the chart under the wash. 75% made the chart too faint to answer from.
+- **`chart-edge-washed`: `#181818` at 10%, the same in both modes.** The chart's edge redrawn over the wash, because under it the image's 12% edge fell to 1.07:1 against the light page. Adi first took 16% ("too intense"), then picked 10% from 6, 8, 10, 12, 14 and 16% once the image's own edge was switched off under it (it had stacked with the new one: 12% sampled 217 instead of 227). Over the chart's white, 10% is `#E7E7E7`: 1.19:1 against the light page, 15.2:1 against the dark; 1.23:1 on the chart's white (`decorative`). The reading's `chart-edge` stays 12%.
+- **`on-disabled-quiet`: L 0.80 light, 0.42 dark.** A disabled control with no fill: a text Button (Back's arrow, Skip) and an IconButton. Back's disabled arrow "looked clickable": `on-disabled` (0.62, 0.69) sits close to `ink-muted` (0.52, 0.784), the color those controls have when enabled. 1.82:1 on the light page and 2.20:1 on the dark (`decorative`; disabled controls are exempt, WCAG 1.4.3); `on-disabled` is 3.54:1 and 6.72:1. Filled controls keep `on-disabled`: their gray fill already says "disabled". Adi chose a token for every control with no fill over fading Back alone.
+
+One pair is new for an existing token: `on-secondary` on `page` (`text`, 7.22:1 light, 11.11:1 dark), for the Stepper's current label.
+
+Not chosen: `control-edge` (3:1) for the Stepper's upcoming line, where `line` (decorative, 1.29:1) was kept, since the label carries the state.

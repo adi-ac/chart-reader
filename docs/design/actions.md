@@ -5,6 +5,8 @@ Rules: [DESIGN.md](../../DESIGN.md). None of these takes `className` or `style`.
 ```
 Does it go to another URL or a spot on the page?     → Link
 Does it do something on this page, with words?       → Button
+Is it one action whose icon is a convention in its
+  place (Back's arrow beside the Stepper)?           → Button size="icon", with an aria-label
 Is it one of a set of options whose icons are
   conventions, shown together (System/Light/Dark)?   → IconButton, in a FloatingPill group
 ```
@@ -15,7 +17,7 @@ Never style a Link as a button or a Button as a link: a screen reader announces 
 
 Use for any action that changes something on this page: answering a question, skipping, copying the reading. Navigation is a Link. An icon alone is an IconButton.
 
-Variants: `primary`, `secondary`, `text`. Nothing else exists. Two sizes, `default` (32px) and `action` (48px under 640px, 38px from 640px), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
+Variants: `primary`, `secondary`, `text`. Nothing else exists. Three sizes, `default` (32px), `action` (48px under 640px, 38px from 640px) and `icon` (square at the action size's heights), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
 
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
@@ -35,11 +37,11 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 | Prop | Values | Notes |
 | --- | --- | --- |
 | `variant` | `"primary"` (default), `"secondary"`, `"text"` | |
-| `size` | `"default"` (default), `"action"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 48px under 640px (`control-action-phone`), where the ActionBar stacks its buttons full width, and 38px from 640px (`control-action`), with 16px side padding on every variant (`control-action-x`), for the ActionBar only. The height change is part of the size: don't set it per page. The label is 14px at both. |
+| `size` | `"default"` (default), `"action"`, `"icon"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 48px under 640px (`control-action-phone`), where the ActionBar stacks its buttons full width, and 38px from 640px (`control-action`), with 16px side padding on every variant (`control-action-x`), for the ActionBar and the questions page's choices and Skip. The height change is part of the size: don't set it per page. The label is 14px at both. `icon`: square, 48px under 640px and 38px from 640px, one icon from `icons.tsx` as its only child and an `aria-label`, which Button throws without; on a touch screen an invisible 44px circle (`size-hit`) takes the tap where it's 38px. Only for one action whose icon is a convention in its place: Back on the questions page, `variant="text"` (2026-11-22, `decisions/reading.md`). It has no tooltip ([gaps](gaps.md), item 2). |
 | `width` | `"auto"` (default), `"full"`, `"full-on-phone"` | `auto` fits the words. `full` fills the parent. `full-on-phone` fills the parent under 640px (`sm`) and fits the words from there up: the ActionBar's buttons take it. Nothing else exists; never widen a button with a wrapper or a class. The width also sets the press scale (Pressed, above). |
 | `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). A secondary or text button that takes time has no loading state yet ([gaps](gaps.md)). |
 | `type` | defaults to `"button"` | Set `type="submit"` in a form. |
-| `disabled` | boolean | `disabled` fill, `on-disabled` label |
+| `disabled` | boolean | primary and secondary: the `disabled` fill and an `on-disabled` label. text: no fill, and its label (or icon) in `on-disabled-quiet`, fainter, since without a fill only the color says it's off (2026-11-22, `decisions/color.md`) |
 | native button props | all but `className`, `style` | |
 
 ```tsx
@@ -47,11 +49,17 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 <Button variant="secondary">Starts at 60</Button>
 <Button variant="text">Skip</Button>
 <Button loading>Copying…</Button>
+<Button variant="text" size="icon" aria-label="Previous question" disabled={first} onClick={back}>
+  <ArrowLeftIcon />
+</Button>
 
 // Incorrect: no ghost variant, no size prop, no className
 <Button variant="ghost" size="sm" className="px-4">Skip</Button>
 // Incorrect: a second primary on the screen, by leaving out the variant
 <Button>Skip</Button>
+// Incorrect: an icon with no name (Button throws), and an icon for an action that isn't a convention
+<Button variant="text" size="icon"><ArrowLeftIcon /></Button>
+<Button variant="text" size="icon" aria-label="Copy reading as image"><SystemIcon /></Button>
 ```
 
 ## ActionBar
@@ -91,16 +99,16 @@ The bar of actions at the bottom of a reading, under "What it shows" and "What i
 
 A 28px round button (`size-pill-control`) that shows only an icon, made for a FloatingPill group. Use it only inside a group of options whose icons are conventions, shown together, such as the `/components` theme switch. Any single action gets a Button with words. The tooltip was removed (commit 3d49d1b), so a sighted user sees only the icon, and an icon alone doesn't name an action.
 
-It doesn't scale while pressed (at 28px, 0.98 is half a pixel): its fill changes instead. Its focus ring sits flush with it (`--focus-ring-offset-pill`, 0), inside the pill's 4px inset.
+It doesn't scale while pressed (at 28px, 0.98 is half a pixel): its fill changes instead. Disabled, its icon goes to `on-disabled-quiet`, as a text Button's label does: it has no fill to say so. Its focus ring sits flush with it (`--focus-ring-offset-pill`, 0), inside the pill's 4px inset.
 
 | Prop | Values | Notes |
 | --- | --- | --- |
-| `icon` | an element from `icons.tsx`: `SystemIcon`, `SunIcon`, `MoonIcon` | 12px, decorative, takes `currentColor` |
+| `icon` | an element from `icons.tsx`: `SystemIcon`, `SunIcon`, `MoonIcon` | 12px, decorative, takes `currentColor`. (`ArrowLeftIcon` is 14px, for Button `size="icon"`.) |
 | `label` | string, **required** | the accessible name ("Light theme") |
 | `pressed` | boolean, or leave it out | Pass a boolean for a toggle: `true` fills it with the sky wash and sets `aria-pressed`. Leave it out for a plain action. `pressed={false}` still announces a toggle. |
 | native button props | all but `className`, `style`, `children`, `title`, `aria-label`, `aria-pressed` | |
 
-A new icon goes in `icons.tsx`, drawn like the others: a 16-unit grid, 1.75 stroke, round caps, `aria-hidden`, at `size-3` (12px) for an IconButton or `size-3.5` (14px) beside words. Export it from `index.ts`. `StatusIcon`, `AlertIcon` and `Spinner` are internal to StatusChip, TextInput and Button.
+A new icon goes in `icons.tsx`, drawn like the others: a 16-unit grid, 1.75 stroke, round caps, `aria-hidden`, at `size-3` (12px) for an IconButton or `size-3.5` (14px) beside words or alone in a Button `size="icon"` (`ArrowLeftIcon`, 2026-11-22). Export it from `index.ts`. `StatusIcon`, `AlertIcon` and `Spinner` are internal to StatusChip, TextInput and Button.
 
 ```tsx
 // Correct: a toggle group in a pill

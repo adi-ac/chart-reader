@@ -25,6 +25,12 @@ import { pastelFor } from "./pastel";
 
 const FigureContext = createContext(false);
 
+// For parts drawn on the chart (ChartMark, ChartSpotlight): they're placed by fractions of the
+// image, so they only make sense inside a ChartFigure.
+export function useInChartFigure(part: string) {
+  if (!useContext(FigureContext)) throw new Error(`${part} must be inside a ChartFigure`);
+}
+
 // "stacked" (default): up to 560px, centered. "side": the same below 1024px; from 1024px
 // (side:) it fills its column, the right of the notes' two columns, next to a ReadingHeader with
 // layout="side" (docs/design/layout.md). Marks are placed by fractions of the image, so they
@@ -57,7 +63,7 @@ const sizes: Record<ChartFigureLayout, string> = {
 
 export function ChartFigure({ image, alt, caption, layout = "stacked", children }: ChartFigureProps) {
   return (
-    <figure className={`mx-auto w-full ${widths[layout]}`}>
+    <figure data-chart-figure className={`mx-auto w-full ${widths[layout]}`}>
       <div className="relative">
         <Image
           src={image}
@@ -96,7 +102,7 @@ export type ChartMarkProps = {
 };
 
 export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps) {
-  if (!useContext(FigureContext)) throw new Error("ChartMark must be inside a ChartFigure");
+  useInChartFigure("ChartMark");
   const pair = useMarkPair(id);
   return (
     <>
