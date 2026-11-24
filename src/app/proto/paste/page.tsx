@@ -2,18 +2,23 @@
 // (Flow.tsx) behind the picker (Harness.tsx). Not linked, and noindex. No model call: a choice is
 // "read" by a stored reading. Delete src/app/proto with the prototype.
 //
-// The Samples grid (Adi, 2026-11-23): nine Statista test-set charts, all CC BY-ND, shown
-// unmodified with credit (test-set/README.md). No Our World in Data charts, nothing from
-// holdout/ (showing those would spoil the holdout) or not-supported/, and never the edited copies
-// (cropped-legend_0273, blurry-photo_0330_simulated: private testing only). In Adi's order:
-// the two truncated axes, the two stacked areas, the two missing axes, the two dual axes, then
-// the multi-chart image last. 3 × 3 from 1024px; on tablets (2 × 4) and phones (1 × 8) the ninth,
-// the multi-chart image, is hidden.
+// The Samples grid (Adi, 2026-11-23 and 24): nine Statista charts, all CC BY-ND, shown unmodified
+// with credit (test-set/README.md). Seven are test-set charts; two, heat records and food
+// recalls, are from Adi's folder, outside the test set (samples/README.md). No Our World in Data
+// charts, nothing from holdout/ (showing those would spoil the holdout) or not-supported/, and
+// never the edited copies (cropped-legend_0273, blurry-photo_0330_simulated: private testing
+// only). In Adi's order, below: food recalls last, the tile hidden on tablets (2 × 4) and phones
+// (1 × 8), so all nine show only at 3 × 3, from 1024px. The multi-chart image is third, so it
+// shows at every width. Nvidia (truncated-axis-1) and travel insurance (missing-axis-2) were
+// replaced on 2026-11-24.
 //
-// Each tile is read with its own stored outcome, by file, from run 1 of the link-1 run of
-// 2026-11-15 20:22. Eight are readings (none asks a question; all passed every run). The
-// multi-chart image's is "crop to a single chart" with a message, which ends on a plain stand-in
-// until that failure path is designed (Flow.tsx, CropStandIn).
+// Each tile is read by file from its stored outcome. The seven test-set charts: run 1 of the
+// link-1 run of 2026-11-15 20:22 (all passed every run; none asks a question), the multi-chart
+// image's being "crop to a single chart" with a message, which ends on a plain stand-in until
+// that failure path is designed (Flow.tsx, CropStandIn). The two from Adi's folder: one approved
+// `npm run read` each on 2026-11-24, stored beside the image as *.reading.json, the same shape
+// (ok, reading, meta). Heat records' claim c6 was corrected by hand (its "edits" field and
+// samples/README.md quote the original); food recalls is as it came back.
 //
 // Outside the grid, the ferry (sample-chart.svg, written by hand, 2 questions) is what any other
 // image is read as, and what the panel's "Reading" hold shows.
@@ -24,21 +29,21 @@ import type { ChartReading, CropToSingleChart } from "@/lib/reading/contract";
 import dualRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/dual-axis-1_0288.jpg__1.json";
 import populationRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/dual-axis-2_0308.jpg__1.json";
 import housingRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/missing-axis-1_0317.jpg__1.json";
-import travelRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/missing-axis-2_0274.jpg__1.json";
 import multiRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/multi-chart_0283.jpg__1.json";
 import opioidsRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/stacked-1_0316.jpg__1.json";
 import temuRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/stacked-2_0289.jpg__1.json";
-import nvidiaRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/truncated-axis-1_0269.jpg__1.json";
 import ebolaRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/truncated-axis-2_0324.jpg__1.json";
 import dualImage from "../../../../test-set/dual-axis-1_0288.jpg";
 import populationImage from "../../../../test-set/dual-axis-2_0308.jpg";
 import housingImage from "../../../../test-set/missing-axis-1_0317.jpg";
-import travelImage from "../../../../test-set/missing-axis-2_0274.jpg";
 import multiImage from "../../../../test-set/multi-chart_0283.jpg";
 import opioidsImage from "../../../../test-set/stacked-1_0316.jpg";
 import temuImage from "../../../../test-set/stacked-2_0289.jpg";
-import nvidiaImage from "../../../../test-set/truncated-axis-1_0269.jpg";
 import ebolaImage from "../../../../test-set/truncated-axis-2_0324.jpg";
+import foodRead from "../../../../samples/food-recalls_0322.reading.json";
+import foodImage from "../../../../samples/food-recalls_0322.jpg";
+import heatRead from "../../../../samples/heat-records_0323.reading.json";
+import heatImage from "../../../../samples/heat-records_0323.jpg";
 import type { Sample } from "./Flow";
 import { Harness } from "./Harness";
 
@@ -48,23 +53,25 @@ export const metadata: Metadata = {
 };
 
 type Outcome = ChartReading | CropToSingleChart;
+// An eval run stores the read's outcome under "outcome"; `npm run read` prints the outcome itself.
 const outcome = (run: { outcome: unknown }) => (run.outcome as { reading: Outcome }).reading;
+const stored = (read: { reading: unknown }) => read.reading as Outcome;
 
 // Statista charts are CC BY-ND: shown unmodified, with credit (test-set/README.md).
 const STATISTA = "Statista, CC BY-ND";
 
 const grid: Sample[] = [
-  { id: "nvidia", name: "Nvidia shares", note: "truncated axis", image: nvidiaImage, reading: outcome(nvidiaRun), credit: STATISTA },
-  { id: "ebola", name: "Ebola deaths", note: "truncated axis", image: ebolaImage, reading: outcome(ebolaRun), credit: STATISTA },
-  { id: "opioids", name: "Overdose deaths", note: "stacked areas", image: opioidsImage, reading: outcome(opioidsRun), credit: STATISTA },
-  { id: "temu", name: "Cross-border e-commerce", note: "stacked areas", image: temuImage, reading: outcome(temuRun), credit: STATISTA },
-  { id: "housing", name: "Housing costs", note: "missing axis", image: housingImage, reading: outcome(housingRun), credit: STATISTA },
-  { id: "travel", name: "Travel insurance", note: "missing axis", image: travelImage, reading: outcome(travelRun), credit: STATISTA },
   { id: "dual", name: "Air travel", note: "dual axes", image: dualImage, reading: outcome(dualRun), credit: STATISTA },
   { id: "population", name: "World population", note: "dual axes", image: populationImage, reading: outcome(populationRun), credit: STATISTA },
-  // Last, and hidden under 1024px. A crop outcome has no chart, so its name is the title printed
-  // on the image, for a screen reader.
+  // A crop outcome has no chart, so its name is the title printed on the image, for a screen reader.
   { id: "multi", name: "Political Polarization Particularly Strong in the U.S.", note: "multi-chart, crop", image: multiImage, reading: outcome(multiRun), credit: STATISTA },
+  { id: "temu", name: "Cross-border e-commerce", note: "stacked areas", image: temuImage, reading: outcome(temuRun), credit: STATISTA },
+  { id: "opioids", name: "Overdose deaths", note: "stacked areas", image: opioidsImage, reading: outcome(opioidsRun), credit: STATISTA },
+  { id: "ebola", name: "Ebola deaths", note: "truncated axis", image: ebolaImage, reading: outcome(ebolaRun), credit: STATISTA },
+  { id: "heat", name: "Heat records", note: "two lines, c6 corrected", image: heatImage, reading: stored(heatRead), credit: STATISTA },
+  { id: "housing", name: "Housing costs", note: "missing axis", image: housingImage, reading: outcome(housingRun), credit: STATISTA },
+  // Last: hidden under 1024px.
+  { id: "food", name: "Food recalls", note: "donut", image: foodImage, reading: stored(foodRead), credit: STATISTA },
 ];
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };

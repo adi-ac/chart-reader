@@ -19,11 +19,12 @@
 //   field: touch and hold, then Paste.
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
-//   with Choose file, "or try a sample" beside "Charts by [Statista]", and nine Statista
-//   test-set charts in a 3 × 3 grid (2 × 4 on tablets and 1 × 8 on phones: the ninth, the
-//   multi-chart image, is hidden there). After a choice the image takes the chart's place beside
-//   "Reading your chart", as the reading lays it out. The multi-chart sample's read ends in its
-//   stored "crop to a single chart" message, on a plain stand-in (CropStandIn).
+//   with Choose file, "or try a sample" beside "Charts by [Statista]", and nine Statista charts
+//   in a 3 × 3 grid (2 × 4 on tablets and 1 × 8 on phones: the ninth, food recalls, is hidden
+//   there; page.tsx has the order). After a choice the image takes the chart's place beside
+//   "Reading your chart", as the reading lays it out. The multi-chart sample (third, so it shows
+//   at every width) ends its read on its stored "crop to a single chart" message, on a plain
+//   stand-in (CropStandIn), at every width.
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
@@ -728,21 +729,23 @@ function Samples(p: ScreenProps) {
             one baseline; under 640px they stack, the credit under the overline. Every sample is
             a Statista chart (Adi, 2026-11-23: no Our World in Data charts), so the credit is
             "Charts by" and Statista's wordmark, in the "Charts by" gray (recolored, Adi's call:
-            decisions/color.md), sized as a word in the line; a screen reader hears "Charts by
-            Statista". Each chart's own credit (Statista, CC BY-ND) is in its name too. */}
+            decisions/color.md). "Charts by" is text-ui, 14px, a step under the supporting text
+            (Adi, 2026-11-24); the wordmark keeps its 11.25 × 58.3px and is centered on the line's
+            capitals (StatistaLogo). A screen reader hears "Charts by Statista". Each chart's own
+            credit (Statista, CC BY-ND) is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
             <Overline as="h2" id="samples-heading">
               or try a sample
             </Overline>
-            <p className="text-lede text-ink-muted">
+            <p className="text-ui text-ink-muted">
               Charts by <StatistaLogo />
             </p>
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
             {p.samples.map((s, i) => (
-              // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last
-              // is hidden, not removed, for a clean 2 × 4 and 1 × 8.
+              // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last,
+              // food recalls, is hidden, not removed, for a clean 2 × 4 and 1 × 8.
               <li key={s.id} className={cx(i === 8 && "hidden side:block")}>
                 <button
                   type="button"
