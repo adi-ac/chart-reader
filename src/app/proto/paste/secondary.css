@@ -12,7 +12,8 @@
  * Hover, today oklch(0.915 0.032 249), 0.035 on P3: 0.92, 0.925, 0.93 and 0.935, L only;
  *   0.94 and 0.945 past the gamut at that chroma, trimmed to 0.029 (P3 0.032) and 0.027
  *   (P3 0.030) (2026-11-24).
- * Adi likes the 0.96 fill: the panel starts on it (not a token yet).
+ * Adi's picks: the 0.96 fill and the 0.945 hover; the panel starts on them (not tokens yet).
+ * That hover is 0.015 under that fill, under the 0.02 the panel flags.
  * Contrasts and the fill × hover gaps are on the panel and in the commit.
  *
  * Both are set on button.bg-secondary itself (every secondary Button), so only its resting and
