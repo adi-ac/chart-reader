@@ -160,7 +160,7 @@ const washHoverDark = { L: remap(0.9) };
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
   page: { ramp: "neutral", L: PAGE_L, dark: pageDark, note: "page background (#FCFCFC)" },
-  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
+  surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "floating pills (grouped controls, such as the theme switch), and the paste screen's drop box (Adi, 2026-11-24)" },
   ink: { ramp: "neutral", L: INK_L, note: "text" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
@@ -383,6 +383,9 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The chart's edge over the spotlight's wash, on the chart's white.
   ["chart-edge-washed", "mark", "decorative"],
   ["highlight", "page", "decorative"],
+  // The paste screen's drop box (2026-11-24): its fill on the page, and its dashed edge on its fill.
+  ["surface", "page", "decorative"],
+  ["line", "surface", "decorative"],
   ["fill-hover", "page", "decorative"],
   ["fill-hover", "surface", "decorative"],
   ["fill-pressed", "page", "decorative"],

@@ -29,7 +29,7 @@ Most of these are used only inside the components listed. A screen normally need
 | Token | For | Never for |
 | --- | --- | --- |
 | `page` | the page background, `#FCFCFC` in light mode (L 0.99; `#FAFAFA` until 2026-11-20), already set on `body`. The white surfaces on it (the chart image, the theme pill, the list markers) are only 1.03:1 from it, so their edges carry them | setting again on a section |
-| `surface` | floating pills, through `FloatingPill`. In dark mode it sits below the page. | cards, panels, popovers, a "raised" section |
+| `surface` | floating pills, through `FloatingPill`, and the paste screen's drop box (Adi, 2026-11-24; still a prototype). In dark mode it sits below the page. | cards, panels, popovers, a "raised" section |
 | `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
 | `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |
 | `control-edge` | a text input's edge (3:1), through `TextInput` | dividers, outlines around groups |

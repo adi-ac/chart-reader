@@ -42,7 +42,6 @@ import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, ju
 import { Illustration } from "./art/Illustration";
 import { StatistaLogo } from "./art/StatistaLogo";
 import { type Enter, Questions } from "./Questions";
-import "./edges.css";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
 
 export type Variant = "statement" | "slot" | "samples";
@@ -70,8 +69,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The drop box's dashed edge (the panel, 2026-11-24): line, or three steps darker (edges.css).
-  edge: "line" | "88" | "86" | "84";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -580,13 +577,6 @@ function CropStandIn({ image, message, onBack }: { image: StaticImageData; messa
 
 // ---- 3. Samples ----
 
-// The drop box's edge at rest, from the panel: line, or a step darker (edges.css).
-const EDGES: Record<Settings["edge"], string> = {
-  line: "border-line",
-  "88": "proto-edge-88",
-  "86": "proto-edge-86",
-  "84": "proto-edge-84",
-};
 
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
 // 67% of the heading's width; the drop box's edge in line (1.31:1 on the light page, 1.37:1 on
@@ -673,9 +663,10 @@ function Samples(p: ScreenProps) {
         </p>
 
         {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
-            2026-11-23). It's a functional drop target, not a card: a dashed edge in line (the
-            hairline gray) or, on the panel, one of three steps darker (edges.css; the pick
-            becomes a token), no fill at rest; while an image is over the
+            2026-11-23 and 24). It's a functional drop target, not a card: a dashed edge in line
+            (the hairline gray; three darker steps weren't taken) over surface, the theme
+            switch's fill (Adi, 2026-11-24: white on the light page, a little under the page in
+            dark) at rest; while an image is over the
             window, a solid sky edge and the pale sky fill. A drop anywhere in the window lands
             here. A click anywhere in it opens the file picker too; the button is the keyboard's
             way in. */}
@@ -689,7 +680,7 @@ function Samples(p: ScreenProps) {
           className={cx(
             "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            hot ? "border-solid border-focus bg-secondary" : EDGES[p.settings.edge],
+            hot ? "border-solid border-focus bg-secondary" : "border-line bg-surface",
           )}
         >
           <UploadIcon />
