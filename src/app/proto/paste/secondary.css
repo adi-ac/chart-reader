@@ -9,7 +9,10 @@
  *   0.945, 0.95, 0.954 at today's chroma (0.954 is the highest L that keeps the P3 chroma
  *   in gamut); 0.96 and 0.965 past it, chroma trimmed just enough to fit: 0.019 (P3 0.021) at
  *   0.96, 0.017 (P3 0.019) at 0.965.
- * Hover, today oklch(0.915 0.032 249), 0.035 on P3: 0.92, 0.925, 0.93, L only.
+ * Hover, today oklch(0.915 0.032 249), 0.035 on P3: 0.92, 0.925, 0.93 and 0.935, L only;
+ *   0.94 and 0.945 past the gamut at that chroma, trimmed to 0.029 (P3 0.032) and 0.027
+ *   (P3 0.030) (2026-11-24).
+ * Adi likes the 0.96 fill: the panel starts on it (not a token yet).
  * Contrasts and the fill × hover gaps are on the panel and in the commit.
  *
  * Both are set on button.bg-secondary itself (every secondary Button), so only its resting and
@@ -178,6 +181,66 @@
   @media (color-gamut: p3) {
     :root:not([data-theme="dark"])[data-proto-sechover="93"] button.bg-secondary {
       --color-secondary-hover: oklch(0.93 0.035 249); /* design-lint-allow: a prototype step, becomes a token */
+    }
+  }
+}
+:root[data-theme="light"][data-proto-sechover="935"] button.bg-secondary {
+  --color-secondary-hover: oklch(0.935 0.032 249); /* design-lint-allow: a prototype step, becomes a token */
+}
+@media (color-gamut: p3) {
+  :root[data-theme="light"][data-proto-sechover="935"] button.bg-secondary {
+    --color-secondary-hover: oklch(0.935 0.035 249); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"])[data-proto-sechover="935"] button.bg-secondary {
+    --color-secondary-hover: oklch(0.935 0.032 249); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  @media (color-gamut: p3) {
+    :root:not([data-theme="dark"])[data-proto-sechover="935"] button.bg-secondary {
+      --color-secondary-hover: oklch(0.935 0.035 249); /* design-lint-allow: a prototype step, becomes a token */
+    }
+  }
+}
+:root[data-theme="light"][data-proto-sechover="94"] button.bg-secondary {
+  --color-secondary-hover: oklch(0.94 0.029 249); /* design-lint-allow: a prototype step, becomes a token */
+}
+@media (color-gamut: p3) {
+  :root[data-theme="light"][data-proto-sechover="94"] button.bg-secondary {
+    --color-secondary-hover: oklch(0.94 0.032 249); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"])[data-proto-sechover="94"] button.bg-secondary {
+    --color-secondary-hover: oklch(0.94 0.029 249); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  @media (color-gamut: p3) {
+    :root:not([data-theme="dark"])[data-proto-sechover="94"] button.bg-secondary {
+      --color-secondary-hover: oklch(0.94 0.032 249); /* design-lint-allow: a prototype step, becomes a token */
+    }
+  }
+}
+:root[data-theme="light"][data-proto-sechover="945"] button.bg-secondary {
+  --color-secondary-hover: oklch(0.945 0.027 249); /* design-lint-allow: a prototype step, becomes a token */
+}
+@media (color-gamut: p3) {
+  :root[data-theme="light"][data-proto-sechover="945"] button.bg-secondary {
+    --color-secondary-hover: oklch(0.945 0.03 249); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"])[data-proto-sechover="945"] button.bg-secondary {
+    --color-secondary-hover: oklch(0.945 0.027 249); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  @media (color-gamut: p3) {
+    :root:not([data-theme="dark"])[data-proto-sechover="945"] button.bg-secondary {
+      --color-secondary-hover: oklch(0.945 0.03 249); /* design-lint-allow: a prototype step, becomes a token */
     }
   }
 }
