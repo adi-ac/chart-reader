@@ -20,7 +20,7 @@
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
 //   with Choose file, "or try a sample" beside "Charts by [Statista]", and nine Statista charts
-//   in a 3 × 3 grid (2 × 4 on tablets and 1 × 8 on phones: the ninth, food recalls, is hidden
+//   in a 3 × 3 grid (2 × 4 on tablets and 1 × 8 on phones: the ninth, housing costs, is hidden
 //   there; page.tsx has the order). After a choice the image takes the chart's place beside
 //   "Reading your chart", as the reading lays it out. The multi-chart sample (third, so it shows
 //   at every width) ends its read on its stored "crop to a single chart" message, on a plain
@@ -42,6 +42,7 @@ import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, ju
 import { Illustration } from "./art/Illustration";
 import { StatistaLogo } from "./art/StatistaLogo";
 import { type Enter, Questions } from "./Questions";
+import "./edges.css";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
 
 export type Variant = "statement" | "slot" | "samples";
@@ -69,6 +70,8 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // The drop box's dashed edge (the panel, 2026-11-24): line, or three steps darker (edges.css).
+  edge: "line" | "88" | "86" | "84";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -577,6 +580,14 @@ function CropStandIn({ image, message, onBack }: { image: StaticImageData; messa
 
 // ---- 3. Samples ----
 
+// The drop box's edge at rest, from the panel: line, or a step darker (edges.css).
+const EDGES: Record<Settings["edge"], string> = {
+  line: "border-line",
+  "88": "proto-edge-88",
+  "86": "proto-edge-86",
+  "84": "proto-edge-84",
+};
+
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
 // 67% of the heading's width; the drop box's edge in line (1.31:1 on the light page, 1.37:1 on
 // the dark one; control-edge, on-disabled-quiet and the 10% chart edge weren't taken); the
@@ -663,7 +674,8 @@ function Samples(p: ScreenProps) {
 
         {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
             2026-11-23). It's a functional drop target, not a card: a dashed edge in line (the
-            hairline gray), no fill at rest; while an image is over the
+            hairline gray) or, on the panel, one of three steps darker (edges.css; the pick
+            becomes a token), no fill at rest; while an image is over the
             window, a solid sky edge and the pale sky fill. A drop anywhere in the window lands
             here. A click anywhere in it opens the file picker too; the button is the keyboard's
             way in. */}
@@ -677,7 +689,7 @@ function Samples(p: ScreenProps) {
           className={cx(
             "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            hot ? "border-solid border-focus bg-secondary" : "border-line",
+            hot ? "border-solid border-focus bg-secondary" : EDGES[p.settings.edge],
           )}
         >
           <UploadIcon />
@@ -694,7 +706,8 @@ function Samples(p: ScreenProps) {
             {FORMATS}
           </p>
           <div className="mt-6">
-            <Button size="action" onClick={choose}>
+            {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. */}
+            <Button variant="secondary" size="action" onClick={choose}>
               Choose file
             </Button>
           </div>
@@ -745,7 +758,7 @@ function Samples(p: ScreenProps) {
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
             {p.samples.map((s, i) => (
               // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last,
-              // food recalls, is hidden, not removed, for a clean 2 × 4 and 1 × 8.
+              // housing costs, is hidden, not removed, for a clean 2 × 4 and 1 × 8.
               <li key={s.id} className={cx(i === 8 && "hidden side:block")}>
                 <button
                   type="button"

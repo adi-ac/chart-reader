@@ -1,0 +1,22 @@
+/*
+ * PROTOTYPE (2026-11-24): the drop box's dashed edge, three small steps darker than line, on
+ * /proto/paste's panel ("Drop box edge"). Not tokens yet: Adi's pick becomes one in
+ * src/lib/color/palette.ts. Each moves L only (neutral, like line: no hue, no chroma). The light
+ * L steps down 0.02 at a time from line's 0.9; the dark value is that L through palette.ts's
+ * remap(), the way line's own dark value (0.3) is made, so in dark mode each step is a little
+ * lighter, which is stronger against the dark page. light-dark() follows the page's
+ * color-scheme, which the theme sets (globals.css). Contrast against the page, from palette.ts:
+ *   L 0.88 / 0.32: 1.39:1 light, 1.47:1 dark
+ *   L 0.86 / 0.34: 1.49:1 light, 1.59:1 dark
+ *   L 0.84 / 0.365: 1.59:1 light, 1.75:1 dark
+ * (line, L 0.9 / 0.3: 1.31:1 light, 1.37:1 dark.) Delete with src/app/proto.
+ */
+.proto-edge-88 {
+  border-color: light-dark(oklch(0.88 0 0), oklch(0.32 0 0)); /* design-lint-allow: a prototype step, becomes a token */
+}
+.proto-edge-86 {
+  border-color: light-dark(oklch(0.86 0 0), oklch(0.34 0 0)); /* design-lint-allow: a prototype step, becomes a token */
+}
+.proto-edge-84 {
+  border-color: light-dark(oklch(0.84 0 0), oklch(0.365 0 0)); /* design-lint-allow: a prototype step, becomes a token */
+}
