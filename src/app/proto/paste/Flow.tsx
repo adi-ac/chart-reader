@@ -664,9 +664,8 @@ function Samples(p: ScreenProps) {
 
         {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
             2026-11-23 and 24). It's a functional drop target, not a card: a dashed edge in line
-            (the hairline gray; three darker steps weren't taken) over surface, the theme
-            switch's fill (Adi, 2026-11-24: white on the light page, a little under the page in
-            dark) at rest; while an image is over the
+            (the hairline gray; three darker steps weren't taken) and no fill at rest (the
+            surface fill was tried on 2026-11-24 and reverted by Adi); while an image is over the
             window, a solid sky edge and the pale sky fill. A drop anywhere in the window lands
             here. A click anywhere in it opens the file picker too; the button is the keyboard's
             way in. */}
@@ -680,7 +679,7 @@ function Samples(p: ScreenProps) {
           className={cx(
             "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            hot ? "border-solid border-focus bg-secondary" : "border-line bg-surface",
+            hot ? "border-solid border-focus bg-secondary" : "border-line",
           )}
         >
           <UploadIcon />
