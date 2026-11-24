@@ -161,8 +161,8 @@
   --color-primary-hover: oklch(0.52 0.136 249); /* primary button, hovered */
   --color-primary-active: oklch(0.48 0.125 249); /* primary button, pressed */
   --color-on-primary: oklch(1 0 0); /* primary button label */
-  --color-secondary: oklch(0.94 0.022 249); /* secondary button fill (pale blue) */
-  --color-secondary-hover: oklch(0.915 0.032 249); /* secondary button, hovered */
+  --color-secondary: oklch(0.96 0.019 249); /* secondary button fill (pale blue); L 0.96 since 2026-11-24 */
+  --color-secondary-hover: oklch(0.945 0.027 249); /* secondary button, hovered; L 0.945 since 2026-11-24, 0.015 under the fill */
   --color-secondary-active: oklch(0.87 0.05 249); /* secondary button, pressed */
   --color-on-secondary: oklch(0.45 0.117 249); /* secondary button label */
   --color-confirmed: oklch(0.94 0.038 155); /* Confirmed: chip fill */
@@ -230,8 +230,8 @@
     --color-primary-hover: oklch(0.52 0.136 249);
     --color-primary-active: oklch(0.48 0.125 249);
     --color-on-primary: oklch(1 0 0);
-    --color-secondary: oklch(0.94 0.022 249);
-    --color-secondary-hover: oklch(0.915 0.032 249);
+    --color-secondary: oklch(0.96 0.019 249);
+    --color-secondary-hover: oklch(0.945 0.027 249);
     --color-secondary-active: oklch(0.87 0.05 249);
     --color-on-secondary: oklch(0.45 0.117 249);
     --color-confirmed: oklch(0.94 0.038 155);
@@ -369,8 +369,8 @@
       --color-primary: oklch(0.56 0.189 249);
       --color-primary-hover: oklch(0.52 0.176 249);
       --color-primary-active: oklch(0.48 0.162 249);
-      --color-secondary: oklch(0.94 0.025 249);
-      --color-secondary-hover: oklch(0.915 0.035 249);
+      --color-secondary: oklch(0.96 0.021 249);
+      --color-secondary-hover: oklch(0.945 0.03 249);
       --color-secondary-active: oklch(0.87 0.055 249);
       --color-on-secondary: oklch(0.45 0.152 249);
       --color-confirmed: oklch(0.94 0.043 155);
