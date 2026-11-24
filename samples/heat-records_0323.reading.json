@@ -1,4 +1,14 @@
 {
+  "edits": [
+    {
+      "claim": "c6",
+      "by": "hand, Adi's call, 2026-11-23",
+      "why": "The read said heat records topped cold records in every month shown; around late 2020 the cold-record line (about 1.4%) rises above the heat-record line (about 0.8%).",
+      "original": "The heat record share was above the cold record share in every month shown.",
+      "now": "The heat record share was above the cold record share in almost every month shown; in late 2020 the cold record share briefly topped it, about 1.4% against 0.8%.",
+      "unchanged": "Everything else in the reading, including c6's second sentence, basis, status and evidence."
+    }
+  ],
   "ok": true,
   "reading": {
     "path": "read",
@@ -233,7 +243,7 @@
       },
       {
         "id": "c6",
-        "text": "The heat record share was above the cold record share in every month shown. The cold record share stayed below about 2% throughout, by estimate from the line.",
+        "text": "The heat record share was above the cold record share in almost every month shown; in late 2020 the cold record share briefly topped it, about 1.4% against 0.8%. The cold record share stayed below about 2% throughout, by estimate from the line.",
         "basis": "read",
         "value": null,
         "evidence": [
