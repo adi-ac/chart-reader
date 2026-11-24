@@ -141,7 +141,7 @@
 @theme {
   --color-*: initial;
   --color-page: oklch(0.99 0 0); /* page background (#FCFCFC) */
-  --color-surface: oklch(1 0 0); /* raised surface: floating pills (grouped controls, such as the theme switch) */
+  --color-surface: oklch(1 0 0); /* floating pills (grouped controls, such as the theme switch), and the paste screen's drop box (Adi, 2026-11-24) */
   --color-ink: oklch(0.21 0 0); /* text */
   --color-ink-muted: oklch(0.52 0 0); /* secondary text: the subheading and overline */
   --color-ink-subtle: oklch(0.62 0 0); /* large text and hints only, never body text */
