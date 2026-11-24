@@ -908,3 +908,5 @@ Decided by Adi on `/proto/paste`'s panel, from fills of L 0.94 (then today's), 0
 - **Where it shows:** every secondary Button (the questions page's answer choices, Copy reading as image, Choose file, `/components`), the Loader's four tracks and the drop box's drag-over fill, which use the same token.
 - **Not changed:** `question`, the open-question chip ("Waiting on your answer"), stays at L 0.94, so it no longer matches `secondary` exactly in light mode (`gaps.md` item 21).
 
+**Reverted by Adi, 2026-11-24.** `secondary` and `secondary-hover` are back as they were: L 0.94, C 0.022 (P3 0.025) and L 0.915, C 0.032 (P3 0.035), hue 249, the washes' share again (`SECONDARY_K` and the dark-mode pin are gone). `palette.ts` and `globals.css` are byte for byte as before the experiment, and so are the label's 6.24:1 and 5.79:1. The `secondary` on `surface` test pair went with it, since Choose file no longer sits on a white box. `question` matches `secondary` again (`gaps.md` item 21). Reason: _(none given)_.
+
