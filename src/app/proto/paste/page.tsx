@@ -7,10 +7,10 @@
 // recalls, are from Adi's folder, outside the test set (samples/README.md). No Our World in Data
 // charts, nothing from holdout/ (showing those would spoil the holdout) or not-supported/, and
 // never the edited copies (cropped-legend_0273, blurry-photo_0330_simulated: private testing
-// only). In Adi's order, below: food recalls last, the tile hidden on tablets (2 × 4) and phones
-// (1 × 8), so all nine show only at 3 × 3, from 1024px. The multi-chart image is third, so it
-// shows at every width. Nvidia (truncated-axis-1) and travel insurance (missing-axis-2) were
-// replaced on 2026-11-24.
+// only). In Adi's order, below (2026-11-24): housing costs last, the tile hidden on tablets
+// (2 × 4) and phones (1 × 8), so all nine show only at 3 × 3, from 1024px. The multi-chart image
+// is third, so it shows at every width. Nvidia (truncated-axis-1) and travel insurance
+// (missing-axis-2) were replaced on 2026-11-24.
 //
 // Each tile is read by file from its stored outcome. The seven test-set charts: run 1 of the
 // link-1 run of 2026-11-15 20:22 (all passed every run; none asks a question), the multi-chart
@@ -67,11 +67,11 @@ const grid: Sample[] = [
   { id: "multi", name: "Political Polarization Particularly Strong in the U.S.", note: "multi-chart, crop", image: multiImage, reading: outcome(multiRun), credit: STATISTA },
   { id: "temu", name: "Cross-border e-commerce", note: "stacked areas", image: temuImage, reading: outcome(temuRun), credit: STATISTA },
   { id: "opioids", name: "Overdose deaths", note: "stacked areas", image: opioidsImage, reading: outcome(opioidsRun), credit: STATISTA },
-  { id: "ebola", name: "Ebola deaths", note: "truncated axis", image: ebolaImage, reading: outcome(ebolaRun), credit: STATISTA },
   { id: "heat", name: "Heat records", note: "two lines, c6 corrected", image: heatImage, reading: stored(heatRead), credit: STATISTA },
-  { id: "housing", name: "Housing costs", note: "missing axis", image: housingImage, reading: outcome(housingRun), credit: STATISTA },
-  // Last: hidden under 1024px.
   { id: "food", name: "Food recalls", note: "donut", image: foodImage, reading: stored(foodRead), credit: STATISTA },
+  { id: "ebola", name: "Ebola deaths", note: "truncated axis", image: ebolaImage, reading: outcome(ebolaRun), credit: STATISTA },
+  // Last: hidden under 1024px.
+  { id: "housing", name: "Housing costs", note: "missing axis", image: housingImage, reading: outcome(housingRun), credit: STATISTA },
 ];
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };
