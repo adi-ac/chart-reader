@@ -1,0 +1,81 @@
+/*
+ * PROTOTYPE (2026-11-24): the secondary button's resting fill, a little lighter, light mode only,
+ * on /proto/paste's panel ("Secondary fill, light"). Not a token yet: Adi's pick becomes the
+ * `secondary` token in src/lib/color/palette.ts, which would change every secondary button in
+ * the app (and the drop box's drag-over fill and the Loader's tracks, which use the same token).
+ *
+ * Today `secondary` is oklch(0.94 0.022 249), and 0.025 chroma on wide-gamut (P3) screens. Each
+ * step moves L only, same hue and chroma: 0.945, 0.95, 0.954. Even 0.005 steps, the last held
+ * to 0.954, the highest L that keeps the P3 chroma (0.025) in gamut (sRGB's limit at 0.022 is
+ * 0.9555). From palette.ts, light mode:
+ *   L     on-secondary label   vs surface (the drop box)   vs page   to hover (0.915)
+ *   0.94  6.24:1               1.19:1                      1.16:1    dL 0.025, 1.08:1 (today)
+ *   0.945 6.34:1               1.17:1                      1.14:1    dL 0.030, 1.09:1
+ *   0.95  6.43:1               1.15:1                      1.12:1    dL 0.035, 1.11:1
+ *   0.954 6.52:1               1.14:1                      1.11:1    dL 0.039, 1.12:1
+ *
+ * Scoped to button.bg-secondary (every secondary Button), on the button itself, so only its
+ * resting fill moves: hover (secondary-hover) and pressed (secondary-active) keep their own
+ * tokens, and dark mode keeps today's value. Light mode is data-theme="light", or no data-theme
+ * (System) with a light system setting. Delete with src/app/proto.
+ */
+:root[data-theme="light"][data-proto-sec="945"] button.bg-secondary {
+  --color-secondary: oklch(0.945 0.022 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+}
+@media (color-gamut: p3) {
+  :root[data-theme="light"][data-proto-sec="945"] button.bg-secondary {
+    --color-secondary: oklch(0.945 0.025 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"])[data-proto-sec="945"] button.bg-secondary {
+    --color-secondary: oklch(0.945 0.022 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  @media (color-gamut: p3) {
+    :root:not([data-theme="dark"])[data-proto-sec="945"] button.bg-secondary {
+      --color-secondary: oklch(0.945 0.025 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+    }
+  }
+}
+:root[data-theme="light"][data-proto-sec="95"] button.bg-secondary {
+  --color-secondary: oklch(0.95 0.022 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+}
+@media (color-gamut: p3) {
+  :root[data-theme="light"][data-proto-sec="95"] button.bg-secondary {
+    --color-secondary: oklch(0.95 0.025 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"])[data-proto-sec="95"] button.bg-secondary {
+    --color-secondary: oklch(0.95 0.022 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  @media (color-gamut: p3) {
+    :root:not([data-theme="dark"])[data-proto-sec="95"] button.bg-secondary {
+      --color-secondary: oklch(0.95 0.025 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+    }
+  }
+}
+:root[data-theme="light"][data-proto-sec="954"] button.bg-secondary {
+  --color-secondary: oklch(0.954 0.022 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+}
+@media (color-gamut: p3) {
+  :root[data-theme="light"][data-proto-sec="954"] button.bg-secondary {
+    --color-secondary: oklch(0.954 0.025 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"])[data-proto-sec="954"] button.bg-secondary {
+    --color-secondary: oklch(0.954 0.022 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+  }
+}
+@media (prefers-color-scheme: light) {
+  @media (color-gamut: p3) {
+    :root:not([data-theme="dark"])[data-proto-sec="954"] button.bg-secondary {
+      --color-secondary: oklch(0.954 0.025 249); /* design-lint-allow: a prototype step, becomes the secondary token */
+    }
+  }
+}
