@@ -891,3 +891,20 @@ Decided by Adi on `/proto/paste`'s Samples direction (still a prototype; gaps.md
 - **The upload icon** stays `ink-muted`, at a 1.25 stroke on its 16 grid (1.88px at 24px), lighter than the other icons' 1.75.
 - **The Statista logo recolored, Adi's call.** The credit over the samples reads "Charts by" and Statista's wordmark, drawn in `ink-muted`, the gray of "Charts by" (picked over `on-secondary` and `ink`). The logo is a trademark, and brand rules usually allow a logo only in its own color or in a single neutral; a single gray is a single neutral, but check Statista's guidelines before this ships.
 - **Our World in Data's logo is out,** with its charts: the samples are all Statista now (Adi). It had been recolored the same day (its navy box in `ink-muted`, its lettering knocked out to `page`, its red bar a darker gray), which was arguably neither its own colors nor one neutral.
+
+## 2026-11-24: a lighter secondary button in light mode
+
+Decided by Adi on `/proto/paste`'s panel, from fills of L 0.94 (then today's), 0.945, 0.95, 0.954, 0.96 and 0.965, and hovers of 0.915 (then today's) to 0.945 in steps of 0.005. Light mode only; pressed and every dark-mode value are unchanged.
+
+| | Was | Now | `on-secondary` on it |
+|---|---|---|---|
+| `secondary` (rest) | L 0.94, C 0.022 (P3 0.025) | **L 0.96, C 0.019 (P3 0.021)** | 6.24:1 → **6.62:1** |
+| `secondary-hover` | L 0.915, C 0.032 (P3 0.035) | **L 0.945, C 0.027 (P3 0.030)** | 5.79:1 → **6.34:1** |
+| `secondary-active` (pressed) | L 0.87 | L 0.87, unchanged | 5.03:1 |
+
+- **Hue 249.** At these lightnesses the washes' chroma (0.76 of the sky ceiling) won't reach the picked values, and today's chroma is out of gamut past L 0.954, so both take the ceiling itself, a share of 1 (`SECONDARY_K` in `palette.ts`): the lightest the hue can be at that chroma.
+- **The hover is deliberately subtle.** It's only 0.015 under the fill (it was 0.025), under the 0.02 the panel flagged as barely showing. Adi chose it knowingly: the pointer and the press (0.87, now 0.09 under the fill) carry the feedback.
+- **Against what it sits on:** the fill is 1.09:1 on the light page (was 1.16:1) and 1.12:1 on the drop box's white `surface` (was 1.19:1), so a secondary button is carried by its label, as before. `secondary` on `surface` is now in the contrast test (decorative).
+- **Where it shows:** every secondary Button (the questions page's answer choices, Copy reading as image, Choose file, `/components`), the Loader's four tracks and the drop box's drag-over fill, which use the same token.
+- **Not changed:** `question`, the open-question chip ("Waiting on your answer"), stays at L 0.94, so it no longer matches `secondary` exactly in light mode (`gaps.md` item 21).
+

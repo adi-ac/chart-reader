@@ -114,13 +114,22 @@ type Spec = {
 
 const surfaceDark = { L: SURFACE_DARK_L };
 
-// The washes' lightness in light mode: secondary and the four status chips at rest, and the
-// secondary hover. Chosen 2026-11-19 on /proto/fills (docs/decisions/color.md): the rest
-// went from 0.93 to 0.94 and the hover from 0.90 to 0.915; pressed stays at 0.87. Light mode
+// The washes' lightness in light mode: the four status chips at rest, and secondary and its
+// hover until 2026-11-24 (SECONDARY_L, below). Chosen 2026-11-19 on /proto/fills
+// (docs/decisions/color.md): the rest went from 0.93 to 0.94 and the hover from 0.90 to 0.915;
+// pressed stays at 0.87. Light mode
 // only: dark mode keeps the values the remap gave the old lightness, pinned here.
 const WASH_L = 0.94;
-const WASH_HOVER_L = 0.915;
 const washDark = { L: remap(0.93) };
+// The secondary button's fill and hover in light mode: L 0.96 and 0.945, Adi's picks on
+// /proto/paste (2026-11-24, docs/decisions/color.md), lighter than the washes' 0.94 and the
+// old hover's 0.915. Both are past the sky ceiling at the washes' share, so their chroma is the
+// ceiling itself: a share of 1 (SECONDARY_K × sky's 0.95), 0.019 (P3 0.021) at 0.96 and 0.027
+// (P3 0.030) at 0.945, hue 249. The hover is only 0.015 under the fill, deliberately subtle.
+// Pressed stays at 0.87. Light mode only: dark mode keeps the washes' share and its pinned L.
+const SECONDARY_L = 0.96;
+const SECONDARY_HOVER_L = 0.945;
+const SECONDARY_K = 1 / ramps.sky.share;
 // Confirmed and Unconfirmed fills: half their hue's share in light mode, not the washes' 0.8,
 // because at 0.8 they read too intense beside the Waiting chip, whose sky ceiling is far lower
 // near white. Chosen 2026-11-19 on /proto/chips (docs/decisions/color.md). Light mode only:
@@ -194,8 +203,20 @@ export const tokens: Record<string, Spec> = {
   "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },
   "primary-active": { ramp: "sky", L: 0.48, note: "primary button, pressed" },
   "on-primary": { ramp: "sky", L: 1, note: "primary button label" },
-  secondary: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "secondary button fill (pale blue)" },
-  "secondary-hover": { ramp: "sky", L: WASH_HOVER_L, k: TINT, dark: washHoverDark, note: "secondary button, hovered" },
+  secondary: {
+    ramp: "sky",
+    L: SECONDARY_L,
+    k: SECONDARY_K,
+    dark: { ...washDark, k: TINT },
+    note: "secondary button fill (pale blue); L 0.96 since 2026-11-24",
+  },
+  "secondary-hover": {
+    ramp: "sky",
+    L: SECONDARY_HOVER_L,
+    k: SECONDARY_K,
+    dark: { ...washHoverDark, k: TINT },
+    note: "secondary button, hovered; L 0.945 since 2026-11-24, 0.015 under the fill",
+  },
   "secondary-active": { ramp: "sky", L: 0.87, k: TINT, note: "secondary button, pressed" },
   "on-secondary": { ramp: "sky", L: 0.45, note: "secondary button label" },
 
@@ -386,6 +407,8 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The paste screen's drop box (2026-11-24): its fill on the page, and its dashed edge on its fill.
   ["surface", "page", "decorative"],
   ["line", "surface", "decorative"],
+  // Choose file, a secondary Button, on the drop box (2026-11-24).
+  ["secondary", "surface", "decorative"],
   ["fill-hover", "page", "decorative"],
   ["fill-hover", "surface", "decorative"],
   ["fill-pressed", "page", "decorative"],

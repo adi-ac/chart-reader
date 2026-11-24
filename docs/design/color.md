@@ -46,7 +46,7 @@ Most of these are used only inside the components listed. A screen normally need
 | `disabled`, `on-disabled` | disabled filled controls only (a primary or secondary Button, a TextInput): they're exempt from contrast | "muted" text: use `ink-muted` |
 | `on-disabled-quiet` | a disabled control with no fill: a text Button (Skip, Back's arrow) and an IconButton. Light L 0.80 (1.82:1 on the page), dark L 0.42 (2.20:1). Fainter than `on-disabled` (0.62, 0.69), which sat too close to `ink-muted` (0.52, 0.784), the color those controls have when enabled, so a disabled arrow read as clickable (2026-11-22, `decisions/color.md`). Button and IconButton set it | a filled control's label: its gray fill already says "disabled" |
 
-In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 pressed, so hovering is the smallest step and pressing the clearest. Dark mode keeps 0.255, 0.30 and 0.33 (2026-11-19, `decisions/color.md`).
+In light mode the secondary fill is L 0.96 at rest, 0.945 hovered and 0.87 pressed (Adi, 2026-11-24; it was 0.94 and 0.915). The hover is only 0.015 under the rest, so it's deliberately subtle; pressing is the clear step. Their chroma is the sky ceiling at that lightness (0.019 and 0.027, 0.021 and 0.030 on P3), since the washes' share no longer fits so near white. The label reads 6.62:1 at rest and 6.34:1 hovered. Dark mode keeps 0.255, 0.30 and 0.33 (2026-11-19, `decisions/color.md`).
 
 ### Statuses (reserved)
 

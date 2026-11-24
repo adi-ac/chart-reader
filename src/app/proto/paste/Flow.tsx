@@ -69,11 +69,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The secondary button's resting and hover fills in light mode (the panel, 2026-11-24):
-  // today's L 0.94 and 0.915, or a step lighter. Read by the harness only, which puts them on
-  // <html> for secondary.css.
-  sec: "94" | "945" | "95" | "954" | "96" | "965";
-  secHover: "915" | "92" | "925" | "93" | "935" | "94" | "945";
 };
 
 // What the harness hears about a paste, for the panel's note.
