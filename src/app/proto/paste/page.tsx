@@ -18,8 +18,8 @@
 //
 // The drawn set (the default, 2026-11-25): nine charts with invented data, drawn in the ferry's
 // style, each read by hand (drawn/SPEC.md, drawn/*-reading.ts), in the spec's order; the ninth,
-// reservoir level, is hidden on tablets and phones. The panel's Sample set switches to the real
-// charts above, unchanged.
+// reservoir level, is hidden on tablets and phones. The picker's Real samples shows the real charts
+// above, unchanged.
 //
 // Outside the grid, the ferry (sample-chart.svg, written by hand, 2 questions) is what any other
 // image is read as, and what the panel's "Reading" hold shows.
