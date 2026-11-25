@@ -69,7 +69,11 @@ export type Settings = {
   touch: "auto" | "on";
   // Choose file's height on phones, under 640px (the panel, 2026-11-25): today's 48px or a step
   // shorter (choose-height.css). From 640px it stays 38px.
-  chooseH: "48" | "44" | "38" | "36" | "32";
+  chooseH: "48" | "44" | "40" | "38" | "36" | "32";
+  // The credit row's logos (the panel, 2026-11-25): their shared height, today's 24px or smaller,
+  // and the gap between them, today's 16px or tighter. At every width.
+  logoH: "24" | "22" | "20" | "18" | "16";
+  logoGap: "16" | "12" | "8";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -543,11 +547,14 @@ function Slot(p: ScreenProps) {
 // day; OWID, Pew, EIA, BLS before), 24px tall (Adi's pick from 40, 36, 32, 28 and 24px on the
 // panel), widths following each aspect ratio (EIA 33, BLS 27.4, Pew 60.7, OWID 42px; 211px with
 // the gaps), 16px apart (gap-4). Pew's wordmark and OWID's lettering have capitals about 6.3px;
-// the BLS seal's ring text is unreadable at this size.
+// the BLS seal's ring text is unreadable at this size. Later still, the height (24 to 16px) and
+// the gap (16, 12 or 8px) are back on the panel, starting on 24 and 16.
 const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
   "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
-const LOGO_HEIGHT = "1.5rem";
+// The height and gap are on the panel (Adi, later that day): 24 down to 16px, and the gap 16, 12
+// or 8px (gap-4, gap-3, gap-2), as class names Tailwind can see.
+const LOGO_GAP: Record<Settings["logoGap"], string> = { "16": "gap-4", "12": "gap-3", "8": "gap-2" };
 
 
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
@@ -708,17 +715,23 @@ function Samples(p: ScreenProps) {
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
             decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
-            little softer, logo-soft), 24px tall and 16px apart. The row is one image to a screen
-            reader, named for all four; each chart's own source and licence is in its name too. */}
+            little softer, logo-soft), 24px tall and 16px apart by default (both on the panel).
+            The row is one image to a screen reader, named for all four; each chart's own source
+            and licence is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
           <div className="flex items-center justify-between gap-3 sm:gap-6">
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
-            <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-4 text-ink-muted">
+            <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}>
               {SOURCES.map((id) => (
                 // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
-                <SourceLogo key={id} id={id} height={LOGO_HEIGHT} className={cx(id === "eia" && "text-logo-soft")} />
+                <SourceLogo
+                  key={id}
+                  id={id}
+                  height={`${Number(p.settings.logoH) / 16}rem`}
+                  className={cx(id === "eia" && "text-logo-soft")}
+                />
               ))}
             </div>
           </div>
