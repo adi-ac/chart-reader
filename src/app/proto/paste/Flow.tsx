@@ -67,9 +67,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The EIA logo's gray (the panel, 2026-11-25): today's ink-muted ("0") or one of seven steps that
-  // look a little lighter (eia-gray.css). Only EIA's logo; the other three stay ink-muted.
-  eia: "0" | "1" | "1.25" | "1.5" | "1.75" | "2" | "3" | "4";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -704,28 +701,20 @@ function Samples(p: ScreenProps) {
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
             right, centered on each other; under 640px they stack, the logos under the overline.
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
-            in that order, all in ink-muted, the gray "Charts by" used (recolored, Adi's call:
-            decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade), 24px
-            tall and 16px apart. The row is
-            one image to a screen reader, named for all four; each chart's own source and licence
-            is in its name too. */}
+            in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
+            decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
+            little softer, logo-soft), 24px tall and 16px apart. The row is one image to a screen
+            reader, named for all four; each chart's own source and licence is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
             <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-4 text-ink-muted">
-              {SOURCES.map((id) =>
-                // EIA's gray is on the panel (eia-gray.css): a wrapper with no box of its own,
-                // which the logo's currentColor inherits from. Step 0 is today's ink-muted.
-                id === "eia" && p.settings.eia !== "0" ? (
-                  <span key={id} className="contents" data-proto-eia={p.settings.eia}>
-                    <SourceLogo id={id} height={LOGO_HEIGHT} />
-                  </span>
-                ) : (
-                  <SourceLogo key={id} id={id} height={LOGO_HEIGHT} />
-                ),
-              )}
+              {SOURCES.map((id) => (
+                // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
+                <SourceLogo key={id} id={id} height={LOGO_HEIGHT} className={cx(id === "eia" && "text-logo-soft")} />
+              ))}
             </div>
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
