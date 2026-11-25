@@ -1,0 +1,413 @@
+{
+  "ok": true,
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "line",
+      "title": "No matter what poverty line you choose, the share below it has declined globally",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": "Daily income per person on a logarithmic axis",
+          "unit": "international-$ per day at 2021 prices",
+          "scale": "log",
+          "shown": true,
+          "min": 1,
+          "max": 50,
+          "ticks": [
+            "$1",
+            "$2",
+            "$3",
+            "$5",
+            "$10",
+            "$20",
+            "$30",
+            "$50"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": null,
+          "unit": "%",
+          "scale": "linear",
+          "shown": true,
+          "min": 0,
+          "max": 100,
+          "ticks": [
+            "0%",
+            "25%",
+            "50%",
+            "75%",
+            "100%"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "s2000",
+          "name": "The global income distribution in 2000",
+          "color": "red",
+          "axis": "y"
+        },
+        {
+          "id": "s2024",
+          "name": "The global income distribution in 2024",
+          "color": "blue",
+          "axis": "y"
+        }
+      ],
+      "stacked": false,
+      "timeRange": "2000 and 2024",
+      "traps": [
+        {
+          "type": "log_scale",
+          "axis": "x",
+          "status": "stated",
+          "questionId": null,
+          "truncation": null,
+          "axisStart": null,
+          "detail": "The income axis is logarithmic, as its title says: $1, $10 and $50 sit at even spacing for equal ratios, not equal dollar steps. Read income levels from the printed tick labels and describe gaps between income levels as factors, not by horizontal distance.",
+          "evidence": [
+            {
+              "x": 0.35,
+              "y": 0.875,
+              "width": 0.35,
+              "height": 0.035
+            },
+            {
+              "x": 0.24,
+              "y": 0.84,
+              "width": 0.56,
+              "height": 0.035
+            }
+          ]
+        }
+      ]
+    },
+    "headline": "At every poverty line marked on this chart, from $1 to $50 a day, the share of people below it was lower in 2024 than in 2000. Below $3 a day it fell from 36% to 10%.",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "In 2000, 36% lived on less than $3 a day (printed value on the red 2000 line).",
+        "basis": "read",
+        "value": {
+          "number": 36,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.393,
+              "y": 0.601,
+              "width": 0.024,
+              "height": 0.03
+            },
+            "label": "2000 at $3: 36%"
+          },
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.285,
+              "y": 0.552,
+              "width": 0.125,
+              "height": 0.05
+            },
+            "label": "36% lived on less than $3 a day"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "In 2024, 10% lived on less than $3 a day (printed value on the blue 2024 line).",
+        "basis": "read",
+        "value": {
+          "number": 10,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.393,
+              "y": 0.763,
+              "width": 0.024,
+              "height": 0.03
+            },
+            "label": "2024 at $3: 10%"
+          },
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.415,
+              "y": 0.772,
+              "width": 0.122,
+              "height": 0.052
+            },
+            "label": "10% lived on less than $3 a day"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "The share below $3 a day fell by 26 percentage points between 2000 and 2024 (36% to 10%).",
+        "basis": "calculated",
+        "value": {
+          "number": 26,
+          "unit": "percentage points"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.393,
+              "y": 0.601,
+              "width": 0.024,
+              "height": 0.03
+            },
+            "label": "2000 at $3: 36%"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.393,
+              "y": 0.763,
+              "width": 0.024,
+              "height": 0.03
+            },
+            "label": "2024 at $3: 10%"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "Below $10 a day, the share fell from 74% in 2000 to 53% in 2024, a drop of 21 percentage points.",
+        "basis": "calculated",
+        "value": {
+          "number": 21,
+          "unit": "percentage points"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.548,
+              "y": 0.35,
+              "width": 0.03,
+              "height": 0.055
+            },
+            "label": "2000 at $10: 74%"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.55,
+              "y": 0.505,
+              "width": 0.04,
+              "height": 0.055
+            },
+            "label": "2024 at $10: 53%"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "The biggest gap between the two years among the marked lines is at $5 a day: 57% in 2000 against 25% in 2024, 32 percentage points.",
+        "basis": "calculated",
+        "value": {
+          "number": 32,
+          "unit": "percentage points"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.445,
+              "y": 0.455,
+              "width": 0.04,
+              "height": 0.05
+            },
+            "label": "2000 at $5: 57%"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.46,
+              "y": 0.675,
+              "width": 0.04,
+              "height": 0.055
+            },
+            "label": "2024 at $5: 25%"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c6",
+        "text": "The gap is small at both ends: 4% vs 1% below $1 a day, and 93% vs 89% below $50 a day.",
+        "basis": "read",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.245,
+              "y": 0.775,
+              "width": 0.03,
+              "height": 0.05
+            },
+            "label": "2000 at $1: 4%"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.25,
+              "y": 0.82,
+              "width": 0.045,
+              "height": 0.025
+            },
+            "label": "2024 at $1: 1%"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.76,
+              "y": 0.24,
+              "width": 0.04,
+              "height": 0.05
+            },
+            "label": "2000 at $50: 93%"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.76,
+              "y": 0.292,
+              "width": 0.04,
+              "height": 0.05
+            },
+            "label": "2024 at $50: 89%"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c7",
+        "text": "At all eight marked income levels ($1, $2, $3, $5, $10, $20, $30, $50), the 2024 share is below the 2000 share.",
+        "basis": "calculated",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.245,
+              "y": 0.24,
+              "width": 0.54,
+              "height": 0.6
+            },
+            "label": "Printed values for 2000 and 2024 at each marked income level"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "The income axis is logarithmic. Equal horizontal distances mean equal ratios of income, not equal dollar amounts: $1 to $10 takes the same space as $5 to $50. Don't read the steepness of the curves or the horizontal gap between them as a size of change.",
+        "kind": "trap",
+        "trap": "log_scale",
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "Only the marked dots have printed values. The curves between and beyond them ($1 and below, $50 and above) are drawn without labels. Don't quote values read off the curves.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "The chart shows shares of people, not numbers of people. World population grew between 2000 and 2024, and the chart doesn't show how many people are below each line.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "Only two years are shown, 2000 and 2024. The chart says nothing about the years in between or whether the decline was steady.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "The chart doesn't show why the shares fell.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l6",
+        "text": "Incomes are in international-$ at 2021 prices, adjusted for inflation and for price differences between countries (World Bank PIP data, as printed). Dollar amounts are not the same as market exchange-rate dollars.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l7",
+        "text": "The vertical axis has no title. That it shows the share of people living below each daily income comes from the chart title and annotations.",
+        "kind": "assumption",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  },
+  "meta": {
+    "stopReason": "end_turn",
+    "servedModel": "claude-opus-5-5",
+    "fallbackServed": false,
+    "usage": {
+      "inputTokens": 886,
+      "outputTokens": 5455,
+      "cacheCreationInputTokens": 18657,
+      "cacheReadInputTokens": 0
+    },
+    "calls": {
+      "structure": {
+        "inputTokens": 42,
+        "outputTokens": 1085,
+        "cacheCreationInputTokens": 9475,
+        "cacheReadInputTokens": 0
+      },
+      "details": {
+        "inputTokens": 844,
+        "outputTokens": 4370,
+        "cacheCreationInputTokens": 9182,
+        "cacheReadInputTokens": 0
+      }
+    },
+    "retry": null
+  }
+}

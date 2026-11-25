@@ -1,0 +1,337 @@
+{
+  "ok": true,
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "line",
+      "title": "Percent change in productivity measures from same quarter in previous year, nonfarm business sector",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": null,
+          "unit": null,
+          "scale": "time",
+          "shown": true,
+          "min": null,
+          "max": null,
+          "ticks": [
+            "Q3 2016",
+            "Q3 2018",
+            "Q3 2020",
+            "Q3 2022",
+            "Q3 2024",
+            "Q3 2026"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": null,
+          "unit": "%",
+          "scale": "linear",
+          "shown": true,
+          "min": -20,
+          "max": 20,
+          "ticks": [
+            "-20%",
+            "-15%",
+            "-10%",
+            "-5%",
+            "0%",
+            "5%",
+            "10%",
+            "15%",
+            "20%"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "labor_productivity",
+          "name": "Labor productivity",
+          "color": "purple",
+          "axis": "y"
+        },
+        {
+          "id": "output",
+          "name": "Output",
+          "color": "teal",
+          "axis": "y"
+        },
+        {
+          "id": "hours_worked",
+          "name": "Hours worked",
+          "color": "red",
+          "axis": "y"
+        }
+      ],
+      "stacked": false,
+      "timeRange": "Q3 2016 to Q3 2026",
+      "traps": []
+    },
+    "headline": "Labor productivity in the nonfarm business sector grew roughly 2–3.5% a year from 2023 to 2026, while hours worked grew close to 0%. The 2020–2021 swings were far larger.",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "From 2023 through Q3 2026, labor productivity grew roughly 2% to 3.5% over the same quarter a year earlier, estimated from the bars. There are no printed values.",
+        "basis": "read",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.62,
+              "y": 0.486,
+              "width": 0.198,
+              "height": 0.073
+            },
+            "label": "Labor productivity bars, 2023–2026"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "In the latest quarter shown (Q3 2026), labor productivity was up about 2%, output about 2.4% and hours worked about 0.3%, estimated from the drawing.",
+        "basis": "read",
+        "value": {
+          "number": 2,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.802,
+              "y": 0.51,
+              "width": 0.016,
+              "height": 0.046
+            },
+            "label": "Last bar and line ends, Q3 2026"
+          },
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.775,
+              "y": 0.917,
+              "width": 0.07,
+              "height": 0.028
+            },
+            "label": "Q3 2026"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "Hours worked fell about 15% from a year earlier at the low point, around Q2 2020, estimated from the red line.",
+        "basis": "read",
+        "value": {
+          "number": -15,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.448,
+              "y": 0.802,
+              "width": 0.01,
+              "height": 0.018
+            },
+            "label": "Hours worked low"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "At the same low point, around Q2 2020, output fell about 9%, estimated from the teal line.",
+        "basis": "read",
+        "value": {
+          "number": -9,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.448,
+              "y": 0.705,
+              "width": 0.01,
+              "height": 0.018
+            },
+            "label": "Output low"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "Labor productivity growth peaked at about 7% around Q3 2020, estimated from the tallest bar.",
+        "basis": "read",
+        "value": {
+          "number": 7,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.463,
+              "y": 0.434,
+              "width": 0.008,
+              "height": 0.122
+            },
+            "label": "Labor productivity, about Q3 2020"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c6",
+        "text": "Output growth peaked at about 16% around Q2 2021, and hours worked at about 14%. Both were measured against the 2020 lows a year earlier. Values are estimated from the drawing.",
+        "basis": "read",
+        "value": {
+          "number": 16,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.502,
+              "y": 0.27,
+              "width": 0.015,
+              "height": 0.05
+            },
+            "label": "Output and hours peaks, about Q2 2021"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c7",
+        "text": "Labor productivity fell from a year earlier in several quarters of 2021–2022. The lowest was about -2% around Q2 2022, estimated from the bars.",
+        "basis": "read",
+        "value": {
+          "number": -2,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.547,
+              "y": 0.556,
+              "width": 0.053,
+              "height": 0.038
+            },
+            "label": "Negative productivity bars, 2021–2022"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c8",
+        "text": "In 2020, hours worked fell much more than output (about -15% vs -9%). That gap lines up with the productivity spike of about 6–7%. The jump reflects fewer hours more than more output.",
+        "basis": "interpretation",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.443,
+              "y": 0.43,
+              "width": 0.03,
+              "height": 0.4
+            },
+            "label": "2020 output, hours and productivity"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "unconfirmed",
+        "assumption": "Assumes labor productivity is output per hour worked. The chart doesn't print that definition."
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "No values are printed on the chart. Every number here is estimated from the drawn bars and lines against 5-point gridlines, so treat them as approximate.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "The grey shaded band around early 2020 has no label. It may mark a recession, but the chart doesn't say.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "These are changes from the same quarter a year earlier. The 2021 peaks are measured against the 2020 collapse, so they overstate how strong 2021 was on its own.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "The chart names no data source. It doesn't say whether the recent quarters are final, preliminary or projected, even though the axis runs to Q3 2026.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "The chart shows how the three measures moved together, not why productivity changed.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  },
+  "meta": {
+    "stopReason": "end_turn",
+    "servedModel": "claude-opus-5-5",
+    "fallbackServed": false,
+    "usage": {
+      "inputTokens": 683,
+      "outputTokens": 4324,
+      "cacheCreationInputTokens": 18657,
+      "cacheReadInputTokens": 0
+    },
+    "calls": {
+      "structure": {
+        "inputTokens": 42,
+        "outputTokens": 881,
+        "cacheCreationInputTokens": 9475,
+        "cacheReadInputTokens": 0
+      },
+      "details": {
+        "inputTokens": 641,
+        "outputTokens": 3443,
+        "cacheCreationInputTokens": 9182,
+        "cacheReadInputTokens": 0
+      }
+    },
+    "retry": null
+  }
+}
