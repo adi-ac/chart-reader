@@ -1,4 +1,21 @@
 {
+  "edits": [
+    {
+      "claim": "headline",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "The range holds from Q3 2023 (2.1–3.4%); Q1 2023 was +0.2% and Q2 2023 +1.7%.",
+      "original": "grew roughly 2–3.5% a year from 2023 to 2026,",
+      "now": "grew roughly 2–3.5% a year from Q3 2023 to Q3 2026,"
+    },
+    {
+      "claim": "c1",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "It said the range held from 2023; the bars measure +0.2% in Q1 2023 and +1.7% in Q2 2023.",
+      "original": "From 2023 through Q3 2026, labor productivity grew roughly 2% to 3.5% over the same quarter a year earlier, estimated from the bars. There are no printed values.",
+      "now": "From Q3 2023 through Q3 2026, labor productivity grew roughly 2% to 3.5% over the same quarter a year earlier, estimated from the bars. Early 2023 was lower: about +0.2% in Q1 and +1.7% in Q2. There are no printed values.",
+      "unchanged": "Everything else in the reading, including c1's basis, status and evidence."
+    }
+  ],
   "ok": true,
   "reading": {
     "path": "read",
@@ -70,12 +87,12 @@
       "timeRange": "Q3 2016 to Q3 2026",
       "traps": []
     },
-    "headline": "Labor productivity in the nonfarm business sector grew roughly 2–3.5% a year from 2023 to 2026, while hours worked grew close to 0%. The 2020–2021 swings were far larger.",
+    "headline": "Labor productivity in the nonfarm business sector grew roughly 2–3.5% a year from Q3 2023 to Q3 2026, while hours worked grew close to 0%. The 2020–2021 swings were far larger.",
     "questions": [],
     "claims": [
       {
         "id": "c1",
-        "text": "From 2023 through Q3 2026, labor productivity grew roughly 2% to 3.5% over the same quarter a year earlier, estimated from the bars. There are no printed values.",
+        "text": "From Q3 2023 through Q3 2026, labor productivity grew roughly 2% to 3.5% over the same quarter a year earlier, estimated from the bars. Early 2023 was lower: about +0.2% in Q1 and +1.7% in Q2. There are no printed values.",
         "basis": "read",
         "value": null,
         "evidence": [

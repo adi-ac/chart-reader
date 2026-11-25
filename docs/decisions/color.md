@@ -910,3 +910,12 @@ Decided by Adi on `/proto/paste`'s panel, from fills of L 0.94 (then today's), 0
 
 **Reverted by Adi, 2026-11-24.** `secondary` and `secondary-hover` are back as they were: L 0.94, C 0.022 (P3 0.025) and L 0.915, C 0.032 (P3 0.035), hue 249, the washes' share again (`SECONDARY_K` and the dark-mode pin are gone). `palette.ts` and `globals.css` are byte for byte as before the experiment, and so are the label's 6.24:1 and 5.79:1. The `secondary` on `surface` test pair went with it, since Choose file no longer sits on a white box. `question` matches `secondary` again (`gaps.md` item 21). Reason: _(none given)_.
 
+## 2026-11-25: four source logos, recolored to one gray
+
+Decided by Adi for the credit row over `/proto/paste`'s samples, when the Statista samples gave way to charts from Our World in Data, Pew Research Center, the U.S. Energy Information Administration and the U.S. Bureau of Labor Statistics (`samples/README.md`). "Charts by" and Statista's wordmark (above) are gone.
+
+- **The row:** the four logos, in that order, all in `ink-muted`, the gray "Charts by" used (5.35:1 on the light page, 9.44:1 on the dark). 2.5rem (40px) tall, 16px apart. To a screen reader the row is one image named "Charts from Our World in Data, Pew Research Center, the U.S. Energy Information Administration and the U.S. Bureau of Labor Statistics".
+- **The recolor, Adi's call:** `SourceLogos.tsx` is generated from the sources' own SVGs with every fill attribute and inline style stripped (Our World in Data's display-p3 `color()` fills included), so the gray comes from one token through `currentColor`. Our World in Data's navy box, the counters in its letters and its red bar take the gray; its white lettering is knocked out to `page`, as on 2026-11-23. EIA's blue arc and gray letters, Pew's black mark and wordmark, and BLS's blue and red seal and its ring text all take the one gray.
+- **The caution, on record:** all four are trademarks. Brand rules usually allow a logo only in its own colors or in a single neutral. One gray is a single neutral for Pew, EIA and BLS; Our World in Data's box with its lettering knocked out to the page is arguably neither its own colors nor one neutral. Check each brand's guidelines before this ships, or show the logos in their own colors.
+- **Legibility:** at 40px Pew's wordmark reads (its capitals about 9px), Our World in Data's lettering about as well, and EIA's letters easily; the BLS seal's ring text is about 2.7px tall, unreadable at any height this row can take.
+

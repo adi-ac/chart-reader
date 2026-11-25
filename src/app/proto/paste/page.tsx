@@ -2,48 +2,44 @@
 // (Flow.tsx) behind the picker (Harness.tsx). Not linked, and noindex. No model call: a choice is
 // "read" by a stored reading. Delete src/app/proto with the prototype.
 //
-// The Samples grid (Adi, 2026-11-23 and 24): nine Statista charts, all CC BY-ND, shown unmodified
-// with credit (test-set/README.md). Seven are test-set charts; two, heat records and food
-// recalls, are from Adi's folder, outside the test set (samples/README.md). No Our World in Data
-// charts, nothing from holdout/ (showing those would spoil the holdout) or not-supported/, and
-// never the edited copies (cropped-legend_0273, blurry-photo_0330_simulated: private testing
-// only). In Adi's order, below (2026-11-24): housing costs last, the tile hidden on tablets
-// (2 × 4) and phones (1 × 8), so all nine show only at 3 × 3, from 1024px. The multi-chart image
-// is third, so it shows at every width. Nvidia (truncated-axis-1) and travel insurance
-// (missing-axis-2) were replaced on 2026-11-24.
+// The Samples grid (Adi, 2026-11-25): nine charts from Our World in Data, Pew Research Center, the
+// U.S. Energy Information Administration and the U.S. Bureau of Labor Statistics, in Adi's order,
+// below. All are in samples/, outside the test set, 2000 × 1430 PNGs, unmodified apart from
+// resizing (samples/README.md has sources, licences and the resizing). 3 × 3 from 1024px; on
+// tablets (2 × 4) and phones (1 × 8) the ninth, BLS CPI categories, is hidden. The Statista
+// samples (seven test-set charts, the multi-chart image with its crop stand-in, heat records and
+// food recalls) were replaced the same day.
 //
-// Each tile is read by file from its stored outcome. The seven test-set charts: run 1 of the
-// link-1 run of 2026-11-15 20:22 (all passed every run; none asks a question), the multi-chart
-// image's being "crop to a single chart" with a message, which ends on a plain stand-in until
-// that failure path is designed (Flow.tsx, CropStandIn). The two from Adi's folder: one approved
-// `npm run read` each on 2026-11-24, stored beside the image as *.reading.json, the same shape
-// (ok, reading, meta). Heat records' claim c6 was corrected by hand (its "edits" field and
-// samples/README.md quote the original); food recalls is as it came back.
+// Each tile is read with its own stored reading, by file: one approved `npm run read` per chart
+// on 2026-11-25, stored beside the image as *.reading.json (ok, reading, meta). Three were
+// corrected by hand, each recorded in its "edits" field and in samples/README.md:
+// pew-news-watchdog (the headline, c2 and c8), bls-productivity (the headline and c1) and
+// owid-tobacco-use (the y-axis start).
 //
 // Outside the grid, the ferry (sample-chart.svg, written by hand, 2 questions) is what any other
 // image is read as, and what the panel's "Reading" hold shows.
 import type { Metadata } from "next";
 import ferryImage from "@/app/components/sample-chart.svg";
 import { ferryReading } from "@/app/test-screen/ferry-reading";
-import type { ChartReading, CropToSingleChart } from "@/lib/reading/contract";
-import dualRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/dual-axis-1_0288.jpg__1.json";
-import populationRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/dual-axis-2_0308.jpg__1.json";
-import housingRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/missing-axis-1_0317.jpg__1.json";
-import multiRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/multi-chart_0283.jpg__1.json";
-import opioidsRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/stacked-1_0316.jpg__1.json";
-import temuRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/stacked-2_0289.jpg__1.json";
-import ebolaRun from "../../../../eval/results/2026-11-15T20-22-15-324Z/runs/truncated-axis-2_0324.jpg__1.json";
-import dualImage from "../../../../test-set/dual-axis-1_0288.jpg";
-import populationImage from "../../../../test-set/dual-axis-2_0308.jpg";
-import housingImage from "../../../../test-set/missing-axis-1_0317.jpg";
-import multiImage from "../../../../test-set/multi-chart_0283.jpg";
-import opioidsImage from "../../../../test-set/stacked-1_0316.jpg";
-import temuImage from "../../../../test-set/stacked-2_0289.jpg";
-import ebolaImage from "../../../../test-set/truncated-axis-2_0324.jpg";
-import foodRead from "../../../../samples/food-recalls_0322.reading.json";
-import foodImage from "../../../../samples/food-recalls_0322.jpg";
-import heatRead from "../../../../samples/heat-records_0323.reading.json";
-import heatImage from "../../../../samples/heat-records_0323.jpg";
+import type { ChartReading } from "@/lib/reading/contract";
+import cpiCategoriesRead from "../../../../samples/bls-cpi-categories.reading.json";
+import cpiCategoriesImage from "../../../../samples/bls-cpi-categories.png";
+import earningsRead from "../../../../samples/bls-earnings-cpi.reading.json";
+import earningsImage from "../../../../samples/bls-earnings-cpi.png";
+import productivityRead from "../../../../samples/bls-productivity.reading.json";
+import productivityImage from "../../../../samples/bls-productivity.png";
+import lossesRead from "../../../../samples/eia-electricity-losses.reading.json";
+import lossesImage from "../../../../samples/eia-electricity-losses.png";
+import chinaRead from "../../../../samples/owid-china-income.reading.json";
+import chinaImage from "../../../../samples/owid-china-income.png";
+import povertyRead from "../../../../samples/owid-poverty-lines.reading.json";
+import povertyImage from "../../../../samples/owid-poverty-lines.png";
+import tobaccoRead from "../../../../samples/owid-tobacco-use.reading.json";
+import tobaccoImage from "../../../../samples/owid-tobacco-use.png";
+import watchdogRead from "../../../../samples/pew-news-watchdog.reading.json";
+import watchdogImage from "../../../../samples/pew-news-watchdog.png";
+import taxRead from "../../../../samples/pew-tax-frustrations.reading.json";
+import taxImage from "../../../../samples/pew-tax-frustrations.png";
 import type { Sample } from "./Flow";
 import { Harness } from "./Harness";
 
@@ -52,26 +48,26 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Outcome = ChartReading | CropToSingleChart;
-// An eval run stores the read's outcome under "outcome"; `npm run read` prints the outcome itself.
-const outcome = (run: { outcome: unknown }) => (run.outcome as { reading: Outcome }).reading;
-const stored = (read: { reading: unknown }) => read.reading as Outcome;
+// `npm run read` prints the read's outcome: { ok, reading, meta }, plus "edits" where corrected.
+const stored = (read: { reading: unknown }) => read.reading as ChartReading;
 
-// Statista charts are CC BY-ND: shown unmodified, with credit (test-set/README.md).
-const STATISTA = "Statista, CC BY-ND";
+// Each chart's source and licence, for its accessible name (samples/README.md).
+const OWID = "Our World in Data, CC BY";
+const PEW = "Pew Research Center";
+const EIA = "U.S. Energy Information Administration, public domain";
+const BLS = "U.S. Bureau of Labor Statistics, public domain";
 
 const grid: Sample[] = [
-  { id: "dual", name: "Air travel", note: "dual axes", image: dualImage, reading: outcome(dualRun), credit: STATISTA },
-  { id: "population", name: "World population", note: "dual axes", image: populationImage, reading: outcome(populationRun), credit: STATISTA },
-  // A crop outcome has no chart, so its name is the title printed on the image, for a screen reader.
-  { id: "multi", name: "Political Polarization Particularly Strong in the U.S.", note: "multi-chart, crop", image: multiImage, reading: outcome(multiRun), credit: STATISTA },
-  { id: "temu", name: "Cross-border e-commerce", note: "stacked areas", image: temuImage, reading: outcome(temuRun), credit: STATISTA },
-  { id: "opioids", name: "Overdose deaths", note: "stacked areas", image: opioidsImage, reading: outcome(opioidsRun), credit: STATISTA },
-  { id: "heat", name: "Heat records", note: "two lines, c6 corrected", image: heatImage, reading: stored(heatRead), credit: STATISTA },
-  { id: "food", name: "Food recalls", note: "donut", image: foodImage, reading: stored(foodRead), credit: STATISTA },
-  { id: "ebola", name: "Ebola deaths", note: "truncated axis", image: ebolaImage, reading: outcome(ebolaRun), credit: STATISTA },
+  { id: "poverty", name: "Poverty lines", note: "log x-axis", image: povertyImage, reading: stored(povertyRead), credit: OWID },
+  { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), credit: OWID },
+  { id: "china", name: "China income", note: "bars", image: chinaImage, reading: stored(chinaRead), credit: OWID },
+  { id: "tax", name: "Tax frustrations", note: "stacked bars", image: taxImage, reading: stored(taxRead), credit: PEW },
+  { id: "losses", name: "Electricity losses", note: "dual axes", image: lossesImage, reading: stored(lossesRead), credit: EIA },
+  { id: "watchdog", name: "News as watchdog", note: "lines, edited", image: watchdogImage, reading: stored(watchdogRead), credit: PEW },
+  { id: "earnings", name: "Earnings and CPI", note: "uneven labels", image: earningsImage, reading: stored(earningsRead), credit: BLS },
+  { id: "productivity", name: "Productivity", note: "bars and lines, edited", image: productivityImage, reading: stored(productivityRead), credit: BLS },
   // Last: hidden under 1024px.
-  { id: "housing", name: "Housing costs", note: "missing axis", image: housingImage, reading: outcome(housingRun), credit: STATISTA },
+  { id: "cpi", name: "CPI categories", note: "bars", image: cpiCategoriesImage, reading: stored(cpiCategoriesRead), credit: BLS },
 ];
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };
