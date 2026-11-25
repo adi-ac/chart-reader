@@ -143,6 +143,7 @@
   --color-page: oklch(0.99 0 0); /* page background (#FCFCFC) */
   --color-surface: oklch(1 0 0); /* raised surface: floating pills (grouped controls, such as the theme switch) */
   --color-ink: oklch(0.21 0 0); /* text */
+  --color-logo-soft: oklch(0.565 0 0); /* the EIA logo in the credit row, a little softer than ink-muted */
   --color-logo-shade: oklch(0.45 0 0); /* the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted */
   --color-ink-muted: oklch(0.52 0 0); /* secondary text: the subheading and overline */
   --color-ink-subtle: oklch(0.62 0 0); /* large text and hints only, never body text */
@@ -213,6 +214,7 @@
     --color-page: oklch(0.99 0 0);
     --color-surface: oklch(1 0 0);
     --color-ink: oklch(0.21 0 0);
+    --color-logo-soft: oklch(0.565 0 0);
     --color-logo-shade: oklch(0.45 0 0);
     --color-ink-muted: oklch(0.52 0 0);
     --color-ink-subtle: oklch(0.62 0 0);
@@ -278,6 +280,7 @@
     --color-page: oklch(0.185 0 0);
     --color-surface: oklch(0.12 0 0);
     --color-ink: oklch(0.945 0 0);
+    --color-logo-soft: oklch(0.754 0 0);
     --color-logo-shade: oklch(0.7 0 0);
     --color-ink-muted: oklch(0.784 0 0);
     --color-ink-subtle: oklch(0.69 0 0);
@@ -323,6 +326,7 @@
       --color-page: oklch(0.185 0 0);
       --color-surface: oklch(0.12 0 0);
       --color-ink: oklch(0.945 0 0);
+      --color-logo-soft: oklch(0.754 0 0);
       --color-logo-shade: oklch(0.7 0 0);
       --color-ink-muted: oklch(0.784 0 0);
       --color-ink-subtle: oklch(0.69 0 0);

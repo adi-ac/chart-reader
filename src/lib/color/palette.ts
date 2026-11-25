@@ -166,6 +166,11 @@ export const tokens: Record<string, Spec> = {
   // its box in ink-muted (proposed 2026-11-25, docs/decisions/color.md). A small step darker
   // than ink-muted in both modes, 1.35:1 against it: L 0.45 in light, 0.70 in dark (the remap
   // would make it lighter than the box there, so dark is set by hand).
+  // The EIA logo in the paste screen's credit row (Adi's call, 2026-11-25, docs/decisions/color.md).
+  // It draws in solid strokes, so in ink-muted it looked darker than Our World in Data's box, whose
+  // cut-out lettering lightens it. A little softer than ink-muted in both modes: L 0.565 in light
+  // (4.43:1 on the page), 0.754 in dark (8.50:1; the remap would give 0.748, so dark is set by hand).
+  "logo-soft": { ramp: "neutral", L: 0.565, dark: { L: 0.754 }, note: "the EIA logo in the credit row, a little softer than ink-muted" },
   "logo-shade": { ramp: "neutral", L: 0.45, dark: { L: 0.7 }, note: "the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
@@ -390,6 +395,8 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["highlight", "page", "decorative"],
   // The credit row's Our World in Data logo: its bar against its box (2026-11-25).
   ["logo-shade", "ink-muted", "decorative"],
+  // The credit row's EIA logo, a graphic on the page (3:1).
+  ["logo-soft", "page", "ui"],
   ["fill-hover", "page", "decorative"],
   ["fill-hover", "surface", "decorative"],
   ["fill-pressed", "page", "decorative"],

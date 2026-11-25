@@ -4,13 +4,15 @@
 // fill-rule and clip-rule that shape them. Every fill attribute and inline style is stripped,
 // display-p3 color() fills included, and OWID's whole-box clip is dropped. Recolored to one gray,
 // Adi's call (docs/decisions/color.md): every shape draws in currentColor, which the credit row
-// sets to ink-muted, except Our World in Data's white lettering, knocked out to the page color
+// sets to ink-muted (EIA's to logo-soft, a little softer: its solid strokes looked darker than
+// OWID's box with its cut-out lettering, Adi, 2026-11-25), except Our World in Data's white lettering, knocked out to the page color
 // (var(--color-page)) so it reads as cut from the gray box in both modes. OWID's red bar is a
 // step darker than the box, in logo-shade (L 0.45 light, 0.70 dark; 1.35:1 against the box), so
-// it doesn't vanish into it (Adi, 2026-11-25). All four are trademarks: check each brand's guidelines before this
-// ships (samples/README.md). Decorative here: the row carries one accessible name for all four.
+// it doesn't vanish into it (Adi, 2026-11-25). All four are trademarks: check each brand's
+// guidelines before this ships (samples/README.md). Decorative here: the row carries one accessible name for all four.
 // Delete with src/app/proto.
 import { createElement } from "react";
+import { cx } from "@/components/ui/cx";
 
 export type SourceLogoId = "owid" | "pew" | "eia" | "bls";
 
@@ -381,7 +383,8 @@ export const LOGOS: Record<SourceLogoId, Logo> = {
 };
 
 /** One logo at a given height (its width follows its viewBox). */
-export function SourceLogo({ id, height }: { id: SourceLogoId; height: string }) {
+// className sets the logo's gray where it differs from the row's (EIA, text-logo-soft).
+export function SourceLogo({ id, height, className }: { id: SourceLogoId; height: string; className?: string }) {
   const logo = LOGOS[id];
   const shapes = logo.shapes.map((s, i) =>
     createElement(s.tag, { key: i, ...s.a, fill: s.paper ? "var(--color-page)" : s.shade ? "var(--color-logo-shade)" : "currentColor" }),
@@ -391,7 +394,7 @@ export function SourceLogo({ id, height }: { id: SourceLogoId; height: string })
       viewBox={logo.viewBox}
       aria-hidden="true"
       focusable="false"
-      className="block shrink-0"
+      className={cx("block shrink-0", className)}
       style={{ height, width: "auto" }}
     >
       {logo.transform ? <g transform={logo.transform}>{shapes}</g> : shapes}
