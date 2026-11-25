@@ -1,12 +1,13 @@
 /*
  * PROTOTYPE (2026-11-25): Choose file's height on phones, on /proto/paste's panel ("Choose file
  * height, phone"). Today it's Button's action size: 48px under 640px (control-action-phone), 38px
- * from 640px (control-action). These steps change it under 640px only, from tokens: 44 (hit), 38
- * (control-action, the action size from 640px), 36 (input) and 32 (control, the default size).
+ * from 640px (control-action). These steps change it under 640px only, from tokens: 44 (hit), 40
+ * (no 40px token: spacing-8 plus spacing-2, 32 + 8; the pick would need one), 38 (control-action,
+ * the action size from 640px), 36 (input) and 32 (control, the default size).
  * Not a Button size yet: Button takes no className, so the step is set here, on the button inside
  * the wrapper Flow.tsx marks. The pick becomes a Button size (or the action size's phone height).
  *
- * The label stays 14px (text-button). 44, 38 and 36 keep the action size's 16px side padding
+ * The label stays 14px (text-button). 44, 40, 38 and 36 keep the action size's 16px side padding
  * (control-action-x); 32 takes the default size's 14px (control-x). Under 44px the visible button
  * is shorter than the 44px tap target, so an invisible box, the button's width and 44px tall
  * (hit), centered on it, takes the tap. (A tap anywhere in the drop box opens the picker too.)
@@ -15,6 +16,9 @@
 @media (width < 40rem) {
   [data-proto-choose="44"] button {
     height: var(--spacing-hit);
+  }
+  [data-proto-choose="40"] button {
+    height: calc(var(--spacing-8) + var(--spacing-2));
   }
   [data-proto-choose="38"] button {
     height: var(--spacing-control-action);
@@ -26,6 +30,7 @@
     height: var(--spacing-control);
     padding-inline: var(--spacing-control-x);
   }
+  [data-proto-choose="40"] button::after,
   [data-proto-choose="38"] button::after,
   [data-proto-choose="36"] button::after,
   [data-proto-choose="32"] button::after {
