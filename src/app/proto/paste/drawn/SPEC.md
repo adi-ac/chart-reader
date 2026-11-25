@@ -51,13 +51,14 @@ Grid order is the numbering below. The last one (9) is the tile hidden on tablet
 10 times the one below, or about 500K, an even scale?"
 - Choices: "100K: each gridline is 10 times the one below" (best guess) / "About 500K: an even scale"
 - Spotlight: the unlabeled middle gridline and its left end.
-- Affects: c1, c2, c3.
+- Affects: c1, c2, c3, c4. (c4 too: 780K is read between the unlabeled gridline and 1M, so it
+  depends on the scale. On an even scale the 2026 point would read about 946K.)
 
 **Claims**
 - c1 (calculated, depends on the question): "Users grew from about 3,000 in 2016 to about 700,000 in 2025, roughly 230 times as many."
 - c2 (calculated, depends): "The biggest jump was 2019 to 2020, from about 45,000 to about 160,000, more than tripling in a year."
 - c3 (calculated, depends): "Growth slowed after 2021: from 2024 to 2025 users rose about 15%, from about 610,000 to 700,000."
-- c4 (read): "The chart forecasts about 780,000 users at the end of 2026."
+- c4 (read, depends): "The chart forecasts about 780,000 users at the end of 2026."
 
 **Limits**
 - trap, log_scale (q): "On a log scale equal heights mean equal growth rates, not equal numbers of users. The line's flattening after 2021 is slower growth, not a fall."
@@ -86,7 +87,7 @@ Grid order is the numbering below. The last one (9) is the tile hidden on tablet
 **Claims**
 - c1 (read, depends): "Metro Bay has the longest commute, about 46 minutes."
 - c2 (read): "Riverton has the shortest, about 24 minutes."
-- c3 (calculated, depends): "Metro Bay's commute is nearly twice Riverton's (46 against 24 minutes), though its bar is about 6 times as tall."
+- c3 (calculated, depends): "Metro Bay's commute is nearly twice Riverton's (46 against 24 minutes), though its bar is more than 6 times as tall." (Above the axis's start, 20, the bars are 26 and 4 minutes tall: 6.5 times.)
 - c4 (calculated): "Six of the eight cities average between 27 and 38 minutes."
 
 **Limits**
@@ -116,13 +117,14 @@ Grid order is the numbering below. The last one (9) is the tile hidden on tablet
 **Question (c, stacked):** "Are the colored areas stacked on top of each other, or each drawn up from zero and overlapping?"
 - Choices: "Stacked: each band sits on the one below" (best guess) / "Overlapping: each is drawn from zero"
 - Spotlight: where the wind band meets the gas band at 2025.
-- Affects: c1, c2, c3.
+- Affects: c1, c2, c3, c4. (c4 too: the top edge is the total only if the bands are stacked; if
+  they overlap, it's just the tallest source.)
 
 **Claims**
 - c1 (calculated, depends): "Wind tripled, from about 10 to about 30."
 - c2 (calculated, depends): "Solar grew about tenfold, from about 2 to about 20."
 - c3 (calculated, depends): "Gas fell by about a quarter, from about 60 to about 45, but was still the largest source in 2025."
-- c4 (read): "Total generation, the top edge, rose from about 72 to about 95."
+- c4 (read, depends): "Total generation, the top edge, rose from about 72 to about 95."
 
 **Limits**
 - trap, stacked (q): "In a stacked chart each source is its band's thickness, not the height of its top edge."
@@ -223,7 +225,8 @@ Grid order is the numbering below. The last one (9) is the tile hidden on tablet
 **Question 1 (c, dual_axes):** "Which line uses the right axis, cones sold?"
 - Choices: "The lighter blue line" (best guess) / "The darker blue line"
 - Spotlight: the right axis labels and both lines' ends.
-- Affects: c2, c3.
+- Affects: c1, c2, c3. (c1 too: if the darker line were sales, temperature would be the lighter
+  line, peaking at about 29°C from about 4°C.)
 
 **Question 2 (c, truncated_axis):** "The right axis's bottom gridline isn't labeled. Does it start at 0 or at 20?"
 - Choices: "At 0, like the left axis" (best guess) / "At 20"
@@ -231,7 +234,7 @@ Grid order is the numbering below. The last one (9) is the tile hidden on tablet
 - Affects: c2.
 
 **Claims**
-- c1 (read): "Temperature peaked in July at about 27°C, from about 3°C in January."
+- c1 (read, depends on q1): "Temperature peaked in July at about 27°C, from about 3°C in January."
 - c2 (calculated, depends on both): "Sales rose from about 8,000 cones in January to about 58,000 in July, about 7 times as many."
 - c3 (interpretation, depends on q1): "Sales rose and fell with the temperature through the year."
 
@@ -283,14 +286,36 @@ Grid order is the numbering below. The last one (9) is the tile hidden on tablet
 **Question (c, truncated_axis):** "The bottom of the axis isn't labeled. Does it start at 60, following the 10-point steps, or at 0?"
 - Choices: "At 60, following the 10-point steps" (best guess) / "At 0"
 - Spotlight: the unlabeled bottom gridline and the "70" label.
-- Affects: c1, c3.
+- Affects: c1. (Not c3: it rests on 88% and 81%, both above the "70" label, so the axis's start
+  doesn't change it.)
 
 **Claims**
 - c1 (read, depends): "The reservoir fell to its lowest, about 64% of capacity, in September 2024."
 - c2 (read): "It refilled to about 96% by April 2025."
-- c3 (calculated, depends): "It ended 2025 at about 81%, about 7 points below where it started in January 2024 (88%)."
+- c3 (calculated): "It ended 2025 at about 81%, about 7 points below where it started in January 2024 (88%)."
 
 **Limits**
 - trap, truncated_axis (q): "The fill starts at 60, not 0, so the dip looks far deeper than it was. 88% to 64% is a quarter of the water, not most of it."
 - data_caveat: "There are no readings for July and August 2025."
 - assumption: "Values are estimated against gridlines 10 points apart, to within about 1 point."
+
+---
+
+## Changes while building (2026-11-25)
+
+Checked against the drawings before the readings were wired:
+
+- **Chart 1:** the question affects c4 too. The 780K forecast is read between the unlabeled
+  gridline and 1M, so it depends on the scale (about 946K on an even one).
+- **Chart 2:** c3 said the bar is "about 6 times as tall"; above the axis's start, 20, the bars
+  are 26 and 4 minutes tall, 6.5 times, so it's "more than 6 times".
+- **Chart 3:** the question affects c4 too. The top edge is the total only if the bands are
+  stacked.
+- **Chart 7:** question 1 affects c1 too. Which line is temperature decides its peak (27°C, or
+  about 29°C if the lines were the other way round).
+- **Chart 9:** the question affects c1 only. c3 rests on 88% and 81%, both above the "70" label.
+
+Filled in where the spec was silent: chart 3 needs three series colors (gas gray, wind blue, solar
+amber), and the donut's six slices are tints of one blue. Charts 4 and 8 tie the limit about the
+mismatched label to their question, so it gets a mark and the question's status. Charts 3 and 5
+state their missing unit as a `missing_axis_or_units` trap, pointing at the axis title.

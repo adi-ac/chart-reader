@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400" font-family="Arial, Helvetica, sans-serif">
+  <!-- Drawn sample, invented data (SPEC.md, chart 4). Slices as drawn: 33, 15, 22, 12, 10, 8 (100%), clockwise from 12 o'clock. Printed labels the same, except Transport, labeled 30% (they add to 108%). -->
+  <rect width="560" height="400" fill="#ffffff"/>
+  <text x="24" y="32" font-size="16" font-weight="700" fill="#1f2328">Household budget</text>
+  <text x="24" y="52" font-size="12" fill="#57606a">Share of monthly spending</text>
+  <!-- Slices -->
+  <g stroke="#ffffff" stroke-width="2">
+    <path d="M280,124 A104,104 0 0 1 371.1,278.1 L332.6,256.9 A60,60 0 0 0 280,168 Z" fill="#3d6fb4"/>
+    <path d="M371.1,278.1 A104,104 0 0 1 293,331.2 L287.5,287.5 A60,60 0 0 0 332.6,256.9 Z" fill="#5a86c4"/>
+    <path d="M293,331.2 A104,104 0 0 1 181.1,260.1 L222.9,246.5 A60,60 0 0 0 287.5,287.5 Z" fill="#7f9fcf"/>
+    <path d="M181.1,260.1 A104,104 0 0 1 185.9,183.7 L225.7,202.5 A60,60 0 0 0 222.9,246.5 Z" fill="#a3bce0"/>
+    <path d="M185.9,183.7 A104,104 0 0 1 229.9,136.9 L251.1,175.4 A60,60 0 0 0 225.7,202.5 Z" fill="#c3d3ea"/>
+    <path d="M229.9,136.9 A104,104 0 0 1 280,124 L280,168 A60,60 0 0 0 251.1,175.4 Z" fill="#dbe5f2"/>
+  </g>
+  <!-- Printed labels: Transport's says 30% -->
+  <g font-size="11" fill="#1f2328">
+    <text x="381.6" y="171.9" text-anchor="start">Housing 33%</text>
+    <text x="346.3" y="335.6" text-anchor="start">Food 15%</text>
+    <text x="216.8" y="337.6" text-anchor="end">Transport 30%</text>
+    <text x="162.2" y="224.6" text-anchor="end">Savings 12%</text>
+    <text x="194" y="151.2" text-anchor="end">Leisure 10%</text>
+    <text x="250.7" y="117.7" text-anchor="end">Health 8%</text>
+  </g>
+  <text x="24" y="386" font-size="11" fill="#57606a">Sample data.</text>
+</svg>

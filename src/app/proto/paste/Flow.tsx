@@ -19,10 +19,11 @@
 //   field: touch and hold, then Paste.
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
-//   with Choose file, "Try a sample" beside the four sources' logos (EIA, BLS, Pew Research
-//   Center, Our World in Data), and nine charts from them in a 3 × 3 grid (2 × 4 on
-//   tablets and 1 × 8 on phones: the ninth, OWID tobacco use, is hidden there; page.tsx has
-//   the order). After a choice the image takes the chart's place beside "Reading your chart",
+//   with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets and
+//   1 × 8 on phones: the ninth is hidden there; page.tsx has the order). The panel's Sample
+//   set picks the nine: drawn charts with invented data (the default, drawn/SPEC.md), or the
+//   real charts, with the four sources' logos (EIA, BLS, Pew Research Center, Our World in
+//   Data) beside "Try a sample". After a choice the image takes the chart's place beside "Reading your chart",
 //   as the reading lays it out.
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
@@ -70,6 +71,9 @@ export type Settings = {
   // The gap between the credit row's logos (the panel, 2026-11-25): today's 16px or tighter, at
   // every width. Their height and the Pew–OWID gap are Adi's picks (logo-row.css).
   logoGap: "16" | "12" | "8";
+  // Which nine the Samples grid shows (the panel, 2026-11-25): the drawn charts with invented
+  // data (drawn/SPEC.md), or the real charts. Only the real set has the sources' logos.
+  sampleSet: "drawn" | "real";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -131,7 +135,7 @@ export function Flow({
 }: {
   variant: Variant;
   samples: Sample[];
-  // The Samples direction's grid, in order: test-set charts only.
+  // The Samples direction's grid, in order: the panel's Sample set, drawn or real.
   grid: Sample[];
   settings: Settings;
   // The harness's sample buttons paste through this, the same path a real paste takes.
@@ -721,23 +725,27 @@ function Samples(p: ScreenProps) {
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
-            <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}
-              data-logo-row
-            >
-              {SOURCES.map((id) => (
-                // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
-                <SourceLogo
-                  key={id}
-                  id={id}
-                  className={cx(id === "eia" && "text-logo-soft")}
-                />
-              ))}
-            </div>
+            {/* The drawn set's charts have no sources, so only the real set has the logos. */}
+            {p.settings.sampleSet === "real" ? (
+              <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}
+                data-logo-row
+              >
+                {SOURCES.map((id) => (
+                  // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
+                  <SourceLogo
+                    key={id}
+                    id={id}
+                    className={cx(id === "eia" && "text-logo-soft")}
+                  />
+                ))}
+              </div>
+            ) : null}
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
             {p.samples.map((s, i) => (
-              // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last,
-              // OWID tobacco use, is hidden, not removed, for a clean 2 × 4 and 1 × 8.
+              // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last
+              // (reservoir level in the drawn set, OWID tobacco use in the real one) is hidden,
+              // not removed, for a clean 2 × 4 and 1 × 8.
               <li key={s.id} className={cx(i === 8 && "hidden side:block")}>
                 <button
                   type="button"
