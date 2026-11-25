@@ -10,7 +10,7 @@
  * picked from today's, −2, −4 and −6px. Pew's wordmark reaches its right edge only on "Research"
  * ("Pew" and "Center" stop short), and OWID's box is flat, so at the same box gap that gap reads
  * wider than the others (docs/decisions/color.md has the measurements). The margin works on top
- * of whichever gap the row has (the panel's gap control).
+ * of the row's gap, 14px (Flow.tsx, gap-3.5), so Pew to OWID is 10px.
  *
  * Delete with src/app/proto.
  */

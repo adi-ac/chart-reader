@@ -68,9 +68,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The gap between the credit row's logos (the panel, 2026-11-25): today's 16px or tighter, at
-  // every width. Their height and the Pew–OWID gap are Adi's picks (logo-row.css).
-  logoGap: "16" | "12" | "8";
   // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
@@ -551,13 +548,12 @@ function Slot(p: ScreenProps) {
 // the BLS seal's ring text is unreadable at this size. Later still, Adi's picks: 18px tall on
 // phones, under 640px (EIA 24.8, BLS 20.5, Pew 45.5, OWID 31.5px; 170px with 16px gaps), and 20px
 // from 640px (EIA 27.5, BLS 22.8, Pew 50.6, OWID 35px; 184px), with Pew to OWID 4px tighter at
-// every width, since Pew's ragged right edge against OWID's flat box reads wider. The gap is on
-// the panel. The sizes are set in logo-row.css.
+// every width, since Pew's ragged right edge against OWID's flat box reads wider. The gap, Adi's
+// pick: 14px at every width (gap-3.5, spacing-3.5), so Pew to OWID is 10px. The sizes and the
+// pull are set in logo-row.css.
 const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
   "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
-// The gap is on the panel: 16, 12 or 8px (gap-4, gap-3, gap-2), as class names Tailwind can see.
-const LOGO_GAP: Record<Settings["logoGap"], string> = { "16": "gap-4", "12": "gap-3", "8": "gap-2" };
 
 
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
@@ -718,7 +714,8 @@ function Samples(p: ScreenProps) {
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
             decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
-            little softer, logo-soft), 18px tall on phones and 20px from 640px, 16px apart by default (see SOURCES).
+            little softer, logo-soft), 18px tall on phones and 20px from 640px, 14px apart (see
+            SOURCES).
             The row is one image to a screen reader, named for all four; each chart's own source
             and licence is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
@@ -728,7 +725,7 @@ function Samples(p: ScreenProps) {
             </Overline>
             {/* The drawn set's charts have no sources, so only the real set has the logos. */}
             {p.settings.sampleSet === "real" ? (
-              <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}
+              <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
               >
                 {SOURCES.map((id) => (
