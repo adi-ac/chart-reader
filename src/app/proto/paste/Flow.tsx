@@ -67,13 +67,10 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // Choose file's height on phones, under 640px (the panel, 2026-11-25): today's 48px or a step
-  // shorter (choose-height.css). From 640px it stays 38px.
-  chooseH: "48" | "44" | "40" | "38" | "36" | "32";
-  // The credit row's logos (the panel, 2026-11-25): their shared height, today's 24px or smaller,
-  // and the gap between them, today's 16px or tighter. At every width.
-  logoH: "24" | "22" | "20" | "18" | "16";
+  // The credit row's logos (the panel, 2026-11-25): the gap between them, today's 16px or
+  // tighter, and how much tighter Pew to OWID is (logo-gap.css). At every width.
   logoGap: "16" | "12" | "8";
+  pewOwid: "0" | "2" | "4" | "6";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -547,13 +544,15 @@ function Slot(p: ScreenProps) {
 // day; OWID, Pew, EIA, BLS before), 24px tall (Adi's pick from 40, 36, 32, 28 and 24px on the
 // panel), widths following each aspect ratio (EIA 33, BLS 27.4, Pew 60.7, OWID 42px; 211px with
 // the gaps), 16px apart (gap-4). Pew's wordmark and OWID's lettering have capitals about 6.3px;
-// the BLS seal's ring text is unreadable at this size. Later still, the height (24 to 16px) and
-// the gap (16, 12 or 8px) are back on the panel, starting on 24 and 16.
+// the BLS seal's ring text is unreadable at this size. Later still (Adi): 18px tall at every
+// width, picked from 24, 22, 20, 18 and 16px on the panel (EIA 24.8, BLS 20.5, Pew 45.5, OWID
+// 31.5px; 170px with 16px gaps; capitals about 4.8px). The gap is still on the panel, and so is
+// how much tighter Pew to OWID is: Pew's ragged right edge against OWID's flat box reads wider.
 const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
   "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
-// The height and gap are on the panel (Adi, later that day): 24 down to 16px, and the gap 16, 12
-// or 8px (gap-4, gap-3, gap-2), as class names Tailwind can see.
+const LOGO_HEIGHT = "1.125rem";
+// The gap is on the panel: 16, 12 or 8px (gap-4, gap-3, gap-2), as class names Tailwind can see.
 const LOGO_GAP: Record<Settings["logoGap"], string> = { "16": "gap-4", "12": "gap-3", "8": "gap-2" };
 
 
@@ -675,9 +674,9 @@ function Samples(p: ScreenProps) {
           <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
             {FORMATS}
           </p>
-          <div className="mt-6" data-proto-choose={p.settings.chooseH}>
+          <div className="mt-6" data-choose-file>
             {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. Its
-                phone height is on the panel (choose-height.css). */}
+                phone height is 38px, as from 640px, with a 44px tap area (choose-height.css). */}
             <Button variant="secondary" size="action" onClick={choose}>
               Choose file
             </Button>
@@ -711,11 +710,11 @@ function Samples(p: ScreenProps) {
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
             right, centered on each other, at every width (on phones too since Adi, 2026-11-25:
-            at 360px the 24px logos still fit beside the overline, at least 12px from it).
+            at 360px the logos fit beside the overline, at least 12px from it).
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
             decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
-            little softer, logo-soft), 24px tall and 16px apart by default (both on the panel).
+            little softer, logo-soft), 18px tall and 16px apart by default (the gap on the panel).
             The row is one image to a screen reader, named for all four; each chart's own source
             and licence is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
@@ -723,13 +722,15 @@ function Samples(p: ScreenProps) {
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
-            <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}>
+            <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}
+              data-proto-pew-owid={p.settings.pewOwid}
+            >
               {SOURCES.map((id) => (
                 // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
                 <SourceLogo
                   key={id}
                   id={id}
-                  height={`${Number(p.settings.logoH) / 16}rem`}
+                  height={LOGO_HEIGHT}
                   className={cx(id === "eia" && "text-logo-soft")}
                 />
               ))}

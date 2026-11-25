@@ -1,0 +1,21 @@
+/*
+ * PROTOTYPE (2026-11-25): Pew to OWID in the credit row, tighter than the other gaps, on the
+ * panel ("Pew–OWID gap"). Adi sees it as wider. It isn't in the boxes: at their closest points
+ * all three pairs are within 1px of the gap (Pew's SVG has no empty space on its right). It's the
+ * shapes: Pew's wordmark reaches its right edge only on "Research" ("Pew" and "Center" stop
+ * short), and OWID's box is flat, so across the logos' height the space between them is wider
+ * (docs/decisions/color.md has the measurements).
+ *
+ * A negative margin on OWID (the row's last logo) pulls it toward Pew by 2, 4 or 6px, on top of
+ * whichever gap the row has, from spacing tokens: 2px is 4 minus 6 (spacing-1 minus
+ * spacing-1.5), as there's no 2px token. Delete with src/app/proto.
+ */
+[data-proto-pew-owid="2"] > :last-child {
+  margin-inline-start: calc(var(--spacing-1) - var(--spacing-1\.5));
+}
+[data-proto-pew-owid="4"] > :last-child {
+  margin-inline-start: calc(var(--spacing-1) * -1);
+}
+[data-proto-pew-owid="6"] > :last-child {
+  margin-inline-start: calc(var(--spacing-1\.5) * -1);
+}
