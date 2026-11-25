@@ -67,6 +67,9 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // Choose file's height on phones, under 640px (the panel, 2026-11-25): today's 48px or a step
+  // shorter (choose-height.css). From 640px it stays 38px.
+  chooseH: "48" | "44" | "38" | "36" | "32";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -665,8 +668,9 @@ function Samples(p: ScreenProps) {
           <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
             {FORMATS}
           </p>
-          <div className="mt-6">
-            {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. */}
+          <div className="mt-6" data-proto-choose={p.settings.chooseH}>
+            {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. Its
+                phone height is on the panel (choose-height.css). */}
             <Button variant="secondary" size="action" onClick={choose}>
               Choose file
             </Button>
@@ -699,14 +703,15 @@ function Samples(p: ScreenProps) {
         </div>
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
-            right, centered on each other; under 640px they stack, the logos under the overline.
+            right, centered on each other, at every width (on phones too since Adi, 2026-11-25:
+            at 360px the 24px logos still fit beside the overline, at least 12px from it).
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
             decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
             little softer, logo-soft), 24px tall and 16px apart. The row is one image to a screen
             reader, named for all four; each chart's own source and licence is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div className="flex items-center justify-between gap-3 sm:gap-6">
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
