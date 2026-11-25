@@ -19,8 +19,8 @@
 //   field: touch and hold, then Paste.
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
-//   with Choose file, "or try a sample" beside the four sources' logos (Our World in Data,
-//   Pew Research Center, EIA, BLS), and nine charts from them in a 3 × 3 grid (2 × 4 on
+//   with Choose file, "or try a sample" beside the four sources' logos (EIA, BLS, Pew Research
+//   Center, Our World in Data), and nine charts from them in a 3 × 3 grid (2 × 4 on
 //   tablets and 1 × 8 on phones: the ninth, BLS CPI categories, is hidden there; page.tsx has
 //   the order). After a choice the image takes the chart's place beside "Reading your chart",
 //   as the reading lays it out.
@@ -67,6 +67,8 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // The credit row's logo height in px (the panel, 2026-11-25): today's 40 or a step smaller.
+  logoH: "40" | "36" | "32" | "28" | "24";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -536,16 +538,15 @@ function Slot(p: ScreenProps) {
 
 // ---- 3. Samples ----
 
-// The credit row's logos (Adi, 2026-11-25): in this order, one height, 16px apart (gap-4; the
-// gap was a word space, about 4px, between "Charts by" and Statista's wordmark). 2.5rem (40px)
-// is the common height: it keeps Pew's three-line wordmark readable (its capitals about 9px) and
-// gives the BLS seal's ring text as much room as the row allows (its letters still only about
-// 2.7px tall: unreadable at any height this row can take). At 40px the four are 70, 101, 55 and
-// 46px wide, 320px with the gaps, so they fit one line on a 390px phone.
-const SOURCES: SourceLogoId[] = ["owid", "pew", "eia", "bls"];
+// The credit row's logos (Adi, 2026-11-25): in this order (EIA, BLS, Pew, OWID since later that
+// day; OWID, Pew, EIA, BLS before), one height, 16px apart (gap-4; the gap was a word space,
+// about 4px, between "Charts by" and Statista's wordmark). The height is on the panel, 40px
+// (today) down to 24px; widths follow each logo's aspect ratio. Pew's wordmark and OWID's
+// lettering have capitals 0.265 and 0.262 of the logo's height (10.6px at 40px, 6.3px at 24px);
+// the BLS seal's ring text is unreadable at any of these heights.
+const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
-  "Charts from Our World in Data, Pew Research Center, the U.S. Energy Information Administration and the U.S. Bureau of Labor Statistics";
-const LOGO_HEIGHT = "2.5rem";
+  "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
 
 
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
@@ -701,9 +702,9 @@ function Samples(p: ScreenProps) {
 
         {/* The samples. Above them, "or try a sample" at the left and the sources' logos at the
             right, centered on each other; under 640px they stack, the logos under the overline.
-            The logos (Adi, 2026-11-25) are Our World in Data, Pew Research Center, EIA and BLS,
+            The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, all in ink-muted, the gray "Charts by" used (recolored, Adi's call:
-            decisions/color.md; SourceLogos.tsx), LOGO_HEIGHT tall and LOGO_GAP apart. The row is
+            decisions/color.md; SourceLogos.tsx), one height (the panel) and 16px apart. The row is
             one image to a screen reader, named for all four; each chart's own source and licence
             is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
@@ -713,7 +714,7 @@ function Samples(p: ScreenProps) {
             </Overline>
             <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-4 text-ink-muted">
               {SOURCES.map((id) => (
-                <SourceLogo key={id} id={id} height={LOGO_HEIGHT} />
+                <SourceLogo key={id} id={id} height={`${Number(p.settings.logoH) / 16}rem`} />
               ))}
             </div>
           </div>
