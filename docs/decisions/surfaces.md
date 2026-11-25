@@ -545,3 +545,15 @@ Decided by Adi on `/proto/paste`'s Samples direction, the day after the box itse
 
 **Choose file on phones, options (Adi, 2026-11-25).** Its height under 640px is on the panel ("Choose file height, phone"), starting on today's 48px (Button's action size on phones). The steps are 44px (`hit`), 38px (`control-action`, the action size from 640px), 36px (`input`) and 32px (`control`, Button's default size). Later, 40px between 44 and 38 (Adi). No spacing token is 40px, so it's built from two, `spacing-8` plus `spacing-2` (32 + 8); picked, it would need a token of its own. The label stays 14px. 44, 40, 38 and 36 keep the action size's 16px side padding; 32 takes the default size's 14px. Under 44px, an invisible box the button's width and 44px tall takes the tap. From 640px it stays 38px. Computed in `choose-height.css` for now; the pick becomes a Button size.
 
+**Choose file on phones: 38px, Adi's pick (2026-11-25).** Picked from the panel's 48, 44, 40, 38, 36 and 32px; the control is gone. 38px is the action size's height from 640px (`control-action`), so Choose file is 38px at every width. On phones an invisible box, the button's width and 44px tall (`hit`), takes the tap. The label stays 14px and the side padding 16px. It's set in the prototype only (`choose-height.css`, on the button inside a marked wrapper); Button is unchanged.
+
+If the action size's phone height (`control-action-phone`, 48px, set on 2026-11-18) became 38px everywhere, these would change on phones:
+
+- **The reading's action bar** (`ReadingView`, through `ActionBar`): Copy reading as image (secondary) and Read another chart (text), stacked full width.
+- **The questions page** (`/test-questions`, `QuestionsFlow`): every answer choice (secondary, full width) and Skip (text, full width).
+- **Back's arrow** (`size="icon"`, the same heights, square): 48 to 38px on phones. Its row is pulled left 18px so the arrow's tip lines up with "ChartReader", a number worked out for the 48px button, so the pull would need redoing. On a touch screen it already has a 44px hit circle.
+- **`/components`**: the action and icon size cells and the action bar demo.
+- **The prototype's copies** (`/proto/paste`): its questions page (choices, Skip, Back), Statement's Paste button, Slot's held Back arrow, and Choose file.
+
+Each full-width action button would also need the 44px hit area Choose file has, since Button's action size has none. Not decided: Choose file alone is 38px for now.
+
