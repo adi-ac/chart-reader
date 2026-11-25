@@ -67,12 +67,9 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The credit row's logos (the panel, 2026-11-25; logo-row.css). The gap between them, today's
-  // 16px or tighter, at every width. From 640px (tablet and desktop) only: their height, 24px or
-  // smaller, and how much tighter Pew to OWID is. Phones have Adi's picks, 18px and 4px tighter.
+  // The gap between the credit row's logos (the panel, 2026-11-25): today's 16px or tighter, at
+  // every width. Their height and the Pew–OWID gap are Adi's picks (logo-row.css).
   logoGap: "16" | "12" | "8";
-  logoH: "24" | "22" | "20";
-  pewOwid: "0" | "2" | "4" | "6";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -546,11 +543,11 @@ function Slot(p: ScreenProps) {
 // day; OWID, Pew, EIA, BLS before), 24px tall (Adi's pick from 40, 36, 32, 28 and 24px on the
 // panel), widths following each aspect ratio (EIA 33, BLS 27.4, Pew 60.7, OWID 42px; 211px with
 // the gaps), 16px apart (gap-4). Pew's wordmark and OWID's lettering have capitals about 6.3px;
-// the BLS seal's ring text is unreadable at this size. Later still (Adi): on phones, under
-// 640px, 18px tall (EIA 24.8, BLS 20.5, Pew 45.5, OWID 31.5px; 170px with 16px gaps; capitals
-// about 4.8px) and Pew to OWID 4px tighter, since Pew's ragged right edge against OWID's flat box
-// reads wider. From 640px, 24px, with the height (24, 22, 20) and Pew to OWID on the panel. The
-// gap is on the panel at every width. The sizes are set in logo-row.css.
+// the BLS seal's ring text is unreadable at this size. Later still, Adi's picks: 18px tall on
+// phones, under 640px (EIA 24.8, BLS 20.5, Pew 45.5, OWID 31.5px; 170px with 16px gaps), and 20px
+// from 640px (EIA 27.5, BLS 22.8, Pew 50.6, OWID 35px; 184px), with Pew to OWID 4px tighter at
+// every width, since Pew's ragged right edge against OWID's flat box reads wider. The gap is on
+// the panel. The sizes are set in logo-row.css.
 const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
   "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
@@ -716,7 +713,7 @@ function Samples(p: ScreenProps) {
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
             decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
-            little softer, logo-soft), 18px tall on phones and 24px from 640px, 16px apart by default (see SOURCES).
+            little softer, logo-soft), 18px tall on phones and 20px from 640px, 16px apart by default (see SOURCES).
             The row is one image to a screen reader, named for all four; each chart's own source
             and licence is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
@@ -726,8 +723,6 @@ function Samples(p: ScreenProps) {
             </Overline>
             <div role="img" aria-label={SOURCES_NAME} className={cx("flex items-center text-ink-muted", LOGO_GAP[p.settings.logoGap])}
               data-logo-row
-              data-proto-logo-h={p.settings.logoH}
-              data-proto-pew-owid={p.settings.pewOwid}
             >
               {SOURCES.map((id) => (
                 // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
