@@ -67,9 +67,9 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The EIA logo's gray (the panel, 2026-11-25): today's ink-muted ("0") or one of four steps that
+  // The EIA logo's gray (the panel, 2026-11-25): today's ink-muted ("0") or one of seven steps that
   // look a little lighter (eia-gray.css). Only EIA's logo; the other three stay ink-muted.
-  eia: "0" | "1" | "2" | "3" | "4";
+  eia: "0" | "1" | "1.25" | "1.5" | "1.75" | "2" | "3" | "4";
 };
 
 // What the harness hears about a paste, for the panel's note.
