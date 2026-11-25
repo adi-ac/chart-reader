@@ -1,4 +1,28 @@
 {
+  "edits": [
+    {
+      "claim": "headline",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "The first point (67%) sits half a year before the '86 tick, in mid-1985; the note names a 1985 survey.",
+      "original": "That is up from 67% in 1986.",
+      "now": "That is up from 67% in 1985."
+    },
+    {
+      "claim": "c2",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "The first point (67%) is mid-1985, not 1986.",
+      "original": "The share among all U.S. adults rose from 67% in 1986 to 80% in 2026, a 13-point increase.",
+      "now": "The share among all U.S. adults rose from 67% in 1985 to 80% in 2026, a 13-point increase."
+    },
+    {
+      "claim": "c8",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "It said the gap tends to flip with the party in the White House and left out Biden's term, when Republicans stayed well below Democrats under a Democratic president.",
+      "original": "The partisan gap tends to flip with the party in the White House. Republicans were lower than Democrats during the W. Bush years and far lower during Trump's first term. They were similar to or above Democrats in the 1990s and during Obama's term. This is a pattern in the lines, not a proven cause.",
+      "now": "The partisan gap flipped with the party in the White House under Clinton, W. Bush and Trump: Republicans were above Democrats in the 1990s, below them in the W. Bush years and far below them in Trump's first term. It didn't flip under Biden, when Democrats stayed well above Republicans. This is a pattern in the lines, not a proven cause.",
+      "unchanged": "Everything else in the reading, including chart.timeRange (\"1986–2026\"), c8's basis and status, and every other claim and limit."
+    }
+  ],
   "ok": true,
   "reading": {
     "path": "read",
@@ -80,7 +104,7 @@
       "timeRange": "1986–2026",
       "traps": []
     },
-    "headline": "In 2026, 80% of U.S. adults say criticism from news organizations keeps political leaders from doing things that shouldn't be done. That is up from 67% in 1986. Democrats (89%) are more likely than Republicans (73%) to say so.",
+    "headline": "In 2026, 80% of U.S. adults say criticism from news organizations keeps political leaders from doing things that shouldn't be done. That is up from 67% in 1985. Democrats (89%) are more likely than Republicans (73%) to say so.",
     "questions": [],
     "claims": [
       {
@@ -109,7 +133,7 @@
       },
       {
         "id": "c2",
-        "text": "The share among all U.S. adults rose from 67% in 1986 to 80% in 2026, a 13-point increase.",
+        "text": "The share among all U.S. adults rose from 67% in 1985 to 80% in 2026, a 13-point increase.",
         "basis": "calculated",
         "value": {
           "number": 13,
@@ -280,7 +304,7 @@
       },
       {
         "id": "c8",
-        "text": "The partisan gap tends to flip with the party in the White House. Republicans were lower than Democrats during the W. Bush years and far lower during Trump's first term. They were similar to or above Democrats in the 1990s and during Obama's term. This is a pattern in the lines, not a proven cause.",
+        "text": "The partisan gap flipped with the party in the White House under Clinton, W. Bush and Trump: Republicans were above Democrats in the 1990s, below them in the W. Bush years and far below them in Trump's first term. It didn't flip under Biden, when Democrats stayed well above Republicans. This is a pattern in the lines, not a proven cause.",
         "basis": "interpretation",
         "value": null,
         "evidence": [

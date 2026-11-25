@@ -1,4 +1,14 @@
 {
+  "edits": [
+    {
+      "claim": "chart.axes (y, \"Share of men\"): min",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "The plot runs down to 0%, where the equal-share diagonal starts; 10% is only the lowest label.",
+      "original": 10,
+      "now": 0,
+      "unchanged": "Everything else in the reading, including the axis's ticks (10% to 70%) and max, and every claim and limit."
+    }
+  ],
   "ok": true,
   "reading": {
     "path": "read",
@@ -30,7 +40,7 @@
           "unit": "%",
           "scale": "linear",
           "shown": true,
-          "min": 10,
+          "min": 0,
           "max": 70,
           "ticks": [
             "10%",
