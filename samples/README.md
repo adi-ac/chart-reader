@@ -26,12 +26,12 @@ The Statista samples used until 2026-11-25 (heat records and food recalls here, 
 
 Each was read once with `npm run read`, nine approved paid reads on 2026-11-25, no reruns, and stored beside its image as `*.reading.json`: the read's outcome as printed (`ok`, `reading`, `meta`). The grid reads each tile from that file. All nine came back as path "read", and each was checked against its chart. Three were **edited by hand**, Adi's call; each file's `edits` field records the same, quoting the original. Nothing else in any reading changed.
 
-- **`pew-news-watchdog.reading.json`**: three edits.
+- **`pew-news-watchdog.reading.json`**: four edits.
   - The headline and c2 put the first point, 67%, in 1986. It sits half a year before the '86 tick, in mid-1985, and the note names a 1985 survey. The original c2:
 
     > The share among all U.S. adults rose from 67% in 1986 to 80% in 2026, a 13-point increase.
 
-    Now "in 1985". The headline's "That is up from 67% in 1986." is now "in 1985". The chart's `timeRange` ("1986–2026") was left as it came back.
+    Now "in 1985". The headline's "That is up from 67% in 1986." is now "in 1985". The chart's `timeRange` was "1986–2026"; later the same day it was corrected to "1985–2026" to match (a fourth edit).
   - c8 said the partisan gap "tends to flip with the party in the White House" and left out Biden's term. The original:
 
     > The partisan gap tends to flip with the party in the White House. Republicans were lower than Democrats during the W. Bush years and far lower during Trump's first term. They were similar to or above Democrats in the 1990s and during Obama's term. This is a pattern in the lines, not a proven cause.
