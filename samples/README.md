@@ -1,22 +1,22 @@
 # Samples
 
-Charts for the paste screen's "or try a sample" grid (`/proto/paste`, the Samples direction). They are **not part of the test set**: link 1 never reads or scores them, and nothing in `test-set/` changes because of them.
+Charts for the paste screen's "Try a sample" grid (`/proto/paste`, the Samples direction). They are **not part of the test set**: link 1 never reads or scores them, and nothing in `test-set/` changes because of them.
 
 ## Where they came from
 
-Adi's picks, added on 2026-11-25. Each is the source's own chart, unmodified apart from resizing to 2000 × 1430 PNG. Seven were 2000 × 1429 and were stretched 1px vertically: the three Our World in Data charts, the three BLS charts and the EIA chart. Both Pew charts were already 2000 × 1430.
+Adi's picks, added on 2026-11-25. The table follows the grid's order; the ninth, Our World in Data's tobacco use, is hidden under 1024px. Each is the source's own chart, unmodified apart from resizing to 2000 × 1430 PNG. Seven were 2000 × 1429 and were stretched 1px vertically: the three Our World in Data charts, the three BLS charts and the EIA chart. Both Pew charts were already 2000 × 1430.
 
 | File | Chart | Source | Licence |
 |---|---|---|---|
+| `bls-productivity.png` | Percent change in productivity measures from same quarter in previous year, nonfarm business sector | U.S. Bureau of Labor Statistics | Public domain |
+| `bls-earnings-cpi.png` | 1-month percent change in average and real average hourly earnings of all private sector employees, and the Consumer Price Index | U.S. Bureau of Labor Statistics | Public domain |
+| `bls-cpi-categories.png` | 5-year percentage change in the Consumer Price Index for selected categories, October 2026, not seasonally adjusted | U.S. Bureau of Labor Statistics | Public domain |
+| `eia-electricity-losses.png` | Annual electricity sales to end users and electrical system energy losses (1950–2025) | U.S. Energy Information Administration | Public domain |
+| `pew-tax-frustrations.png` | Americans' frustrations with the federal tax system | Pew Research Center | Pew's terms of use |
+| `pew-news-watchdog.png` | 80% of Americans say criticism from news organizations keeps political leaders from doing things they shouldn't | Pew Research Center | Pew's terms of use |
+| `owid-china-income.png` | China only just missed the income cutoff to become a high-income country | Our World in Data | CC BY |
 | `owid-poverty-lines.png` | No matter what poverty line you choose, the share below it has declined globally | Our World in Data | CC BY |
 | `owid-tobacco-use.png` | Men are more likely to use tobacco than women in almost every country | Our World in Data | CC BY |
-| `owid-china-income.png` | China only just missed the income cutoff to become a high-income country | Our World in Data | CC BY |
-| `pew-tax-frustrations.png` | Americans' frustrations with the federal tax system | Pew Research Center | Pew's terms of use |
-| `eia-electricity-losses.png` | Annual electricity sales to end users and electrical system energy losses (1950–2025) | U.S. Energy Information Administration | Public domain |
-| `pew-news-watchdog.png` | 80% of Americans say criticism from news organizations keeps political leaders from doing things they shouldn't | Pew Research Center | Pew's terms of use |
-| `bls-earnings-cpi.png` | 1-month percent change in average and real average hourly earnings of all private sector employees, and the Consumer Price Index | U.S. Bureau of Labor Statistics | Public domain |
-| `bls-productivity.png` | Percent change in productivity measures from same quarter in previous year, nonfarm business sector | U.S. Bureau of Labor Statistics | Public domain |
-| `bls-cpi-categories.png` | 5-year percentage change in the Consumer Price Index for selected categories, October 2026, not seasonally adjusted | U.S. Bureau of Labor Statistics | Public domain |
 
 Each tile's accessible name carries its source (and licence where it has an open one). The row above the grid shows the four sources' logos (below).
 
@@ -54,4 +54,4 @@ The other six are as they came back. The two misreads are in `docs/design/gaps.m
 
 ## The source logos
 
-`src/app/proto/paste/art/`: `owid-logo.svg`, `pew-logo.svg`, `eia-logo.svg` and `bls-logo.svg`, the sources' own SVGs, added with the charts. The credit row draws them from `SourceLogos.tsx`, generated from these files, **recolored to one gray, Adi's call**: every fill attribute and inline style is stripped and each draws in `ink-muted`, except Our World in Data's lettering, knocked out to the page color. All four are trademarks, and brand rules usually allow a logo only in its own colors or in a single neutral; **check each brand's guidelines before this ships** (Our World in Data's knocked-out box in particular).
+`src/app/proto/paste/art/`: `owid-logo.svg`, `pew-logo.svg`, `eia-logo.svg` and `bls-logo.svg`, the sources' own SVGs, added with the charts. The credit row draws them from `SourceLogos.tsx`, generated from these files, **recolored to one gray, Adi's call**: every fill attribute and inline style is stripped and each draws in `ink-muted`, except Our World in Data's lettering, knocked out to the page color, and its bar, a step darker in `logo-shade` so it doesn't vanish into the box. The row is 24px tall. All four are trademarks, and brand rules usually allow a logo only in its own colors or in a single neutral; **check each brand's guidelines before this ships** (Our World in Data's knocked-out box in particular).

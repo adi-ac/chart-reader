@@ -162,6 +162,11 @@ export const tokens: Record<string, Spec> = {
   page: { ramp: "neutral", L: PAGE_L, dark: pageDark, note: "page background (#FCFCFC)" },
   surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
   ink: { ramp: "neutral", L: INK_L, note: "text" },
+  // A source logo's darker part in the paste screen's credit row: Our World in Data's bar, under
+  // its box in ink-muted (proposed 2026-11-25, docs/decisions/color.md). A small step darker
+  // than ink-muted in both modes, 1.35:1 against it: L 0.45 in light, 0.70 in dark (the remap
+  // would make it lighter than the box there, so dark is set by hand).
+  "logo-shade": { ramp: "neutral", L: 0.45, dark: { L: 0.7 }, note: "the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
   // than ink-muted falls under Lc 60 on the pill surface. So ink-subtle is for large text
@@ -383,6 +388,8 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The chart's edge over the spotlight's wash, on the chart's white.
   ["chart-edge-washed", "mark", "decorative"],
   ["highlight", "page", "decorative"],
+  // The credit row's Our World in Data logo: its bar against its box (2026-11-25).
+  ["logo-shade", "ink-muted", "decorative"],
   ["fill-hover", "page", "decorative"],
   ["fill-hover", "surface", "decorative"],
   ["fill-pressed", "page", "decorative"],

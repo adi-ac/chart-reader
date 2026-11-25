@@ -2,11 +2,11 @@
 // (Flow.tsx) behind the picker (Harness.tsx). Not linked, and noindex. No model call: a choice is
 // "read" by a stored reading. Delete src/app/proto with the prototype.
 //
-// The Samples grid (Adi, 2026-11-25): nine charts from Our World in Data, Pew Research Center, the
-// U.S. Energy Information Administration and the U.S. Bureau of Labor Statistics, in Adi's order,
-// below. All are in samples/, outside the test set, 2000 × 1430 PNGs, unmodified apart from
-// resizing (samples/README.md has sources, licences and the resizing). 3 × 3 from 1024px; on
-// tablets (2 × 4) and phones (1 × 8) the ninth, BLS CPI categories, is hidden. The Statista
+// The Samples grid (Adi, 2026-11-25): nine charts from the U.S. Bureau of Labor Statistics, the
+// U.S. Energy Information Administration, Pew Research Center and Our World in Data, in Adi's
+// order, below. All are in samples/, outside the test set, 2000 × 1430 PNGs, unmodified apart
+// from resizing (samples/README.md has sources, licences and the resizing). 3 × 3 from 1024px; on
+// tablets (2 × 4) and phones (1 × 8) the ninth, OWID tobacco use, is hidden. The Statista
 // samples (seven test-set charts, the multi-chart image with its crop stand-in, heat records and
 // food recalls) were replaced the same day.
 //
@@ -58,16 +58,16 @@ const EIA = "U.S. Energy Information Administration, public domain";
 const BLS = "U.S. Bureau of Labor Statistics, public domain";
 
 const grid: Sample[] = [
-  { id: "poverty", name: "Poverty lines", note: "log x-axis", image: povertyImage, reading: stored(povertyRead), credit: OWID },
-  { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), credit: OWID },
-  { id: "china", name: "China income", note: "bars", image: chinaImage, reading: stored(chinaRead), credit: OWID },
-  { id: "tax", name: "Tax frustrations", note: "stacked bars", image: taxImage, reading: stored(taxRead), credit: PEW },
-  { id: "losses", name: "Electricity losses", note: "dual axes", image: lossesImage, reading: stored(lossesRead), credit: EIA },
-  { id: "watchdog", name: "News as watchdog", note: "lines, edited", image: watchdogImage, reading: stored(watchdogRead), credit: PEW },
-  { id: "earnings", name: "Earnings and CPI", note: "uneven labels", image: earningsImage, reading: stored(earningsRead), credit: BLS },
   { id: "productivity", name: "Productivity", note: "bars and lines, edited", image: productivityImage, reading: stored(productivityRead), credit: BLS },
-  // Last: hidden under 1024px.
+  { id: "earnings", name: "Earnings and CPI", note: "uneven labels", image: earningsImage, reading: stored(earningsRead), credit: BLS },
   { id: "cpi", name: "CPI categories", note: "bars", image: cpiCategoriesImage, reading: stored(cpiCategoriesRead), credit: BLS },
+  { id: "losses", name: "Electricity losses", note: "dual axes", image: lossesImage, reading: stored(lossesRead), credit: EIA },
+  { id: "tax", name: "Tax frustrations", note: "stacked bars", image: taxImage, reading: stored(taxRead), credit: PEW },
+  { id: "watchdog", name: "News as watchdog", note: "lines, edited", image: watchdogImage, reading: stored(watchdogRead), credit: PEW },
+  { id: "china", name: "China income", note: "bars", image: chinaImage, reading: stored(chinaRead), credit: OWID },
+  { id: "poverty", name: "Poverty lines", note: "log x-axis", image: povertyImage, reading: stored(povertyRead), credit: OWID },
+  // Last: hidden under 1024px.
+  { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), credit: OWID },
 ];
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };

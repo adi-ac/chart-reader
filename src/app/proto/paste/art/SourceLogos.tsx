@@ -5,15 +5,16 @@
 // display-p3 color() fills included, and OWID's whole-box clip is dropped. Recolored to one gray,
 // Adi's call (docs/decisions/color.md): every shape draws in currentColor, which the credit row
 // sets to ink-muted, except Our World in Data's white lettering, knocked out to the page color
-// (var(--color-page)) so it reads as cut from the gray box in both modes. OWID's red bar goes the
-// box's gray with the rest. All four are trademarks: check each brand's guidelines before this
+// (var(--color-page)) so it reads as cut from the gray box in both modes. OWID's red bar is a
+// step darker than the box, in logo-shade (L 0.45 light, 0.70 dark; 1.35:1 against the box), so
+// it doesn't vanish into it (Adi, 2026-11-25). All four are trademarks: check each brand's guidelines before this
 // ships (samples/README.md). Decorative here: the row carries one accessible name for all four.
 // Delete with src/app/proto.
 import { createElement } from "react";
 
 export type SourceLogoId = "owid" | "pew" | "eia" | "bls";
 
-type Shape = { tag: "path" | "polygon" | "circle"; a: Record<string, string>; paper?: true };
+type Shape = { tag: "path" | "polygon" | "circle"; a: Record<string, string>; paper?: true; shade?: true };
 type Logo = { name: string; viewBox: string; transform: string | null; shapes: Shape[] };
 
 export const LOGOS: Record<SourceLogoId, Logo> = {
@@ -32,7 +33,8 @@ export const LOGOS: Record<SourceLogoId, Logo> = {
     "tag": "path",
     "a": {
      "d": "M0 640.714L1260 640.708V720H0V640.714Z"
-    }
+    },
+   "shade": true
    },
    {
     "tag": "path",
@@ -382,7 +384,7 @@ export const LOGOS: Record<SourceLogoId, Logo> = {
 export function SourceLogo({ id, height }: { id: SourceLogoId; height: string }) {
   const logo = LOGOS[id];
   const shapes = logo.shapes.map((s, i) =>
-    createElement(s.tag, { key: i, ...s.a, fill: s.paper ? "var(--color-page)" : "currentColor" }),
+    createElement(s.tag, { key: i, ...s.a, fill: s.paper ? "var(--color-page)" : s.shade ? "var(--color-logo-shade)" : "currentColor" }),
   );
   return (
     <svg
