@@ -22,6 +22,7 @@ Most of these are used only inside the components listed. A screen normally need
 | `ink` | all main text: headlines, notes, labels, chip words, error messages | — |
 | `ink-muted` | secondary text: the subheading, the overline above the headline, captions, counts, a note's range, hints, placeholders, quiet controls at rest | the main text of a note or claim |
 | `ink-subtle` | large text (18px+, or 14px+ bold) and hints only. No component uses it yet. | body text, captions, labels: it fails the body-text floor on a pill in dark mode |
+| `logo-shade` | the darker part of a source logo in the paste screen's credit row: Our World in Data's bar, under its box in `ink-muted`. L 0.45 light, 0.70 dark, 1.35:1 against `ink-muted` (2026-11-25, `decisions/color.md`). Decorative | text of any kind; anything outside the credit row |
 | `link`, `link-hover` | link text, through `Link` | anything that isn't a link |
 
 ### Surfaces and lines

@@ -19,9 +19,9 @@
 //   field: touch and hold, then Paste.
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
-//   with Choose file, "or try a sample" beside the four sources' logos (EIA, BLS, Pew Research
+//   with Choose file, "Try a sample" beside the four sources' logos (EIA, BLS, Pew Research
 //   Center, Our World in Data), and nine charts from them in a 3 × 3 grid (2 × 4 on
-//   tablets and 1 × 8 on phones: the ninth, BLS CPI categories, is hidden there; page.tsx has
+//   tablets and 1 × 8 on phones: the ninth, OWID tobacco use, is hidden there; page.tsx has
 //   the order). After a choice the image takes the chart's place beside "Reading your chart",
 //   as the reading lays it out.
 //
@@ -67,8 +67,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // The credit row's logo height in px (the panel, 2026-11-25): today's 40 or a step smaller.
-  logoH: "40" | "36" | "32" | "28" | "24";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -539,14 +537,14 @@ function Slot(p: ScreenProps) {
 // ---- 3. Samples ----
 
 // The credit row's logos (Adi, 2026-11-25): in this order (EIA, BLS, Pew, OWID since later that
-// day; OWID, Pew, EIA, BLS before), one height, 16px apart (gap-4; the gap was a word space,
-// about 4px, between "Charts by" and Statista's wordmark). The height is on the panel, 40px
-// (today) down to 24px; widths follow each logo's aspect ratio. Pew's wordmark and OWID's
-// lettering have capitals 0.265 and 0.262 of the logo's height (10.6px at 40px, 6.3px at 24px);
-// the BLS seal's ring text is unreadable at any of these heights.
+// day; OWID, Pew, EIA, BLS before), 24px tall (Adi's pick from 40, 36, 32, 28 and 24px on the
+// panel), widths following each aspect ratio (EIA 33, BLS 27.4, Pew 60.7, OWID 42px; 211px with
+// the gaps), 16px apart (gap-4). Pew's wordmark and OWID's lettering have capitals about 6.3px;
+// the BLS seal's ring text is unreadable at this size.
 const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
   "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
+const LOGO_HEIGHT = "1.5rem";
 
 
 // Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
@@ -700,28 +698,29 @@ function Samples(p: ScreenProps) {
           </div>
         </div>
 
-        {/* The samples. Above them, "or try a sample" at the left and the sources' logos at the
+        {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
             right, centered on each other; under 640px they stack, the logos under the overline.
             The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
             in that order, all in ink-muted, the gray "Charts by" used (recolored, Adi's call:
-            decisions/color.md; SourceLogos.tsx), one height (the panel) and 16px apart. The row is
+            decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade), 24px
+            tall and 16px apart. The row is
             one image to a screen reader, named for all four; each chart's own source and licence
             is in its name too. */}
         <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <Overline as="h2" id="samples-heading">
-              or try a sample
+              Try a sample
             </Overline>
             <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-4 text-ink-muted">
               {SOURCES.map((id) => (
-                <SourceLogo key={id} id={id} height={`${Number(p.settings.logoH) / 16}rem`} />
+                <SourceLogo key={id} id={id} height={LOGO_HEIGHT} />
               ))}
             </div>
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
             {p.samples.map((s, i) => (
               // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last,
-              // BLS CPI categories, is hidden, not removed, for a clean 2 × 4 and 1 × 8.
+              // OWID tobacco use, is hidden, not removed, for a clean 2 × 4 and 1 × 8.
               <li key={s.id} className={cx(i === 8 && "hidden side:block")}>
                 <button
                   type="button"
