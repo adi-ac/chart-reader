@@ -1,0 +1,44 @@
+/*
+ * PROTOTYPE (2026-11-25): the credit row's logo height and the Pew–OWID gap, by width. Each logo
+ * is an svg in the row (Flow.tsx marks it data-logo-row); its width follows its viewBox. Spacing
+ * tokens only.
+ *
+ * Phones, under 640px: Adi's picks. 18px tall (spacing-4.5), and OWID, the row's last logo,
+ * pulled 4px toward Pew (spacing-1). Pew's wordmark reaches its right edge only on "Research"
+ * ("Pew" and "Center" stop short), and OWID's box is flat, so across the logos' height that gap
+ * reads about 8px wider than the others at the same box gap (docs/decisions/color.md).
+ *
+ * Tablet and desktop, from 640px: on the panel. Height 24px (spacing-6), 22 (spacing-4 plus
+ * spacing-1.5, as there's no 22px token) or 20 (spacing-5). Pew to OWID as the other gaps
+ * ("0"), or 2, 4 or 6px tighter (2 is spacing-1 minus spacing-1.5: there's no 2px token).
+ *
+ * The negative margin works on top of whichever gap the row has. Delete with src/app/proto.
+ */
+@media (width < 40rem) {
+  [data-logo-row] > svg {
+    height: var(--spacing-4\.5);
+  }
+  [data-logo-row] > :last-child {
+    margin-inline-start: calc(var(--spacing-1) * -1);
+  }
+}
+@media (width >= 40rem) {
+  [data-logo-row][data-proto-logo-h="24"] > svg {
+    height: var(--spacing-6);
+  }
+  [data-logo-row][data-proto-logo-h="22"] > svg {
+    height: calc(var(--spacing-4) + var(--spacing-1\.5));
+  }
+  [data-logo-row][data-proto-logo-h="20"] > svg {
+    height: var(--spacing-5);
+  }
+  [data-logo-row][data-proto-pew-owid="2"] > :last-child {
+    margin-inline-start: calc(var(--spacing-1) - var(--spacing-1\.5));
+  }
+  [data-logo-row][data-proto-pew-owid="4"] > :last-child {
+    margin-inline-start: calc(var(--spacing-1) * -1);
+  }
+  [data-logo-row][data-proto-pew-owid="6"] > :last-child {
+    margin-inline-start: calc(var(--spacing-1\.5) * -1);
+  }
+}
