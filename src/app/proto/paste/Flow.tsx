@@ -20,10 +20,10 @@
 // - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
 //   over a centered heading, "What does this chart say?", centered supporting text, a drop box
 //   with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets and
-//   1 × 8 on phones: the ninth is hidden there; page.tsx has the order). The panel's Sample
-//   set picks the nine: drawn charts with invented data (the default, drawn/SPEC.md), or the
-//   real charts, with the four sources' logos (EIA, BLS, Pew Research Center, Our World in
-//   Data) beside "Try a sample". After a choice the image takes the chart's place beside "Reading your chart",
+//   1 × 8 on phones: the ninth is hidden there; page.tsx has the order). Two picker entries:
+//   Samples, the drawn charts with invented data (drawn/SPEC.md), and Real samples, the real
+//   charts, with the four sources' logos (EIA, BLS, Pew Research Center, Our World in Data)
+//   beside "Try a sample". After a choice the image takes the chart's place beside "Reading your chart",
 //   as the reading lays it out.
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
@@ -71,8 +71,9 @@ export type Settings = {
   // The gap between the credit row's logos (the panel, 2026-11-25): today's 16px or tighter, at
   // every width. Their height and the Pew–OWID gap are Adi's picks (logo-row.css).
   logoGap: "16" | "12" | "8";
-  // Which nine the Samples grid shows (the panel, 2026-11-25): the drawn charts with invented
-  // data (drawn/SPEC.md), or the real charts. Only the real set has the sources' logos.
+  // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
+  // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
+  // sources' logos.
   sampleSet: "drawn" | "real";
 };
 
@@ -135,7 +136,7 @@ export function Flow({
 }: {
   variant: Variant;
   samples: Sample[];
-  // The Samples direction's grid, in order: the panel's Sample set, drawn or real.
+  // The Samples direction's grid, in order: drawn (Samples) or real (Real samples).
   grid: Sample[];
   settings: Settings;
   // The harness's sample buttons paste through this, the same path a real paste takes.
