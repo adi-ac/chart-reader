@@ -1,0 +1,60 @@
+/*
+ * PROTOTYPE (2026-11-25): the EIA logo's gray in the credit row, on /proto/paste's panel ("EIA
+ * logo gray"). Adi sees EIA as darker than Our World in Data's gray. Both render ink-muted, but
+ * about 13% of OWID's box is its lettering, knocked out to the page, so the box looks lighter than
+ * its gray (decisions/color.md). These steps make EIA alone look a little lighter. Not a token
+ * yet: Adi's pick becomes one in src/lib/color/palette.ts.
+ *
+ * L only, neutral like ink-muted (chroma 0). Paired, so one control moves both modes. Light raises
+ * L; dark lowers it, since less bright reads as lighter against the dark page. Contrast on the page
+ * from palette.ts (graphics need 3:1). "OWID looks" is the box's gray averaged in linear light with
+ * its knocked-out lettering, measured from the render: L 0.628 in light, 0.741 in dark.
+ *   step   light L  on page  vs OWID looks   dark L  on page  vs OWID looks
+ *   today  0.52     5.35:1   -0.108          0.784   9.44:1   +0.043
+ *   1      0.55     4.72:1   -0.078          0.76    8.68:1   +0.019
+ *   2      0.58     4.16:1   -0.048          0.735   7.94:1   -0.006
+ *   3      0.61     3.68:1   -0.018          0.71    7.24:1   -0.031
+ *   4      0.64     3.27:1   +0.012          0.685   6.59:1   -0.056
+ *
+ * The step is on a wrapper around EIA's logo only (Flow.tsx); the logo draws in currentColor.
+ * Light mode is the default; dark is data-theme="dark", or System with a dark system setting.
+ * Delete with src/app/proto.
+ */
+[data-proto-eia="1"] {
+  color: oklch(0.55 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+[data-proto-eia="2"] {
+  color: oklch(0.58 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+[data-proto-eia="3"] {
+  color: oklch(0.61 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+[data-proto-eia="4"] {
+  color: oklch(0.64 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+:root[data-theme="dark"] [data-proto-eia="1"] {
+  color: oklch(0.76 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+:root[data-theme="dark"] [data-proto-eia="2"] {
+  color: oklch(0.735 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+:root[data-theme="dark"] [data-proto-eia="3"] {
+  color: oklch(0.71 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+:root[data-theme="dark"] [data-proto-eia="4"] {
+  color: oklch(0.685 0 0); /* design-lint-allow: a prototype step, becomes a token */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-proto-eia="1"] {
+    color: oklch(0.76 0 0); /* design-lint-allow: a prototype step, becomes a token */
+  }
+  :root:not([data-theme="light"]) [data-proto-eia="2"] {
+    color: oklch(0.735 0 0); /* design-lint-allow: a prototype step, becomes a token */
+  }
+  :root:not([data-theme="light"]) [data-proto-eia="3"] {
+    color: oklch(0.71 0 0); /* design-lint-allow: a prototype step, becomes a token */
+  }
+  :root:not([data-theme="light"]) [data-proto-eia="4"] {
+    color: oklch(0.685 0 0); /* design-lint-allow: a prototype step, becomes a token */
+  }
+}

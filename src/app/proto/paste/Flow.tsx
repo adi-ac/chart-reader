@@ -67,6 +67,9 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // The EIA logo's gray (the panel, 2026-11-25): today's ink-muted ("0") or one of four steps that
+  // look a little lighter (eia-gray.css). Only EIA's logo; the other three stay ink-muted.
+  eia: "0" | "1" | "2" | "3" | "4";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -712,9 +715,17 @@ function Samples(p: ScreenProps) {
               Try a sample
             </Overline>
             <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-4 text-ink-muted">
-              {SOURCES.map((id) => (
-                <SourceLogo key={id} id={id} height={LOGO_HEIGHT} />
-              ))}
+              {SOURCES.map((id) =>
+                // EIA's gray is on the panel (eia-gray.css): a wrapper with no box of its own,
+                // which the logo's currentColor inherits from. Step 0 is today's ink-muted.
+                id === "eia" && p.settings.eia !== "0" ? (
+                  <span key={id} className="contents" data-proto-eia={p.settings.eia}>
+                    <SourceLogo id={id} height={LOGO_HEIGHT} />
+                  </span>
+                ) : (
+                  <SourceLogo key={id} id={id} height={LOGO_HEIGHT} />
+                ),
+              )}
             </div>
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
