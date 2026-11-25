@@ -383,8 +383,9 @@ export const LOGOS: Record<SourceLogoId, Logo> = {
 };
 
 /** One logo at a given height (its width follows its viewBox). */
-// className sets the logo's gray where it differs from the row's (EIA, text-logo-soft).
-export function SourceLogo({ id, height, className }: { id: SourceLogoId; height: string; className?: string }) {
+// className sets the logo's gray where it differs from the row's (EIA, text-logo-soft). Without a
+// height, the row's CSS sets it (logo-row.css); the width follows the viewBox either way.
+export function SourceLogo({ id, height, className }: { id: SourceLogoId; height?: string; className?: string }) {
   const logo = LOGOS[id];
   const shapes = logo.shapes.map((s, i) =>
     createElement(s.tag, { key: i, ...s.a, fill: s.paper ? "var(--color-page)" : s.shade ? "var(--color-logo-shade)" : "currentColor" }),
