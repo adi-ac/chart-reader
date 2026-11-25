@@ -543,3 +543,5 @@ Decided by Adi on `/proto/paste`'s Samples direction, the day after the box itse
 
 **Reverted by Adi, 2026-11-24.** The drop box has no fill again: its dashed `line` edge on the page, as on 2026-11-23, so the exception is back to an edge with no fill, and it no longer looks like a card. `surface` is the floating pills' surface only again (`palette.ts`'s note, and so `globals.css`), and the `surface` on `page` and `line` on `surface` test pairs are gone. Drag-over is unchanged: the `secondary` fill and a solid `focus` edge. Reason: _(none given)_.
 
+**Choose file on phones, options (Adi, 2026-11-25).** Its height under 640px is on the panel ("Choose file height, phone"), starting on today's 48px (Button's action size on phones). The steps are 44px (`hit`), 38px (`control-action`, the action size from 640px), 36px (`input`) and 32px (`control`, Button's default size). The label stays 14px. 44, 38 and 36 keep the action size's 16px side padding; 32 takes the default size's 14px. Under 44px, an invisible box the button's width and 44px tall takes the tap. From 640px it stays 38px. Computed in `choose-height.css` for now; the pick becomes a Button size.
+
