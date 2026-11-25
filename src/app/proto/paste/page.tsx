@@ -16,6 +16,11 @@
 // pew-news-watchdog (the headline, c2 and c8), bls-productivity (the headline and c1) and
 // owid-tobacco-use (the y-axis start).
 //
+// The drawn set (the default, 2026-11-25): nine charts with invented data, drawn in the ferry's
+// style, each read by hand (drawn/SPEC.md, drawn/*-reading.ts), in the spec's order; the ninth,
+// reservoir level, is hidden on tablets and phones. The panel's Sample set switches to the real
+// charts above, unchanged.
+//
 // Outside the grid, the ferry (sample-chart.svg, written by hand, 2 questions) is what any other
 // image is read as, and what the panel's "Reading" hold shows.
 import type { Metadata } from "next";
@@ -40,6 +45,24 @@ import watchdogRead from "../../../../samples/pew-news-watchdog.reading.json";
 import watchdogImage from "../../../../samples/pew-news-watchdog.png";
 import taxRead from "../../../../samples/pew-tax-frustrations.reading.json";
 import taxImage from "../../../../samples/pew-tax-frustrations.png";
+import adSpendSalesImage from "./drawn/ad-spend-sales.svg";
+import { adSpendSalesReading } from "./drawn/ad-spend-sales-reading";
+import commuteMinutesImage from "./drawn/commute-minutes.svg";
+import { commuteMinutesReading } from "./drawn/commute-minutes-reading";
+import deliveryTimesImage from "./drawn/delivery-times.svg";
+import { deliveryTimesReading } from "./drawn/delivery-times-reading";
+import electricitySourcesImage from "./drawn/electricity-sources.svg";
+import { electricitySourcesReading } from "./drawn/electricity-sources-reading";
+import householdBudgetImage from "./drawn/household-budget.svg";
+import { householdBudgetReading } from "./drawn/household-budget-reading";
+import notelyUsersImage from "./drawn/notely-users.svg";
+import { notelyUsersReading } from "./drawn/notely-users-reading";
+import remoteWorkImage from "./drawn/remote-work.svg";
+import { remoteWorkReading } from "./drawn/remote-work-reading";
+import reservoirLevelImage from "./drawn/reservoir-level.svg";
+import { reservoirLevelReading } from "./drawn/reservoir-level-reading";
+import temperatureIceCreamImage from "./drawn/temperature-ice-cream.svg";
+import { temperatureIceCreamReading } from "./drawn/temperature-ice-cream-reading";
 import type { Sample } from "./Flow";
 import { Harness } from "./Harness";
 
@@ -70,8 +93,23 @@ const grid: Sample[] = [
   { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), credit: OWID },
 ];
 
+// The drawn set, in SPEC.md's order. Their accessible names say the data is invented.
+const SAMPLE_DATA = "Sample data, invented";
+const drawn: Sample[] = [
+  { id: "notely-users", name: "Notely users", note: "log scale", image: notelyUsersImage, reading: notelyUsersReading, credit: SAMPLE_DATA },
+  { id: "commute-minutes", name: "Commute", note: "bar past the top", image: commuteMinutesImage, reading: commuteMinutesReading, credit: SAMPLE_DATA },
+  { id: "electricity-sources", name: "Electricity", note: "stacked areas", image: electricitySourcesImage, reading: electricitySourcesReading, credit: SAMPLE_DATA },
+  { id: "household-budget", name: "Household budget", note: "label vs slice", image: householdBudgetImage, reading: householdBudgetReading, credit: SAMPLE_DATA },
+  { id: "delivery-times", name: "Delivery times", note: "60+ bin", image: deliveryTimesImage, reading: deliveryTimesReading, credit: SAMPLE_DATA },
+  { id: "ad-spend-sales", name: "Ad spend", note: "point past the axis", image: adSpendSalesImage, reading: adSpendSalesReading, credit: SAMPLE_DATA },
+  { id: "temperature-ice-cream", name: "Ice cream", note: "dual axes, 2q", image: temperatureIceCreamImage, reading: temperatureIceCreamReading, credit: SAMPLE_DATA },
+  { id: "remote-work", name: "Remote work", note: "label vs bar", image: remoteWorkImage, reading: remoteWorkReading, credit: SAMPLE_DATA },
+  // Last: hidden under 1024px.
+  { id: "reservoir-level", name: "Reservoir", note: "axis start, gap", image: reservoirLevelImage, reading: reservoirLevelReading, credit: SAMPLE_DATA },
+];
+
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };
 
 export default function Page() {
-  return <Harness samples={[ferry, ...grid]} grid={grid} />;
+  return <Harness ferry={ferry} sets={{ drawn, real: grid }} />;
 }

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400" font-family="Arial, Helvetica, sans-serif">
+  <!-- Drawn sample, invented data (SPEC.md, chart 7). Two lines in two close blues. Left axis 0 to 30 degrees C; right axis 0 to 60 thousand cones, its 0 unlabeled. Gridlines shared. -->
+  <rect width="560" height="400" fill="#ffffff"/>
+  <text x="24" y="32" font-size="16" font-weight="700" fill="#1f2328">Temperature and ice cream sales</text>
+  <text x="24" y="52" font-size="12" fill="#57606a">Monthly, 2025</text>
+  <g font-size="11" fill="#57606a">
+    <text x="24" y="72">°C</text>
+    <text x="536" y="72" text-anchor="end">Cones sold, thousands</text>
+  </g>
+  <!-- Gridlines at 10, 20 and 30 degrees (20, 40 and 60 thousand cones) -->
+  <g stroke="#e4e6e9" stroke-width="1">
+    <line x1="56" y1="253.8" x2="504" y2="253.8"/>
+    <line x1="56" y1="167.2" x2="504" y2="167.2"/>
+    <line x1="56" y1="80.5" x2="504" y2="80.5"/>
+  </g>
+  <line x1="56" y1="340.5" x2="504" y2="340.5" stroke="#8c959f" stroke-width="1"/>
+  <g font-size="11" fill="#57606a" text-anchor="end">
+    <text x="48" y="84">30</text>
+    <text x="48" y="170.7">20</text>
+    <text x="48" y="257.3">10</text>
+    <text x="48" y="344">0</text>
+  </g>
+  <!-- Right axis: 20, 40, 60; the bottom gridline has no label -->
+  <g font-size="11" fill="#57606a" text-anchor="start">
+    <text x="512" y="84">60</text>
+    <text x="512" y="170.7">40</text>
+    <text x="512" y="257.3">20</text>
+  </g>
+  <!-- Temperature, degrees C: 3, 5, 9, 13, 18, 23, 27, 26, 21, 15, 9, 4 -->
+  <polyline points="74.7,314.5 112,297.2 149.3,262.5 186.7,227.8 224,184.5 261.3,141.2 298.7,106.5 336,115.2 373.3,158.5 410.7,210.5 448,262.5 485.3,305.8" fill="none" stroke="#2f5f9e" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="#2f5f9e">
+    <circle cx="74.7" cy="314.5" r="3"/>
+    <circle cx="112" cy="297.2" r="3"/>
+    <circle cx="149.3" cy="262.5" r="3"/>
+    <circle cx="186.7" cy="227.8" r="3"/>
+    <circle cx="224" cy="184.5" r="3"/>
+    <circle cx="261.3" cy="141.2" r="3"/>
+    <circle cx="298.7" cy="106.5" r="3"/>
+    <circle cx="336" cy="115.2" r="3"/>
+    <circle cx="373.3" cy="158.5" r="3"/>
+    <circle cx="410.7" cy="210.5" r="3"/>
+    <circle cx="448" cy="262.5" r="3"/>
+    <circle cx="485.3" cy="305.8" r="3"/>
+  </g>
+  <!-- Cones sold, thousands: 8, 10, 16, 24, 36, 48, 58, 55, 40, 26, 14, 9 -->
+  <polyline points="74.7,305.8 112,297.2 149.3,271.2 186.7,236.5 224,184.5 261.3,132.5 298.7,89.2 336,102.2 373.3,167.2 410.7,227.8 448,279.8 485.3,301.5" fill="none" stroke="#4f80c2" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="#4f80c2">
+    <circle cx="74.7" cy="305.8" r="3"/>
+    <circle cx="112" cy="297.2" r="3"/>
+    <circle cx="149.3" cy="271.2" r="3"/>
+    <circle cx="186.7" cy="236.5" r="3"/>
+    <circle cx="224" cy="184.5" r="3"/>
+    <circle cx="261.3" cy="132.5" r="3"/>
+    <circle cx="298.7" cy="89.2" r="3"/>
+    <circle cx="336" cy="102.2" r="3"/>
+    <circle cx="373.3" cy="167.2" r="3"/>
+    <circle cx="410.7" cy="227.8" r="3"/>
+    <circle cx="448" cy="279.8" r="3"/>
+    <circle cx="485.3" cy="301.5" r="3"/>
+  </g>
+  <g font-size="11" fill="#1f2328" text-anchor="middle">
+    <text x="74.7" y="358">Jan</text>
+    <text x="112" y="358">Feb</text>
+    <text x="149.3" y="358">Mar</text>
+    <text x="186.7" y="358">Apr</text>
+    <text x="224" y="358">May</text>
+    <text x="261.3" y="358">Jun</text>
+    <text x="298.7" y="358">Jul</text>
+    <text x="336" y="358">Aug</text>
+    <text x="373.3" y="358">Sep</text>
+    <text x="410.7" y="358">Oct</text>
+    <text x="448" y="358">Nov</text>
+    <text x="485.3" y="358">Dec</text>
+  </g>
+  <!-- Legend: the two swatches are close blues -->
+  <g font-size="11" fill="#57606a">
+    <line x1="24" y1="370.5" x2="40" y2="370.5" stroke="#2f5f9e" stroke-width="2.5"/>
+    <text x="46" y="374">Temperature</text>
+    <line x1="130" y1="370.5" x2="146" y2="370.5" stroke="#4f80c2" stroke-width="2.5"/>
+    <text x="152" y="374">Cones sold</text>
+  </g>
+  <text x="24" y="392" font-size="11" fill="#57606a">Sample data.</text>
+</svg>
