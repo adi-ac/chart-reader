@@ -1,0 +1,355 @@
+{
+  "ok": true,
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "scatter",
+      "title": "Men are more likely to use tobacco than women in almost every country",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": "Share of women",
+          "unit": "%",
+          "scale": "linear",
+          "shown": true,
+          "min": 0,
+          "max": 40,
+          "ticks": [
+            "0%",
+            "10%",
+            "20%",
+            "30%",
+            "40%"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": "Share of men",
+          "unit": "%",
+          "scale": "linear",
+          "shown": true,
+          "min": 10,
+          "max": 70,
+          "ticks": [
+            "10%",
+            "30%",
+            "50%",
+            "70%"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "s1",
+          "name": "Countries where more men use tobacco",
+          "color": "brown",
+          "axis": "y"
+        },
+        {
+          "id": "s2",
+          "name": "Countries where more women use tobacco",
+          "color": "red",
+          "axis": "y"
+        }
+      ],
+      "stacked": false,
+      "timeRange": "2024",
+      "traps": []
+    },
+    "headline": "In 164 of 167 countries, a larger share of men than women used tobacco in 2024 (WHO age-standardized estimates).",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "The chart states that in 164 of 167 countries, more men than women use tobacco.",
+        "basis": "read",
+        "value": {
+          "number": 164,
+          "unit": "countries"
+        },
+        "evidence": [
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.605,
+              "y": 0.306,
+              "width": 0.2,
+              "height": 0.066
+            },
+            "label": "In 164 of 167 countries, more men use tobacco."
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "That is about 98% of the countries shown (164 of 167).",
+        "basis": "calculated",
+        "value": {
+          "number": 98.2,
+          "unit": "% of countries"
+        },
+        "evidence": [
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.605,
+              "y": 0.306,
+              "width": 0.2,
+              "height": 0.066
+            },
+            "label": "164 of 167 countries"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "In only three countries, Serbia, Andorra and Nauru, are women more likely to use tobacco than men.",
+        "basis": "read",
+        "value": {
+          "number": 3,
+          "unit": "countries"
+        },
+        "evidence": [
+          {
+            "kind": "label",
+            "region": {
+              "x": 0.61,
+              "y": 0.712,
+              "width": 0.21,
+              "height": 0.093
+            },
+            "label": "In only three countries, women are more likely to use tobacco than men."
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.75,
+              "y": 0.524,
+              "width": 0.08,
+              "height": 0.055
+            },
+            "label": "Serbia"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.748,
+              "y": 0.578,
+              "width": 0.087,
+              "height": 0.032
+            },
+            "label": "Andorra"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.765,
+              "y": 0.62,
+              "width": 0.075,
+              "height": 0.06
+            },
+            "label": "Nauru"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "Indonesia has the highest male share among the labelled countries: roughly 59% of men versus about 3% of women, estimated from the dot's position.",
+        "basis": "read",
+        "value": {
+          "number": 59,
+          "unit": "% of men"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.21,
+              "y": 0.385,
+              "width": 0.085,
+              "height": 0.048
+            },
+            "label": "Indonesia"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "Nauru has the highest female share shown: roughly 41% of women versus about 29% of men, estimated from the dot's position.",
+        "basis": "read",
+        "value": {
+          "number": 41,
+          "unit": "% of women"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.765,
+              "y": 0.62,
+              "width": 0.075,
+              "height": 0.06
+            },
+            "label": "Nauru"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c6",
+        "text": "In the US, roughly 20% of men and about 12% of women use tobacco, estimated from the dot's position.",
+        "basis": "read",
+        "value": {
+          "number": 20,
+          "unit": "% of men"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.35,
+              "y": 0.655,
+              "width": 0.04,
+              "height": 0.042
+            },
+            "label": "US"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c7",
+        "text": "Denmark sits close to the equal-use line: roughly 15% of women and about 16–17% of men, estimated from the dot's position.",
+        "basis": "read",
+        "value": {
+          "number": 15,
+          "unit": "% of women"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.39,
+              "y": 0.67,
+              "width": 0.08,
+              "height": 0.05
+            },
+            "label": "Denmark"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c8",
+        "text": "The diagonal line marks equal shares of men and women. Dots above it are countries where more men use tobacco; dots below it, where more women do. Most dots sit well above the line, many at low female shares under 10%.",
+        "basis": "interpretation",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.205,
+              "y": 0.55,
+              "width": 0.62,
+              "height": 0.278
+            },
+            "label": "Equal-share diagonal"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "Most dots are unlabelled, so you can't tell which country most dots belong to.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "Country values are not printed. Any single country's percentages are estimates from the dot's position and are approximate.",
+        "kind": "assumption",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "These are WHO estimates, age-standardized, for people aged 15 and older. Age-standardized figures may differ from the raw share of the population that uses tobacco.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "The chart covers 2024 only. It shows no trend over time.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "It counts any form of tobacco use. It doesn't show how much people use or which products.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l6",
+        "text": "The chart shows a gap between men and women, not why it exists. It can't tell you the causes.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  },
+  "meta": {
+    "stopReason": "end_turn",
+    "servedModel": "claude-opus-5-5",
+    "fallbackServed": false,
+    "usage": {
+      "inputTokens": 578,
+      "outputTokens": 4380,
+      "cacheCreationInputTokens": 18657,
+      "cacheReadInputTokens": 0
+    },
+    "calls": {
+      "structure": {
+        "inputTokens": 42,
+        "outputTokens": 953,
+        "cacheCreationInputTokens": 9475,
+        "cacheReadInputTokens": 0
+      },
+      "details": {
+        "inputTokens": 536,
+        "outputTokens": 3427,
+        "cacheCreationInputTokens": 9182,
+        "cacheReadInputTokens": 0
+      }
+    },
+    "retry": null
+  }
+}

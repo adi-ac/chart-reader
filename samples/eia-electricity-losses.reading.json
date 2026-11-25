@@ -1,0 +1,425 @@
+{
+  "ok": true,
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "area",
+      "title": "Annual electricity sales to end users and electrical system energy losses (1950–2025)",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": null,
+          "unit": "year",
+          "scale": "time",
+          "shown": true,
+          "min": 1950,
+          "max": 2020,
+          "ticks": [
+            "1950",
+            "1960",
+            "1970",
+            "1980",
+            "1990",
+            "2000",
+            "2010",
+            "2020"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": "quadrillion British thermal units (quads)",
+          "unit": "quads",
+          "scale": "linear",
+          "shown": true,
+          "min": 0,
+          "max": 45,
+          "ticks": [
+            "0",
+            "5",
+            "10",
+            "15",
+            "20",
+            "25",
+            "30",
+            "35",
+            "40",
+            "45"
+          ]
+        },
+        {
+          "id": "y2",
+          "side": "right",
+          "title": "share of losses",
+          "unit": "%",
+          "scale": "linear",
+          "shown": true,
+          "min": 0,
+          "max": 80,
+          "ticks": [
+            "0%",
+            "10%",
+            "20%",
+            "30%",
+            "40%",
+            "50%",
+            "60%",
+            "70%",
+            "80%"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "sales",
+          "name": "electricity sales to end-use sectors (left axis)",
+          "color": "blue",
+          "axis": "y"
+        },
+        {
+          "id": "losses",
+          "name": "electrical system energy losses (left axis)",
+          "color": "teal",
+          "axis": "y"
+        },
+        {
+          "id": "share_losses",
+          "name": "share of losses (right axis)",
+          "color": "purple",
+          "axis": "y2"
+        }
+      ],
+      "stacked": true,
+      "timeRange": "1950–2025",
+      "traps": [
+        {
+          "type": "stacked",
+          "axis": "y",
+          "status": "stated",
+          "questionId": null,
+          "truncation": null,
+          "axisStart": null,
+          "detail": "The light blue losses area is stacked on top of the dark blue sales area. Losses are the thickness of the light blue band, not its top edge. The top edge is sales plus losses. The share-of-losses line (about 66% around 2007, when the top is about 38 quads and sales about 13) fits this stacked reading.",
+          "evidence": [
+            {
+              "x": 0.065,
+              "y": 0.36,
+              "width": 0.86,
+              "height": 0.4
+            }
+          ]
+        },
+        {
+          "type": "dual_axes",
+          "axis": "y2",
+          "status": "stated",
+          "questionId": null,
+          "truncation": null,
+          "axisStart": null,
+          "detail": "The two areas use the left axis in quads. The share-of-losses line uses the right axis in percent. Labels on the chart say which series uses which axis. Do not compare the line's height with the areas, and the point where the line meets the top of the area means nothing.",
+          "evidence": [
+            {
+              "x": 0.01,
+              "y": 0.26,
+              "width": 0.055,
+              "height": 0.51
+            },
+            {
+              "x": 0.935,
+              "y": 0.26,
+              "width": 0.06,
+              "height": 0.51
+            },
+            {
+              "x": 0.16,
+              "y": 0.385,
+              "width": 0.18,
+              "height": 0.08
+            }
+          ]
+        }
+      ]
+    },
+    "headline": "U.S. electricity sales to end users grew from about 1 quad in 1950 to about 14 quads in 2025. The share of energy lost in the electrical system fell from about 73% to about 59% (estimated from the drawing), so more energy was still lost than sold in every year.",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "The share of losses was about 73% in 1950. This is estimated from the line against the right axis.",
+        "basis": "read",
+        "value": {
+          "number": 73,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.055,
+              "y": 0.305,
+              "width": 0.025,
+              "height": 0.03
+            },
+            "label": "Share of losses, 1950"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "The share of losses was about 59% in 2025. This is estimated from the line against the right axis.",
+        "basis": "read",
+        "value": {
+          "number": 59,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.912,
+              "y": 0.392,
+              "width": 0.025,
+              "height": 0.03
+            },
+            "label": "Share of losses, 2025"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "From about 1960 to about 2008 the share of losses held roughly steady at about 66–68%. This is estimated from the drawing.",
+        "basis": "read",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.18,
+              "y": 0.335,
+              "width": 0.57,
+              "height": 0.035
+            },
+            "label": "Flat stretch of share-of-losses line, 1960–2008"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "Electricity sales to end-use sectors were about 14 quads in 2025, up from about 1 quad in 1950. Both values are estimated from the dark blue area against the left axis.",
+        "basis": "read",
+        "value": {
+          "number": 14,
+          "unit": "quads"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.912,
+              "y": 0.6,
+              "width": 0.025,
+              "height": 0.03
+            },
+            "label": "Sales, 2025"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.055,
+              "y": 0.738,
+              "width": 0.025,
+              "height": 0.03
+            },
+            "label": "Sales, 1950"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "Sales plus losses (the top edge of the stacked areas) peaked at about 38 quads around 2007. This is estimated from the drawing.",
+        "basis": "read",
+        "value": {
+          "number": 38,
+          "unit": "quads"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.705,
+              "y": 0.335,
+              "width": 0.03,
+              "height": 0.03
+            },
+            "label": "Top of stacked areas, about 2007"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c6",
+        "text": "Losses were about 19 quads in 2025. This is the light blue band's thickness: a total of about 33 quads minus sales of about 14 quads. Both inputs are estimated from the drawing.",
+        "basis": "calculated",
+        "value": {
+          "number": 19,
+          "unit": "quads"
+        },
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.912,
+              "y": 0.4,
+              "width": 0.025,
+              "height": 0.215
+            },
+            "label": "Losses band thickness, 2025"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c7",
+        "text": "The share of losses fell by about 14 percentage points from 1950 (about 73%) to 2025 (about 59%).",
+        "basis": "calculated",
+        "value": {
+          "number": 14,
+          "unit": "percentage points"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.055,
+              "y": 0.305,
+              "width": 0.025,
+              "height": 0.03
+            },
+            "label": "Share of losses, 1950"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.912,
+              "y": 0.392,
+              "width": 0.025,
+              "height": 0.03
+            },
+            "label": "Share of losses, 2025"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c8",
+        "text": "The share of losses stays above 50% in every year shown. So in every year, more energy was lost in the electrical system than was delivered as sales.",
+        "basis": "interpretation",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.06,
+              "y": 0.3,
+              "width": 0.88,
+              "height": 0.11
+            },
+            "label": "Share-of-losses line, 1950–2025"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "The two areas are stacked. Losses are the thickness of the light blue band, not its top edge. The top edge is sales plus losses combined.",
+        "kind": "trap",
+        "trap": "stacked",
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "The areas use the left axis in quads and the line uses the right axis in percent. Don't compare the line's height with the areas. Where the line meets the top of the light blue area around 2005–2010 means nothing.",
+        "kind": "trap",
+        "trap": "dual_axes",
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "No values are printed on the chart. Every number here is estimated from the drawing and is approximate.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "The chart doesn't define what the share of losses is a share of. Its values match losses divided by sales plus losses, but that isn't printed.",
+        "kind": "assumption",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "The last labelled year tick is 2020. The 2025 end of the data comes from the title's time range. The chart doesn't say whether recent years are final or estimated.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l6",
+        "text": "The chart doesn't show why the share of losses fell after about 2008. It can't attribute the decline to any cause.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  },
+  "meta": {
+    "stopReason": "end_turn",
+    "servedModel": "claude-opus-5-5",
+    "fallbackServed": false,
+    "usage": {
+      "inputTokens": 1373,
+      "outputTokens": 5101,
+      "cacheCreationInputTokens": 18657,
+      "cacheReadInputTokens": 0
+    },
+    "calls": {
+      "structure": {
+        "inputTokens": 42,
+        "outputTokens": 1602,
+        "cacheCreationInputTokens": 9475,
+        "cacheReadInputTokens": 0
+      },
+      "details": {
+        "inputTokens": 1331,
+        "outputTokens": 3499,
+        "cacheCreationInputTokens": 9182,
+        "cacheReadInputTokens": 0
+      }
+    },
+    "retry": null
+  }
+}

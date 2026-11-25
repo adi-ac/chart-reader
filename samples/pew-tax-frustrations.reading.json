@@ -1,0 +1,415 @@
+{
+  "ok": true,
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "bar",
+      "title": "Americans' frustrations with the federal tax system",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": "% who say each bothers them ___ about the federal tax system",
+          "unit": "%",
+          "scale": "linear",
+          "shown": false,
+          "min": null,
+          "max": null,
+          "ticks": []
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": null,
+          "unit": null,
+          "scale": "categorical",
+          "shown": true,
+          "min": null,
+          "max": null,
+          "ticks": [
+            "The feeling that some wealthy people don't pay their fair share",
+            "The feeling that some corporations don't pay their fair share",
+            "The complexity of the tax system",
+            "The amount you pay in taxes",
+            "The feeling that some poor people don't pay their fair share"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "a_lot",
+          "name": "A lot",
+          "color": "brown",
+          "axis": "x"
+        },
+        {
+          "id": "some",
+          "name": "Some",
+          "color": "orange",
+          "axis": "x"
+        },
+        {
+          "id": "not_much",
+          "name": "Not much",
+          "color": "yellow",
+          "axis": "x"
+        },
+        {
+          "id": "not_at_all",
+          "name": "Not at all",
+          "color": "grey",
+          "axis": "x"
+        }
+      ],
+      "stacked": true,
+      "timeRange": "Jan. 20-26, 2026",
+      "traps": [
+        {
+          "type": "stacked",
+          "axis": "x",
+          "status": "stated",
+          "questionId": null,
+          "truncation": null,
+          "axisStart": null,
+          "detail": "Each bar stacks four response shares. A segment's value is its width (printed inside it), not where its right edge falls. Bars stop short of 100% because no-answer responses are not shown.",
+          "evidence": [
+            {
+              "x": 0.38,
+              "y": 0.25,
+              "width": 0.478,
+              "height": 0.521
+            },
+            {
+              "x": 0.416,
+              "y": 0.198,
+              "width": 0.386,
+              "height": 0.028
+            }
+          ]
+        },
+        {
+          "type": "missing_axis_or_units",
+          "axis": "x",
+          "status": "stated",
+          "questionId": null,
+          "truncation": null,
+          "axisStart": null,
+          "detail": "No value axis is drawn. Values come only from the percentages printed in each segment; the unit (%) is given in the subtitle.",
+          "evidence": [
+            {
+              "x": 0.38,
+              "y": 0.25,
+              "width": 0.478,
+              "height": 0.521
+            },
+            {
+              "x": 0.137,
+              "y": 0.115,
+              "width": 0.67,
+              "height": 0.04
+            }
+          ]
+        }
+      ]
+    },
+    "headline": "In a Jan. 20-26, 2026 survey, 61% of U.S. adults said it bothers them a lot that some wealthy people don't pay their fair share and 60% said the same about corporations. Only 12% said so about poor people.",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "61% say the feeling that some wealthy people don't pay their fair share bothers them a lot. This is the highest 'A lot' share on the chart.",
+        "basis": "read",
+        "value": {
+          "number": 61,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.25,
+              "width": 0.294,
+              "height": 0.074
+            },
+            "label": "Wealthy people – A lot: 61"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "60% say the feeling that some corporations don't pay their fair share bothers them a lot.",
+        "basis": "read",
+        "value": {
+          "number": 60,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.36,
+              "width": 0.289,
+              "height": 0.074
+            },
+            "label": "Corporations – A lot: 60"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "51% say the complexity of the tax system bothers them a lot.",
+        "basis": "read",
+        "value": {
+          "number": 51,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.47,
+              "width": 0.246,
+              "height": 0.074
+            },
+            "label": "Complexity – A lot: 51"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "41% say the amount they pay in taxes bothers them a lot.",
+        "basis": "read",
+        "value": {
+          "number": 41,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.58,
+              "width": 0.198,
+              "height": 0.074
+            },
+            "label": "Amount you pay – A lot: 41"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "12% say the feeling that some poor people don't pay their fair share bothers them a lot. 35% say it doesn't bother them at all.",
+        "basis": "read",
+        "value": {
+          "number": 12,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.69,
+              "width": 0.057,
+              "height": 0.075
+            },
+            "label": "Poor people – A lot: 12"
+          },
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.69,
+              "y": 0.69,
+              "width": 0.168,
+              "height": 0.075
+            },
+            "label": "Poor people – Not at all: 35"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c6",
+        "text": "Adding the printed 'A lot' and 'Some' shares, 82% are bothered at least some by wealthy people not paying their fair share (61 + 21). The figure is 83% for corporations (60 + 23).",
+        "basis": "calculated",
+        "value": {
+          "number": 82,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.25,
+              "width": 0.396,
+              "height": 0.074
+            },
+            "label": "Wealthy people – A lot 61 + Some 21"
+          },
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.36,
+              "width": 0.4,
+              "height": 0.074
+            },
+            "label": "Corporations – A lot 60 + Some 23"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c7",
+        "text": "Adding the printed 'A lot' and 'Some' shares, 85% are bothered at least some by the complexity of the tax system (51 + 34). The figure is 75% for the amount they pay (41 + 34).",
+        "basis": "calculated",
+        "value": {
+          "number": 85,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.47,
+              "width": 0.411,
+              "height": 0.074
+            },
+            "label": "Complexity – A lot 51 + Some 34"
+          },
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.58,
+              "width": 0.362,
+              "height": 0.074
+            },
+            "label": "Amount you pay – A lot 41 + Some 34"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c8",
+        "text": "For poor people not paying their fair share, 66% say it bothers them not much or not at all (31 + 35). 33% say it bothers them a lot or some (12 + 21). It is the only item where most people are not bothered.",
+        "basis": "calculated",
+        "value": {
+          "number": 66,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.54,
+              "y": 0.69,
+              "width": 0.318,
+              "height": 0.075
+            },
+            "label": "Poor people – Not much 31 + Not at all 35"
+          },
+          {
+            "kind": "bar",
+            "region": {
+              "x": 0.38,
+              "y": 0.69,
+              "width": 0.157,
+              "height": 0.075
+            },
+            "label": "Poor people – A lot 12 + Some 21"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "The bars are stacked. Each response share is the width of its segment, shown by the printed number, not by where the segment ends. Use the printed numbers.",
+        "kind": "trap",
+        "trap": "stacked",
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "No value axis is drawn. All values come from the percentages printed in the segments. The subtitle gives the unit as % of respondents.",
+        "kind": "trap",
+        "trap": "missing_axis_or_units",
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "No-answer responses are not shown, so the four shares in a bar can add up to less than 100. For example, the complexity bar adds up to 98.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "These are survey estimates of U.S. adults from Jan. 20-26, 2026. The chart does not show the sample size or the margin of error, so small gaps like 61% vs 60% may not be meaningful.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "The chart shows how much each item bothers people. It does not show why, or whether these views affect behaviour such as tax compliance.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  },
+  "meta": {
+    "stopReason": "end_turn",
+    "servedModel": "claude-opus-5-5",
+    "fallbackServed": false,
+    "usage": {
+      "inputTokens": 1162,
+      "outputTokens": 4403,
+      "cacheCreationInputTokens": 18657,
+      "cacheReadInputTokens": 0
+    },
+    "calls": {
+      "structure": {
+        "inputTokens": 42,
+        "outputTokens": 1317,
+        "cacheCreationInputTokens": 9475,
+        "cacheReadInputTokens": 0
+      },
+      "details": {
+        "inputTokens": 1120,
+        "outputTokens": 3086,
+        "cacheCreationInputTokens": 9182,
+        "cacheReadInputTokens": 0
+      }
+    },
+    "retry": null
+  }
+}
