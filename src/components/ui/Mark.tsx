@@ -57,6 +57,16 @@ const pastels: Record<Pastel, string> = {
   4: "bg-mark-pair-4",
 };
 
+// Each pair's active edge: #181818 for all four (mark-pair-N-edge), a token per pair so a theme
+// can tint it by pastel. /proto/paste's panel does, in dark mode, for Adi to compare
+// (2026-11-26, docs/decisions/color.md).
+const activeEdges: Record<Pastel, string> = {
+  1: "stroke-mark-pair-1-edge",
+  2: "stroke-mark-pair-2-edge",
+  3: "stroke-mark-pair-3-edge",
+  4: "stroke-mark-pair-4-edge",
+};
+
 // Each pastel's gradient, on the layer that fades in over it while active.
 const gradients: Record<Pastel, string> = {
   1: "before:from-mark-pair-1-top before:to-mark-pair-1-bottom",
@@ -94,7 +104,7 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
         // The numeral: its size and place never change; only its color fades.
         "relative isolate inline-grid size-mark shrink-0 place-items-center text-numeral nums-tabular",
         "transition-colors duration-150 ease-out motion-reduce:transition-none",
-        active ? "text-mark-ink" : restInk[placement],
+        active ? "text-mark-ink-active" : restInk[placement],
       )}
       {...props}
     >
@@ -106,7 +116,7 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
             style={{ rx: radius[kind] }}
             className={cx(
               edgeShape,
-              active ? "stroke-mark-edge-active" : restEdge[placement],
+              active ? activeEdges[pastel] : restEdge[placement],
               active ? "stroke-(length:--mark-edge-active-stroke)" : "stroke-2",
             )}
           />

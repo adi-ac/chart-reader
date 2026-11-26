@@ -293,9 +293,13 @@ export function Questions({
     );
   }
 
+  // data-proto-dark-chart: the chart on screen is a dark version, so the panel's "Dark fill"
+  // can restyle its resting marks (mark-options.css). display: contents keeps the layout.
   return (
     <>
-      {main}
+      <div className="contents" data-proto-dark-chart={dark && imageDark ? "" : undefined}>
+        {main}
+      </div>
       <Announcer event={event} questions={questions} answers={answers} />
     </>
   );

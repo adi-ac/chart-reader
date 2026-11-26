@@ -121,6 +121,31 @@ How the colors are worked out, and checked by `draw.py` on every run (it fails i
 | | Diagonal and axes | `#999999` | `#8a8a8a` | 5.9:1 |
 | | Gray text, gridlines | `#6b6b6b`, `#dddddd` | `#b8b8b8`, `#2e2e2e` | |
 
+### Pew tax: a dark-only variant on the panel
+
+`pew-tax-frustrations.dark-ramp.svg` (2026-11-26), for Adi to compare with the dark version above
+("Pew tax, dark mode" on `/proto/paste`'s panel). Its segments run from a light yellow (A lot) to a
+darker gray (Not at all), one even ramp: OKLCH L 0.88 to 0.50 and chroma 0.13 to 0.006, each in
+equal steps, hue 90 (Pew's yellows sit at 85–92), so each step is 0.133–0.135 apart in OKLab.
+
+| Segment | Light | Dark variant | On `#060606` | Value on it |
+| --- | --- | --- | --- | --- |
+| A lot | `#8c6d22` | `#f9d46b` | 14.1:1 | `#060606`, 14.1:1 |
+| Some | `#c69825` | `#c5ad6c` | 9.2:1 | `#060606`, 9.2:1 |
+| Not much | `#e7d49c` | `#938768` | 5.7:1 | `#060606`, 5.7:1 |
+| Not at all | `#d5d1bb` | `#64635f` | 3.4:1 | white, 6.0:1 |
+
+The values flip per fill: ink `#1f2328` reaches only 4.4:1 on Not much, and white only 3.6:1, so
+the three lighter fills take `#060606`. The legend's swatches follow. `draw.py` writes it from the
+same light markup as the others (each value is the `<text>` after its segment's `<rect>`), and
+`dark.test.ts` holds its layout to light's.
+
+**Wording under the variant.** The stored reading names the series' colors (`chart.series`):
+A lot "brown", Some "orange", Not much "yellow", Not at all "grey". They're read out in the chart's
+description to a screen reader (`chartAlt`). Under the variant "brown" (now a light yellow),
+"orange" (now a pale tan) and "yellow" (now a grayish khaki) would be false; "grey" holds. No
+claim or limit mentions a segment's color or shade. Nothing is edited.
+
 ### Logos
 
 The logos stay in color at the top right. Where a logo's light-mode color would vanish on the dark

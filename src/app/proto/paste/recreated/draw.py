@@ -142,6 +142,9 @@ class Chart:
         svg = head + self.out + foot + [self.logo, "</svg>", ""]
         open(os.path.join(HERE, self.name + ".svg"), "w").write("\n".join(svg))
         open(os.path.join(HERE, self.name + ".dark.svg"), "w").write(dark_svg(self.name, self.source, "\n".join(svg)))
+        for key, v in DARK_VARIANTS.get(self.name, {}).items():
+            light = retext("\n".join(svg), v["text"])
+            open(os.path.join(HERE, f"{self.name}.dark-{key}.svg"), "w").write(dark_svg(self.name, self.source, light, v))
         out = {"claims": {}, "traps": []}
         for cid, keys in claims.items():
             out["claims"][cid] = [self.regions[k] for k in keys]
@@ -284,6 +287,50 @@ ON_FILL = {
     "eia-electricity-losses": [(ON_DARK_FILL, "#003953"), (ON_LIGHT_FILL, "#C4EDFF")],
     "pew-tax-frustrations": [(ON_DARK_FILL, "#8c6d22"), (ON_LIGHT_FILL, "#c69825"), (ON_LIGHT_FILL, "#e7d49c"), (ON_LIGHT_FILL, "#d5d1bb")],
 }
+# Dark-only variants, for Adi to compare on the prototype panel (2026-11-26). Each is written as
+# <name>.dark-<key>.svg from the same light markup, so its layout matches too.
+#
+# Pew tax, "ramp": the four segments run from a light yellow (A lot) to a darker gray (Not at
+# all), the reverse of today's dark-to-light. One even ramp: OKLCH L 0.88 to 0.50 in equal steps,
+# chroma 0.13 to 0.006 in equal steps, hue 90 (Pew's yellows sit at 85-92), so each step is the
+# same distance in OKLab (0.133-0.135). The values on each segment flip per fill: near-black
+# (#060606, the background) on the three lighter ones, white on the gray, each 4.5:1 or more;
+# ink #1f2328 misses on the third (4.4:1), white on the first three. The legend's swatches are the
+# same rects' colors, so it follows.
+PEW_RAMP = ["#f9d46b", "#c5ad6c", "#938768", "#64635f"]
+DARK_VARIANTS = {
+    "pew-tax-frustrations": {
+        "ramp": {
+            "name": "ramp",
+            "table": {
+                "#8c6d22": (PEW_RAMP[0], "mark"),
+                "#c69825": (PEW_RAMP[1], "mark"),
+                "#e7d49c": (PEW_RAMP[2], "mark"),
+                "#d5d1bb": (PEW_RAMP[3], "mark"),
+                ON_LIGHT_FILL: (DARK_BG, "on-fill"),
+            },
+            # Which text role each segment's value takes in this variant (light fill -> role).
+            "text": {"#8c6d22": ON_LIGHT_FILL, "#c69825": ON_LIGHT_FILL, "#e7d49c": ON_LIGHT_FILL, "#d5d1bb": ON_DARK_FILL},
+            "on_fill": [(ON_LIGHT_FILL, "#8c6d22"), (ON_LIGHT_FILL, "#c69825"), (ON_LIGHT_FILL, "#e7d49c"), (ON_DARK_FILL, "#d5d1bb")],
+        },
+    },
+}
+
+
+def retext(svg, text):
+    """Gives each value printed on a segment the text role its fill takes in a variant: the value
+    is the <text> right after its segment's <rect>."""
+    out, last = [], None
+    for line in svg.split("\n"):
+        m = re.match(r'<rect [^>]*fill="(#[0-9A-Fa-f]{6})"', line)
+        if m:
+            last = m.group(1)
+        elif line.startswith("<text") and last in text:
+            line = re.sub(r'fill="(' + ON_DARK_FILL + "|" + ON_LIGHT_FILL + ')"', 'fill="' + text[last] + '"', line)
+        out.append(line)
+    return "\n".join(out)
+
+
 # Logos on the dark background: lift only what would vanish (none of the four publishes a
 # reversed file we could check). Light color (as written in the logo file) -> dark.
 LOGO_DARK = {
@@ -299,8 +346,8 @@ def resolve(light, d):
     return at_L(light if not light.startswith("color(") else "#00234B", d[1]) if isinstance(d, tuple) else d
 
 
-def dark_svg(name, source, svg):
-    table = {**COMMON, **DARK.get(name, {})}
+def dark_svg(name, source, svg, variant=None):
+    table = {**COMMON, **DARK.get(name, {}), **(variant["table"] if variant else {})}
     out = svg
     # Every color in the body (not the logo, mapped below) must have a mapping.
     body, logo_at = svg, svg.rfind("<svg x=")
@@ -320,12 +367,12 @@ def dark_svg(name, source, svg):
             logo = logo.replace(light, d)
         else:
             logo = logo.replace(light, resolve(light, d))
-    check_dark(name, mapped)
-    DARK_LOG.append((name, mapped))
+    check_dark(name, mapped, variant)
+    DARK_LOG.append((name + (f" ({variant['name']})" if variant else ""), mapped))
     return head + logo
 
 
-def check_dark(name, mapped):
+def check_dark(name, mapped, variant=None):
     for light, (dark, role) in mapped.items():
         r = ratio(dark, DARK_BG)
         if role == "text":
@@ -333,7 +380,7 @@ def check_dark(name, mapped):
         if role == "mark":
             assert r >= 3, (name, light, dark, round(r, 2))
     # Labels on fills: white on the darker fills, ink on the lighter ones, 4.5:1 each.
-    for text, fill in ON_FILL.get(name, []):
+    for text, fill in (variant["on_fill"] if variant else ON_FILL.get(name, [])):
         r = ratio(mapped[text][0], mapped[fill][0])
         assert r >= 4.5, (name, text, fill, round(r, 2))
     # Series stay apart from each other: at least 0.07 in OKLab, or as far apart as in light where
