@@ -68,9 +68,6 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // Real samples' Pew–OWID box gap (the panel, 2026-11-26): 10px (Adi's pick, the 14px gap with
-  // OWID pulled 4px toward Pew) or 11px (pulled 3px). logo-row.css.
-  pewOwid: "10" | "11";
   // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
@@ -552,8 +549,8 @@ function Slot(p: ScreenProps) {
 // phones, under 640px (EIA 24.8, BLS 20.5, Pew 45.5, OWID 31.5px; 170px with 16px gaps), and 20px
 // from 640px (EIA 27.5, BLS 22.8, Pew 50.6, OWID 35px; 184px), with Pew to OWID 4px tighter at
 // every width, since Pew's ragged right edge against OWID's flat box reads wider. The gap, Adi's
-// pick: 14px at every width (gap-3.5, spacing-3.5), so Pew to OWID is 10px. The sizes and the
-// pull are set in logo-row.css.
+// pick: 14px at every width (gap-3.5, spacing-3.5). Pew to OWID is 11px (Adi's pick, 2026-11-26:
+// the pull is 3px, was 4px and 10px). The sizes and the pull are set in logo-row.css.
 const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
 const SOURCES_NAME =
   "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
@@ -730,7 +727,6 @@ function Samples(p: ScreenProps) {
             {p.settings.sampleSet === "real" ? (
               <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
-                data-pew-owid={p.settings.pewOwid}
               >
                 {SOURCES.map((id) => (
                   // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
