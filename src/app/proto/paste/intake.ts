@@ -81,27 +81,6 @@ export function judgeDrag(data: DataTransfer | null): "image" | "not-image" | "u
   return types.some((t) => READABLE.includes(t)) ? "image" : "not-image";
 }
 
-/** The Paste button and the Slot frame on a phone: the async clipboard. iOS Safari shows its
- *  own "Paste" bubble first (one more tap); Chrome asks for permission once. */
-export async function readClipboard(): Promise<Verdict> {
-  if (!navigator.clipboard?.read)
-    return { ok: false, message: "This browser can’t paste from a button. Use its own Paste instead." };
-  try {
-    const items = await navigator.clipboard.read();
-    for (const item of items) {
-      const type = item.types.find((t) => t.startsWith("image/"));
-      if (type) {
-        const blob = await item.getType(type);
-        return judgeFile(new File([blob], "pasted", { type }));
-      }
-    }
-    if (items.some((i) => i.types.includes("text/plain"))) return { ok: false, message: TEXT };
-    return { ok: false, message: EMPTY };
-  } catch {
-    return { ok: false, message: "ChartReader wasn’t allowed to read the clipboard. Allow it, or paste another way." };
-  }
-}
-
 /** An image file's pixel size, decoded before it's shown, so it never draws at the wrong size. */
 export async function measure(src: string): Promise<{ width: number; height: number }> {
   const img = new Image();

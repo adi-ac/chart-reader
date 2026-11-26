@@ -1,30 +1,21 @@
 "use client";
 // PROTOTYPE (2026-11-23): /proto/paste, the paste screen and the reading step (PRODUCT.md, The
-// flow, steps 1 and 2), three directions behind the picker, leading into the questions page
+// flow, steps 1 and 2), leading into the questions page
 // (Questions.tsx, a copy of /test-questions' flow) or straight to the reading when the read
 // asks nothing. No model call: a paste is "read" by a stored reading (page.tsx). Delete
 // src/app/proto with the prototype.
 //
-// The directions:
-// - Statement: the words are the screen. Centered under the header row, a display heading and
-//   a lede; the whole window is the drop target (a sky ring inside the window while a file is
-//   over it). A primary Paste button for phones and the keyboard. After a paste the words fade
-//   out and the image fades in, top-aligned, with the progress under it; then the questions
-//   page fades in.
-// - Slot: the screen is the questions page before its chart arrives. The chart's place is an
-//   empty chart (axes and gridlines, no box) where the chart will sit, the question's place
-//   holds the invitation, and the stepper's row is held empty. The image lands in the slot and
-//   never moves again: the progress sits where the question will, then the stepper, the
-//   spotlight and the question fade in around the chart. On a phone the empty chart is a paste
-//   field: touch and hold, then Paste.
-// - Samples (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's illustration
-//   over a centered heading, "What does this chart say?", centered supporting text, a drop box
-//   with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets and
-//   1 × 8 on phones: the ninth is hidden there; page.tsx has the order). Two picker entries:
-//   Samples, the drawn charts with invented data (drawn/SPEC.md), and Real samples, the real
-//   charts, with the four sources' logos (EIA, BLS, Pew Research Center, Our World in Data)
-//   beside "Try a sample". After a choice the image takes the chart's place beside "Reading your chart",
-//   as the reading lays it out.
+// The Samples direction (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
+// illustration over a centered heading, "What does this chart say?", centered supporting text, a
+// drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets
+// and 1 × 8 on phones: the ninth is hidden there; page.tsx has the order). Three picker entries
+// (Harness.tsx), one set of nine each: Samples, the drawn charts with invented data
+// (drawn/SPEC.md); Real samples, the real charts as their sources published them; and Recreated,
+// the same nine redrawn in one frame (recreated/README.md). Real samples and Recreated show the
+// four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
+// After a choice the image takes the chart's place beside "Reading your chart", as the reading
+// lays it out. Statement and Slot, the other two directions, were removed on 2026-11-26 (git
+// history keeps them).
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
@@ -32,19 +23,17 @@
 // questions page takes it, as on /test-questions.
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
-import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, ChartFigure, Overline, ReadingHeader, Stepper } from "@/components/ui";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button, ChartFigure, Overline, ReadingHeader } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { AlertIcon, ArrowLeftIcon } from "@/components/ui/icons";
+import { AlertIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
-import { toQuestionScreens } from "@/lib/reading/screen";
-import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure, readClipboard } from "./intake";
+import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
-import { type Enter, Questions } from "./Questions";
+import { Questions } from "./Questions";
 import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
 
-export type Variant = "statement" | "slot" | "samples";
 
 export type Sample = {
   id: string;
@@ -71,7 +60,7 @@ export type Settings = {
   // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
-  sampleSet: "drawn" | "real";
+  sampleSet: "drawn" | "real" | "recreated";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -124,16 +113,14 @@ export async function sampleFile(s: Sample) {
 // ---- The flow ----
 
 export function Flow({
-  variant,
   samples,
   grid,
   settings,
   pasteRef,
   onPasted,
 }: {
-  variant: Variant;
   samples: Sample[];
-  // The Samples direction's grid, in order: drawn (Samples) or real (Real samples).
+  // The grid, in order: drawn (Samples), real (Real samples) or recreated (Recreated).
   grid: Sample[];
   settings: Settings;
   // The harness's sample buttons paste through this, the same path a real paste takes.
@@ -180,8 +167,7 @@ export function Flow({
       const stepMs = settings.readMs / STEPS.length;
       const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
       for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
-      // Slot keeps the chart where it is and fades only the progress out; the others fade the
-      // whole step out. Reduced motion: no fade.
+      // The whole step fades out. Reduced motion: no fade.
       const out = reduced ? 0 : EXIT_MS;
       at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
       at(settings.readMs + out, () => setStage({ kind: "questions", chart }));
@@ -201,13 +187,11 @@ export function Flow({
     pasteRef.current = take;
   }, [pasteRef, take]);
 
-  // Paste from anywhere on the page, except a text field (the Slot paste field is ours).
+  // Paste from anywhere on the page, except a text field.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const t = e.target instanceof HTMLElement ? e.target : null;
-      let ours = false;
-      for (let el = t; el; el = el.parentElement) if (el.dataset.pasteField !== undefined) ours = true;
-      if (t?.closest("input, textarea") || (t?.isContentEditable && !ours)) return;
+      if (t?.closest("input, textarea") || t?.isContentEditable) return;
       e.preventDefault();
       take(judgeClipboard(e.clipboardData));
     };
@@ -267,8 +251,6 @@ export function Flow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage.kind]);
 
-  const pasteButton = async () => take(await readClipboard());
-
   // The panel can hold the screen in one state, for review and screenshots.
   const f = settings.freeze;
   const frozenChart: Chart = { image: samples[0].image, reading: samples[0].reading };
@@ -277,12 +259,9 @@ export function Flow({
   const messageShown =
     f === "rejected" ? "That’s a PDF, not an image. Take a screenshot of the one chart you need, then paste it." : message;
 
-  if (shown.kind === "questions") {
-    const enter: Enter = variant === "slot" ? "around" : "fade";
-    // No questions: straight to the reading (Questions does this itself), faded in.
-    const asks = toQuestionScreens(shown.chart.reading).length > 0;
-    return <Questions reading={shown.chart.reading} image={shown.chart.image} enter={asks ? enter : "fade"} />;
-  }
+  // The questions page, or straight to the reading when the read asks nothing (Questions does
+  // this itself), faded in.
+  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} />;
 
   const props: ScreenProps = {
     stage: shown,
@@ -292,20 +271,10 @@ export function Flow({
     reduced,
     settings,
     samples: grid,
-    onPasteButton: pasteButton,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
   };
-  return (
-    <>
-      {variant === "statement" ? <Statement {...props} /> : variant === "slot" ? <Slot {...props} /> : <Samples {...props} />}
-      {/* Statement: the whole window is the target, so a drag shows on the window: a sky ring
-          just inside it (the focus ring's color and width). Samples shows it on its box. */}
-      {variant === "statement" && dragShown === "image" ? (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-2 rounded-chart ring-2 ring-focus" />
-      ) : null}
-    </>
-  );
+  return <Samples {...props} />;
 }
 
 type ScreenProps = {
@@ -316,36 +285,11 @@ type ScreenProps = {
   reduced: boolean;
   settings: Settings;
   samples: Sample[];
-  onPasteButton: () => void;
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
 };
 
 // ---- Shared parts ----
-
-/** The rejection: ink words after the alert icon, no color (DESIGN.md: there's no error color).
- *  role="alert", so it's heard without moving focus. Always in the DOM, so it's announced. */
-function Rejection({ message, center }: { message: string | null; center?: boolean }) {
-  return (
-    <div role="alert" className={cx("min-h-lh text-ui text-ink", center && "text-center")}>
-      {message ? (
-        <p className={cx("inline-flex items-start gap-2 text-left", fadeIn)}>
-          <span className="mt-0.5 flex">
-            <AlertIcon />
-          </span>
-          <span>{message}</span>
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-/** What the heading says, by state. */
-function headingFor(drag: ScreenProps["drag"], rest: string) {
-  if (drag === "image" || drag === "unknown") return "Drop it to read it";
-  if (drag === "not-image") return "Only an image can be read";
-  return rest;
-}
 
 /** The step's chart: the pasted image, named for what it is until the read names it. */
 function PastedChart({ chart, layout = "side" }: { chart: Chart; layout?: "side" | "stacked" }) {
@@ -366,180 +310,7 @@ function Progress({ p, stage }: { p: ScreenProps; stage: Extract<Stage, { kind: 
   );
 }
 
-// ---- 1. Statement ----
-
-function Statement(p: ScreenProps) {
-  const keys = usePasteKeys();
-  if (p.stage.kind === "reading") {
-    const s = p.stage;
-    return (
-      <main className={cx(fadeOut, "flex w-full flex-1 flex-col", s.leaving && "opacity-0")}>
-        <div className={cx(fadeIn, "mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section")}>
-          <div className="mx-auto w-full max-w-chart side:max-w-question">
-            <PastedChart chart={s.chart} />
-            <div className="mt-8">
-              <Progress p={p} stage={s} />
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
-  return (
-    // Centered in the window under the header row: the invitation is all there is.
-    <main className="flex w-full flex-1 flex-col justify-center px-gutter pb-section">
-      <div className="mx-auto flex w-full max-w-lede flex-col items-center gap-stack text-center">
-        <h1 id={HEADING} tabIndex={-1} className="focus-target text-display text-ink">
-          {headingFor(p.drag, "Paste a chart")}
-        </h1>
-        <p className="text-lede text-pretty text-ink-muted">
-          {p.touch
-            ? "Copy a chart from Slack, an email or a deck, then tap Paste."
-            : `Copy a chart from Slack, an email or a deck, then press ${keys}. Or drop the image anywhere on this page.`}
-        </p>
-        <div className="mt-2 flex w-full flex-col items-center gap-4">
-          <Button size="action" width="full-on-phone" onClick={p.onPasteButton}>
-            Paste
-          </Button>
-          {/* The rejection hangs under the caption, out of the flow, so the centered block
-              doesn't move when it appears. */}
-          <div className="relative w-full">
-            <p className="text-caption text-ink-muted">One chart at a time: line, bar, area, donut, histogram or scatter. No account.</p>
-            <div className="absolute inset-x-0 top-full pt-4">
-              <Rejection message={p.message} center />
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
-}
-
-// ---- 2. Slot ----
-
-/** The empty chart: a y axis, an x axis and three gridlines, drawn at the chart's place in its
- *  proportions (the ferry's 560 × 400), in hairline gray, sky while an image is over it. No box
- *  around it: it's a chart with nothing in it, not a container. */
-function EmptyChart({ hot }: { hot: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 560 400" className={cx("block h-auto w-full transition-colors duration-150 ease-out motion-reduce:transition-none", hot ? "text-focus" : "text-line")}>
-      {[90, 170, 250].map((y) => (
-        <line key={y} x1="48" x2="536" y1={y} y2={y} stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
-      ))}
-      <path d="M48 24 V340 H536" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      {[48, 170, 292, 414, 536].map((x) => (
-        <line key={x} x1={x} x2={x} y1="340" y2="348" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      ))}
-    </svg>
-  );
-}
-
-/** The stepper's row, held empty, so the chart sits exactly where the questions page puts it. */
-function HeldStepperRow() {
-  return (
-    <div aria-hidden="true" className="invisible relative flex flex-col gap-2 sm:block">
-      <div className="flex -ms-4.5 sm:absolute sm:top-0 sm:left-0 sm:-ms-3.5 sm:h-1 sm:items-center">
-        <Button variant="text" size="icon" aria-label="Previous question" disabled tabIndex={-1}>
-          <ArrowLeftIcon />
-        </Button>
-      </div>
-      <div className="sm:px-12">
-        <div className="mx-auto w-full max-w-chart side:max-w-question">
-          <Stepper aria-label="Questions" current={0} steps={[{ label: "Question 1" }]} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SlotFrame({ children, below }: { children: ReactNode; below: ReactNode }) {
-  // The questions page's column, to the class (Questions.tsx).
-  return (
-    <main className="flex w-full flex-1 flex-col">
-      <div className="mx-auto flex w-full max-w-page flex-col px-gutter pb-page-start sm:pt-6">
-        <HeldStepperRow />
-        <div className="mx-auto mt-8 w-full max-w-chart side:max-w-question">{children}</div>
-        <div className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4.5 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-question">{below}</div>
-      </div>
-    </main>
-  );
-}
-
-function Slot(p: ScreenProps) {
-  const keys = usePasteKeys();
-  if (p.stage.kind === "reading") {
-    const s = p.stage;
-    return (
-      <SlotFrame
-        below={
-          <div className={cx(fadeOut, s.leaving && "opacity-0")}>
-            <Progress p={p} stage={s} />
-          </div>
-        }
-      >
-        <div className={fadeIn}>
-          <PastedChart chart={s.chart} />
-        </div>
-      </SlotFrame>
-    );
-  }
-  const hot = p.drag === "image" || p.drag === "unknown";
-  const target = (
-    <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-6 text-center">
-      <span className="text-heading text-ink">{headingFor(p.drag, p.touch ? "Touch and hold to paste" : "Paste a chart here")}</span>
-      <span className="text-caption text-ink-muted">{p.touch ? "Then tap Paste in the menu." : `Press ${keys}, click, or drop an image.`}</span>
-    </span>
-  );
-  return (
-    <SlotFrame
-      below={
-        <>
-          <h1 id={HEADING} tabIndex={-1} className="focus-target text-heading text-ink max-sm:text-center">
-            Paste the chart you need to check
-          </h1>
-          <p className="text-body text-pretty text-ink-muted max-sm:text-center">
-            Copy it from Slack, an email or a deck. ChartReader reads it, asks about anything it can’t read clearly, then
-            explains what it shows and what it can’t.
-          </p>
-          <Rejection message={p.message} />
-        </>
-      }
-    >
-      {p.touch ? (
-        // A phone: the empty chart is a paste field. Touch and hold shows the system's Paste.
-        // inputmode="none" keeps the keyboard down; nothing typed lands in it.
-        <div
-          data-paste-field
-          contentEditable
-          suppressContentEditableWarning
-          inputMode="none"
-          role="textbox"
-          aria-label="Paste a chart here"
-          aria-describedby="slot-hint"
-          onBeforeInput={(e) => e.preventDefault()}
-          onInput={(e) => (e.currentTarget.textContent = "")}
-          className="relative block cursor-text rounded-chart caret-transparent"
-        >
-          <EmptyChart hot={hot} />
-          <span id="slot-hint">{target}</span>
-        </div>
-      ) : (
-        // A mouse or the keyboard: the empty chart is a button that pastes from the clipboard
-        // (the browser asks once); ⌘V and a drop work from anywhere.
-        <button
-          type="button"
-          onClick={p.onPasteButton}
-          className="relative block w-full cursor-pointer rounded-chart"
-        >
-          <EmptyChart hot={hot} />
-          {target}
-        </button>
-      )}
-    </SlotFrame>
-  );
-}
-
-// ---- 3. Samples ----
+// ---- Samples ----
 
 // The credit row's logos (Adi, 2026-11-25): in this order (EIA, BLS, Pew, OWID since later that
 // day; OWID, Pew, EIA, BLS before), 24px tall (Adi's pick from 40, 36, 32, 28 and 24px on the
@@ -723,8 +494,9 @@ function Samples(p: ScreenProps) {
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
-            {/* The drawn set's charts have no sources, so only the real set has the logos. */}
-            {p.settings.sampleSet === "real" ? (
+            {/* The drawn set's charts have no sources, so only the real and recreated sets have the
+                logos. */}
+            {p.settings.sampleSet !== "drawn" ? (
               <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
               >
