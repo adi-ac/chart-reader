@@ -45,7 +45,7 @@ A "Read chart" button in a chatbot would still skip the check, because chat is b
 Four steps. Two of them, the user just watches. Well under a minute.
 
 1. **Get the image in.** Paste (Cmd+V) or drop it on the first screen. No account, no upload dialog, no chart-type picker. The app detects the type.
-2. **It reads the chart.** A one-line stepper under the image for a few seconds. No input.
+2. **It reads the chart.** For a few seconds, the loader alone in the middle of the screen, with each step's words under it ("Finding the axes"), the same loader the reading arrives through. No input. (It was a one-line stepper under the image until 2026-11-26.)
 3. **Questions.** Zero to three, one at a time, on a page of their own. A clean chart with everything printed gets none and goes straight to the reading. A stepper shows where you are, one step per question, with each answer under its step. Under it, the chart, washed toward white except a sky-ringed spotlight on the exact spot; under the chart, the question, with one-tap choices (the best guess first) and Skip. They're ordered by how many claims each answer changes. Back reopens the previous question. After the last answer or Skip, a short loader runs and the reading fades in: the reading, headline included, appears after the last question, not with the first answer.
 4. **The reading.** A headline, the chart with numbered marks, What it shows, and What it can't tell you.
 
@@ -70,6 +70,8 @@ Missing units and time ranges are still never asked about. They're stated as a l
 ## What v1 reads
 
 **Supported chart types:** line, bar, area, donut, histogram, scatter. Anything else gets "Not supported yet" plus the list of what is, never a confident guess.
+
+**Image formats:** PNG, JPEG, WebP and GIF, which the read takes as they are, and HEIC and HEIF, an iPhone's photos, which are made into a JPEG in the browser first (Adi, 2026-11-26). The paste screen lists "PNG, JPEG, WebP, or HEIC, up to 7 MB"; GIF is taken but not listed. The limits, 7 MB and 8,000 px a side, apply to the image the read gets, so a big HEIC photo is scaled down or saved at a lower quality to fit. Anything else (a PDF, a CSV, TIFF, BMP) is refused with a line saying what to do instead.
 
 **Donut includes nested donuts:** an inner ring plus an outer ring of sub-categories, including half-ring layouts. It's still one of the six types, not a seventh. Decided by Adi on 2026-11-15, after seeing the holdout run, where a nested donut was refused as unsupported. Because the decision was made after seeing that chart, it no longer counts as a blind holdout chart (see `test-set/errata.md`).
 

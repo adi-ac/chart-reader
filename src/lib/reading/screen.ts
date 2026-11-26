@@ -67,18 +67,32 @@ export type Answer = { choiceId: string } | "skipped";
 /** By question id. A question that isn't here is still open. */
 export type Answers = Readonly<Record<string, Answer>>;
 
+/**
+ * The chart's own printed text, where it's known (the recreated charts: draw.py measures every
+ * text element), as fractions of the image like a Region. Marks never cover the header (title,
+ * subtitle, logo, legend), and cover other text (axis and data labels, notes, the footer) only
+ * where no spot beside their region is free of it.
+ */
+export type MarkAvoid = { header: Region[]; text: Region[] };
+
 export type ScreenResult<I extends ChartImage = ChartImage> =
   | {
       ok: true;
       screen: ReadingScreen<I>;
       /** Rules the mapping couldn't keep, for example marks closer than 44px. Never silent. */
       warnings: string[];
+      /**
+       * With `avoid`: where a mark had to give way, so nothing is silent: a mark that covers some
+       * printed text (no spot beside its region was clear), and one that sits further from its
+       * region than a radius (nothing nearer was clear of the header and 44px from the others).
+       */
+      placementNotes: string[];
     }
   | { ok: false; reason: "no_screen_for_path" | "needs_reread" | "bad_answer"; message: string };
 
 export function toReadingScreen<I extends ChartImage>(
   reading: Reading,
-  { image, answers = {} }: { image: I; answers?: Answers },
+  { image, answers = {}, avoid }: { image: I; answers?: Answers; avoid?: MarkAvoid },
 ): ScreenResult<I> {
   if (reading.path !== "read") {
     return {
@@ -127,7 +141,8 @@ export function toReadingScreen<I extends ChartImage>(
     if (!claimAnchors[i]) warnings.push(`claim ${claimIds[i]} (${c.id}) has no evidence; its mark sits at the chart's center`);
   });
 
-  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings);
+  const placementNotes: string[] = [];
+  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings, avoid, placementNotes);
 
   const screenClaims: ScreenClaim[] = claims.map((c, i) => {
     const id = claimIds[i];
@@ -177,6 +192,7 @@ export function toReadingScreen<I extends ChartImage>(
       limits: screenLimits,
     },
     warnings,
+    placementNotes,
   };
 }
 
@@ -388,13 +404,23 @@ type Box = { x: number; y: number; width: number; height: number };
  * Places one mark per anchor: just above its region, or just below when there's no room
  * above, centered on it. A mark too close to one placed before it moves to the nearest
  * spot that's 44px from every other mark and off its own region. Null anchors get no mark.
+ *
+ * With `avoid` (the chart's printed text, 2026-11-26): the same order of spots, but a mark
+ * never covers the header and stays beside its region (its edge within one radius of it),
+ * taking the first such spot that covers no other text; if none is free, the one that covers
+ * least, noted in `placementNotes`. Only when nothing beside it is free of the header and 44px
+ * from the other marks does it reach further, a radius at a time, noted too. Without
+ * `avoid`, placement is exactly as before.
  */
 export function placeMarks(
   anchors: (Region | null)[],
   image: ChartImage,
   labels: string[],
   warnings: string[],
+  avoid?: MarkAvoid,
+  placementNotes?: string[],
 ): (Point | null)[] {
+  if (avoid) return placeMarksAvoiding(anchors, image, labels, warnings, avoid, placementNotes ?? []);
   const W = MARK_LAYOUT.chartWidth;
   const H = (W * image.height) / image.width;
   const r = MARK_LAYOUT.markSize / 2;
@@ -423,6 +449,85 @@ export function placeMarks(
     }
     if (!spot) {
       spot = candidates.reduce((best, p) => (nearest(p, placed) > nearest(best, placed) ? p : best), preferred);
+      warnings.push(
+        `mark ${labels[i]}: no spot ${MARK_LAYOUT.minApart} pixels from the others in a 320-pixel window; ${nearest(spot, placed).toFixed(0)} pixels from the nearest`,
+      );
+    }
+    placed.push(spot);
+    return { x: round(spot.x / W), y: round(spot.y / H) };
+  });
+}
+
+// How much of a mark (a disc of radius r at p) the boxes cover, as a share of the disc's area,
+// sampled on a 9 × 9 grid over the disc. An edge that only touches covers nothing.
+function coverage(p: Px, r: number, boxes: Box[]): number {
+  if (!boxes.some((b) => distanceToBox(p, b) < r)) return 0;
+  let inDisc = 0;
+  let hit = 0;
+  for (let i = 0; i < 9; i++) {
+    for (let j = 0; j < 9; j++) {
+      const q = { x: p.x - r + (2 * r * (i + 0.5)) / 9, y: p.y - r + (2 * r * (j + 0.5)) / 9 };
+      if (Math.hypot(q.x - p.x, q.y - p.y) > r) continue;
+      inDisc++;
+      if (boxes.some((b) => q.x >= b.x && q.x <= b.x + b.width && q.y >= b.y && q.y <= b.y + b.height)) hit++;
+    }
+  }
+  return hit / inDisc;
+}
+
+function placeMarksAvoiding(
+  anchors: (Region | null)[],
+  image: ChartImage,
+  labels: string[],
+  warnings: string[],
+  avoid: MarkAvoid,
+  placementNotes: string[],
+): (Point | null)[] {
+  const W = MARK_LAYOUT.chartWidth;
+  const H = (W * image.height) / image.width;
+  const r = MARK_LAYOUT.markSize / 2;
+  const off = r + MARK_LAYOUT.gap;
+  const toBox = (g: Region): Box => ({ x: g.x * W, y: g.y * H, width: g.width * W, height: g.height * H });
+  const header = avoid.header.map(toBox);
+  const text = avoid.text.map(toBox);
+  const inside = (p: Px) => p.x >= r && p.x <= W - r && p.y >= r && p.y <= H - r;
+  const clampX = (x: number) => Math.min(Math.max(x, r), W - r);
+  const clampY = (y: number) => Math.min(Math.max(y, r), H - r);
+  const clearOfHeader = (p: Px) => !header.some((b) => distanceToBox(p, b) < r);
+  const placed: Px[] = [];
+
+  return anchors.map((region, i) => {
+    if (!region) return null;
+    const box: Box = { x: region.x * W, y: region.y * H, width: region.width * W, height: region.height * H };
+    const cx = clampX(box.x + box.width / 2);
+    const above = { x: cx, y: box.y - off };
+    const below = { x: cx, y: box.y + box.height + off };
+    const preferred = inside(above) ? above : inside(below) ? below : { x: cx, y: clampY(above.y) };
+
+    const offRegion = (p: Px) => distanceToBox(p, box) >= r;
+    const apart = (p: Px) => placed.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= MARK_LAYOUT.minApart - 1e-6);
+    const candidates = [preferred, above, below, ...spiral(preferred, Math.max(W, H))].filter((p) => inside(p) && clearOfHeader(p));
+
+    // Beside its region first: the mark's edge within one radius of it. Only when nothing there is
+    // off the region and 44px from the others does the reach widen, a radius at a time.
+    let spot: Px | undefined;
+    for (let reach = off + r; !spot && reach <= Math.max(W, H); reach += r) {
+      const ok = candidates.filter((p) => offRegion(p) && apart(p) && distanceToBox(p, box) <= reach);
+      if (ok.length === 0) continue;
+      spot = ok.find((p) => coverage(p, r, text) === 0);
+      if (!spot) {
+        spot = ok.reduce((best, p) => (coverage(p, r, text) < coverage(best, r, text) ? p : best), ok[0]);
+        placementNotes.push(`mark ${labels[i]}: covers ${Math.round(coverage(spot, r, text) * 100)}% of its area in printed text (no spot beside its region is clear)`);
+      }
+      if (reach > off + r) placementNotes.push(`mark ${labels[i]}: sits ${Math.round(distanceToBox(spot, box) - r)} pixels off its region (nothing nearer is clear of the header and far enough from the other marks)`);
+    }
+    if (!spot) {
+      spot = candidates.find(apart);
+      if (spot) warnings.push(`mark ${labels[i]}: no room beside its region; it sits on it`);
+    }
+    if (!spot) {
+      const pool = candidates.length > 0 ? candidates : [preferred];
+      spot = pool.reduce((best, p) => (nearest(p, placed) > nearest(best, placed) ? p : best), pool[0]);
       warnings.push(
         `mark ${labels[i]}: no spot ${MARK_LAYOUT.minApart} pixels from the others in a 320-pixel window; ${nearest(spot, placed).toFixed(0)} pixels from the nearest`,
       );

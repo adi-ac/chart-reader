@@ -1,8 +1,11 @@
 "use client";
 // Mark: the numbered circle (a claim) or lettered rounded square (a limit) that ties a
-// note to a spot on the chart. White at rest; when active, the pair (the chart mark and
-// its list marker) takes one pastel and a 1.33px #181818 edge together, the same whether the
-// pair is hovered, focused or pinned (2026-11-20, docs/decisions/reading.md).
+// note to a spot on the chart. White at rest (on a dark chart, the dark fill: dark-chart);
+// when active, the pair (the chart mark and its list marker) takes one pastel and a 1.33px edge
+// together, the same whether the pair is hovered, focused or pinned (2026-11-20,
+// docs/decisions/reading.md). In light mode the pastel is light with a #181818 numeral and edge;
+// in dark mode it's dark, in the same hue, with a light numeral and an edge in the pair's own hue
+// (Adi's "Tinted edge", 2026-11-26, docs/decisions/color.md).
 //
 // The active pastel is a soft top-to-bottom gradient, 0.02 lighter at the top and 0.02 darker
 // at the bottom (2026-11-20): a layer behind the numeral, clipped to the mark's shape, that
@@ -40,8 +43,10 @@ const shape: Record<MarkKind, string> = { claim: "rounded-mark", limit: "rounded
 // The same corner radius for the SVG edge, which takes it as CSS `rx`.
 const radius: Record<MarkKind, string> = { claim: "var(--radius-mark)", limit: "var(--radius-mark-limit)" };
 
-// Chart marks keep one value in both modes (the chart image doesn't change); list markers
-// follow the theme. The fill, the edge and the numeral's color are set apart, because they're
+// Chart marks at rest take the chart image's tone, not the theme: white on a light chart in
+// either mode, and on a dark chart (a chart's dark version) the dark fill, through the
+// dark-chart utility ChartFigure sets, which points these tokens at the list markers'. List
+// markers follow the theme. The fill, the edge and the numeral's color are set apart, because they're
 // drawn on separate layers (below).
 const restFill: Record<MarkPlacement, string> = { chart: "bg-mark", list: "bg-mark-list" };
 const restEdge: Record<MarkPlacement, string> = { chart: "stroke-mark-edge", list: "stroke-mark-list-edge" };
@@ -55,6 +60,15 @@ const pastels: Record<Pastel, string> = {
   2: "bg-mark-pair-2",
   3: "bg-mark-pair-3",
   4: "bg-mark-pair-4",
+};
+
+// Each pair's active edge (mark-pair-N-edge): #181818 in light mode, and in dark mode the pair's
+// own hue at L 0.82, so it outlines the dark pastel (2026-11-26, docs/decisions/color.md).
+const activeEdges: Record<Pastel, string> = {
+  1: "stroke-mark-pair-1-edge",
+  2: "stroke-mark-pair-2-edge",
+  3: "stroke-mark-pair-3-edge",
+  4: "stroke-mark-pair-4-edge",
 };
 
 // Each pastel's gradient, on the layer that fades in over it while active.
@@ -94,7 +108,7 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
         // The numeral: its size and place never change; only its color fades.
         "relative isolate inline-grid size-mark shrink-0 place-items-center text-numeral nums-tabular",
         "transition-colors duration-150 ease-out motion-reduce:transition-none",
-        active ? "text-mark-ink" : restInk[placement],
+        active ? "text-mark-ink-active" : restInk[placement],
       )}
       {...props}
     >
@@ -106,7 +120,7 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
             style={{ rx: radius[kind] }}
             className={cx(
               edgeShape,
-              active ? "stroke-mark-edge-active" : restEdge[placement],
+              active ? activeEdges[pastel] : restEdge[placement],
               active ? "stroke-(length:--mark-edge-active-stroke)" : "stroke-2",
             )}
           />

@@ -1,0 +1,83 @@
+{
+ "title": "5-year percentage change in the Consumer Price Index for selected categories, October 2026, not seasonally adjusted",
+ "source": "U.S. Bureau of Labor Statistics",
+ "exactness": "Every value exact: read from the BLS chart SVG's aria-labels.",
+ "categories": [
+  {
+   "category": "All items",
+   "value": 22.0
+  },
+  {
+   "category": "Energy",
+   "value": 33.2
+  },
+  {
+   "category": "Food",
+   "value": 24.0
+  },
+  {
+   "category": "Food at home",
+   "value": 21.6
+  },
+  {
+   "category": "Food away from home",
+   "value": 27.8
+  },
+  {
+   "category": "All items less food and energy",
+   "value": 20.7
+  },
+  {
+   "category": "Housing",
+   "value": 26.8
+  },
+  {
+   "category": "Fuels and utilities",
+   "value": 30.9
+  },
+  {
+   "category": "Shelter",
+   "value": 27.8
+  },
+  {
+   "category": "Education",
+   "value": 17.5
+  },
+  {
+   "category": "Communication",
+   "value": -3.7
+  },
+  {
+   "category": "Smartphones",
+   "value": -51.2
+  },
+  {
+   "category": "Medical care",
+   "value": 12.9
+  },
+  {
+   "category": "Transportation",
+   "value": 22.9
+  },
+  {
+   "category": "Gasoline (all types)",
+   "value": 31.9
+  },
+  {
+   "category": "Public transportation",
+   "value": 39.9
+  },
+  {
+   "category": "Apparel",
+   "value": 11.4
+  },
+  {
+   "category": "Recreation",
+   "value": 15.4
+  },
+  {
+   "category": "Other goods and services",
+   "value": 26.4
+  }
+ ]
+}

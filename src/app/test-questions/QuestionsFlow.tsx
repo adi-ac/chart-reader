@@ -59,7 +59,7 @@ import { ReadingView } from "../test-screen/ReadingView";
 const EXIT_MS = 210; // 0.7 of the fade in: leaving is quicker than arriving (duration-210 below)
 const LOOPS = 2;
 const LOADER_MS = LOOPS * LOADER_LOOP_MS + LOADER_STAGGER_MS; // 3300: the last bar ends its second cycle
-const LOADER_WORDS = "Putting your reading together…";
+const LOADER_WORDS = "Putting your reading together";
 
 type Phase = "questions" | "leaving" | "loader" | "loader-leaving" | "reading";
 type Event = { kind: "answer" | "back" | "ready"; index: number };

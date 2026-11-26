@@ -1,0 +1,571 @@
+"use client";
+// PROTOTYPE (2026-11-23): /proto/paste, the paste screen and the reading step (PRODUCT.md, The
+// flow, steps 1 and 2), leading into the questions page
+// (Questions.tsx, a copy of /test-questions' flow) or straight to the reading when the read
+// asks nothing. No model call: a paste is "read" by a stored reading (page.tsx). Delete
+// src/app/proto with the prototype.
+//
+// The Samples direction (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
+// illustration over a centered heading, "What does this chart say?", centered supporting text, a
+// drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets,
+// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Three
+// picker entries (Harness.tsx), one set of nine each: Samples, the drawn charts with invented data
+// (drawn/SPEC.md); Real samples, the real charts as their sources published them; and Recreated,
+// the same nine redrawn in one frame (recreated/README.md). Real samples and Recreated show the
+// four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
+// After a choice the image takes the chart's place beside "Reading your chart", as the reading
+// lays it out. Statement and Slot, the other two directions, were removed on 2026-11-26 (git
+// history keeps them).
+//
+// Paste works from anywhere on the page (a document listener), except inside a text field.
+// A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
+// screen reader reads the invitation; during the read, the progress (a status); then the
+// questions page takes it, as on /test-questions.
+import type { StaticImageData } from "next/image";
+import NextImage from "next/image";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button, Overline } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
+import { AlertIcon } from "@/components/ui/icons";
+import type { ChartReading } from "@/lib/reading/contract";
+import type { MarkAvoid } from "@/lib/reading/screen";
+import { heicToJpeg } from "./heic";
+import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
+import { Illustration } from "./art/Illustration";
+import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
+import { Questions } from "./Questions";
+import { ReadProgress, STEPS } from "./ReadProgress";
+
+
+export type Sample = {
+  id: string;
+  name: string;
+  // What the panel says beside the name.
+  note: string;
+  image: StaticImageData;
+  // Recreated only (2026-11-26): the chart's dark version, the same size and layout, shown in
+  // place of image in dark mode (recreated/README.md, "Dark versions").
+  imageDark?: StaticImageData;
+  // Recreated only (2026-11-26): the chart's printed text (draw.py), which the reading's marks
+  // keep off: never on the header, and on other text only where nothing beside is clear.
+  avoid?: MarkAvoid;
+  // What the read "returns": its stored reading.
+  reading: ChartReading;
+  // In the Samples grid, with its source's credit (test-set/README.md requires one).
+  credit?: string;
+};
+
+// The drop box's gap above Choose file (from the formats line) and above a rejection's message
+// (from the button): one spacing step for both, so they can't drift (Adi, 2026-11-26; the message
+// was mt-4). The message's margin is there only with a message, so the box's padding stays even.
+const DROP_GAP = "mt-6";
+
+// The Samples heading (Adi, 2026-11-23).
+const SAMPLES_HEADING = "What does this chart say?";
+
+export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
+
+export type Settings = {
+  readMs: number;
+  freeze: Freeze;
+  touch: "auto" | "on";
+  // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
+  // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
+  // sources' logos.
+  sampleSet: "drawn" | "real" | "recreated";
+};
+
+// What the harness hears about a paste, for the panel's note.
+export type PasteNote = { width: number; height: number; matched: string | null };
+
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: ChartReading };
+type Stage =
+  | { kind: "empty" }
+  // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
+  | { kind: "reading"; chart: Chart | null; step: number; leaving: boolean }
+  | { kind: "questions"; chart: Chart };
+
+const HEADING = "paste-heading";
+const PROGRESS = "read-progress";
+const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
+
+const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transition-none";
+const fadeIn = "animate-fade-in motion-reduce:animate-none";
+
+// ---- Small hooks ----
+
+const subscribers = new Map<string, (cb: () => void) => () => void>();
+const subscribeMq = (q: string) => {
+  if (!subscribers.has(q))
+    subscribers.set(q, (cb) => {
+      const mq = window.matchMedia(q);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    });
+  return subscribers.get(q)!;
+};
+const useMedia = (q: string) =>
+  useSyncExternalStore(subscribeMq(q), () => window.matchMedia(q).matches, () => false);
+
+const noop = () => () => {};
+/** "⌘V" on a Mac, iPhone or iPad; "Ctrl+V" elsewhere. "⌘V" on the server, fixed after hydration. */
+function usePasteKeys() {
+  return useSyncExternalStore(
+    noop,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘V" : "Ctrl+V"),
+    () => "⌘V",
+  );
+}
+
+/** A sample as a pasted file: fetched from its static URL, so it takes the paste's own path. */
+export async function sampleFile(s: Sample) {
+  const b = await (await fetch(s.image.src)).blob();
+  return new File([b], s.id, { type: b.type || "image/png" });
+}
+
+// ---- The flow ----
+
+export function Flow({
+  samples,
+  grid,
+  settings,
+  pasteRef,
+  onPasted,
+}: {
+  samples: Sample[];
+  // The grid, in order: drawn (Samples), real (Real samples) or recreated (Recreated).
+  grid: Sample[];
+  settings: Settings;
+  // The harness's sample buttons paste through this, the same path a real paste takes.
+  pasteRef: { current: ((v: Verdict, sampleId?: string) => void) | null };
+  onPasted: (n: PasteNote) => void;
+}) {
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
+  const coarse = useMedia("(pointer: coarse)");
+  const touch = settings.touch === "on" || coarse;
+  const [stage, setStage] = useState<Stage>({ kind: "empty" });
+  const [message, setMessage] = useState<string | null>(null);
+  const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
+  const timers = useRef<number[]>([]);
+  const urls = useRef<string[]>([]);
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      urls.current.forEach((u) => URL.revokeObjectURL(u));
+    },
+    [],
+  );
+
+  // The read, faked: the steps run over readMs, then the read "returns" the stored reading.
+  const start = useCallback(
+    async (file: File, sampleId?: string) => {
+      // A HEIC or HEIF becomes a JPEG first, under the reading loader (Adi, 2026-11-26). If it
+      // can't, the box comes back with the refusal.
+      if (isHeic(file)) {
+        setMessage(null);
+        setStage({ kind: "reading", chart: null, step: 0, leaving: false });
+        try {
+          file = (await heicToJpeg(file)).file;
+        } catch {
+          setStage({ kind: "empty" });
+          setMessage(HEIC_FAILED);
+          return;
+        }
+      }
+      const src = URL.createObjectURL(file);
+      urls.current.push(src);
+      const size = await measure(src);
+      const tooBig = judgeSize(size);
+      if (tooBig) {
+        setStage({ kind: "empty" });
+        setMessage(tooBig);
+        return;
+      }
+      const sample =
+        samples.find((s) => s.id === sampleId) ??
+        samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
+        null;
+      onPasted({ ...size, matched: sample?.id ?? null });
+      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, avoid: sample?.avoid, reading: (sample ?? samples[0]).reading };
+      setMessage(null);
+      setStage({ kind: "reading", chart, step: 0, leaving: false });
+
+      const stepMs = settings.readMs / STEPS.length;
+      const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+      for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
+      // The whole step fades out. Reduced motion: no fade.
+      const out = reduced ? 0 : EXIT_MS;
+      at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
+      at(settings.readMs + out, () => setStage({ kind: "questions", chart }));
+    },
+    [samples, settings.readMs, reduced, onPasted],
+  );
+
+  const take = useCallback(
+    (v: Verdict, sampleId?: string) => {
+      if (stage.kind !== "empty") return;
+      if (v.ok) void start(v.file, sampleId);
+      else setMessage(v.message);
+    },
+    [stage.kind, start],
+  );
+  useEffect(() => {
+    pasteRef.current = take;
+  }, [pasteRef, take]);
+
+  // Paste from anywhere on the page, except a text field.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target instanceof HTMLElement ? e.target : null;
+      if (t?.closest("input, textarea") || t?.isContentEditable) return;
+      e.preventDefault();
+      take(judgeClipboard(e.clipboardData));
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [take]);
+
+  // A drop anywhere in the window. The enter/leave counter stops the state flickering as the
+  // file crosses child elements; a drag that isn't files (selected text) is ignored; the
+  // browser's own drop (opening the file in the tab) is always stopped.
+  useEffect(() => {
+    let depth = 0;
+    const files = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
+    const enter = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      depth++;
+      if (stage.kind === "empty") setDrag(judgeDrag(e.dataTransfer) as "image" | "not-image" | "unknown");
+    };
+    const over = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = stage.kind === "empty" && judgeDrag(e.dataTransfer) !== "not-image" ? "copy" : "none";
+    };
+    const leave = (e: DragEvent) => {
+      if (!files(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDrag(null);
+    };
+    const drop = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDrag(null);
+      take(judgeFiles([...(e.dataTransfer?.files ?? [])]));
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+    };
+  }, [stage.kind, take]);
+
+  // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
+  // while the read runs.
+  useEffect(() => {
+    if (stage.kind === "empty") document.getElementById(HEADING)?.focus({ preventScroll: true });
+    if (stage.kind === "reading" && stage.step === 0) {
+      window.scrollTo({ top: 0 });
+      document.getElementById(PROGRESS)?.focus({ preventScroll: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.kind]);
+
+  // The panel can hold the screen in one state, for review and screenshots.
+  const f = settings.freeze;
+  const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
+  const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
+  const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
+  const messageShown =
+    f === "rejected" ? PDF : message;
+
+  // The questions page, or straight to the reading when the read asks nothing (Questions does
+  // this itself), faded in.
+  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+
+  const props: ScreenProps = {
+    stage: shown,
+    drag: dragShown,
+    message: messageShown,
+    touch,
+    settings,
+    samples: grid,
+    onFile: (file) => take(judgeFile(file)),
+    onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
+  };
+  return <Samples {...props} />;
+}
+
+type ScreenProps = {
+  stage: Exclude<Stage, { kind: "questions" }>;
+  drag: "image" | "not-image" | "unknown" | null;
+  message: string | null;
+  touch: boolean;
+  settings: Settings;
+  samples: Sample[];
+  onSample: (s: Sample) => void;
+  onFile: (f: File) => void;
+};
+
+// ---- Shared parts ----
+
+/** The read's progress, focused while it runs (a focus-target: no ring). */
+function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
+  return (
+    <div id={PROGRESS} tabIndex={-1} className="focus-target">
+      <ReadProgress step={stage.step} />
+    </div>
+  );
+}
+
+// ---- Samples ----
+
+// The credit row's logos (Adi, 2026-11-25): in this order (EIA, BLS, Pew, OWID since later that
+// day; OWID, Pew, EIA, BLS before), 24px tall (Adi's pick from 40, 36, 32, 28 and 24px on the
+// panel), widths following each aspect ratio (EIA 33, BLS 27.4, Pew 60.7, OWID 42px; 211px with
+// the gaps), 16px apart (gap-4). Pew's wordmark and OWID's lettering have capitals about 6.3px;
+// the BLS seal's ring text is unreadable at this size. Later still, Adi's picks: 18px tall on
+// phones, under 640px (EIA 24.8, BLS 20.5, Pew 45.5, OWID 31.5px; 170px with 16px gaps), and 20px
+// from 640px (EIA 27.5, BLS 22.8, Pew 50.6, OWID 35px; 184px), with Pew to OWID 4px tighter at
+// every width, since Pew's ragged right edge against OWID's flat box reads wider. The gap, Adi's
+// pick: 14px at every width (gap-3.5, spacing-3.5). Pew to OWID is 11px (Adi's pick, 2026-11-26:
+// the pull is 3px, was 4px and 10px). The sizes and the pull are set in logo-row.css.
+const SOURCES: SourceLogoId[] = ["eia", "bls", "pew", "owid"];
+const SOURCES_NAME =
+  "Charts from the U.S. Energy Information Administration, the U.S. Bureau of Labor Statistics, Pew Research Center and Our World in Data";
+
+
+// Adi's picks for the Samples look (2026-11-23), from the panel's options: the illustration at
+// 67% of the heading's width; the drop box's edge in line (1.31:1 on the light page, 1.37:1 on
+// the dark one; control-edge, on-disabled-quiet and the 10% chart edge weren't taken); the
+// upload icon's stroke at 1.25 (1.88px at 24px; 1.75, 1.5 and 1.0 weren't taken); the Statista
+// wordmark in the "Charts by" gray (on-secondary and ink weren't taken). Since 2026-11-25 the
+// credit is four sources' logos, in that same gray (SOURCES, below).
+const ILLUSTRATION_WIDTH = "67%";
+
+
+/** Upload: a tray and an arrow up out of it, on the icons' 16-unit grid with their round caps
+ *  and joins (src/components/ui/icons.tsx), shown at 24px, so one unit is 1.5px; the stroke is
+ *  1.25 (1.88px), lighter than the other icons' 1.75 at this size (Adi). Decorative. */
+function UploadIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.25}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className="size-6 shrink-0 text-ink-muted"
+    >
+      <path d="M8 10V2.75M4.75 6 8 2.75 11.25 6M2.75 9.75v2.5a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-2.5" />
+    </svg>
+  );
+}
+
+function Samples(p: ScreenProps) {
+  const keys = usePasteKeys();
+  const input = useRef<HTMLInputElement>(null);
+
+  const reading = p.stage.kind === "reading" ? p.stage : null;
+  if (reading) {
+    // The read: only the Loader and its words, centered on the viewport's height (Adi,
+    // 2026-11-26), placed as the Loader after the last answer is (Questions.tsx). A fixed layer
+    // the height of the dynamic viewport (h-dvh, so a phone's browser bars don't shift it), not
+    // the space under the header, so the header row above and the panel's bar below don't pull it
+    // off center; it takes no pointer events, so the header stays usable.
+    return (
+      <main
+        className={cx(
+          fadeOut,
+          "pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter",
+          reading.leaving && "opacity-0",
+        )}
+      >
+        <div className={fadeIn}>
+          <Progress stage={reading} />
+        </div>
+      </main>
+    );
+  }
+
+  const hot = p.drag === "image" || p.drag === "unknown";
+  const choose = () => input.current?.click();
+
+  return (
+    <main className="flex w-full flex-col">
+      <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section">
+        {/* The illustration and the heading. The grid is as wide as the heading: the
+            illustration's box is w-0 min-w-full, so it adds nothing to that width and then fills
+            it, and the illustration is 67% of it, centered. */}
+        <div className="inline-grid max-w-headline justify-items-center gap-6">
+          <div className="flex w-0 min-w-full justify-center">
+            <Illustration width={ILLUSTRATION_WIDTH} />
+          </div>
+          <h1 id={HEADING} tabIndex={-1} className="focus-target text-center text-display text-ink">
+            {SAMPLES_HEADING}
+          </h1>
+        </div>
+        {/* Phones (under 640px, sm: — the breakpoint of the 38px Choose file and the 18px
+            logos, choose-height.css and logo-row.css) have their own words (Adi, 2026-11-26).
+            The other version is display: none (hidden), so a screen reader hears only one. */}
+        <p className="mt-stack max-w-lede text-center text-lede text-pretty text-ink-muted">
+          <span className="sm:hidden">
+            Add a screenshot or photo of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.
+          </span>
+          <span className="hidden sm:inline">
+            {p.touch
+              ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+              : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+          </span>
+        </p>
+
+        {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
+            2026-11-23 and 24). It's a functional drop target, not a card: a dashed edge in line
+            (the hairline gray; three darker steps weren't taken) and no fill at rest (the
+            surface fill was tried on 2026-11-24 and reverted by Adi); while an image is over the
+            window, a solid sky edge and the pale sky fill. A drop anywhere in the window lands
+            here. A click anywhere in it opens the file picker too; the button is the keyboard's
+            way in. */}
+        <div
+          role="group"
+          aria-labelledby="drop-line"
+          aria-describedby="drop-formats"
+          onClick={(e) => {
+            if (!(e.target instanceof Element && e.target.closest("button"))) choose();
+          }}
+          className={cx(
+            "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
+            "transition-colors duration-150 ease-out motion-reduce:transition-none",
+            hot ? "border-solid border-focus bg-secondary" : "border-line",
+          )}
+        >
+          <UploadIcon />
+          {/* The line doesn't change while something is over the window (Adi, 2026-11-26): an
+              image's drag shows in the edge and fill, a non-image's in the browser's no-drop
+              cursor; "Drop it to read it" and "Only an image can be read" are gone. */}
+          <p id="drop-line" className="mt-4 text-heading text-ink">
+            {p.touch && !p.drag ? "Choose a chart image" : "Drop a chart image here"}
+          </p>
+          <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
+            {FORMATS}
+          </p>
+          <div className={DROP_GAP} data-choose-file>
+            {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. Its
+                phone height is 38px, as from 640px, with a 44px tap area (choose-height.css). */}
+            <Button variant="secondary" size="action" onClick={choose}>
+              Choose file
+            </Button>
+          </div>
+          {/* The system's file picker, images the read takes only. Cleared after each pick, so
+              choosing the same file again still counts. */}
+          <input
+            ref={input}
+            type="file"
+            accept={ACCEPT}
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) p.onFile(file);
+            }}
+          />
+          {/* The rejection, under the button; empty, it takes no room, so the box's padding
+              stays even. role="alert" is always there, so a message is heard when it lands. Red
+              (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
+              icon, centered in the box, the icon centered on the text's height. */}
+          <div role="alert" className={cx("flex w-full max-w-lede justify-center text-ui text-error", p.message && DROP_GAP)}>
+            {p.message ? (
+              <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
+                <span className="flex">
+                  <AlertIcon />
+                </span>
+                <span>{p.message}</span>
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
+            right, centered on each other, at every width (on phones too since Adi, 2026-11-25:
+            at 360px the logos fit beside the overline, at least 12px from it).
+            The logos (Adi, 2026-11-25) are EIA, BLS, Pew Research Center and Our World in Data,
+            in that order, in ink-muted, the gray "Charts by" used (recolored, Adi's call:
+            decisions/color.md; SourceLogos.tsx; OWID's bar a step darker, logo-shade; EIA a
+            little softer, logo-soft), 18px tall on phones and 20px from 640px, 14px apart (see
+            SOURCES).
+            The row is one image to a screen reader, named for all four; each chart's own source
+            and licence is in its name too. */}
+        <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
+          <div className="flex items-center justify-between gap-3 sm:gap-6">
+            <Overline as="h2" id="samples-heading">
+              Try a sample
+            </Overline>
+            {/* The drawn set's charts have no sources, so only the real and recreated sets have the
+                logos. */}
+            {p.settings.sampleSet !== "drawn" ? (
+              <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
+                data-logo-row
+              >
+                {SOURCES.map((id) => (
+                  // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
+                  <SourceLogo
+                    key={id}
+                    id={id}
+                    className={cx(id === "eia" && "text-logo-soft")}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
+            {p.samples.map((s, i) => (
+              // Nine fill 3 × 3 from 1024px and a single column of nine on phones (Adi,
+              // 2026-11-26). On tablets (two columns, 640 to 1023px) the last (reservoir level in
+              // the drawn set, OWID tobacco use in the others) is hidden, not removed, for a
+              // clean 2 × 4.
+              <li key={s.id} className={cx(i === 8 && "sm:hidden side:block")}>
+                <button
+                  type="button"
+                  onClick={() => p.onSample(s)}
+                  aria-label={`Sample chart: ${s.reading.chart.title || s.name}. ${s.credit}.`}
+                  className="flex w-full cursor-pointer rounded-chart"
+                >
+                  {/* A Recreated chart has a dark version too: both are in the tile, and
+                      theme-image.css shows the one that fits the theme, so a theme switch
+                      swaps it at once. */}
+                  {[s.image, s.imageDark].map((image, dark) =>
+                    image ? (
+                      <NextImage
+                        key={dark}
+                        src={image}
+                        alt=""
+                        // design-lint-allow: next/image builds its srcset from pixel widths (a third of the 900px column)
+                        sizes="(min-width: 1024px) 284px, (min-width: 640px) 50vw, 100vw"
+                        loading="eager"
+                        className={cx(
+                          "chart-edge block h-auto w-full rounded-chart object-contain",
+                          // The dark version is a dark chart: its edge is line (dark-chart, 2026-11-26).
+                          s.imageDark && (dark ? "proto-dark-image dark-chart" : "proto-light-image"),
+                        )}
+                      />
+                    ) : null,
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+  );
+}

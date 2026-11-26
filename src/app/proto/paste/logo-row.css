@@ -1,0 +1,28 @@
+/*
+ * PROTOTYPE (2026-11-25): the credit row's logo height and the Pew–OWID gap, Adi's picks. Each
+ * logo is an svg in the row (Flow.tsx marks it data-logo-row); its width follows its viewBox.
+ * Spacing tokens only.
+ *
+ * Height: 18px on phones, under 640px (spacing-4.5), picked from 24 to 16px; 20px from 640px,
+ * tablet and desktop (spacing-5), picked from 24, 22 and 20px.
+ *
+ * Pew to OWID: OWID, the row's last logo, pulled 3px toward Pew at every width (Adi's pick,
+ * 2026-11-26; 4px before, picked from 0, −2, −4 and −6px). Pew's wordmark reaches its right edge only on "Research"
+ * ("Pew" and "Center" stop short), and OWID's box is flat, so at the same box gap that gap reads
+ * wider than the others (docs/decisions/color.md has the measurements). The margin works on top
+ * of the row's gap, 14px (Flow.tsx, gap-3.5), so Pew to OWID is 11px. No spacing token is odd,
+ * so the 3px is three quarters of spacing-1 (4px).
+ *
+ * Delete with src/app/proto.
+ */
+[data-logo-row] > svg {
+  height: var(--spacing-4\.5);
+}
+[data-logo-row] > :last-child {
+  margin-inline-start: calc(var(--spacing-1) * -0.75);
+}
+@media (width >= 40rem) {
+  [data-logo-row] > svg {
+    height: var(--spacing-5);
+  }
+}

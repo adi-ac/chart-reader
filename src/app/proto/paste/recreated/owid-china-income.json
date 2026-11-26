@@ -1,0 +1,325 @@
+{
+ "title": "China only just missed the income cutoff to become a high-income country",
+ "subtitle": "Gross national income (GNI) per person for countries with at least 25 million people. Income groups follow the World Bank’s 2026–2027 classification.",
+ "source": "Our World in Data, from World Bank (2026), CC BY",
+ "exactness": "China's $14,230 and the $14,375 threshold are exact (printed). Every other bar is traced from the 1620px PNG: its top edge to a fraction of a pixel against the $0 to $80,000 gridlines (110.7 dollars a pixel), so each value is to within about $60. The order, the income group (bar color) and the 11 printed country names are exact; the other 41 bars are unnamed on the chart and stay unnamed here.",
+ "threshold": 14375,
+ "notes": [
+  "Note: 2025 GNI per capita in current US dollars (Atlas method). Countries without 2025 data are omitted. Argentina and Turkey are not shown – despite exceeding the threshold, the World Bank keeps them classified as upper-middle income, judging the Atlas method unreliable under persistent high inflation."
+ ],
+ "bars": [
+  {
+   "country": "Madagascar",
+   "group": "low",
+   "value": 609,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "low",
+   "value": 609,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "low",
+   "value": 775,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "low",
+   "value": 789,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "low",
+   "value": 941,
+   "exact": false
+  },
+  {
+   "country": "Ethiopia",
+   "group": "low",
+   "value": 1149,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "low",
+   "value": 1163,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "low",
+   "value": 1163,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 1329,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 1356,
+   "exact": false
+  },
+  {
+   "country": "Nigeria",
+   "group": "lower_middle",
+   "value": 1398,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 1550,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 1606,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 1896,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 2242,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 2671,
+   "exact": false
+  },
+  {
+   "country": "India",
+   "group": "lower_middle",
+   "value": 2795,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 2824,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 2879,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 2906,
+   "exact": false
+  },
+  {
+   "country": "Egypt",
+   "group": "lower_middle",
+   "value": 3322,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 3709,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 3902,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "lower_middle",
+   "value": 4429,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 4692,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 4886,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 5010,
+   "exact": false
+  },
+  {
+   "country": "Indonesia",
+   "group": "upper_middle",
+   "value": 5163,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 5550,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 5730,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 5882,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 6311,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 7723,
+   "exact": false
+  },
+  {
+   "country": "Colombia",
+   "group": "upper_middle",
+   "value": 7931,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 8457,
+   "exact": false
+  },
+  {
+   "country": "Brazil",
+   "group": "upper_middle",
+   "value": 10574,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 12401,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "upper_middle",
+   "value": 13757,
+   "exact": false
+  },
+  {
+   "country": "China",
+   "group": "upper_middle",
+   "value": 14230,
+   "exact": true,
+   "outlined": true
+  },
+  {
+   "country": "Russia",
+   "group": "high",
+   "value": 15986,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 25536,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 36069,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 37121,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 37882,
+   "exact": false
+  },
+  {
+   "country": "Japan",
+   "group": "high",
+   "value": 38339,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 42076,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 48609,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 54519,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 56387,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 60166,
+   "exact": false
+  },
+  {
+   "country": null,
+   "group": "high",
+   "value": 64083,
+   "exact": false
+  },
+  {
+   "country": "US",
+   "group": "high",
+   "value": 88747,
+   "exact": false
+  }
+ ]
+}

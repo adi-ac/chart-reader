@@ -1,0 +1,539 @@
+{
+ "title": "Annual electricity sales to end users and electrical system energy losses (1950–2025)",
+ "source": "U.S. Energy Information Administration",
+ "exactness": "Derived from the EIA chart SVG's path coordinates against its own axis labels (left 0–45 quads, 76px a 5-quad step; right 0–80%, the same gridlines). Coordinates are snapped to about 1px, so quads are to within about 0.07 and the share to within about 0.1 percentage point.",
+ "years": [
+  {
+   "year": 1950,
+   "sales_quads": 0.99,
+   "losses_quads": 2.7,
+   "total_quads": 3.68,
+   "share_of_losses_pct": 72.9
+  },
+  {
+   "year": 1951,
+   "sales_quads": 1.12,
+   "losses_quads": 2.89,
+   "total_quads": 4.01,
+   "share_of_losses_pct": 72.2
+  },
+  {
+   "year": 1952,
+   "sales_quads": 1.18,
+   "losses_quads": 3.09,
+   "total_quads": 4.28,
+   "share_of_losses_pct": 71.7
+  },
+  {
+   "year": 1953,
+   "sales_quads": 1.32,
+   "losses_quads": 3.42,
+   "total_quads": 4.74,
+   "share_of_losses_pct": 71.5
+  },
+  {
+   "year": 1954,
+   "sales_quads": 1.45,
+   "losses_quads": 3.36,
+   "total_quads": 4.8,
+   "share_of_losses_pct": 70.1
+  },
+  {
+   "year": 1955,
+   "sales_quads": 1.71,
+   "losses_quads": 3.82,
+   "total_quads": 5.53,
+   "share_of_losses_pct": 69.4
+  },
+  {
+   "year": 1956,
+   "sales_quads": 1.84,
+   "losses_quads": 4.08,
+   "total_quads": 5.92,
+   "share_of_losses_pct": 68.8
+  },
+  {
+   "year": 1957,
+   "sales_quads": 1.97,
+   "losses_quads": 4.21,
+   "total_quads": 6.18,
+   "share_of_losses_pct": 68.3
+  },
+  {
+   "year": 1958,
+   "sales_quads": 1.97,
+   "losses_quads": 4.14,
+   "total_quads": 6.12,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 1959,
+   "sales_quads": 2.17,
+   "losses_quads": 4.61,
+   "total_quads": 6.78,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 1960,
+   "sales_quads": 2.37,
+   "losses_quads": 4.74,
+   "total_quads": 7.11,
+   "share_of_losses_pct": 66.9
+  },
+  {
+   "year": 1961,
+   "sales_quads": 2.43,
+   "losses_quads": 4.93,
+   "total_quads": 7.37,
+   "share_of_losses_pct": 66.4
+  },
+  {
+   "year": 1962,
+   "sales_quads": 2.63,
+   "losses_quads": 5.2,
+   "total_quads": 7.83,
+   "share_of_losses_pct": 66.1
+  },
+  {
+   "year": 1963,
+   "sales_quads": 2.83,
+   "losses_quads": 5.59,
+   "total_quads": 8.42,
+   "share_of_losses_pct": 66.4
+  },
+  {
+   "year": 1964,
+   "sales_quads": 3.03,
+   "losses_quads": 6.05,
+   "total_quads": 9.08,
+   "share_of_losses_pct": 66.2
+  },
+  {
+   "year": 1965,
+   "sales_quads": 3.22,
+   "losses_quads": 6.38,
+   "total_quads": 9.61,
+   "share_of_losses_pct": 66.2
+  },
+  {
+   "year": 1966,
+   "sales_quads": 3.55,
+   "losses_quads": 7.04,
+   "total_quads": 10.59,
+   "share_of_losses_pct": 66.7
+  },
+  {
+   "year": 1967,
+   "sales_quads": 3.75,
+   "losses_quads": 7.37,
+   "total_quads": 11.12,
+   "share_of_losses_pct": 66.3
+  },
+  {
+   "year": 1968,
+   "sales_quads": 4.08,
+   "losses_quads": 8.22,
+   "total_quads": 12.3,
+   "share_of_losses_pct": 66.7
+  },
+  {
+   "year": 1969,
+   "sales_quads": 4.47,
+   "losses_quads": 8.95,
+   "total_quads": 13.42,
+   "share_of_losses_pct": 66.6
+  },
+  {
+   "year": 1970,
+   "sales_quads": 4.74,
+   "losses_quads": 9.74,
+   "total_quads": 14.47,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 1971,
+   "sales_quads": 5.0,
+   "losses_quads": 10.2,
+   "total_quads": 15.2,
+   "share_of_losses_pct": 67.0
+  },
+  {
+   "year": 1972,
+   "sales_quads": 5.46,
+   "losses_quads": 11.05,
+   "total_quads": 16.51,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1973,
+   "sales_quads": 5.86,
+   "losses_quads": 11.97,
+   "total_quads": 17.83,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1974,
+   "sales_quads": 5.79,
+   "losses_quads": 11.97,
+   "total_quads": 17.76,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 1975,
+   "sales_quads": 5.92,
+   "losses_quads": 12.24,
+   "total_quads": 18.16,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1976,
+   "sales_quads": 6.32,
+   "losses_quads": 13.16,
+   "total_quads": 19.47,
+   "share_of_losses_pct": 67.5
+  },
+  {
+   "year": 1977,
+   "sales_quads": 6.64,
+   "losses_quads": 14.34,
+   "total_quads": 20.99,
+   "share_of_losses_pct": 68.3
+  },
+  {
+   "year": 1978,
+   "sales_quads": 6.91,
+   "losses_quads": 14.67,
+   "total_quads": 21.58,
+   "share_of_losses_pct": 68.1
+  },
+  {
+   "year": 1979,
+   "sales_quads": 7.04,
+   "losses_quads": 14.93,
+   "total_quads": 21.97,
+   "share_of_losses_pct": 67.8
+  },
+  {
+   "year": 1980,
+   "sales_quads": 7.11,
+   "losses_quads": 15.2,
+   "total_quads": 22.3,
+   "share_of_losses_pct": 68.0
+  },
+  {
+   "year": 1981,
+   "sales_quads": 7.3,
+   "losses_quads": 15.26,
+   "total_quads": 22.57,
+   "share_of_losses_pct": 67.5
+  },
+  {
+   "year": 1982,
+   "sales_quads": 7.11,
+   "losses_quads": 14.67,
+   "total_quads": 21.78,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 1983,
+   "sales_quads": 7.3,
+   "losses_quads": 14.87,
+   "total_quads": 22.17,
+   "share_of_losses_pct": 66.9
+  },
+  {
+   "year": 1984,
+   "sales_quads": 7.76,
+   "losses_quads": 15.53,
+   "total_quads": 23.29,
+   "share_of_losses_pct": 66.6
+  },
+  {
+   "year": 1985,
+   "sales_quads": 7.9,
+   "losses_quads": 16.12,
+   "total_quads": 24.01,
+   "share_of_losses_pct": 66.9
+  },
+  {
+   "year": 1986,
+   "sales_quads": 8.09,
+   "losses_quads": 15.99,
+   "total_quads": 24.08,
+   "share_of_losses_pct": 66.4
+  },
+  {
+   "year": 1987,
+   "sales_quads": 8.36,
+   "losses_quads": 16.78,
+   "total_quads": 25.13,
+   "share_of_losses_pct": 66.7
+  },
+  {
+   "year": 1988,
+   "sales_quads": 8.82,
+   "losses_quads": 17.76,
+   "total_quads": 26.58,
+   "share_of_losses_pct": 66.9
+  },
+  {
+   "year": 1989,
+   "sales_quads": 9.01,
+   "losses_quads": 18.82,
+   "total_quads": 27.83,
+   "share_of_losses_pct": 67.6
+  },
+  {
+   "year": 1990,
+   "sales_quads": 9.28,
+   "losses_quads": 19.08,
+   "total_quads": 28.36,
+   "share_of_losses_pct": 67.4
+  },
+  {
+   "year": 1991,
+   "sales_quads": 9.41,
+   "losses_quads": 19.28,
+   "total_quads": 28.69,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1992,
+   "sales_quads": 9.41,
+   "losses_quads": 19.41,
+   "total_quads": 28.82,
+   "share_of_losses_pct": 67.4
+  },
+  {
+   "year": 1993,
+   "sales_quads": 9.74,
+   "losses_quads": 20.07,
+   "total_quads": 29.8,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 1994,
+   "sales_quads": 10.0,
+   "losses_quads": 20.53,
+   "total_quads": 30.53,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1995,
+   "sales_quads": 10.26,
+   "losses_quads": 20.99,
+   "total_quads": 31.25,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1996,
+   "sales_quads": 10.59,
+   "losses_quads": 21.38,
+   "total_quads": 31.97,
+   "share_of_losses_pct": 66.9
+  },
+  {
+   "year": 1997,
+   "sales_quads": 10.72,
+   "losses_quads": 21.65,
+   "total_quads": 32.37,
+   "share_of_losses_pct": 66.8
+  },
+  {
+   "year": 1998,
+   "sales_quads": 11.12,
+   "losses_quads": 22.83,
+   "total_quads": 33.95,
+   "share_of_losses_pct": 67.1
+  },
+  {
+   "year": 1999,
+   "sales_quads": 11.32,
+   "losses_quads": 23.36,
+   "total_quads": 34.67,
+   "share_of_losses_pct": 67.4
+  },
+  {
+   "year": 2000,
+   "sales_quads": 11.65,
+   "losses_quads": 24.41,
+   "total_quads": 36.05,
+   "share_of_losses_pct": 67.6
+  },
+  {
+   "year": 2001,
+   "sales_quads": 11.58,
+   "losses_quads": 24.01,
+   "total_quads": 35.59,
+   "share_of_losses_pct": 67.5
+  },
+  {
+   "year": 2002,
+   "sales_quads": 11.84,
+   "losses_quads": 24.21,
+   "total_quads": 36.05,
+   "share_of_losses_pct": 67.3
+  },
+  {
+   "year": 2003,
+   "sales_quads": 11.91,
+   "losses_quads": 24.15,
+   "total_quads": 36.05,
+   "share_of_losses_pct": 66.9
+  },
+  {
+   "year": 2004,
+   "sales_quads": 12.11,
+   "losses_quads": 24.67,
+   "total_quads": 36.78,
+   "share_of_losses_pct": 67.0
+  },
+  {
+   "year": 2005,
+   "sales_quads": 12.5,
+   "losses_quads": 25.13,
+   "total_quads": 37.63,
+   "share_of_losses_pct": 66.8
+  },
+  {
+   "year": 2006,
+   "sales_quads": 12.5,
+   "losses_quads": 24.8,
+   "total_quads": 37.3,
+   "share_of_losses_pct": 66.4
+  },
+  {
+   "year": 2007,
+   "sales_quads": 12.83,
+   "losses_quads": 25.59,
+   "total_quads": 38.42,
+   "share_of_losses_pct": 66.6
+  },
+  {
+   "year": 2008,
+   "sales_quads": 12.76,
+   "losses_quads": 25.13,
+   "total_quads": 37.9,
+   "share_of_losses_pct": 66.3
+  },
+  {
+   "year": 2009,
+   "sales_quads": 12.24,
+   "losses_quads": 23.55,
+   "total_quads": 35.79,
+   "share_of_losses_pct": 65.7
+  },
+  {
+   "year": 2010,
+   "sales_quads": 12.83,
+   "losses_quads": 24.41,
+   "total_quads": 37.24,
+   "share_of_losses_pct": 65.6
+  },
+  {
+   "year": 2011,
+   "sales_quads": 12.76,
+   "losses_quads": 23.68,
+   "total_quads": 36.45,
+   "share_of_losses_pct": 64.9
+  },
+  {
+   "year": 2012,
+   "sales_quads": 12.57,
+   "losses_quads": 22.9,
+   "total_quads": 35.46,
+   "share_of_losses_pct": 64.4
+  },
+  {
+   "year": 2013,
+   "sales_quads": 12.7,
+   "losses_quads": 22.83,
+   "total_quads": 35.53,
+   "share_of_losses_pct": 64.2
+  },
+  {
+   "year": 2014,
+   "sales_quads": 12.83,
+   "losses_quads": 22.9,
+   "total_quads": 35.72,
+   "share_of_losses_pct": 64.1
+  },
+  {
+   "year": 2015,
+   "sales_quads": 12.83,
+   "losses_quads": 22.24,
+   "total_quads": 35.07,
+   "share_of_losses_pct": 63.4
+  },
+  {
+   "year": 2016,
+   "sales_quads": 12.83,
+   "losses_quads": 21.71,
+   "total_quads": 34.54,
+   "share_of_losses_pct": 62.8
+  },
+  {
+   "year": 2017,
+   "sales_quads": 12.7,
+   "losses_quads": 20.92,
+   "total_quads": 33.62,
+   "share_of_losses_pct": 62.2
+  },
+  {
+   "year": 2018,
+   "sales_quads": 13.16,
+   "losses_quads": 21.38,
+   "total_quads": 34.54,
+   "share_of_losses_pct": 61.9
+  },
+  {
+   "year": 2019,
+   "sales_quads": 13.03,
+   "losses_quads": 20.33,
+   "total_quads": 33.36,
+   "share_of_losses_pct": 60.9
+  },
+  {
+   "year": 2020,
+   "sales_quads": 12.7,
+   "losses_quads": 19.01,
+   "total_quads": 31.71,
+   "share_of_losses_pct": 60.0
+  },
+  {
+   "year": 2021,
+   "sales_quads": 12.96,
+   "losses_quads": 19.61,
+   "total_quads": 32.57,
+   "share_of_losses_pct": 60.1
+  },
+  {
+   "year": 2022,
+   "sales_quads": 13.42,
+   "losses_quads": 19.61,
+   "total_quads": 33.03,
+   "share_of_losses_pct": 59.4
+  },
+  {
+   "year": 2023,
+   "sales_quads": 13.22,
+   "losses_quads": 18.88,
+   "total_quads": 32.11,
+   "share_of_losses_pct": 58.8
+  },
+  {
+   "year": 2024,
+   "sales_quads": 13.55,
+   "losses_quads": 19.21,
+   "total_quads": 32.76,
+   "share_of_losses_pct": 58.6
+  },
+  {
+   "year": 2025,
+   "sales_quads": 13.82,
+   "losses_quads": 19.67,
+   "total_quads": 33.49,
+   "share_of_losses_pct": 58.7
+  }
+ ]
+}

@@ -19,9 +19,11 @@ Most of these are used only inside the components listed. A screen normally need
 
 | Token | For | Never for |
 | --- | --- | --- |
-| `ink` | all main text: headlines, notes, labels, chip words, error messages | — |
+| `ink` | all main text: headlines, notes, labels, chip words, TextInput's error messages | — |
 | `ink-muted` | secondary text: the subheading, the overline above the headline, captions, counts, a note's range, hints, placeholders, quiet controls at rest | the main text of a note or claim |
 | `ink-subtle` | large text (18px+, or 14px+ bold) and hints only. No component uses it yet. | body text, captions, labels: it fails the body-text floor on a pill in dark mode |
+| `logo-soft` | the EIA logo in the paste screen's credit row, Adi's call: its solid strokes looked darker in `ink-muted` than Our World in Data's box, whose cut-out lettering lightens it. L 0.565 light (4.43:1 on the page), 0.754 dark (8.50:1), set by hand; a graphic, 3:1 floor (2026-11-25, `decisions/color.md`) | text of any kind; the other logos, which stay `ink-muted` |
+| `logo-shade` | the darker part of a source logo in the paste screen's credit row: Our World in Data's bar, under its box in `ink-muted`. L 0.45 light, 0.70 dark, 1.35:1 against `ink-muted` (2026-11-25, `decisions/color.md`). Decorative | text of any kind; anything outside the credit row |
 | `link`, `link-hover` | link text, through `Link` | anything that isn't a link |
 
 ### Surfaces and lines
@@ -56,6 +58,7 @@ In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 press
 | `unconfirmed`, `on-unconfirmed`, `unconfirmed-icon` | Unconfirmed (butter 98°) |
 | `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
+| `error` | an error's text and its alert icon: red 25°, L 0.5 in light (`oklch(0.5 0.182 25)`), L 0.8 in dark (`oklch(0.8 0.102 25)`), 41° from Unreadable's pink. The drop box's rejection (2026-11-26). Not a status: never on a chip, a mark or the chart |
 
 The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 90 in both modes (98 until 2026-11-20, which leaned green, then 95: now a warmer yellow), exactly 30° from apricot, the minimum. In dark mode its fill is L 0.27, so it reads as clearly as Waiting's. In light mode Confirmed takes half its hue's share (chroma 0.038) and Unconfirmed sits a little lighter but richer, at L 0.944 with 0.65 of its share, chroma 0.041 (2026-11-20), so both sit closer to Waiting's quiet sky (0.022) instead of outshouting it. No chip fill carries an opacity: Unconfirmed's lightness came from an opacity trial but ships as an opaque color. Their icons keep the full share. Confirmed's is a solid disc and Unconfirmed's half filled, so at the other icons' L 0.45 they read darker than Waiting's thin outline: both moved to 0.475 (2026-11-19), and Unconfirmed's came back to 0.45, a touch darker at Adi's request (2026-11-20). In light mode Confirmed's icon is L 0.475 and Unconfirmed's 0.45. Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
 
@@ -63,18 +66,20 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 
 | Token | For |
 | --- | --- |
-| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
-| `mark-edge-active` | the edge of either mark in the active pair: 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke (`stroke-mark-edge-active`), never a `ring-*` |
-| `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
-| `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
-| `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. While a spotlight is up it's off, and `chart-edge-washed` takes its place. |
+| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral. On a dark chart (`ChartFigure imageTone="dark"`) the `dark-chart` utility points them at `mark-list`, `mark-list-edge` and `mark-list-ink`: the dark fill, light edge and light numeral (2026-11-26) |
+| `mark-edge-active` | the active edge of a range outline (ChartMark's `range`): `#181818`, light on a dark chart (`dark-chart`). A mark's own active edge is its pair's `mark-pair-N-edge` (below) |
+| `mark-pair-1-edge` … `mark-pair-4-edge` | the edge of either mark in the active pair: `#181818` in light mode; in dark mode the pair's own hue at L 0.82, so it outlines the dark pastel ("Tinted edge", 2026-11-26). 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke, never a `ring-*` |
+| `mark-ink-active` | the numeral of either mark in the active pair: `#181818` in light mode, light (0.946) in dark (2026-11-26) |
+| `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). Light in light mode; in dark mode the same hue at L 0.36, chroma at most 0.08 ("Tinted edge", 2026-11-26) |
+| `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, in each mode. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
+| `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. While a spotlight is up it's off, and `chart-edge-washed` takes its place. On a dark chart (`ChartFigure imageTone="dark"`) the `dark-chart` utility points it at `line`, the hairline gray (`#2e2e2e` in dark: 1.37:1 on the page, 1.49:1 on the chart's `#060606`), so the chart reads against the page (Adi's "Firm", 2026-11-26) |
 | `spotlight` | the spotlight's ring on the chart: sky at L 0.5, the light-mode focus sky, the same in both modes (5.99:1 on the chart's white; dark mode's focus sky would be 1.9:1). The one place the accent touches the chart. Only ChartSpotlight uses it (2026-11-22) |
 | `spotlight-wash` | the wash over the rest of the chart around the spotlight: white at 60%, the same in both modes. Only ChartSpotlight |
 | `chart-edge-washed` | the chart's edge drawn over the spotlight's wash: `#181818` at 10%, the same in both modes (1.23:1 on the chart's white). Only ChartSpotlight, through the `chart-edge-washed` utility (2026-11-22) |
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
 | `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 21% (15% until 2026-11-20). Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
 
-Chart marks, the four pastels and the spotlight's ring, wash and edge keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
+Chart marks at rest and the spotlight's ring, wash and edge keep one value in both modes, because they sit on the chart image, which doesn't change with the theme; a chart that has a dark version switches its resting marks with it (`dark-chart`). The active pair follows the theme: light pastels in light mode, dark ones with a tinted edge in dark (2026-11-26). All of them are applied only by `Mark`, through ChartMark and NoteItem.
 
 ## Which text color?
 
@@ -84,7 +89,7 @@ Is it on a button, chip, tag or mark?            → the component sets it
 Is it the main text (headline, note, label)?     → text-ink
 Is it secondary (subheading, caption, count,
   a note's range, a hint)?                       → text-ink-muted
-Is it an error?                                  → text-ink plus an icon (TextInput does it)
+Is it an error?                                  → text-error plus the alert icon (the drop box); TextInput still uses ink
 Is it 18px+ and only a hint?                     → text-ink-subtle is allowed; text-ink-muted is safer
 ```
 
