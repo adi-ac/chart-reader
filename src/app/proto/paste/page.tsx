@@ -81,7 +81,6 @@ import watchdogDark from "./recreated/pew-news-watchdog.dark.svg";
 import chinaDark from "./recreated/owid-china-income.dark.svg";
 import povertyDark from "./recreated/owid-poverty-lines.dark.svg";
 import tobaccoDark from "./recreated/owid-tobacco-use.dark.svg";
-import taxDarkRamp from "./recreated/pew-tax-frustrations.dark-ramp.svg";
 import { RECREATED_READINGS } from "./recreated/readings";
 import type { Sample } from "./Flow";
 import { Harness } from "./Harness";
@@ -148,9 +147,7 @@ const recreated: Sample[] = grid.map((s) => {
   const { image, imageDark, file } = recreatedFiles[s.id as keyof typeof recreatedFiles];
   const read = RECREATED_READINGS.find((r) => r.id === file);
   if (!read) throw new Error(`No recreated reading for ${file}`);
-  // Pew tax also has the panel's other dark version, its segments yellow to gray.
-  const imageDarkRamp = s.id === "tax" ? taxDarkRamp : undefined;
-  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, imageDarkRamp, reading: read.reading };
+  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading };
 });
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };

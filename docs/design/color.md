@@ -65,13 +65,12 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 
 | Token | For |
 | --- | --- |
-| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
-| `mark-edge-active` | the active edge of a range outline (ChartMark's `range`), `#181818`. A mark's own active edge is its pair's `mark-pair-N-edge` (below) |
-| `mark-pair-1-edge` … `mark-pair-4-edge` | the edge of either mark in the active pair: `#181818` for all four, one token per pair so a theme can tint it (2026-11-26). 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke, never a `ring-*` |
-| `mark-ink-active` | the numeral of either mark in the active pair: `#181818` (2026-11-26; it was `mark-ink`, the same value), its own token so a theme can change it apart from a resting chart mark's |
-| `mark-pair-N-deep`, `-deeper` (with `-top`, `-bottom`), `mark-pair-N-tint-edge` | **Candidates, not in use outside `/proto/paste`.** Dark mode's active-mark options for Adi to compare on the prototype panel (2026-11-26, `decisions/color.md`). In light mode each equals today's pastel or `#181818`, so light can't change. Remove the ones not picked |
-| `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
-| `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
+| `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral. On a dark chart (`ChartFigure imageTone="dark"`) the `marks-on-dark` utility points them at `mark-list`, `mark-list-edge` and `mark-list-ink`: the dark fill, light edge and light numeral (2026-11-26) |
+| `mark-edge-active` | the active edge of a range outline (ChartMark's `range`): `#181818`, light on a dark chart (`marks-on-dark`). A mark's own active edge is its pair's `mark-pair-N-edge` (below) |
+| `mark-pair-1-edge` … `mark-pair-4-edge` | the edge of either mark in the active pair: `#181818` in light mode; in dark mode the pair's own hue at L 0.82, so it outlines the dark pastel ("Tinted edge", 2026-11-26). 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke, never a `ring-*` |
+| `mark-ink-active` | the numeral of either mark in the active pair: `#181818` in light mode, light (0.946) in dark (2026-11-26) |
+| `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). Light in light mode; in dark mode the same hue at L 0.36, chroma at most 0.08 ("Tinted edge", 2026-11-26) |
+| `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, in each mode. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
 | `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. While a spotlight is up it's off, and `chart-edge-washed` takes its place. |
 | `spotlight` | the spotlight's ring on the chart: sky at L 0.5, the light-mode focus sky, the same in both modes (5.99:1 on the chart's white; dark mode's focus sky would be 1.9:1). The one place the accent touches the chart. Only ChartSpotlight uses it (2026-11-22) |
 | `spotlight-wash` | the wash over the rest of the chart around the spotlight: white at 60%, the same in both modes. Only ChartSpotlight |
@@ -79,7 +78,7 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 | `mark-list`, `mark-list-ink`, `mark-list-edge` | a list marker at rest: the floating pills' surface, the theme's ink, and an edge of the theme's ink at 60% |
 | `mark-stripe` | the stripes in the list marker of a limit with no chart mark: ink at 9%, and dark mode's ink at 21% (15% until 2026-11-20). Only through Mark's `wholeChart` (the `mark-stripes` utility). Decorative: the letter and the hidden "Limit C." carry the meaning |
 
-Chart marks, the four pastels and the spotlight's ring, wash and edge keep one value in both modes, because they sit on the chart image, which doesn't change with the theme. All of them are applied only by `Mark`, through ChartMark and NoteItem.
+Chart marks at rest and the spotlight's ring, wash and edge keep one value in both modes, because they sit on the chart image, which doesn't change with the theme; a chart that has a dark version switches its resting marks with it (`marks-on-dark`). The active pair follows the theme: light pastels in light mode, dark ones with a tinted edge in dark (2026-11-26). All of them are applied only by `Mark`, through ChartMark and NoteItem.
 
 ## Which text color?
 

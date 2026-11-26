@@ -85,6 +85,8 @@ export function Questions({
 }) {
   const dark = useDark();
   const image = dark && imageDark ? imageDark : lightImage;
+  // The dark version's marks rest on its dark fill (marks-on-dark, 2026-11-26).
+  const imageTone = dark && imageDark ? "dark" : "light";
   const questions = toQuestionScreens(reading);
   const reduced = useReducedMotion();
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
@@ -178,9 +180,10 @@ export function Questions({
 
   let main;
   if (phase === "loader" || phase === "loader-leaving") {
-    // The Loader, alone, centered in the window under the header row.
+    // The Loader, alone, centered on the viewport's height, as the read's is (Flow.tsx, Adi,
+    // 2026-11-26): a fixed layer h-dvh tall that takes no pointer events.
     main = (
-      <main className="flex w-full flex-1 flex-col items-center justify-center px-gutter pb-section">
+      <main className="pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter">
         <div className={cx(fadeOut, phase === "loader-leaving" && "opacity-0")}>
           <div className={fadeIn}>
             <Loader ref={loaderRef}>{LOADER_WORDS}</Loader>
@@ -207,6 +210,7 @@ export function Questions({
         <ReadingView
           reading={result.screen}
           headerRef={readingRef}
+          imageTone={imageTone}
           note={
             offGuess.length > 0 ? (
               // GAP: a different answer needs a re-read (gaps.md). Until then, this says so.
@@ -250,7 +254,7 @@ export function Questions({
           </div>
 
           <div ref={chartBox} className="mx-auto mt-8 w-full max-w-chart side:max-w-question">
-            <ChartFigure layout="side" image={image} alt={chartAlt(reading.chart)}>
+            <ChartFigure layout="side" image={image} imageTone={imageTone} alt={chartAlt(reading.chart)}>
               <ChartSpotlight region={question?.spotlight ?? null} />
             </ChartFigure>
           </div>
@@ -293,13 +297,9 @@ export function Questions({
     );
   }
 
-  // data-proto-dark-chart: the chart on screen is a dark version, so the panel's "Dark fill"
-  // can restyle its resting marks (mark-options.css). display: contents keeps the layout.
   return (
     <>
-      <div className="contents" data-proto-dark-chart={dark && imageDark ? "" : undefined}>
-        {main}
-      </div>
+      {main}
       <Announcer event={event} questions={questions} answers={answers} />
     </>
   );

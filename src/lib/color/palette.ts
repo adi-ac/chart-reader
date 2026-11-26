@@ -146,75 +146,42 @@ const UNCONFIRMED_DARK_L = 0.27;
 const UNCONFIRMED_L = 0.944;
 const UNCONFIRMED_K = 0.65;
 
+// Dark mode's active mark pair (Adi's pick, "Tinted edge", 2026-11-26, docs/decisions/color.md).
+// Light mode keeps the light pastels with the #181818 numeral and edge. In dark mode each pastel
+// keeps its hue at L 0.36 (0.38 at the top, 0.34 at the bottom: the same
+// ±MARK_GRADIENT gradient, below), with a light numeral (mark-ink-active, 0.946) and an edge in
+// the pair's own hue at L 0.82 (mark-pair-N-edge). Chroma is capped at 0.08: at this lightness the ramps' full share
+// runs to 0.19 (lavender), loud next to the light pastels at about 0.05; aqua's low share (0.55)
+// would leave it nearly gray, so its k runs over 1 to reach the cap. One k for all three stops,
+// set at the flat lightness, so the gradient keeps one hue and share.
+const MARK_ACTIVE_DARK_L = 0.36;
+const MARK_ACTIVE_DARK_C = 0.08;
+const MARK_EDGE_DARK_L = 0.82;
+const markDarkK = (ramp: Ramp) =>
+  Math.round(Math.min(1 / ramps[ramp].share, MARK_ACTIVE_DARK_C / tone(MARK_ACTIVE_DARK_L, ramps[ramp].H, ramps[ramp].share).C) * 1000) / 1000;
+const pastel = (ramp: Ramp, L: number, note: string): Spec => ({ ramp, L, dark: { L: MARK_ACTIVE_DARK_L, k: markDarkK(ramp) }, note });
+const pairEdge = (ramp: Ramp, n: number): Spec => ({
+  ramp: "neutral",
+  L: MARK_INK_L,
+  dark: { ramp, L: MARK_EDGE_DARK_L },
+  note: `active mark edge, pair ${n}: #181818 in light, ${ramp} at L ${MARK_EDGE_DARK_L} in dark`,
+});
+
 // The active mark pastels are a top-to-bottom gradient: L + this at the top, L - this at the
 // bottom, around the flat pastel, same hue and share (2026-11-20, /proto/mark-gradient).
 const MARK_GRADIENT = 0.02;
-const stop = (ramp: Ramp, L: number, end: "top" | "bottom", name: string): Spec => ({
-  ramp,
-  L: Math.round((end === "top" ? L + MARK_GRADIENT : L - MARK_GRADIENT) * 1000) / 1000,
-  fixed: true,
-  note: `active mark pair gradient, ${end}: ${name} at L ${end === "top" ? "+" : "-"}${MARK_GRADIENT}`,
-});
-const washHoverDark = { L: remap(0.9) };
-
-// Dark mode's active mark options, on /proto/paste's panel for Adi to compare (2026-11-26,
-// docs/decisions/color.md). Today an active pair takes its light pastel with the #181818 numeral
-// and edge in both modes. Each option keeps the pastel's hue and share at a darker lightness, with
-// the same ±MARK_GRADIENT gradient, a light numeral (mark-list-ink: 0.946 in dark) and a light
-// edge. Their light-mode values are today's pastels exactly, so light mode can't change.
-// - deep: L 0.46 (0.48 at the top, the lightest point the numeral sits on).
-// - deeper: L 0.36.
-// Chroma is capped at 0.08 (the share of the ceiling, trimmed by k): at these lightnesses the
-// pastels' full share runs to 0.24 (lavender) and 0.16 (coral), loud next to today's pastels at
-// about 0.05. Aqua's ramp share is low (0.55), so its k runs over 1 to reach the cap.
-// - tint-edge: deeper's fill with the edge in the pastel's own hue at L 0.82, not neutral.
-const PAIRS: [Ramp, number][] = [
-  ["aqua", 0.91],
-  ["coral", 0.9],
-  ["lavender", 0.9],
-  ["apricot", 0.91],
-];
-export const MARK_ACTIVE_DARK = { deep: 0.46, deeper: 0.36 } as const;
-const MARK_ACTIVE_DARK_C = 0.08;
-const MARK_TINT_EDGE_DARK_L = 0.82;
-const darkOption = (ramp: Ramp, L: number, option: keyof typeof MARK_ACTIVE_DARK, end?: "top" | "bottom"): Spec => {
-  const d = end === "top" ? MARK_GRADIENT : end === "bottom" ? -MARK_GRADIENT : 0;
+const stop = (ramp: Ramp, L: number, end: "top" | "bottom", name: string): Spec => {
+  const d = end === "top" ? MARK_GRADIENT : -MARK_GRADIENT;
   const round = (x: number) => Math.round(x * 1000) / 1000;
-  // One share multiplier for all three stops, set at the flat lightness, so the gradient keeps
-  // one hue and share.
-  const full = tone(MARK_ACTIVE_DARK[option], ramps[ramp].H, ramps[ramp].share).C;
-  // k may pass 1 (up to the full ceiling) for aqua, whose ramp share (0.55) would leave it
-  // nearly gray here; today it's the most saturated pastel (C 0.062).
-  const k = Math.min(1 / ramps[ramp].share, MARK_ACTIVE_DARK_C / full);
   return {
     ramp,
     L: round(L + d),
-    dark: { L: round(MARK_ACTIVE_DARK[option] + d), k: round(k) },
-    note: `active mark pair, dark option "${option}"${end ? `, gradient ${end}` : ""}: ${ramp} at L ${round(MARK_ACTIVE_DARK[option] + d)} in dark, today's pastel in light`,
+    // The dark pastel's stops (MARK_ACTIVE_DARK_L, above), with its k.
+    dark: { L: round(MARK_ACTIVE_DARK_L + d), k: markDarkK(ramp) },
+    note: `active mark pair gradient, ${end}: ${name} at L ${end === "top" ? "+" : "-"}${MARK_GRADIENT}`,
   };
 };
-const markOptionTokens: Record<string, Spec> = Object.fromEntries(
-  PAIRS.flatMap(([ramp, L], i) => {
-    const n = i + 1;
-    return [
-      [`mark-pair-${n}-edge`, { ramp: "neutral", L: MARK_INK_L, fixed: true, note: `active mark edge, pair ${n} (#181818)` }],
-      ...(["deep", "deeper"] as const).flatMap((o) => [
-        [`mark-pair-${n}-${o}`, darkOption(ramp, L, o)],
-        [`mark-pair-${n}-${o}-top`, darkOption(ramp, L, o, "top")],
-        [`mark-pair-${n}-${o}-bottom`, darkOption(ramp, L, o, "bottom")],
-      ]),
-      [
-        `mark-pair-${n}-tint-edge`,
-        {
-          ramp: "neutral",
-          L: MARK_INK_L,
-          dark: { ramp, L: MARK_TINT_EDGE_DARK_L },
-          note: `active mark edge, dark option "tint-edge": ${ramp} at L ${MARK_TINT_EDGE_DARK_L} in dark, #181818 in light`,
-        },
-      ],
-    ];
-  }),
-);
+const washHoverDark = { L: remap(0.9) };
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
@@ -307,13 +274,18 @@ export const tokens: Record<string, Spec> = {
     fixed: true,
     note: "the chart's edge drawn over the spotlight's wash: #181818 at 10%",
   },
-  "mark-edge-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark edge when active (#181818)" },
+  "mark-edge-active": {
+    ramp: "neutral",
+    L: MARK_INK_L,
+    fixed: true,
+    note: "a range outline's edge when its pair is active (#181818); light on a dark chart (marks-on-dark)",
+  },
   // The pastels in the order pairs take them (pastelFor). Apricot and coral, the closest
   // pair at 30° apart, are never neighbors (decisions/color.md, 2026-11-18).
-  "mark-pair-1": { ramp: "aqua", L: 0.91, fixed: true, note: "active mark pair: aqua 200°" },
-  "mark-pair-2": { ramp: "coral", L: 0.9, fixed: true, note: "active mark pair: coral 30°" },
-  "mark-pair-3": { ramp: "lavender", L: 0.9, fixed: true, note: "active mark pair: lavender 292°" },
-  "mark-pair-4": { ramp: "apricot", L: 0.91, fixed: true, note: "active mark pair: apricot 60°" },
+  "mark-pair-1": pastel("aqua", 0.91, "active mark pair: aqua 200°"),
+  "mark-pair-2": pastel("coral", 0.9, "active mark pair: coral 30°"),
+  "mark-pair-3": pastel("lavender", 0.9, "active mark pair: lavender 292°"),
+  "mark-pair-4": pastel("apricot", 0.91, "active mark pair: apricot 60°"),
   // Each pastel's gradient stops, for the layer Mark fades in over the flat pastel.
   "mark-pair-1-top": stop("aqua", 0.91, "top", "aqua"),
   "mark-pair-1-bottom": stop("aqua", 0.91, "bottom", "aqua"),
@@ -323,8 +295,13 @@ export const tokens: Record<string, Spec> = {
   "mark-pair-3-bottom": stop("lavender", 0.9, "bottom", "lavender"),
   "mark-pair-4-top": stop("apricot", 0.91, "top", "apricot"),
   "mark-pair-4-bottom": stop("apricot", 0.91, "bottom", "apricot"),
-  "mark-ink-active": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral when active (#181818)" },
-  ...markOptionTokens,
+  // The active pair's numeral and edge: #181818 in light; in dark a light numeral and an edge in
+  // the pair's own hue (MARK_ACTIVE_DARK_L above).
+  "mark-ink-active": { ramp: "neutral", L: MARK_INK_L, note: "mark numeral when active: #181818 in light, light in dark" },
+  "mark-pair-1-edge": pairEdge("aqua", 1),
+  "mark-pair-2-edge": pairEdge("coral", 2),
+  "mark-pair-3-edge": pairEdge("lavender", 3),
+  "mark-pair-4-edge": pairEdge("apricot", 4),
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
   "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
@@ -396,15 +373,19 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["on-unreadable", "unreadable", "text"],
   ["on-question", "question", "text"],
   ["mark-ink", "mark", "text"],
-  ["mark-ink", "mark-pair-1", "text"],
-  ["mark-ink", "mark-pair-2", "text"],
-  ["mark-ink", "mark-pair-3", "text"],
-  ["mark-ink", "mark-pair-4", "text"],
+  ["mark-ink-active", "mark-pair-1", "text"],
+  ["mark-ink-active", "mark-pair-2", "text"],
+  ["mark-ink-active", "mark-pair-3", "text"],
+  ["mark-ink-active", "mark-pair-4", "text"],
   // The gradient's darkest stop under the numeral and the dark edge (2026-11-20).
-  ["mark-ink", "mark-pair-1-bottom", "text"],
-  ["mark-ink", "mark-pair-2-bottom", "text"],
-  ["mark-ink", "mark-pair-3-bottom", "text"],
-  ["mark-ink", "mark-pair-4-bottom", "text"],
+  ["mark-ink-active", "mark-pair-1-bottom", "text"],
+  ["mark-ink-active", "mark-pair-1-top", "text"],
+  ["mark-ink-active", "mark-pair-2-bottom", "text"],
+  ["mark-ink-active", "mark-pair-2-top", "text"],
+  ["mark-ink-active", "mark-pair-3-bottom", "text"],
+  ["mark-ink-active", "mark-pair-3-top", "text"],
+  ["mark-ink-active", "mark-pair-4-bottom", "text"],
+  ["mark-ink-active", "mark-pair-4-top", "text"],
   ["mark-list-ink", "mark-list", "text"],
   // A whole-chart limit's letter where it crosses a stripe: still body-text contrast.
   ["mark-list-ink", "mark-stripe@mark-list", "text"],
@@ -416,21 +397,16 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["unconfirmed-icon", "unconfirmed", "ui"],
   ["unreadable-icon", "unreadable", "ui"],
   ["question-icon", "question", "ui"],
-  // In light mode the #181818 edge is what outlines an active mark on a pale page; in dark
-  // mode the light pastel fill does that against the dark page.
-  ["mark-edge-active", "page", "ui", ["light"]],
-  ["mark-pair-1", "page", "ui", ["dark"]],
-  ["mark-pair-2", "page", "ui", ["dark"]],
-  ["mark-pair-3", "page", "ui", ["dark"]],
-  ["mark-pair-4", "page", "ui", ["dark"]],
-  ["mark-edge-active", "mark-pair-1", "ui"],
-  ["mark-edge-active", "mark-pair-2", "ui"],
-  ["mark-edge-active", "mark-pair-3", "ui"],
-  ["mark-edge-active", "mark-pair-4", "ui"],
-  ["mark-edge-active", "mark-pair-1-bottom", "ui"],
-  ["mark-edge-active", "mark-pair-2-bottom", "ui"],
-  ["mark-edge-active", "mark-pair-3-bottom", "ui"],
-  ["mark-edge-active", "mark-pair-4-bottom", "ui"],
+  // The active pair's edge outlines it against the page (and the chart): #181818 in light, the
+  // pair's own hue, light, in dark, where the fill is dark too. On its own fill, at both stops.
+  ...[1, 2, 3, 4].flatMap((n): [string, string, Kind][] => [
+    [`mark-pair-${n}-edge`, "page", "ui"],
+    [`mark-pair-${n}-edge`, `mark-pair-${n}`, "ui"],
+    [`mark-pair-${n}-edge`, `mark-pair-${n}-top`, "ui"],
+    [`mark-pair-${n}-edge`, `mark-pair-${n}-bottom`, "ui"],
+  ]),
+  // A range outline's active edge on the chart's white.
+  ["mark-edge-active", "mark", "ui"],
   // A mark's resting edge, ink at 60%: on the chart's white (the mark fill, which chart marks
   // sit on), and a list marker's on the page in either theme.
   ["mark-edge", "mark", "ui"],
@@ -439,19 +415,9 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["spotlight", "mark", "ui"],
   ["on-secondary", "page", "text"],
   ["mark-list-edge", "page", "ui"],
-  // A resting mark in dark mode on a dark chart takes the list marker's colors (the panel's
-  // "Dark fill"): its edge against its own fill.
+  // A chart mark at rest on a dark chart takes the list marker's colors (marks-on-dark,
+  // 2026-11-26): its edge against its own fill.
   ["mark-list-edge", "mark-list", "ui", ["dark"]],
-  // The dark active options (MARK_ACTIVE_DARK): the light numeral on the gradient's lightest
-  // stop, the light edge on its darkest, and the tinted edge on the lightest and on the page.
-  ...[1, 2, 3, 4].flatMap((n): [string, string, Kind, Mode[]][] => [
-    ...(["deep", "deeper"] as const).flatMap((o): [string, string, Kind, Mode[]][] => [
-      ["mark-list-ink", `mark-pair-${n}-${o}-top`, "text", ["dark"]],
-      ["mark-list-ink", `mark-pair-${n}-${o}-bottom`, "ui", ["dark"]],
-    ]),
-    [`mark-pair-${n}-tint-edge`, `mark-pair-${n}-deeper-top`, "ui", ["dark"]],
-    [`mark-pair-${n}-tint-edge`, "page", "ui", ["dark"]],
-  ]),
   // Reported, not required: separation a label, a shape or the shadow already carries.
   ["line", "page", "decorative"],
   // The chart's edge on the chart's white (mark, the white chart marks sit on). Faint by
