@@ -68,6 +68,9 @@ export type Settings = {
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // Real samples' Pew–OWID box gap (the panel, 2026-11-26): 10px (Adi's pick, the 14px gap with
+  // OWID pulled 4px toward Pew) or 11px (pulled 3px). logo-row.css.
+  pewOwid: "10" | "11";
   // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
@@ -727,6 +730,7 @@ function Samples(p: ScreenProps) {
             {p.settings.sampleSet === "real" ? (
               <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
+                data-pew-owid={p.settings.pewOwid}
               >
                 {SOURCES.map((id) => (
                   // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
