@@ -390,10 +390,18 @@ function Samples(p: ScreenProps) {
             {SAMPLES_HEADING}
           </h1>
         </div>
+        {/* Phones (under 640px, sm: — the breakpoint of the 38px Choose file and the 18px
+            logos, choose-height.css and logo-row.css) have their own words (Adi, 2026-11-26).
+            The other version is display: none (hidden), so a screen reader hears only one. */}
         <p className="mt-stack max-w-lede text-center text-lede text-pretty text-ink-muted">
-          {p.touch
-            ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
-            : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+          <span className="sm:hidden">
+            Upload a picture or screenshot of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.
+          </span>
+          <span className="hidden sm:inline">
+            {p.touch
+              ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+              : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+          </span>
         </p>
 
         {/* The drop box: a deliberate exception to "no containers" (decisions/surfaces.md,
