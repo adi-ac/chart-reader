@@ -29,7 +29,11 @@ The same on all nine, in SVG pixels:
 - **Footer:** the chart's own notes and source lines, where it has them, 10px, 12 apart, anchored
   at the bottom: the last line is always at baseline 390, and the others stack up from it (Pew tax,
   Pew watchdog, OWID's three). There's no "Redrawn from [source] for ChartReader." line (removed
-  2026-11-26, Adi).
+  2026-11-26, Adi), except that OWID's three end on one changes line, "Chart redrawn for
+  ChartReader.", in the footer's style at baseline 390 with their other lines above it: OWID's
+  charts are CC BY, which asks that changes be indicated (Adi, the same day). The other six have
+  none (Adi's call): BLS's and EIA's are public domain, and Pew's are used under Pew's terms of use
+  (`samples/README.md`), not checked here for a changes notice.
 - **Bottom:** every chart's last line of text sits on baseline 390. On a chart with no footer (BLS's
   three, EIA) the plot runs down so its x-axis labels sit there.
 - **Type:** Arial throughout; axis and category labels 11px; nothing smaller than 10px.

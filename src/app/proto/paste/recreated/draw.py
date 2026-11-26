@@ -66,6 +66,8 @@ FOOT_LAST = 390  # the footer's last baseline, and the bottom of every chart
 # - 26), so on a chart with no footer foot_top is FOOT_LAST + this, and the labels' baseline is
 # FOOT_LAST: every chart's last line of text sits on the same baseline (2026-11-26).
 AXIS_LABEL_GAP = 11
+# The changes line on OWID's charts (CC BY asks that changes be indicated).
+OWID_CHANGES = "Chart redrawn for ChartReader."
 FOOT_LH = 12
 LOGOS = {  # file, aspect (width / height), and the source's name
     "bls": ("bls-logo.svg", 225.69628 / 197.61962, "the U.S. Bureau of Labor Statistics"),
@@ -100,6 +102,10 @@ class Chart:
             lines += wrap(note, SMALL, (R - L,))
         # No "Redrawn from [source] for ChartReader." line (Adi, 2026-11-26): the chart's own notes
         # and source lines, if any, end at FOOT_LAST. With none, the plot runs down to it.
+        # OWID's three keep one line saying the chart was changed, last, since OWID's CC BY licence
+        # asks for changes to be indicated (Adi, the same day).
+        if source == "owid":
+            lines.append(OWID_CHANGES)
         self.foot_lines = lines
         if lines:
             self.foot_top = FOOT_LAST - FOOT_LH * (len(lines) - 1) - 9  # cap height of the first line
