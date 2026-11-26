@@ -66,6 +66,16 @@ FOOT_LAST = 390  # the footer's last baseline, and the bottom of every chart
 # - 26), so on a chart with no footer foot_top is FOOT_LAST + this, and the labels' baseline is
 # FOOT_LAST: every chart's last line of text sits on the same baseline (2026-11-26).
 AXIS_LABEL_GAP = 11
+# Five charts place their plot in the space their header leaves (Adi, 2026-11-26): BLS's three,
+# EIA and Pew tax, whose header ends well above PLOT_TOP. Their legend, if any, sits under the last
+# title or subtitle line, LEGEND_GAP from it (the frame's title-to-subtitle gap); then the plot
+# grows to fill the rest with PLOT_GAP above it, from the header's last ink, and PLOT_GAP below
+# it, to the footer's first line or, with no footer, to FOOT_LAST. PLOT_GAP is the gap the other
+# four already have above and below their plot. Ink here: a text line from its cap height
+# (CAP * size above the baseline) to its baseline; shapes by their own edges.
+CAP = 0.72
+LEGEND_GAP = 11
+PLOT_GAP = 13
 # The changes line on OWID's charts (CC BY asks that changes be indicated).
 OWID_CHANGES = "Chart redrawn for ChartReader."
 FOOT_LH = 12
@@ -116,6 +126,34 @@ class Chart:
     def add(self, s):
         self.out.append(s)
 
+    def header_bottom(self):
+        """The last title or subtitle line's baseline: where the header's ink ends."""
+        if self.sub_lines:
+            return 66 + 15 * (len(self.sub_lines) - 1)
+        return 27 + 19 * (len(self.title_lines) - 1)
+
+    def legend_top(self):
+        """Where a legend's ink starts: LEGEND_GAP under the header."""
+        return self.header_bottom() + LEGEND_GAP
+
+    def band_bottom(self):
+        """Where the plot's space ends: the footer's first line's cap height, or FOOT_LAST."""
+        if not self.foot_lines:
+            return FOOT_LAST
+        return FOOT_LAST - FOOT_LH * (len(self.foot_lines) - 1) - CAP * SMALL
+
+    def fit(self, header_ink, top, bottom):
+        """py0, py1 so the plot's ink runs from header_ink + PLOT_GAP to band_bottom - PLOT_GAP.
+        top(py0, py1) and bottom(py0, py1) give the plot's ink edges for a plot box."""
+        want_top, want_bottom = header_ink + PLOT_GAP, self.band_bottom() - PLOT_GAP
+        py0, py1 = want_top, want_bottom
+        for _ in range(200):
+            py0 += want_top - top(py0, py1)
+            py1 += want_bottom - bottom(py0, py1)
+        assert abs(top(py0, py1) - want_top) < 0.01 and abs(bottom(py0, py1) - want_bottom) < 0.01, self.name
+        self.frame = {"header": round(header_ink, 2), "plot_top": round(top(py0, py1), 2), "plot_bottom": round(bottom(py0, py1), 2), "band_bottom": round(self.band_bottom(), 2)}
+        return py0, py1
+
     def region(self, key, x, y, w, h):
         x0, y0 = max(0, x), max(0, y)
         self.regions[key] = [round(x0, 1), round(y0, 1), round(min(W, x + w) - x0, 1), round(min(H, y + h) - y0, 1)]
@@ -157,6 +195,8 @@ class Chart:
         open(os.path.join(HERE, self.name + ".svg"), "w").write("\n".join(svg))
         open(os.path.join(HERE, self.name + ".dark.svg"), "w").write(dark_svg(self.name, self.source, "\n".join(svg)))
         out = {"claims": {}, "traps": []}
+        if getattr(self, "frame", None):
+            out["frame"] = self.frame
         for cid, keys in claims.items():
             out["claims"][cid] = [self.regions[k] for k in keys]
         for keys in traps:
@@ -430,8 +470,8 @@ def bls_productivity():
     S = {s["name"]: [v["value"] for v in s["values"]] for s in d["series"]}
     Q = [v["quarter"] for v in d["series"][0]["values"]]
     BAR, OUT, HRS = "#221F5B", "#59A9AC", "#ED3434"
-    # Legend, then the plot
-    ly = PLOT_TOP + 6
+    # Legend, under the title; then the plot, fitted to the rest (Chart.fit)
+    ly = c.legend_top() + 9  # its swatch's top is the legend's top
     x = L + 52
     c.add(f'<rect x="{x}" y="{ly - 9}" width="10" height="10" fill="{BAR}"/>'); c.text(x + 15, ly, "Labor productivity", SMALL, INK, bold=True)
     x += 15 + tw("Labor productivity", SMALL, True) + 22
@@ -439,7 +479,8 @@ def bls_productivity():
     x += 21 + tw("Output", SMALL, True) + 22
     c.add(f'<line x1="{x}" y1="{ly - 4}" x2="{x + 16}" y2="{ly - 4}" stroke="{HRS}" stroke-width="2"/>'); c.text(x + 21, ly, "Hours worked", SMALL, INK, bold=True)
     px0, px1 = L + 34, R - 6
-    py0, py1 = PLOT_TOP + 18, c.foot_top - 26
+    # Top: the "20%" label's cap height (baseline py0 + 3.5); bottom: the quarters' baseline.
+    py0, py1 = c.fit(ly + 1, lambda a, b: a + 3.5 - CAP * AX, lambda a, b: b + 15)
     yv = lambda v: py1 - (v + 20) / 40 * (py1 - py0)
     n = len(Q)
     step = (px1 - px0) / n
@@ -493,13 +534,15 @@ def bls_earnings():
     c = Chart("bls-earnings-cpi", "bls", d["title"], None, [])
     cols = {"Average hourly earnings": "rgb(15,5,165)", "Consumer Price Index for All Urban Consumers": "rgb(120,139,255)", "Real average hourly earnings[1]": "rgb(210,35,42)"}
     keys = list(cols)
+    ly = c.legend_top() + 9  # the first swatch's top is the legend's top
     for i, k in enumerate(keys):
-        y = PLOT_TOP + 4 + 13 * i
+        y = ly + 13 * i
         c.add(f'<rect x="{L + 160}" y="{y - 9}" width="10" height="10" fill="{cols[k]}"/>')
         c.text(L + 175, y, k, SMALL, INK, bold=True)
-    c.region("legend", L + 158, PLOT_TOP - 7, 260, 40)
+    c.region("legend", L + 158, ly - 11, 260, 40)
     px0, px1 = L + 40, R - 6
-    py0, py1 = PLOT_TOP + 46, c.foot_top - 26
+    # Top: the y axis, which runs 6 above py0; bottom: the months' baseline.
+    py0, py1 = c.fit(ly + 26 + 1, lambda a, b: a - 6, lambda a, b: b + 15)
     yv = lambda v: py1 - (v + 0.5) / 1.25 * (py1 - py0)
     ticks = [-0.5, -0.25, 0, 0.25, 0.5, 0.75]
     labels = ["-0.5%", "-0.3%", "0.0%", "0.3%", "0.5%", "0.8%"]
@@ -533,7 +576,8 @@ def bls_cpi():
     bold = {"All items", "All items less food and energy"}
     lab_w = max(tw(x["category"], AX, x["category"] in bold) for x in cats)
     px0, px1 = L + lab_w + 14, R - 8
-    py0, py1 = PLOT_TOP + 2, c.foot_top - 25
+    # Top: the gridlines, from py0; bottom: the percentages' baseline.
+    py0, py1 = c.fit(c.header_bottom(), lambda a, b: a, lambda a, b: b + 14)
     xv = lambda v: px0 + (v + 60) / 120 * (px1 - px0)
     vgrid(c, [xv(v) for v in range(-60, 80, 20) if v != 0], py0, py1, "#d9d9d9", "4 3")
     rh = (py1 - py0) / len(cats)
@@ -560,7 +604,8 @@ def eia():
     c = Chart("eia-electricity-losses", "eia", d["title"], "quadrillion British thermal units (quads)", [])
     Y = d["years"]
     px0, px1 = L + 22, R - 34
-    py0, py1 = PLOT_TOP + 8, c.foot_top - 26
+    # Top: the "45" and "80%" labels' cap height (baseline py0 + 3.5); bottom: the years' baseline.
+    py0, py1 = c.fit(c.header_bottom(), lambda a, b: a + 3.5 - CAP * AX, lambda a, b: b + 15)
     xv = lambda y: px0 + (y - 1950) / 75 * (px1 - px0)
     yq = lambda q: py1 - q / 45 * (py1 - py0)
     yp = lambda p: py1 - p / 80 * (py1 - py0)
@@ -610,12 +655,22 @@ def pew_tax():
     lab_w = 150
     px0, px1 = L + lab_w + 10, R
     x = px0
-    ly = PLOT_TOP + 6
+    ly = c.legend_top() + 9  # its swatch's top is the legend's top
     for k, name, col, _ in cols:
         c.add(f'<rect x="{f(x)}" y="{ly - 9}" width="10" height="10" fill="{col}"/>'); c.text(x + 14, ly, name, AX, INK)
         x += 14 + tw(name, AX) + 16
     c.region("legend", px0 - 2, ly - 11, x - px0, 14)
-    py0, py1 = PLOT_TOP + 18, c.foot_top - 10
+    # The rows' ink: each row's bar (0.66 of the row, centered) and its label, up to three lines
+    # 13 apart centered on the row. Top: the first row's; bottom: the last row's.
+    n_items = len(d["items"])
+    first = wrap(d["items"][0]["item"], AX, (lab_w,)); last = wrap(d["items"][-1]["item"], AX, (lab_w,))
+    def rows_top(a, b):
+        rh = (b - a) / n_items; yc = a + rh / 2
+        return min(yc - rh * 0.33, yc + 4 - (len(first) - 1) / 2 * 13 - CAP * AX)
+    def rows_bottom(a, b):
+        rh = (b - a) / n_items; yc = b - rh / 2
+        return max(yc + rh * 0.33, yc + 4 + (len(last) - 1) / 2 * 13)
+    py0, py1 = c.fit(ly + 1, rows_top, rows_bottom)
     rh = (py1 - py0) / len(d["items"])
     for i, it in enumerate(d["items"]):
         yc = py0 + rh * (i + 0.5)

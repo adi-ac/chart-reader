@@ -4,10 +4,21 @@
 // plot's axis labels; and the footer's lines 12 apart, stacking up from there. OWID's three charts
 // end on one changes line, "Chart redrawn for ChartReader." (OWID's CC BY asks for changes to be
 // indicated); no other chart has it.
+//
+// Five charts (BLS's three, EIA, Pew tax) fit their plot to the space their header leaves
+// (2026-11-26): the same gap above the plot, from the header's last ink, as below it, to the
+// footer's first line or, with no footer, to baseline 390. draw.py records the measures in
+// <name>.regions.json ("frame"); a chart with no footer is checked against its SVG too (its last
+// line of text, the x-axis labels, sits that gap above 390). The other four keep the frame as it
+// was: the last line on 390.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { RECREATED_READINGS } from "./readings";
+
+const FITTED = ["bls-productivity", "bls-earnings-cpi", "bls-cpi-categories", "eia-electricity-losses", "pew-tax-frustrations"];
+const PLOT_GAP = 13;
+type Frame = { header: number; plot_top: number; plot_bottom: number; band_bottom: number };
 
 const dir = "src/app/proto/paste/recreated";
 const texts = (svg: string) =>
@@ -25,6 +36,16 @@ const footer = (svg: string) => {
 };
 
 for (const { id } of RECREATED_READINGS) {
+  const frame = (JSON.parse(readFileSync(`${dir}/${id}.regions.json`, "utf8")) as { frame?: Frame }).frame;
+  if (FITTED.includes(id)) {
+    test(`${id}: the plot has the same gap above and below it`, () => {
+      assert.ok(frame, "no frame measures");
+      assert.ok(Math.abs(frame.plot_top - frame.header - PLOT_GAP) < 0.05, `above: ${frame.plot_top - frame.header}`);
+      assert.ok(Math.abs(frame.band_bottom - frame.plot_bottom - PLOT_GAP) < 0.05, `below: ${frame.band_bottom - frame.plot_bottom}`);
+    });
+  } else {
+    test(`${id}: keeps the frame's plot (no fit)`, () => assert.equal(frame, undefined));
+  }
   for (const file of [`${id}.svg`, `${id}.dark.svg`]) {
     const svg = readFileSync(`${dir}/${file}`, "utf8");
 
@@ -32,8 +53,10 @@ for (const { id } of RECREATED_READINGS) {
       assert.equal(texts(svg).filter((t) => /Redrawn from/.test(t.s)).length, 0);
     });
 
-    test(`${file}: the last line of text sits on baseline 390`, () => {
-      assert.equal(Math.max(...texts(svg).map((t) => t.y)), 390);
+    test(`${file}: the last line of text sits on baseline 390, or a plot gap above it`, () => {
+      const last = Math.max(...texts(svg).map((t) => t.y));
+      const noFooter = footer(svg).length === 0;
+      assert.equal(last, FITTED.includes(id) && noFooter ? 390 - PLOT_GAP : 390);
     });
 
     test(`${file}: the changes line is OWID's last line, and on no other chart`, () => {
