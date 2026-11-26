@@ -395,7 +395,7 @@ function Samples(p: ScreenProps) {
             The other version is display: none (hidden), so a screen reader hears only one. */}
         <p className="mt-stack max-w-lede text-center text-lede text-pretty text-ink-muted">
           <span className="sm:hidden">
-            Upload a picture or screenshot of a chart via the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.
+            Upload a picture or screenshot of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.
           </span>
           <span className="hidden sm:inline">
             {p.touch
