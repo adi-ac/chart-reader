@@ -61,9 +61,13 @@ AX = 11  # axis and category labels
 SMALL = 10  # footer, legends, data labels
 LOGO_H = 24
 PLOT_TOP = 92  # every plot starts here, below the title block's two lines and the subtitle's two
-FOOT_LAST = 390  # the footer's last baseline ("Redrawn from ...")
+FOOT_LAST = 390  # the footer's last baseline, and the bottom of every chart
+# A plot's x-axis labels sit this far above foot_top (their baseline is py1 + 15, py1 is foot_top
+# - 26), so on a chart with no footer foot_top is FOOT_LAST + this, and the labels' baseline is
+# FOOT_LAST: every chart's last line of text sits on the same baseline (2026-11-26).
+AXIS_LABEL_GAP = 11
 FOOT_LH = 12
-LOGOS = {  # file, aspect (width / height), and the source's name for the footer
+LOGOS = {  # file, aspect (width / height), and the source's name
     "bls": ("bls-logo.svg", 225.69628 / 197.61962, "the U.S. Bureau of Labor Statistics"),
     "eia": ("eia-logo.svg", 55 / 40, "the U.S. Energy Information Administration"),
     "pew": ("pew-logo.svg", 286 / 113, "Pew Research Center"),
@@ -94,9 +98,13 @@ class Chart:
         lines = []
         for note in footer:
             lines += wrap(note, SMALL, (R - L,))
-        lines.append(f"Redrawn from {LOGOS[source][2]} for ChartReader.")
+        # No "Redrawn from [source] for ChartReader." line (Adi, 2026-11-26): the chart's own notes
+        # and source lines, if any, end at FOOT_LAST. With none, the plot runs down to it.
         self.foot_lines = lines
-        self.foot_top = FOOT_LAST - FOOT_LH * (len(lines) - 1) - 9  # cap height of the first line
+        if lines:
+            self.foot_top = FOOT_LAST - FOOT_LH * (len(lines) - 1) - 9  # cap height of the first line
+        else:
+            self.foot_top = FOOT_LAST + AXIS_LABEL_GAP
         self.logo = logo_svg(source, R - logo_w, 10, LOGO_H)
 
     def add(self, s):
@@ -519,7 +527,7 @@ def bls_cpi():
     bold = {"All items", "All items less food and energy"}
     lab_w = max(tw(x["category"], AX, x["category"] in bold) for x in cats)
     px0, px1 = L + lab_w + 14, R - 8
-    py0, py1 = PLOT_TOP + 2, c.foot_top - 22
+    py0, py1 = PLOT_TOP + 2, c.foot_top - 25
     xv = lambda v: px0 + (v + 60) / 120 * (px1 - px0)
     vgrid(c, [xv(v) for v in range(-60, 80, 20) if v != 0], py0, py1, "#d9d9d9", "4 3")
     rh = (py1 - py0) / len(cats)
