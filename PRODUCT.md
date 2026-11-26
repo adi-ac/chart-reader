@@ -71,6 +71,8 @@ Missing units and time ranges are still never asked about. They're stated as a l
 
 **Supported chart types:** line, bar, area, donut, histogram, scatter. Anything else gets "Not supported yet" plus the list of what is, never a confident guess.
 
+**Image formats:** PNG, JPEG, WebP and GIF, which the read takes as they are, and HEIC and HEIF, an iPhone's photos, which are made into a JPEG in the browser first (Adi, 2026-11-26). The paste screen lists "PNG, JPEG, WebP, or HEIC, up to 7 MB"; GIF is taken but not listed. The limits, 7 MB and 8,000 px a side, apply to the image the read gets, so a big HEIC photo is scaled down or saved at a lower quality to fit. Anything else (a PDF, a CSV, TIFF, BMP) is refused with a line saying what to do instead.
+
 **Donut includes nested donuts:** an inner ring plus an outer ring of sub-categories, including half-ring layouts. It's still one of the six types, not a seventh. Decided by Adi on 2026-11-15, after seeing the holdout run, where a nested donut was refused as unsupported. Because the decision was made after seeing that chart, it no longer counts as a blind holdout chart (see `test-set/errata.md`).
 
 **Traps are properties, not types.** Detecting them is the product. All five are detected in v1, and none of them causes a refusal.

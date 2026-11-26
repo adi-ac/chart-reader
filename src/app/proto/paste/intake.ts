@@ -1,13 +1,32 @@
 // PROTOTYPE (2026-11-23): what /proto/paste accepts, and what it says when it can't.
 // The read (src/lib/read/readChart.ts) takes JPEG, PNG, WebP and GIF only. SVG is let through
-// here because the ferry sample is one; a real build would rasterize it first. HEIC (an
-// iPhone photo dropped from Finder), TIFF and BMP are images the read can't take. Errors have
-// no color: ink words after AlertIcon (DESIGN.md). Delete src/app/proto with the prototype.
+// here because the ferry sample is one; a real build would rasterize it first. HEIC and HEIF (an
+// iPhone's photos) are accepted since 2026-11-26 (Adi) and made into a JPEG in the browser
+// before the read (heic.ts). TIFF and BMP are images the read can't take. A refusal is in the
+// error red, words after AlertIcon (DESIGN.md, 2026-11-26). Delete src/app/proto with the
+// prototype.
 
 export const READABLE = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];
 
-// What the Choose file picker offers: the four types the read takes (no SVG).
-export const ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
+// What the Choose file picker offers: the four types the read takes and HEIC/HEIF (converted),
+// no SVG. Both the MIME types and the extensions, since some platforms honor one and not the
+// other (Adi, 2026-11-26); so the device's file browser greys out a PDF or a CSV where it can.
+// Where it can't (or "All files" is picked), judgeFile's refusals still say what to do.
+export const ACCEPT = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".heic",
+  ".heif",
+].join(",");
 
 // The read's limits are the Claude API's (platform.claude.com/docs/en/build-with-claude/vision,
 // read 2026-11-23): 10 MB per image base64-encoded on the Claude API, and 8000 × 8000 px. Base64
@@ -16,7 +35,9 @@ export const ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
 // host's own request limit could be lower (gaps).
 export const MAX_BYTES = 7_000_000;
 export const MAX_SIDE = 8000;
-export const FORMATS = "PNG, JPEG, WebP or GIF, up to 7 MB";
+// GIF is still taken, just not listed (Adi, 2026-11-26). 7 MB is the converted JPEG's limit for a
+// HEIC, which heic.ts keeps it under.
+export const FORMATS = "PNG, JPEG, WebP, or HEIC, up to 7 MB";
 
 const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
@@ -32,6 +53,15 @@ const TEXT = "That’s text, not an image. Copy the chart itself, or take a scre
 // paste it." Exported for the panel's frozen Rejected state (Flow.tsx).
 export const PDF = "That’s a PDF, not an image. Upload a screenshot or photo of a chart.";
 const EMPTY = "There’s nothing on the clipboard to read. Copy the chart first.";
+// When a HEIC or HEIF can't be made into a JPEG (heic.ts), in the PDF message's style.
+export const HEIC_FAILED = "That HEIC photo couldn’t be opened. Upload a screenshot or photo of a chart.";
+
+const HEIC_TYPES = ["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"];
+/** A HEIC or HEIF photo, by its type or, where the system gives none (Finder), its name. */
+export function isHeic(file: File) {
+  const ext = extension(file.name);
+  return HEIC_TYPES.includes(file.type) || ext === "HEIC" || ext === "HEIF";
+}
 
 export type Verdict = { ok: true; file: File } | { ok: false; message: string };
 
@@ -42,14 +72,14 @@ function extension(name: string) {
 
 /** One file: readable, or the reason it isn't, in words that say what to do instead. */
 export function judgeFile(file: File): Verdict {
+  // A HEIC is converted first (heic.ts); the 7 MB and 8000 px limits apply to the JPEG.
+  if (isHeic(file)) return { ok: true, file };
   if (READABLE.includes(file.type) && file.size > MAX_BYTES)
     return { ok: false, message: `That image is ${mb(file.size)}. The most ChartReader can read is 7 MB: take a screenshot of just the chart, or save it smaller.` };
   if (READABLE.includes(file.type)) return { ok: true, file };
   const ext = extension(file.name);
   if (file.type === "application/pdf" || ext === "PDF")
     return { ok: false, message: PDF };
-  if (/heic|heif/i.test(file.type) || ext === "HEIC" || ext === "HEIF")
-    return { ok: false, message: "That’s a HEIC photo, which can’t be read yet. Take a screenshot of it, then paste that." };
   if (file.type.startsWith("image/"))
     return { ok: false, message: `That image type (${ext || file.type.slice(6).toUpperCase()}) can’t be read yet. Take a screenshot of it, then paste that.` };
   return {
@@ -60,7 +90,7 @@ export function judgeFile(file: File): Verdict {
 
 /** Several files (a drop): the first readable image wins; otherwise the first file's reason. */
 export function judgeFiles(files: File[]): Verdict {
-  const image = files.find((f) => READABLE.includes(f.type));
+  const image = files.find((f) => READABLE.includes(f.type) || isHeic(f));
   if (image) return judgeFile(image);
   if (files.length) return judgeFile(files[0]);
   return { ok: false, message: EMPTY };
@@ -81,7 +111,7 @@ export function judgeDrag(data: DataTransfer | null): "image" | "not-image" | "u
   if (!data || !data.types.includes("Files")) return "none";
   const types = [...data.items].filter((i) => i.kind === "file").map((i) => i.type);
   if (!types.length || types.every((t) => t === "")) return "unknown";
-  return types.some((t) => READABLE.includes(t)) ? "image" : "not-image";
+  return types.some((t) => READABLE.includes(t) || HEIC_TYPES.includes(t)) ? "image" : "not-image";
 }
 
 /** An image file's pixel size, decoded before it's shown, so it never draws at the wrong size. */

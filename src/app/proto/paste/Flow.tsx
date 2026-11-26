@@ -29,7 +29,8 @@ import { cx } from "@/components/ui/cx";
 import { AlertIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
-import { ACCEPT, FORMATS, PDF, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
+import { heicToJpeg } from "./heic";
+import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { Questions } from "./Questions";
@@ -80,7 +81,8 @@ export type PasteNote = { width: number; height: number; matched: string | null 
 type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: ChartReading };
 type Stage =
   | { kind: "empty" }
-  | { kind: "reading"; chart: Chart; step: number; leaving: boolean }
+  // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
+  | { kind: "reading"; chart: Chart | null; step: number; leaving: boolean }
   | { kind: "questions"; chart: Chart };
 
 const HEADING = "paste-heading";
@@ -158,11 +160,25 @@ export function Flow({
   // The read, faked: the steps run over readMs, then the read "returns" the stored reading.
   const start = useCallback(
     async (file: File, sampleId?: string) => {
+      // A HEIC or HEIF becomes a JPEG first, under the reading loader (Adi, 2026-11-26). If it
+      // can't, the box comes back with the refusal.
+      if (isHeic(file)) {
+        setMessage(null);
+        setStage({ kind: "reading", chart: null, step: 0, leaving: false });
+        try {
+          file = (await heicToJpeg(file)).file;
+        } catch {
+          setStage({ kind: "empty" });
+          setMessage(HEIC_FAILED);
+          return;
+        }
+      }
       const src = URL.createObjectURL(file);
       urls.current.push(src);
       const size = await measure(src);
       const tooBig = judgeSize(size);
       if (tooBig) {
+        setStage({ kind: "empty" });
         setMessage(tooBig);
         return;
       }
