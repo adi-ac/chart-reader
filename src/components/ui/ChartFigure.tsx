@@ -67,7 +67,11 @@ const sizes: Record<ChartFigureLayout, string> = {
 
 export function ChartFigure({ image, alt, caption, layout = "stacked", imageTone = "light", children }: ChartFigureProps) {
   return (
-    <figure data-chart-figure className={cx("mx-auto w-full", widths[layout], imageTone === "dark" && "marks-on-dark")}>
+    <figure
+      data-chart-figure
+      data-image-tone={imageTone}
+      className={cx("mx-auto w-full", widths[layout], imageTone === "dark" && "marks-on-dark")}
+    >
       <div className="relative">
         <Image
           src={image}

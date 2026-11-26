@@ -960,3 +960,17 @@ Decided by Adi for the credit row over `/proto/paste`'s samples, when the Statis
 - **Active marks in dark mode: "Tinted edge".** Each pastel keeps its hue (200, 30, 292, 60, still 30°+ from every status hue) at L 0.36, with the same ±0.02 gradient (0.38 top, 0.34 bottom), chroma capped at 0.08 (aqua 0.061, its ceiling at that lightness); a light numeral (`mark-ink-active`, 0.946: 8.3–8.9:1 on the top stop); and an edge in the pair's own hue at L 0.82 (`mark-pair-N-edge`: 5.7–5.8:1 on the top stop, 10–11:1 on the page). Before, dark mode kept the light pastels with the `#181818` numeral and edge, where a pinned list marker's edge was 1.05:1 on the page (gaps.md item 10, now closed). Rest and active differ by about 1.7:1 in fill and in edge, by hue, by the thicker edge, the chart mark's 1.15× disc and the note's band; light mode keeps its 3:1 between the resting and active edge, which `palette.test.ts` holds per mode. The other candidates (light pastel in dark, Deep at L 0.46, Deeper's neutral edge) and their tokens are deleted.
 
 `mark-pair-N`, `-top`, `-bottom`, `mark-pair-N-edge` and `mark-ink-active` now have dark values of their own in `palette.ts` (`MARK_ACTIVE_DARK_L`, `MARK_ACTIVE_DARK_C`, `MARK_EDGE_DARK_L`); their light values are as before. `mark-options.css` and the panel's three controls are gone.
+
+**A dark chart's edge in dark mode: options on `/proto/paste`'s panel (Adi, 2026-11-26).** A Recreated chart's dark version sits on the dark page with its own `#060606` background, and its edge (`chart-edge`, `#181818` at 12%) doesn't show there. The panel's **"Chart edge, dark mode"** repoints that edge, the inset 1px outline the image already has (so the image keeps its size, the marks their places, and the frame its 8px radius), on a dark chart only: the grid tiles' dark versions and any ChartFigure with `imageTone="dark"`. A white chart keeps its faint dark edge, since a light line inside a white image can't show; `/test-screen` shows only the light ferry chart, so it's unchanged. Light mode is unchanged (pixel-identical at 390 and 1440).
+
+| Option | Token | Color | Drawn on the chart's `#060606` | Against the page (`#131313`) | Against the chart's background |
+| --- | --- | --- | --- | --- | --- |
+| None (today) | `chart-edge` | `#181818` at 12% | `#080808` | 1.08:1 (darker than the page) | 1.01:1 |
+| Faint | `chart-edge-faint` (new) | white at 6% | `#151515` | 1.02:1 | 1.11:1 |
+| Switcher | `nav-edge` (the theme switcher's edge) | white at 10% | `#1f1f1f` | 1.13:1 | 1.23:1 |
+| Firm | `line` (the hairline) | `oklch(0.3 0 0)`, `#2e2e2e` | `#2e2e2e` | 1.37:1 | 1.49:1 |
+| Strong | `chart-edge-strong` (new) | white at 24% | `#424242` | 1.84:1 | 2.00:1 |
+
+All are decorative: the chart's own content carries it, like `nav-edge` on the pills. Faint is all but the page's color, so it reads as the chart ending a pixel early rather than as a line. The two new tokens are candidates, held by `@source inline` in globals.css so Tailwind emits their variables (it emits only the ones a utility uses); remove the unpicked ones with that line.
+
+**Phones show all nine samples (Adi, 2026-11-26).** The sample grid is a single column of nine under 640px; tobacco (the ninth) was hidden there. Tablets (640 to 1023px, two columns) still hide it, for a clean 2 × 4; from 1024px it's 3 × 3.

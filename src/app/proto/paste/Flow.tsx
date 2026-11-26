@@ -7,9 +7,9 @@
 //
 // The Samples direction (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
 // illustration over a centered heading, "What does this chart say?", centered supporting text, a
-// drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets
-// and 1 × 8 on phones: the ninth is hidden there; page.tsx has the order). Three picker entries
-// (Harness.tsx), one set of nine each: Samples, the drawn charts with invented data
+// drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets,
+// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Three
+// picker entries (Harness.tsx), one set of nine each: Samples, the drawn charts with invented data
 // (drawn/SPEC.md); Real samples, the real charts as their sources published them; and Recreated,
 // the same nine redrawn in one frame (recreated/README.md). Real samples and Recreated show the
 // four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
@@ -63,6 +63,9 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated";
+  // Dark mode, a dark chart's 1px edge (2026-11-26), for Adi to pick; "none" is today's look.
+  // Harness puts it on <html>; chart-edge.css reads it.
+  chartEdge: "none" | "faint" | "switcher" | "firm" | "strong";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -505,10 +508,11 @@ function Samples(p: ScreenProps) {
           </div>
           <ul className="mt-6 grid w-full grid-cols-1 items-start gap-6 sm:grid-cols-2 side:grid-cols-3">
             {p.samples.map((s, i) => (
-              // Nine fill 3 × 3 from 1024px. In two columns (tablets) and one (phones) the last
-              // (reservoir level in the drawn set, OWID tobacco use in the real one) is hidden,
-              // not removed, for a clean 2 × 4 and 1 × 8.
-              <li key={s.id} className={cx(i === 8 && "hidden side:block")}>
+              // Nine fill 3 × 3 from 1024px and a single column of nine on phones (Adi,
+              // 2026-11-26). On tablets (two columns, 640 to 1023px) the last (reservoir level in
+              // the drawn set, OWID tobacco use in the others) is hidden, not removed, for a
+              // clean 2 × 4.
+              <li key={s.id} className={cx(i === 8 && "sm:hidden side:block")}>
                 <button
                   type="button"
                   onClick={() => p.onSample(s)}
