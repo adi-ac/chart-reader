@@ -1,6 +1,6 @@
 "use client";
 // Mark: the numbered circle (a claim) or lettered rounded square (a limit) that ties a
-// note to a spot on the chart. White at rest (on a dark chart, the dark fill: marks-on-dark);
+// note to a spot on the chart. White at rest (on a dark chart, the dark fill: dark-chart);
 // when active, the pair (the chart mark and its list marker) takes one pastel and a 1.33px edge
 // together, the same whether the pair is hovered, focused or pinned (2026-11-20,
 // docs/decisions/reading.md). In light mode the pastel is light with a #181818 numeral and edge;
@@ -45,7 +45,7 @@ const radius: Record<MarkKind, string> = { claim: "var(--radius-mark)", limit: "
 
 // Chart marks at rest take the chart image's tone, not the theme: white on a light chart in
 // either mode, and on a dark chart (a chart's dark version) the dark fill, through the
-// marks-on-dark utility ChartFigure sets, which points these tokens at the list markers'. List
+// dark-chart utility ChartFigure sets, which points these tokens at the list markers'. List
 // markers follow the theme. The fill, the edge and the numeral's color are set apart, because they're
 // drawn on separate layers (below).
 const restFill: Record<MarkPlacement, string> = { chart: "bg-mark", list: "bg-mark-list" };

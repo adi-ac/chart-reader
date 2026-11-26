@@ -63,9 +63,6 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated";
-  // Dark mode, a dark chart's 1px edge (2026-11-26), for Adi to pick; "none" is today's look.
-  // Harness puts it on <html>; chart-edge.css reads it.
-  chartEdge: "none" | "faint" | "switcher" | "firm" | "strong";
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -533,7 +530,8 @@ function Samples(p: ScreenProps) {
                         loading="eager"
                         className={cx(
                           "chart-edge block h-auto w-full rounded-chart object-contain",
-                          s.imageDark && (dark ? "proto-dark-image" : "proto-light-image"),
+                          // The dark version is a dark chart: its edge is line (dark-chart, 2026-11-26).
+                          s.imageDark && (dark ? "proto-dark-image dark-chart" : "proto-light-image"),
                         )}
                       />
                     ) : null,
