@@ -3,7 +3,7 @@
   {
    "limit": "l4",
    "by": "hand, Adi's call, 2026-11-26",
-   "why": "The recreated chart names its source: BLS's colored logo at the top right and the footer line \"Redrawn from the U.S. Bureau of Labor Statistics for ChartReader.\" So \"The chart names no data source\" is no longer true of it. The whole limit is deleted, its second sentence (on recent quarters) with it.",
+   "why": "The recreated chart names its source: BLS's colored logo at the top right and the footer line \"Redrawn from the U.S. Bureau of Labor Statistics for ChartReader.\" So \"The chart names no data source\" is no longer true of it. The whole limit is deleted, its second sentence (on recent quarters) with it. Later the same day the footer line was removed (Adi), so only the seal names the source now; its lettering is too small to read at display size (recreated/README.md).",
    "original": "The chart names no data source. It doesn't say whether the recent quarters are final, preliminary or projected, even though the axis runs to Q3 2026.",
    "now": null,
    "unchanged": "Everything else in the reading. The stored reading (samples/bls-productivity.reading.json), which Real samples uses, keeps l4: the real chart names no source."

@@ -5,99 +5,98 @@
 <text x="20" y="46" font-size="15" font-weight="700" fill="#ededed">keeps political leaders from doing things they shouldn’t</text>
 <text x="20" y="66" font-size="12" fill="#b8b8b8">% of U.S. adults who say criticism from news organizations keeps political leaders from doing</text>
 <text x="20" y="81" font-size="12" fill="#b8b8b8">things that shouldn’t be done</text>
-<rect x="44" y="98" width="41.02" height="197" fill="#1a1916"/>
-<text x="64.51" y="287" font-size="10" fill="#ededed" text-anchor="middle">Reagan</text>
-<text x="107.81" y="287" font-size="10" fill="#ededed" text-anchor="middle">H.W. Bush</text>
-<rect x="130.6" y="98" width="91.15" height="197" fill="#1a1916"/>
-<text x="176.17" y="287" font-size="10" fill="#ededed" text-anchor="middle">Clinton</text>
-<text x="267.33" y="287" font-size="10" fill="#ededed" text-anchor="middle">W. Bush</text>
-<rect x="312.9" y="98" width="91.15" height="197" fill="#1a1916"/>
-<text x="358.48" y="287" font-size="10" fill="#ededed" text-anchor="middle">Obama</text>
-<text x="426.85" y="287" font-size="10" fill="#ededed" text-anchor="middle">Trump</text>
-<rect x="449.63" y="98" width="45.58" height="197" fill="#1a1916"/>
-<text x="472.42" y="287" font-size="10" fill="#ededed" text-anchor="middle">Biden</text>
-<text x="506.61" y="287" font-size="10" fill="#ededed" text-anchor="middle">Trump</text>
-<g stroke="#3a3936" stroke-width="1" stroke-dasharray="3 3"><line x1="44" y1="245.75" x2="518" y2="245.75"/><line x1="44" y1="196.5" x2="518" y2="196.5"/><line x1="44" y1="147.25" x2="518" y2="147.25"/><line x1="44" y1="98" x2="518" y2="98"/></g>
-<text x="39" y="249.25" font-size="11" fill="#b8b8b8" text-anchor="end">25</text>
-<text x="39" y="200" font-size="11" fill="#b8b8b8" text-anchor="end">50</text>
-<text x="39" y="150.75" font-size="11" fill="#b8b8b8" text-anchor="end">75</text>
+<rect x="44" y="98" width="41.02" height="209" fill="#1a1916"/>
+<text x="64.51" y="299" font-size="10" fill="#ededed" text-anchor="middle">Reagan</text>
+<text x="107.81" y="299" font-size="10" fill="#ededed" text-anchor="middle">H.W. Bush</text>
+<rect x="130.6" y="98" width="91.15" height="209" fill="#1a1916"/>
+<text x="176.17" y="299" font-size="10" fill="#ededed" text-anchor="middle">Clinton</text>
+<text x="267.33" y="299" font-size="10" fill="#ededed" text-anchor="middle">W. Bush</text>
+<rect x="312.9" y="98" width="91.15" height="209" fill="#1a1916"/>
+<text x="358.48" y="299" font-size="10" fill="#ededed" text-anchor="middle">Obama</text>
+<text x="426.85" y="299" font-size="10" fill="#ededed" text-anchor="middle">Trump</text>
+<rect x="449.63" y="98" width="45.58" height="209" fill="#1a1916"/>
+<text x="472.42" y="299" font-size="10" fill="#ededed" text-anchor="middle">Biden</text>
+<text x="506.61" y="299" font-size="10" fill="#ededed" text-anchor="middle">Trump</text>
+<g stroke="#3a3936" stroke-width="1" stroke-dasharray="3 3"><line x1="44" y1="254.75" x2="518" y2="254.75"/><line x1="44" y1="202.5" x2="518" y2="202.5"/><line x1="44" y1="150.25" x2="518" y2="150.25"/><line x1="44" y1="98" x2="518" y2="98"/></g>
+<text x="39" y="258.25" font-size="11" fill="#b8b8b8" text-anchor="end">25</text>
+<text x="39" y="206" font-size="11" fill="#b8b8b8" text-anchor="end">50</text>
+<text x="39" y="153.75" font-size="11" fill="#b8b8b8" text-anchor="end">75</text>
 <text x="39" y="101.5" font-size="11" fill="#b8b8b8" text-anchor="end">100</text>
-<line x1="44" y1="295" x2="518" y2="295" stroke="#737373"/>
-<line x1="50.84" y1="295" x2="50.84" y2="299" stroke="#737373"/>
-<text x="50.84" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'86</text>
-<line x1="73.62" y1="295" x2="73.62" y2="299" stroke="#737373"/>
-<text x="73.62" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'88</text>
-<line x1="96.41" y1="295" x2="96.41" y2="299" stroke="#737373"/>
-<text x="96.41" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'90</text>
-<line x1="119.2" y1="295" x2="119.2" y2="299" stroke="#737373"/>
-<text x="119.2" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'92</text>
-<line x1="141.99" y1="295" x2="141.99" y2="299" stroke="#737373"/>
-<text x="141.99" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'94</text>
-<line x1="164.78" y1="295" x2="164.78" y2="299" stroke="#737373"/>
-<text x="164.78" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'96</text>
-<line x1="187.57" y1="295" x2="187.57" y2="299" stroke="#737373"/>
-<text x="187.57" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'98</text>
-<line x1="210.36" y1="295" x2="210.36" y2="299" stroke="#737373"/>
-<text x="210.36" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'00</text>
-<line x1="233.14" y1="295" x2="233.14" y2="299" stroke="#737373"/>
-<text x="233.14" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'02</text>
-<line x1="255.93" y1="295" x2="255.93" y2="299" stroke="#737373"/>
-<text x="255.93" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'04</text>
-<line x1="278.72" y1="295" x2="278.72" y2="299" stroke="#737373"/>
-<text x="278.72" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'06</text>
-<line x1="301.51" y1="295" x2="301.51" y2="299" stroke="#737373"/>
-<text x="301.51" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'08</text>
-<line x1="324.3" y1="295" x2="324.3" y2="299" stroke="#737373"/>
-<text x="324.3" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'10</text>
-<line x1="347.09" y1="295" x2="347.09" y2="299" stroke="#737373"/>
-<text x="347.09" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'12</text>
-<line x1="369.87" y1="295" x2="369.87" y2="299" stroke="#737373"/>
-<text x="369.87" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'14</text>
-<line x1="392.66" y1="295" x2="392.66" y2="299" stroke="#737373"/>
-<text x="392.66" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'16</text>
-<line x1="415.45" y1="295" x2="415.45" y2="299" stroke="#737373"/>
-<text x="415.45" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'18</text>
-<line x1="438.24" y1="295" x2="438.24" y2="299" stroke="#737373"/>
-<text x="438.24" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'20</text>
-<line x1="461.03" y1="295" x2="461.03" y2="299" stroke="#737373"/>
-<text x="461.03" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'22</text>
-<line x1="483.82" y1="295" x2="483.82" y2="299" stroke="#737373"/>
-<text x="483.82" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'24</text>
-<line x1="506.61" y1="295" x2="506.61" y2="299" stroke="#737373"/>
-<text x="506.61" y="310" font-size="10" fill="#b8b8b8" text-anchor="middle">'26</text>
-<polyline points="45.62,163.01 92.14,161.04 142.47,164.98 188.99,186.65 200.39,180.74 229.82,176.8 231.72,186.65 239.32,178.77 250.71,188.62 272.55,176.8 277.3,172.86 296.29,180.74 319.08,172.86 341.87,180.74 364.66,161.04" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-linejoin="round"/>
-<polyline points="364.66,161.04 394.09,147.25" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-dasharray="4 3"/>
-<polyline points="394.09,147.25 406.43,157.1 417.82,166.95 429.22,161.04 491.88,149.22 503.28,147.25 513.73,137.4" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-linejoin="round"/>
-<polyline points="142.47,157.1 200.39,163.01 229.82,194.53 231.72,198.47 239.32,188.62 250.71,198.47 272.55,208.32 277.3,210.29 296.29,202.41 319.08,164.98 341.87,174.83 364.66,159.07" fill="none" stroke="#da543f" stroke-width="2.6" stroke-linejoin="round"/>
-<polyline points="364.66,159.07 394.09,143.31" fill="none" stroke="#da543f" stroke-width="2.6" stroke-dasharray="4 3"/>
-<polyline points="394.09,143.31 406.43,200.44 417.82,212.26 429.22,196.5 491.88,163.01 503.28,164.98 513.73,151.19" fill="none" stroke="#da543f" stroke-width="2.6" stroke-linejoin="round"/>
-<polyline points="142.47,168.92 200.39,186.65 229.82,161.04 231.72,170.89 239.32,161.04 250.71,180.74 272.55,147.25 277.3,151.19 296.29,157.1 319.08,178.77 341.87,182.71 364.66,157.1" fill="none" stroke="#6b92ac" stroke-width="2.6" stroke-linejoin="round"/>
-<polyline points="364.66,157.1 394.09,149.22" fill="none" stroke="#6b92ac" stroke-width="2.6" stroke-dasharray="4 3"/>
-<polyline points="394.09,149.22 406.43,121.64 417.82,129.52 429.22,133.46 491.88,135.43 503.28,125.58 513.73,119.67" fill="none" stroke="#6b92ac" stroke-width="2.6" stroke-linejoin="round"/>
-<circle cx="45.62" cy="163.01" r="3.5" fill="#060606" stroke="#a3a3a3" stroke-width="1.5"/>
-<text x="45.62" y="155.01" font-size="11" fill="#a3a3a3" text-anchor="middle">67</text>
-<circle cx="142.47" cy="157.1" r="3.5" fill="#060606" stroke="#da543f" stroke-width="1.5"/>
-<text x="142.47" y="149.1" font-size="11" fill="#da543f" text-anchor="middle">70</text>
-<circle cx="142.47" cy="168.92" r="3.5" fill="#060606" stroke="#6b92ac" stroke-width="1.5"/>
-<text x="142.47" y="183.92" font-size="11" fill="#6b92ac" text-anchor="middle">64</text>
-<circle cx="513.73" cy="119.67" r="3.5" fill="#060606" stroke="#6b92ac" stroke-width="1.5"/>
-<text x="519.73" y="123.67" font-size="11" fill="#6b92ac">89</text>
-<circle cx="513.73" cy="137.4" r="3.5" fill="#060606" stroke="#a3a3a3" stroke-width="1.5"/>
-<text x="519.73" y="141.4" font-size="11" fill="#a3a3a3">80</text>
-<circle cx="513.73" cy="151.19" r="3.5" fill="#060606" stroke="#da543f" stroke-width="1.5"/>
-<text x="519.73" y="155.19" font-size="11" fill="#da543f">73</text>
-<text x="54.25" y="176.8" font-size="10" fill="#a3a3a3" font-weight="700">All U.S. adults</text>
-<text x="451.91" y="117.7" font-size="10" fill="#6b92ac" text-anchor="middle" font-weight="700">Dem/Lean Dem</text>
-<text x="455.33" y="208.32" font-size="10" fill="#da543f" font-weight="700">Rep/Lean Rep</text>
-<text x="337.97" y="123.61" font-size="10" fill="#ededed" text-anchor="end">Indicates change</text>
-<text x="337.97" y="135.61" font-size="10" fill="#ededed" text-anchor="end">in survey mode</text>
-<line x1="340.97" y1="132.61" x2="371.43" y2="151.19" stroke="#ededed" stroke-width="0.8" stroke-dasharray="2 2"/>
-<text x="20" y="330" font-size="10" fill="#b8b8b8">Note: Survey data is from Pew Research Center’s American Trends Panel (2016-2026) and Center phone surveys</text>
-<text x="20" y="342" font-size="10" fill="#b8b8b8">(1986-2013). Survey methodology and question wording have changed over time. Surveys in 1985, 1989 and 1998</text>
-<text x="20" y="354" font-size="10" fill="#b8b8b8">that did not ask independents whether they lean toward the Democratic Party or Republican Party are excluded from</text>
-<text x="20" y="366" font-size="10" fill="#b8b8b8">party analysis.</text>
-<text x="20" y="378" font-size="10" fill="#b8b8b8">Source: Survey of U.S. adults conducted Aug. 24-30, 2026.</text>
-<text x="20" y="390" font-size="10" fill="#b8b8b8">Redrawn from Pew Research Center for ChartReader.</text>
+<line x1="44" y1="307" x2="518" y2="307" stroke="#737373"/>
+<line x1="50.84" y1="307" x2="50.84" y2="311" stroke="#737373"/>
+<text x="50.84" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'86</text>
+<line x1="73.62" y1="307" x2="73.62" y2="311" stroke="#737373"/>
+<text x="73.62" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'88</text>
+<line x1="96.41" y1="307" x2="96.41" y2="311" stroke="#737373"/>
+<text x="96.41" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'90</text>
+<line x1="119.2" y1="307" x2="119.2" y2="311" stroke="#737373"/>
+<text x="119.2" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'92</text>
+<line x1="141.99" y1="307" x2="141.99" y2="311" stroke="#737373"/>
+<text x="141.99" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'94</text>
+<line x1="164.78" y1="307" x2="164.78" y2="311" stroke="#737373"/>
+<text x="164.78" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'96</text>
+<line x1="187.57" y1="307" x2="187.57" y2="311" stroke="#737373"/>
+<text x="187.57" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'98</text>
+<line x1="210.36" y1="307" x2="210.36" y2="311" stroke="#737373"/>
+<text x="210.36" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'00</text>
+<line x1="233.14" y1="307" x2="233.14" y2="311" stroke="#737373"/>
+<text x="233.14" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'02</text>
+<line x1="255.93" y1="307" x2="255.93" y2="311" stroke="#737373"/>
+<text x="255.93" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'04</text>
+<line x1="278.72" y1="307" x2="278.72" y2="311" stroke="#737373"/>
+<text x="278.72" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'06</text>
+<line x1="301.51" y1="307" x2="301.51" y2="311" stroke="#737373"/>
+<text x="301.51" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'08</text>
+<line x1="324.3" y1="307" x2="324.3" y2="311" stroke="#737373"/>
+<text x="324.3" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'10</text>
+<line x1="347.09" y1="307" x2="347.09" y2="311" stroke="#737373"/>
+<text x="347.09" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'12</text>
+<line x1="369.87" y1="307" x2="369.87" y2="311" stroke="#737373"/>
+<text x="369.87" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'14</text>
+<line x1="392.66" y1="307" x2="392.66" y2="311" stroke="#737373"/>
+<text x="392.66" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'16</text>
+<line x1="415.45" y1="307" x2="415.45" y2="311" stroke="#737373"/>
+<text x="415.45" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'18</text>
+<line x1="438.24" y1="307" x2="438.24" y2="311" stroke="#737373"/>
+<text x="438.24" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'20</text>
+<line x1="461.03" y1="307" x2="461.03" y2="311" stroke="#737373"/>
+<text x="461.03" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'22</text>
+<line x1="483.82" y1="307" x2="483.82" y2="311" stroke="#737373"/>
+<text x="483.82" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'24</text>
+<line x1="506.61" y1="307" x2="506.61" y2="311" stroke="#737373"/>
+<text x="506.61" y="322" font-size="10" fill="#b8b8b8" text-anchor="middle">'26</text>
+<polyline points="45.62,166.97 92.14,164.88 142.47,169.06 188.99,192.05 200.39,185.78 229.82,181.6 231.72,192.05 239.32,183.69 250.71,194.14 272.55,181.6 277.3,177.42 296.29,185.78 319.08,177.42 341.87,185.78 364.66,164.88" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="364.66,164.88 394.09,150.25" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-dasharray="4 3"/>
+<polyline points="394.09,150.25 406.43,160.7 417.82,171.15 429.22,164.88 491.88,152.34 503.28,150.25 513.73,139.8" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="142.47,160.7 200.39,166.97 229.82,200.41 231.72,204.59 239.32,194.14 250.71,204.59 272.55,215.04 277.3,217.13 296.29,208.77 319.08,169.06 341.87,179.51 364.66,162.79" fill="none" stroke="#da543f" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="364.66,162.79 394.09,146.07" fill="none" stroke="#da543f" stroke-width="2.6" stroke-dasharray="4 3"/>
+<polyline points="394.09,146.07 406.43,206.68 417.82,219.22 429.22,202.5 491.88,166.97 503.28,169.06 513.73,154.43" fill="none" stroke="#da543f" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="142.47,173.24 200.39,192.05 229.82,164.88 231.72,175.33 239.32,164.88 250.71,185.78 272.55,150.25 277.3,154.43 296.29,160.7 319.08,183.69 341.87,187.87 364.66,160.7" fill="none" stroke="#6b92ac" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="364.66,160.7 394.09,152.34" fill="none" stroke="#6b92ac" stroke-width="2.6" stroke-dasharray="4 3"/>
+<polyline points="394.09,152.34 406.43,123.08 417.82,131.44 429.22,135.62 491.88,137.71 503.28,127.26 513.73,120.99" fill="none" stroke="#6b92ac" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="45.62" cy="166.97" r="3.5" fill="#060606" stroke="#a3a3a3" stroke-width="1.5"/>
+<text x="45.62" y="158.97" font-size="11" fill="#a3a3a3" text-anchor="middle">67</text>
+<circle cx="142.47" cy="160.7" r="3.5" fill="#060606" stroke="#da543f" stroke-width="1.5"/>
+<text x="142.47" y="152.7" font-size="11" fill="#da543f" text-anchor="middle">70</text>
+<circle cx="142.47" cy="173.24" r="3.5" fill="#060606" stroke="#6b92ac" stroke-width="1.5"/>
+<text x="142.47" y="188.24" font-size="11" fill="#6b92ac" text-anchor="middle">64</text>
+<circle cx="513.73" cy="120.99" r="3.5" fill="#060606" stroke="#6b92ac" stroke-width="1.5"/>
+<text x="519.73" y="124.99" font-size="11" fill="#6b92ac">89</text>
+<circle cx="513.73" cy="139.8" r="3.5" fill="#060606" stroke="#a3a3a3" stroke-width="1.5"/>
+<text x="519.73" y="143.8" font-size="11" fill="#a3a3a3">80</text>
+<circle cx="513.73" cy="154.43" r="3.5" fill="#060606" stroke="#da543f" stroke-width="1.5"/>
+<text x="519.73" y="158.43" font-size="11" fill="#da543f">73</text>
+<text x="54.25" y="181.6" font-size="10" fill="#a3a3a3" font-weight="700">All U.S. adults</text>
+<text x="451.91" y="118.9" font-size="10" fill="#6b92ac" text-anchor="middle" font-weight="700">Dem/Lean Dem</text>
+<text x="455.33" y="215.04" font-size="10" fill="#da543f" font-weight="700">Rep/Lean Rep</text>
+<text x="337.97" y="125.17" font-size="10" fill="#ededed" text-anchor="end">Indicates change</text>
+<text x="337.97" y="137.17" font-size="10" fill="#ededed" text-anchor="end">in survey mode</text>
+<line x1="340.97" y1="134.17" x2="371.43" y2="154.43" stroke="#ededed" stroke-width="0.8" stroke-dasharray="2 2"/>
+<text x="20" y="342" font-size="10" fill="#b8b8b8">Note: Survey data is from Pew Research Center’s American Trends Panel (2016-2026) and Center phone surveys</text>
+<text x="20" y="354" font-size="10" fill="#b8b8b8">(1986-2013). Survey methodology and question wording have changed over time. Surveys in 1985, 1989 and 1998</text>
+<text x="20" y="366" font-size="10" fill="#b8b8b8">that did not ask independents whether they lean toward the Democratic Party or Republican Party are excluded from</text>
+<text x="20" y="378" font-size="10" fill="#b8b8b8">party analysis.</text>
+<text x="20" y="390" font-size="10" fill="#b8b8b8">Source: Survey of U.S. adults conducted Aug. 24-30, 2026.</text>
 <svg x="479.26" y="10" width="60.74" height="24" viewBox="0 0 286 113" overflow="visible"><path d="M60.9355 0C64.8898 0.846958 69.8034 0.96433 73.7002 2.7627C70.8527 8.70574 68.7101 14.5086 66.3184 20.6172C63.7379 27.208 60.79 33.7467 58.0869 40.2803C60.9994 40.7459 64.0947 41.8399 66.4092 43.707C67.4093 40.8734 68.3868 38.0479 69.6348 35.3125C74.0239 25.6926 77.527 15.3521 81.9795 5.79199C86.9477 8.64199 88.553 9.709 93.0996 13.2236C87.0604 19.1559 81.1303 25.2217 75.0596 31.1182C76.957 32.8174 79.7986 35.2532 81.4248 37.1084C81.7059 36.8186 82.0248 36.5262 82.3271 36.2559C86.791 32.2634 90.8991 27.897 95.1738 23.7061C96.5845 22.323 97.8237 20.9972 98.9541 19.3623C102.225 23.0967 104.21 26.3192 106.548 30.6172C101.725 32.8247 97.1397 34.4492 92.3086 36.416L68.541 46.2471C70.5471 48.56 71.5595 51.3886 72.0859 54.3594L95.9844 44.5137C99.7031 42.9438 106.403 39.8616 110.054 38.75C110.771 41.1615 111.363 43.3273 111.776 45.8154C112.099 47.7526 112.293 49.7458 112.656 51.6611C104.277 51.8193 95.8341 51.6366 87.4229 51.7861C87.7582 55.2982 87.7418 57.2244 87.4238 60.7178C95.7426 60.8677 104.281 60.7355 112.634 60.7734C111.774 65.7569 111.632 68.7345 109.89 73.667C107.322 72.3679 104.601 71.3933 102.006 70.2197C94.8546 66.9868 87.5362 64.4054 80.3018 61.4336C77.9144 60.4528 74.3171 59.1011 72.1318 58.0088C71.4935 61.2058 70.7912 63.4307 68.5508 65.835C69.3058 66.2232 70.1384 66.6055 70.9229 66.9365C81.0127 71.1942 91.1859 75.2554 101.247 79.5811C103.011 80.3394 104.734 81.0059 106.447 81.8945C104.788 85.4846 101.634 90.0216 98.9854 92.9561C97.6156 90.8833 95.0708 88.6765 93.3359 86.8535C89.6092 82.937 85.0089 78.8978 81.458 74.9053C79.3224 77.4399 77.4917 79.1901 75.0078 81.3613C76.6261 82.6239 81.52 87.6861 83.1582 89.3662C86.4798 92.7726 89.7821 95.6691 93.1289 98.9385C89.7801 101.846 85.8773 104.339 81.9375 106.359C80.9985 104.244 80.1054 102.102 79.2354 99.958C75.0027 89.5275 70.0472 79.0622 66.3584 68.4395C63.7611 70.458 61.4087 71.4685 58.1699 71.8867C60.6408 78.4212 63.6339 85.1612 66.2812 91.6709C68.5149 97.164 71.1786 104.574 73.7764 109.763C69.9448 111.201 64.9468 111.968 60.8984 112.48C60.7453 104.161 60.8605 95.618 60.8564 87.2744C57.3233 87.662 55.3614 87.5672 51.8457 87.3291C51.7132 95.4453 51.9924 103.918 51.751 111.952C51.7355 112.235 51.7694 112.099 51.6055 112.363C49.8064 112.692 40.8696 110.565 38.7373 109.815C40.6958 104.413 43.8826 97.5296 46.1406 92.1787C48.9478 85.5271 51.643 78.5332 54.5254 71.9688C51.5116 71.5264 48.7277 70.4073 46.4121 68.4072C41.9822 78.0392 38.5226 88.0619 34.2939 97.7559C33.1447 100.39 31.9373 103.972 30.6094 106.382C27.1258 104.554 22.4247 101.591 19.5879 98.8916C21.5268 96.8529 23.7331 95.0779 25.7188 93.1143C29.6835 89.1932 33.6233 85.2384 37.5791 81.3076C35.7017 79.9119 32.5943 76.7008 31.1895 74.8633C29.7298 76.668 25.3189 80.9039 23.4473 82.7393C20.2916 85.8336 16.3936 90.0564 13.1621 92.9229C12.4505 91.8434 11.0946 90.2376 10.2568 89.0811C8.41778 86.5421 7.48253 84.6259 6.16602 81.8164C8.94319 80.3327 13.4941 78.6234 16.5547 77.3594L31.4512 71.2021C35.4655 69.5411 39.7991 67.7835 43.6816 65.8525C41.6891 63.7416 40.8481 60.7878 40.3398 58.0186C34.8517 60.7401 27.6254 63.2561 21.8809 65.5068C15.4216 68.0898 9.01412 70.8008 2.66309 73.6396C1.3235 69.9413 0.516427 64.6366 0.0292969 60.7705L25.1455 60.7305C24.8867 58.5248 24.9646 53.9356 25.1592 51.7314C22.2714 51.8221 18.732 51.7137 15.7734 51.7139C10.5157 51.741 5.25754 51.7229 0 51.6592C0.47559 47.247 1.3527 42.8867 2.62012 38.6338C4.11748 39.4184 8.74545 41.2721 10.4854 41.998L29.4658 49.835C32.5425 51.1018 37.469 52.9827 40.3301 54.5049C40.9227 51.1726 41.7208 49.0548 43.6963 46.25C35.8197 42.8034 27.8964 39.4647 19.9277 36.2373C15.3654 34.4 10.6091 32.9498 6.20996 30.6729C8.16719 25.665 10.2183 23.6394 13.1797 19.4502C18.035 24.7469 23.7577 29.9311 28.8779 35.0088C29.5891 35.714 30.4552 36.4161 31.2012 37.1211C32.4889 35.5784 35.9892 32.5369 37.585 31.0801C36.2498 30.0326 32.8277 26.447 31.5352 25.1562L19.5703 13.2539C23.0792 10.2578 26.5199 8.03683 30.5635 5.82324C31.7936 8.08223 32.7276 10.7843 33.7578 13.1504C36.0278 18.3639 37.9671 23.6341 40.0488 28.9141C41.3375 32.1829 42.8571 35.3956 44.2021 38.6406C44.8264 40.1462 45.781 42.1038 46.2236 43.6016C49.273 41.6842 51.0895 40.9442 54.5889 40.1992C53.9917 39.0704 53.2538 37.2292 52.7129 35.9912C51.2546 32.6614 49.8471 29.3095 48.4912 25.9365L38.793 2.7041C42.1199 1.21779 48.1213 0.51168 51.7803 0.0576172L51.8037 25.1133C54.377 24.9114 58.2638 24.8439 60.79 25.2012C60.9792 16.8354 60.773 8.40679 60.9355 0Z" fill="#ffffff" style="fill:#ffffff;fill-opacity:1;"/>
 <path d="M145.119 77.6328C148.921 77.3016 152.465 77.608 156.102 78.7754C156.258 79.9092 157.166 85.0765 156.612 85.6953C155.533 85.3075 154.393 80.5343 151.016 79.3809C130.436 72.3516 131.552 114.191 151.023 106.532C154.695 104.778 155.279 101.851 158.011 99.2568C157.671 100.896 156.559 105.284 155.648 106.631C154.788 107.904 152.238 108.058 150.792 108.277C145.769 109.07 141.14 108.511 137.01 105.368C130.393 100.333 129.692 89.8108 134.729 83.4229C137.293 80.1967 141.027 78.1153 145.119 77.6328Z" fill="#ffffff" style="fill:#ffffff;fill-opacity:1;"/>
 <path d="M207.299 82.0176C207.615 82.4751 207.417 87.0919 207.399 87.9893C208.858 87.9866 212.061 87.7944 213.238 88.583L213.292 89.0244C212.128 89.8892 208.903 89.7136 207.423 89.7246L207.419 97.8467C207.419 99.5136 207.336 101.321 207.574 102.966C208.22 107.395 211.612 105.768 214.593 105.192C213.878 105.76 213.029 106.29 212.259 106.793C211.052 107.528 209.345 108.509 207.927 108.444C203.088 108.222 203.875 101.948 203.887 98.8447L203.894 89.6406C203.066 89.7316 201.137 89.9628 200.594 89.3633L200.647 88.9922C201.334 88.1803 202.502 88.157 203.611 87.9541C203.881 87.5077 203.979 86.5606 204.055 85.9893C204.268 84.3825 205.835 82.8191 207.146 81.9248L207.299 82.0176Z" fill="#ffffff" style="fill:#ffffff;fill-opacity:1;"/>

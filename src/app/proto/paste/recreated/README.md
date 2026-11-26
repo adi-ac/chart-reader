@@ -26,9 +26,12 @@ The same on all nine, in SVG pixels:
   margin (its last word, "Index", runs over), so all nine are 15px.
 - **Subtitle:** 12px, at most two lines (baselines 66 and 81), where the chart has one.
 - **Plot:** from y 92 to just above the footer. Each plot fills that space.
-- **Footer:** 10px, 12 apart, anchored at the bottom: its last line, "Redrawn from [source] for
-  ChartReader.", is always at baseline 390, and the chart's own notes and source lines stack up
-  from it.
+- **Footer:** the chart's own notes and source lines, where it has them, 10px, 12 apart, anchored
+  at the bottom: the last line is always at baseline 390, and the others stack up from it (Pew tax,
+  Pew watchdog, OWID's three). There's no "Redrawn from [source] for ChartReader." line (removed
+  2026-11-26, Adi).
+- **Bottom:** every chart's last line of text sits on baseline 390. On a chart with no footer (BLS's
+  three, EIA) the plot runs down so its x-axis labels sit there.
 - **Type:** Arial throughout; axis and category labels 11px; nothing smaller than 10px.
 
 ## Dark versions
@@ -225,12 +228,16 @@ them, though the source file has them:
 
 ## What isn't exactly the original
 
-- **The source is named on every chart.** The colored logo and "Redrawn from [source] for
-  ChartReader." name the source, so BLS productivity's stored limit l4, "The chart names no data
-  source", wasn't true of the recreated chart. Adi's call (2026-11-26): l4 is deleted from the
-  Recreated reading, recorded in `bls-productivity.edits.json` (its original text, and why). Its
-  second sentence, that the chart doesn't say whether recent quarters are final, preliminary or
-  projected, went with it. The stored reading, which Real samples uses, keeps l4.
+- **The source's logo is on every chart.** BLS productivity's stored limit l4, "The chart names no
+  data source", was deleted from the Recreated reading (Adi's call, 2026-11-26), recorded in
+  `bls-productivity.edits.json` (its original text, and why). Its second sentence, that the chart
+  doesn't say whether recent quarters are final, preliminary or projected, went with it. The stored
+  reading, which Real samples uses, keeps l4. At the time two things named the source: BLS's colored
+  seal and the "Redrawn from the U.S. Bureau of Labor Statistics for ChartReader." line. The line is
+  gone (2026-11-26), so only the seal does: its ring lettering, "U.S. BUREAU OF LABOR STATISTICS",
+  is there in light and dark, but at 24px tall it's about 3px high on the reading screen at its
+  widest and under 2px in the grid, so it names BLS to someone who knows the seal, not in words a
+  reader can make out. l4 stays deleted; whether it should come back is Adi's call.
 - **The title is 15px**, not the ferry's 16px (above).
 - **Layout moves, by design:** the Pew watchdog's 2026 endpoint labels (89, 80, 73) sit to the right
   of their circles, not the left, so they don't collide at 560 wide. EIA's "electricity sales to
