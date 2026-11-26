@@ -50,6 +50,14 @@ test("mark pastels stay at least 30° of hue from every status hue", () => {
 // the third, wrapping after the fourth, so every two tokens next to each other in the cycle
 // can light up one after the other. Apricot and coral, 30° apart, are the closest pair and
 // must never be neighbors (decisions/color.md, 2026-11-18).
+// The error red (2026-11-26) can't read as a status: 30°+ from every status hue.
+test("the error red stays at least 30° of hue from every status hue", () => {
+  for (const st of STATUS_HUES) {
+    const gap = hueGap(ramps.red.H, ramps[st].H);
+    assert.ok(gap >= 30, `red (${ramps.red.H}°) is ${gap}° from ${st} (${ramps[st].H}°)`);
+  }
+});
+
 test("the mark-pair tokens follow PASTELS, and no two neighbors are the closest pair", () => {
   PASTELS.forEach((p, i) => assert.equal(tokens[`mark-pair-${i + 1}`].ramp, p, `mark-pair-${i + 1} isn't ${p}`));
   const gaps = PASTELS.map((p, i) => hueGap(ramps[p].H, ramps[PASTELS[(i + 1) % PASTELS.length]].H));

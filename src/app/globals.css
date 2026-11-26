@@ -179,6 +179,7 @@
   --color-question: oklch(0.94 0.022 249); /* Open question: chip fill */
   --color-on-question: oklch(0.21 0 0); /* Open question: chip text */
   --color-question-icon: oklch(0.45 0.117 249); /* Open question: icon */
+  --color-error: oklch(0.5 0.182 25); /* an error's text and icon: red, the drop box's rejection */
   --color-mark: oklch(1 0 0); /* mark fill at rest (white) */
   --color-mark-edge: oklch(0.21 0 0 / 0.6); /* chart mark edge at rest: ink at 60% */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
@@ -255,6 +256,7 @@
     --color-question: oklch(0.94 0.022 249);
     --color-on-question: oklch(0.21 0 0);
     --color-question-icon: oklch(0.45 0.117 249);
+    --color-error: oklch(0.5 0.182 25);
     --color-mark: oklch(1 0 0);
     --color-mark-edge: oklch(0.21 0 0 / 0.6);
     --color-mark-ink: oklch(0.209 0 0);
@@ -326,6 +328,7 @@
     --color-question: oklch(0.255 0.053 249);
     --color-on-question: oklch(0.945 0 0);
     --color-question-icon: oklch(0.83 0.084 249);
+    --color-error: oklch(0.8 0.102 25);
     --color-mark-pair-1: oklch(0.36 0.061 200);
     --color-mark-pair-2: oklch(0.36 0.08 30);
     --color-mark-pair-3: oklch(0.36 0.08 292);
@@ -389,6 +392,7 @@
       --color-question: oklch(0.255 0.053 249);
       --color-on-question: oklch(0.945 0 0);
       --color-question-icon: oklch(0.83 0.084 249);
+      --color-error: oklch(0.8 0.102 25);
       --color-mark-pair-1: oklch(0.36 0.061 200);
       --color-mark-pair-2: oklch(0.36 0.08 30);
       --color-mark-pair-3: oklch(0.36 0.08 292);
@@ -433,6 +437,7 @@
       --color-unreadable-icon: oklch(0.45 0.171 344);
       --color-question: oklch(0.94 0.025 249);
       --color-question-icon: oklch(0.45 0.152 249);
+      --color-error: oklch(0.5 0.205 25);
       --color-spotlight: oklch(0.5 0.169 249);
       --color-mark-pair-1: oklch(0.91 0.067 200);
       --color-mark-pair-2: oklch(0.9 0.057 30);
@@ -467,6 +472,7 @@
       --color-unreadable-icon: oklch(0.83 0.128 344);
       --color-question: oklch(0.255 0.069 249);
       --color-question-icon: oklch(0.83 0.091 249);
+      --color-error: oklch(0.8 0.132 25);
       --color-mark-pair-1: oklch(0.36 0.082 200);
       --color-mark-pair-2: oklch(0.36 0.089 30);
       --color-mark-pair-3: oklch(0.36 0.082 292);
@@ -506,6 +512,7 @@
       --color-unreadable-icon: oklch(0.83 0.128 344);
       --color-question: oklch(0.255 0.069 249);
       --color-question-icon: oklch(0.83 0.091 249);
+      --color-error: oklch(0.8 0.132 25);
       --color-mark-pair-1: oklch(0.36 0.082 200);
       --color-mark-pair-2: oklch(0.36 0.089 30);
       --color-mark-pair-3: oklch(0.36 0.082 292);

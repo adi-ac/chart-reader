@@ -23,6 +23,9 @@ export const ramps = {
   lavender: { H: 292, share: 0.95 },
   apricot: { H: 60, share: 0.95 },
   coral: { H: 30, share: 0.85 },
+  // Errors (Adi, 2026-11-26): a red, 41° from Unreadable's pink and 65° from Unconfirmed's butter,
+  // so it can't read as a status. Only the error token uses it.
+  red: { H: 25, share: 0.9 },
 } as const;
 type Ramp = keyof typeof ramps;
 
@@ -182,6 +185,8 @@ const stop = (ramp: Ramp, L: number, end: "top" | "bottom", name: string): Spec 
   };
 };
 const washHoverDark = { L: remap(0.9) };
+// The error red's light-mode lightness; dark mode takes it through the remap.
+const ERROR_L = 0.5;
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
@@ -257,6 +262,9 @@ export const tokens: Record<string, Spec> = {
   question: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "Open question: chip fill" },
   "on-question": { ramp: "neutral", L: 0.21, note: "Open question: chip text" },
   "question-icon": { ramp: "sky", L: 0.45, note: "Open question: icon" },
+  // An error's text and icon (Adi, 2026-11-26, docs/decisions/color.md): the drop box's rejection.
+  // Body-text contrast on the page and on the drop box's drag fill (secondary), in both modes.
+  error: { ramp: "red", L: ERROR_L, note: "an error's text and icon: red, the drop box's rejection" },
 
   // Marks on the chart keep one value in both modes; list markers follow the floating pills.
   mark: { ramp: "neutral", L: 1, fixed: true, note: "mark fill at rest (white)" },
@@ -415,6 +423,11 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // same over it), and a current step's label in the stepper.
   ["spotlight", "mark", "ui"],
   ["on-secondary", "page", "text"],
+  // An error's text, and its icon, on the page and on the drop box's drag fill (2026-11-26).
+  ["error", "page", "text"],
+  ["error", "secondary", "text"],
+  ["error", "page", "ui"],
+  ["error", "secondary", "ui"],
   ["mark-list-edge", "page", "ui"],
   // A chart mark at rest on a dark chart takes the list marker's colors (dark-chart,
   // 2026-11-26): its edge against its own fill.

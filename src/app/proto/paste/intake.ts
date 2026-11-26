@@ -28,6 +28,9 @@ export function judgeSize(size: { width: number; height: number }): string | nul
 }
 
 const TEXT = "That’s text, not an image. Copy the chart itself, or take a screenshot of it.";
+// Adi, 2026-11-26: the second sentence was "Take a screenshot of the one chart you need, then
+// paste it." Exported for the panel's frozen Rejected state (Flow.tsx).
+export const PDF = "That’s a PDF, not an image. Upload a screenshot or photo of a chart.";
 const EMPTY = "There’s nothing on the clipboard to read. Copy the chart first.";
 
 export type Verdict = { ok: true; file: File } | { ok: false; message: string };
@@ -44,7 +47,7 @@ export function judgeFile(file: File): Verdict {
   if (READABLE.includes(file.type)) return { ok: true, file };
   const ext = extension(file.name);
   if (file.type === "application/pdf" || ext === "PDF")
-    return { ok: false, message: "That’s a PDF, not an image. Take a screenshot of the one chart you need, then paste it." };
+    return { ok: false, message: PDF };
   if (/heic|heif/i.test(file.type) || ext === "HEIC" || ext === "HEIF")
     return { ok: false, message: "That’s a HEIC photo, which can’t be read yet. Take a screenshot of it, then paste that." };
   if (file.type.startsWith("image/"))

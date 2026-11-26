@@ -29,7 +29,7 @@ import { cx } from "@/components/ui/cx";
 import { AlertIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
-import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
+import { ACCEPT, FORMATS, PDF, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { Questions } from "./Questions";
@@ -263,7 +263,7 @@ export function Flow({
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
   const messageShown =
-    f === "rejected" ? "That’s a PDF, not an image. Take a screenshot of the one chart you need, then paste it." : message;
+    f === "rejected" ? PDF : message;
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in.
@@ -429,14 +429,11 @@ function Samples(p: ScreenProps) {
           )}
         >
           <UploadIcon />
+          {/* The line doesn't change while something is over the window (Adi, 2026-11-26): an
+              image's drag shows in the edge and fill, a non-image's in the browser's no-drop
+              cursor; "Drop it to read it" and "Only an image can be read" are gone. */}
           <p id="drop-line" className="mt-4 text-heading text-ink">
-            {hot
-              ? "Drop it to read it"
-              : p.drag === "not-image"
-                ? "Only an image can be read"
-                : p.touch
-                  ? "Choose a chart image"
-                  : "Drop a chart image here"}
+            {p.touch && !p.drag ? "Choose a chart image" : "Drop a chart image here"}
           </p>
           <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
             {FORMATS}
@@ -462,11 +459,13 @@ function Samples(p: ScreenProps) {
             }}
           />
           {/* The rejection, under the button; empty, it takes no room, so the box's padding
-              stays even. role="alert" is always there, so a message is heard when it lands. */}
-          <div role="alert" className={cx("w-full max-w-lede text-ui text-ink", p.message && "mt-4")}>
+              stays even. role="alert" is always there, so a message is heard when it lands. Red
+              (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
+              icon, centered in the box, the icon centered on the text's height. */}
+          <div role="alert" className={cx("flex w-full max-w-lede justify-center text-ui text-error", p.message && "mt-4")}>
             {p.message ? (
-              <p className={cx("inline-flex items-start gap-2 text-left", fadeIn)}>
-                <span className="mt-0.5 flex">
+              <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
+                <span className="flex">
                   <AlertIcon />
                 </span>
                 <span>{p.message}</span>
