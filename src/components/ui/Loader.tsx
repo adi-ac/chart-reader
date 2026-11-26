@@ -1,8 +1,10 @@
 "use client";
 // Loader: four bars rising in turn over their tracks, with a line of words under them, while
-// the reading is put together (2026-11-23, docs/decisions/reading.md, "The handoff").
+// the chart is read and while the reading is put together (2026-11-23, docs/decisions/reading.md,
+// "The handoff"; 2026-11-26, "The read's progress").
 //
 //   <Loader>Putting your reading together…</Loader>
+//   <Loader>{`${step}…`}</Loader>       the read's steps: new words fade in as each step starts
 //
 // The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB,
 // MIT, as CodePen's public pens are), kept to the pen's own numbers; only its colors and words
@@ -15,11 +17,13 @@
 //   begins 0, 0.1, 0.2 and 0.3s, resting Y 74.618705, 37, 57.3021583 and 97.3093525. Each bar
 //   shoots to the top and back in the first half of its cycle, then rests; the offsets ripple.
 //   One full loop, the last bar included, is LOADER_LOOP_MS + LOADER_STAGGER_MS.
-// - The words: text-ui in ink-muted, centered, static (an ellipsis is the "…" character, not
-//   the pen's animated one). In a role="status", filled a frame after it mounts, so a screen
-//   reader announces them.
+// - The words: text-ui in ink-muted, centered (an ellipsis is the "…" character, not the pen's
+//   animated one). In a role="status", filled a frame after it mounts, so a screen reader
+//   announces them. They fade in as they appear and again each time they change
+//   (animate-fade-in, keyed on the words when they're a string): the read's progress line's
+//   text animation, kept when the line was dropped (2026-11-26).
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
-//   bar holds at its resting height. The words stay.
+//   bar holds at its resting height. The words appear without the fade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
@@ -90,7 +94,11 @@ export function Loader({ children, ref }: LoaderProps) {
         ))}
       </svg>
       <p role="status" className="min-h-lh text-center text-ui text-ink-muted">
-        {said ? children : null}
+        {said ? (
+          <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
+            {children}
+          </span>
+        ) : null}
       </p>
     </div>
   );

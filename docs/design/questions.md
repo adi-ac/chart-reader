@@ -61,7 +61,7 @@ Don't put chart marks on the chart while a spotlight is up: the questions page h
 
 ## Loader
 
-Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `secondary`, bars in `on-secondary`, 96px tall (`h-loader`). The words are its children, in `text-ui ink-muted`, centered, in a `role="status"`: use "Putting your reading together…", with the ellipsis as the one character. Under reduced motion the bars hold still. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
+Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `secondary`, bars in `on-secondary`, 96px tall (`h-loader`). The words are its children, in `text-ui ink-muted`, centered, in a `role="status"`: use "Putting your reading together…", with the ellipsis as the one character. They fade in (`animate-fade-in`) as they appear and again each time they change, so the read's steps arrive one after another (2026-11-26, `decisions/reading.md`, "The read's progress"). Under reduced motion the bars hold still and the words appear without the fade. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
 
 ```tsx
 // Correct
@@ -71,7 +71,7 @@ Four bars rising in turn, with a line of words under them, while the reading is 
 <Loader><h2 className="text-heading">Loading<span className="animate-pulse">...</span></h2></Loader>
 ```
 
-It's only for the handoff into the reading. A wait anywhere else needs a decision first ([gaps](gaps.md), "No loading state off primary").
+It's for two waits, both shown the same way, alone and centered in the window under the header row: while the chart is read, with the step's words ("Finding the axes…", "Reading the values…", "Checking for traps…"), and in the handoff into the reading. A wait anywhere else needs a decision first ([gaps](gaps.md), "No loading state off primary").
 
 ## The handoff into the reading
 
