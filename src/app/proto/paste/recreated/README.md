@@ -85,6 +85,9 @@ couldn't be reached from the build environment (its network policy denied
 
 ## Kept so the stored readings stay true
 
+The readings are the stored ones, text unchanged, with only the regions measured again, except
+where `<name>.edits.json` records an edit (so far: BLS productivity's l4, deleted; below).
+
 Every encoding a reading depends on is kept: the axis ranges and tick labels (BLS earnings'
 rounded -0.5% / -0.3% / 0.0% / 0.3% / 0.5% / 0.8% on gridlines 0.25 apart; the Pew watchdog's
 labels from 25 on a plot that runs to 0; tobacco's 10%, 30%, 50%, 70%), poverty's log income axis,
@@ -109,7 +112,10 @@ them, though the source file has them:
 
 - **The source is named on every chart.** The colored logo and "Redrawn from [source] for
   ChartReader." name the source, so BLS productivity's stored limit l4, "The chart names no data
-  source", is no longer true of the recreated chart.
+  source", wasn't true of the recreated chart. Adi's call (2026-11-26): l4 is deleted from the
+  Recreated reading, recorded in `bls-productivity.edits.json` (its original text, and why). Its
+  second sentence, that the chart doesn't say whether recent quarters are final, preliminary or
+  projected, went with it. The stored reading, which Real samples uses, keeps l4.
 - **The title is 15px**, not the ferry's 16px (above).
 - **Layout moves, by design:** the Pew watchdog's 2026 endpoint labels (89, 80, 73) sit to the right
   of their circles, not the left, so they don't collide at 560 wide. EIA's "electricity sales to
