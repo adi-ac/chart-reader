@@ -4,6 +4,7 @@
 import type { ChartReading } from "@/lib/reading/contract";
 import blsProductivityStored from "../../../../../samples/bls-productivity.reading.json";
 import blsProductivityRegions from "./bls-productivity.regions.json";
+import blsProductivityEdits from "./bls-productivity.edits.json";
 import blsEarningsCpiStored from "../../../../../samples/bls-earnings-cpi.reading.json";
 import blsEarningsCpiRegions from "./bls-earnings-cpi.regions.json";
 import blsCpiCategoriesStored from "../../../../../samples/bls-cpi-categories.reading.json";
@@ -20,10 +21,10 @@ import owidPovertyLinesStored from "../../../../../samples/owid-poverty-lines.re
 import owidPovertyLinesRegions from "./owid-poverty-lines.regions.json";
 import owidTobaccoUseStored from "../../../../../samples/owid-tobacco-use.reading.json";
 import owidTobaccoUseRegions from "./owid-tobacco-use.regions.json";
-import { recreate } from "./recreate";
+import { type Edits, recreate } from "./recreate";
 
 export const RECREATED_READINGS: { id: string; reading: ChartReading }[] = [
-  { id: "bls-productivity", reading: recreate(blsProductivityStored.reading as ChartReading, blsProductivityRegions) },
+  { id: "bls-productivity", reading: recreate(blsProductivityStored.reading as ChartReading, blsProductivityRegions, blsProductivityEdits as Edits) },
   { id: "bls-earnings-cpi", reading: recreate(blsEarningsCpiStored.reading as ChartReading, blsEarningsCpiRegions) },
   { id: "bls-cpi-categories", reading: recreate(blsCpiCategoriesStored.reading as ChartReading, blsCpiCategoriesRegions) },
   { id: "eia-electricity-losses", reading: recreate(eiaElectricityLossesStored.reading as ChartReading, eiaElectricityLossesRegions) },
