@@ -54,6 +54,11 @@ export type Sample = {
   credit?: string;
 };
 
+// The drop box's gap above Choose file (from the formats line) and above a rejection's message
+// (from the button): one spacing step for both, so they can't drift (Adi, 2026-11-26; the message
+// was mt-4). The message's margin is there only with a message, so the box's padding stays even.
+const DROP_GAP = "mt-6";
+
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
 
@@ -438,7 +443,7 @@ function Samples(p: ScreenProps) {
           <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
             {FORMATS}
           </p>
-          <div className="mt-6" data-choose-file>
+          <div className={DROP_GAP} data-choose-file>
             {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. Its
                 phone height is 38px, as from 640px, with a 44px tap area (choose-height.css). */}
             <Button variant="secondary" size="action" onClick={choose}>
@@ -462,7 +467,7 @@ function Samples(p: ScreenProps) {
               stays even. role="alert" is always there, so a message is heard when it lands. Red
               (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
               icon, centered in the box, the icon centered on the text's height. */}
-          <div role="alert" className={cx("flex w-full max-w-lede justify-center text-ui text-error", p.message && "mt-4")}>
+          <div role="alert" className={cx("flex w-full max-w-lede justify-center text-ui text-error", p.message && DROP_GAP)}>
             {p.message ? (
               <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
                 <span className="flex">
