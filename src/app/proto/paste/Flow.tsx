@@ -44,8 +44,6 @@ export type Sample = {
   // Recreated only (2026-11-26): the chart's dark version, the same size and layout, shown in
   // place of image in dark mode (recreated/README.md, "Dark versions").
   imageDark?: StaticImageData;
-  // Pew tax only (2026-11-26): the panel's other dark version, its segments yellow to gray.
-  imageDarkRamp?: StaticImageData;
   // What the read "returns": its stored reading.
   reading: ChartReading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
@@ -65,21 +63,12 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated";
-  // Dark mode only, for Adi to compare (2026-11-26); the first of each is today's look.
-  // Pew tax's dark version: today's dark-to-light segments, or yellow to gray (draw.py).
-  taxDark: "today" | "ramp";
-  // A chart mark at rest on a dark chart: white, or the dark fill of the list markers.
-  markRest: "white" | "dark";
-  // An active mark pair: today's light pastel, or a darker gradient with a light numeral and edge.
-  markActive: "pastel" | "deep" | "deeper" | "tint-edge";
 };
 
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
 
-// sampleId: the sample it came from, so a change on the panel (Pew tax's dark version) reaches a
-// chart already on screen.
-type Chart = { image: StaticImageData; imageDark?: StaticImageData; sampleId?: string; reading: ChartReading };
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; reading: ChartReading };
 type Stage =
   | { kind: "empty" }
   | { kind: "reading"; chart: Chart; step: number; leaving: boolean }
@@ -173,7 +162,7 @@ export function Flow({
         samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
         null;
       onPasted({ ...size, matched: sample?.id ?? null });
-      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, sampleId: sample?.id, reading: (sample ?? samples[0]).reading };
+      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, reading: (sample ?? samples[0]).reading };
       setMessage(null);
       setStage({ kind: "reading", chart, step: 0, leaving: false });
 
@@ -274,13 +263,7 @@ export function Flow({
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in.
-  if (shown.kind === "questions") return (
-      <Questions
-        reading={shown.chart.reading}
-        image={shown.chart.image}
-        imageDark={samples.find((s) => s.id === shown.chart.sampleId)?.imageDark ?? shown.chart.imageDark}
-      />
-    );
+  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} />;
 
   const props: ScreenProps = {
     stage: shown,
@@ -370,10 +353,19 @@ function Samples(p: ScreenProps) {
 
   const reading = p.stage.kind === "reading" ? p.stage : null;
   if (reading) {
-    // The read: only the Loader and its words, centered in the window under the header row,
-    // placed as the Loader after the last answer is (Questions.tsx). Adi's pick, 2026-11-26.
+    // The read: only the Loader and its words, centered on the viewport's height (Adi,
+    // 2026-11-26), placed as the Loader after the last answer is (Questions.tsx). A fixed layer
+    // the height of the dynamic viewport (h-dvh, so a phone's browser bars don't shift it), not
+    // the space under the header, so the header row above and the panel's bar below don't pull it
+    // off center; it takes no pointer events, so the header stays usable.
     return (
-      <main className={cx(fadeOut, "flex w-full flex-1 flex-col items-center justify-center px-gutter pb-section", reading.leaving && "opacity-0")}>
+      <main
+        className={cx(
+          fadeOut,
+          "pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter",
+          reading.leaving && "opacity-0",
+        )}
+      >
         <div className={fadeIn}>
           <Progress stage={reading} />
         </div>

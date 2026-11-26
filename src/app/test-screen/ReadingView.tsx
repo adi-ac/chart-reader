@@ -56,9 +56,11 @@ export type ReadingViewProps = {
   // Lands on a wrapper round the header that can take focus (tabindex -1, no ring), so a page
   // that arrives at the reading (/test-questions) can put focus at its top.
   headerRef?: Ref<HTMLDivElement>;
+  // "dark" when the chart image is a dark version (ChartFigure's imageTone, 2026-11-26).
+  imageTone?: "light" | "dark";
 };
 
-export function ReadingView({ reading, note, headerRef }: ReadingViewProps) {
+export function ReadingView({ reading, note, headerRef, imageTone }: ReadingViewProps) {
   const { claims, limits } = reading;
   return (
     <>
@@ -88,6 +90,7 @@ export function ReadingView({ reading, note, headerRef }: ReadingViewProps) {
                 <ChartFigure
                   layout="side"
                   image={reading.image}
+                  imageTone={imageTone}
                   alt={reading.alt}
                   caption={
                     <>

@@ -21,9 +21,19 @@ for (const mode of ["light", "dark"] as const) {
 
 test("#181818 passes body-text contrast on every mark pastel, and on each gradient's darkest stop", () => {
   for (const n of [1, 2, 3, 4].flatMap((i) => [`mark-pair-${i}`, `mark-pair-${i}-bottom`])) {
-    const r = contrast("light").find((x) => x.fg === "mark-ink" && x.bg === n);
-    assert.ok(r, `no check for mark-ink on ${n}`);
-    assert.ok(r.lc >= 60 && r.ratio >= 4.5, `mark-ink on ${n}: Lc ${r.lc}, ${r.ratio}:1`);
+    const r = contrast("light").find((x) => x.fg === "mark-ink-active" && x.bg === n);
+    assert.ok(r, `no check for mark-ink-active on ${n}`);
+    assert.ok(r.lc >= 60 && r.ratio >= 4.5, `mark-ink-active on ${n}: Lc ${r.lc}, ${r.ratio}:1`);
+  }
+});
+
+// Dark mode's active pair (Tinted edge, 2026-11-26): a light numeral on a dark pastel, so its
+// lightest point, the gradient's top, is the one to hold.
+test("in dark mode the light numeral passes body-text contrast on every pastel's lightest stop", () => {
+  for (const n of [1, 2, 3, 4].flatMap((i) => [`mark-pair-${i}`, `mark-pair-${i}-top`])) {
+    const r = contrast("dark").find((x) => x.fg === "mark-ink-active" && x.bg === n);
+    assert.ok(r, `no check for mark-ink-active on ${n}`);
+    assert.ok(r.lc >= 60 && r.ratio >= 4.5, `mark-ink-active on ${n}: Lc ${r.lc}, ${r.ratio}:1`);
   }
 });
 
@@ -81,18 +91,35 @@ test("dark mode: a floating pill's ring reaches 1.2:1 against the page", () => {
   assert.ok(r.ratio >= 1.2, `nav-edge on page: ${r.ratio}:1`);
 });
 
-// A resting mark's edge must stay clearly apart from the active pair's #181818 edge, so rest
-// and active never differ by the pastel alone. Chart marks sit on the chart's white; list
+// Light mode: a resting mark's edge must stay clearly apart from the active pair's #181818 edge,
+// so rest and active never differ by the pastel alone. Chart marks sit on the chart's white; list
 // markers on the page.
-test("a resting mark's edge stays 3:1 from the active edge", () => {
-  for (const mode of ["light", "dark"] as const) {
-    for (const [edge, bg] of [["mark-edge", "mark"], ["mark-list-edge", "page"]] as const) {
-      const base = value(bg, mode).rgb;
-      const e = value(edge, mode);
-      const resting = over(e.rgb, e.alpha, base);
-      const ratio = wcagRatio(resting, value("mark-edge-active", mode).rgb);
-      assert.ok(ratio >= 3, `${mode} ${edge}: ${ratio.toFixed(2)}:1 from the active edge`);
+test("in light mode a resting mark's edge stays 3:1 from the active edge", () => {
+  for (const [edge, bg] of [["mark-edge", "mark"], ["mark-list-edge", "page"]] as const) {
+    const base = value(bg, "light").rgb;
+    const e = value(edge, "light");
+    const resting = over(e.rgb, e.alpha, base);
+    for (const n of [1, 2, 3, 4]) {
+      const ratio = wcagRatio(resting, value(`mark-pair-${n}-edge`, "light").rgb);
+      assert.ok(ratio >= 3, `light ${edge}: ${ratio.toFixed(2)}:1 from pair ${n}'s active edge`);
     }
+  }
+});
+
+// Dark mode (Tinted edge, 2026-11-26): rest is a dark fill with a neutral light edge at 60%; an
+// active pair's fill is its pastel's hue, lighter, and its edge is in that hue, not neutral. Each
+// differs by about 1.7:1 in lightness and by hue, on top of the thicker edge and the chart mark's
+// 1.15× disc. Held here so neither drifts back toward rest.
+test("in dark mode an active pair's fill and edge stand apart from rest by lightness and hue", () => {
+  const page = value("page", "dark").rgb;
+  const e = value("mark-list-edge", "dark");
+  const restEdge = over(e.rgb, e.alpha, page);
+  for (const n of [1, 2, 3, 4]) {
+    const fill = wcagRatio(value(`mark-pair-${n}-bottom`, "dark").rgb, value("mark-list", "dark").rgb);
+    assert.ok(fill >= 1.6, `pair ${n}'s darkest stop: ${fill.toFixed(2)}:1 from the resting fill`);
+    const edge = value(`mark-pair-${n}-edge`, "dark");
+    assert.ok(wcagRatio(edge.rgb, restEdge) >= 1.6, `pair ${n}'s edge: ${wcagRatio(edge.rgb, restEdge).toFixed(2)}:1 from the resting edge`);
+    assert.ok(edge.C >= 0.07, `pair ${n}'s edge carries its hue: chroma ${edge.C}`);
   }
 });
 
@@ -161,14 +188,17 @@ test("dark mode: Unconfirmed's fill is L 0.27", () => {
 
 // The active mark gradient: each pastel's stops sit 0.02 above and below it in L, on its hue
 // and share, the same in both modes (2026-11-20).
-test("each mark pastel's gradient stops are its L +/- 0.02, same hue, same in both modes", () => {
-  for (const i of [1, 2, 3, 4]) {
-    const mid = value(`mark-pair-${i}`, "light");
-    for (const [end, d] of [["top", 0.02], ["bottom", -0.02]] as const) {
-      const t = value(`mark-pair-${i}-${end}`, "light");
-      assert.ok(Math.abs(t.L - (mid.L + d)) < 1e-9, `mark-pair-${i}-${end} L ${t.L}`);
-      assert.equal(t.H, mid.H);
-      assert.deepEqual(value(`mark-pair-${i}-${end}`, "dark").rgb, t.rgb);
+// In each mode the stops sit 0.02 either side of that mode's pastel, in its hue: the light
+// pastel in light mode, the dark one (L 0.36, Tinted edge, 2026-11-26) in dark.
+test("each mark pastel's gradient stops are its L +/- 0.02, same hue, in both modes", () => {
+  for (const mode of ["light", "dark"] as const) {
+    for (const i of [1, 2, 3, 4]) {
+      const mid = value(`mark-pair-${i}`, mode);
+      for (const [end, d] of [["top", 0.02], ["bottom", -0.02]] as const) {
+        const t = value(`mark-pair-${i}-${end}`, mode);
+        assert.ok(Math.abs(t.L - (mid.L + d)) < 1e-9, `${mode} mark-pair-${i}-${end} L ${t.L}`);
+        assert.equal(t.H, mid.H);
+      }
     }
   }
 });
