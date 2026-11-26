@@ -27,7 +27,7 @@ import { ReadingView } from "@/app/test-screen/ReadingView";
 const EXIT_MS = 210; // 0.7 of the fade in: leaving is quicker than arriving (duration-210 below)
 const LOOPS = 2;
 const LOADER_MS = LOOPS * LOADER_LOOP_MS + LOADER_STAGGER_MS; // 3300: the last bar ends its second cycle
-const LOADER_WORDS = "Putting your reading together…";
+const LOADER_WORDS = "Putting your reading together";
 
 type Phase = "questions" | "leaving" | "loader" | "loader-leaving" | "reading";
 type Event = { kind: "answer" | "back" | "ready"; index: number };
@@ -54,7 +54,37 @@ const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transit
 const fadeIn = "animate-fade-in motion-reduce:animate-none";
 
 
-export function Questions({ reading, image }: { reading: ChartReading; image: StaticImageData }) {
+// Whether the page is dark: data-theme on <html> when it's set, else the system's setting
+// (components/theme). Recreated charts have a dark version, picked with it, so the chart swaps
+// when the theme does. The server renders light.
+const subscribeDark = (cb: () => void) => {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", cb);
+  const observer = new MutationObserver(cb);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => {
+    mq.removeEventListener("change", cb);
+    observer.disconnect();
+  };
+};
+const isDark = () => {
+  const t = document.documentElement.getAttribute("data-theme");
+  return t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+};
+const useDark = () => useSyncExternalStore(subscribeDark, isDark, () => false);
+
+export function Questions({
+  reading,
+  image: lightImage,
+  imageDark,
+}: {
+  reading: ChartReading;
+  image: StaticImageData;
+  // A Recreated chart's dark version: the same size and layout, so every region still lines up.
+  imageDark?: StaticImageData;
+}) {
+  const dark = useDark();
+  const image = dark && imageDark ? imageDark : lightImage;
   const questions = toQuestionScreens(reading);
   const reduced = useReducedMotion();
   const [answers, setAnswers] = useState<Record<string, Answer>>({});

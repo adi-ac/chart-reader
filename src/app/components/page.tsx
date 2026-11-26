@@ -232,7 +232,7 @@ function Components() {
 
       <Block id="loader" title="Loader" count="live">
         <Cell label="Two loops, 3.3s, run before the reading; under reduced motion the bars hold still">
-          <Loader>Putting your reading together…</Loader>
+          <Loader>Putting your reading together</Loader>
         </Cell>
       </Block>
 

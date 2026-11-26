@@ -5,6 +5,7 @@
 // progress line's text animation, so each step's words fade in as it starts (the Loader does
 // that for any words that change). The line, three segments filling under the image, is gone.
 // Reduced motion: the bars hold still and the words appear without the fade (Loader's own rules).
+// The words have no trailing ellipsis (Adi, 2026-11-26): the bars already say it's working.
 //
 // The words sit in the Loader's role="status", so a screen reader hears each step as it starts;
 // "Step N of 3" is there for a screen reader that reads the page, outside the live region, as
@@ -21,7 +22,7 @@ export function ReadProgress({ step }: { step: number }) {
   return (
     <div className="flex flex-col items-center">
       <span className="sr-only">{`Step ${at + 1} of ${STEPS.length}.`}</span>
-      <Loader>{`${words}…`}</Loader>
+      <Loader>{words}</Loader>
     </div>
   );
 }

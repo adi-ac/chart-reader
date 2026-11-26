@@ -9,6 +9,8 @@ writes the regions each stored reading points at (`<name>.regions.json`):
 python3 src/app/proto/paste/recreated/draw.py
 ```
 
+It writes a dark version of each beside it (`<name>.dark.svg`, below).
+
 It needs Pillow, and measures text with Liberation Sans (metric-compatible with Arial). The source
 files it was traced and derived from are in `sources/`. Delete this folder with `src/app/proto`.
 
@@ -28,6 +30,112 @@ The same on all nine, in SVG pixels:
   ChartReader.", is always at baseline 390, and the chart's own notes and source lines stack up
   from it.
 - **Type:** Arial throughout; axis and category labels 11px; nothing smaller than 10px.
+
+## Dark versions
+
+Each chart also has a dark version, `<name>.dark.svg` (Adi, 2026-11-26), shown in dark mode
+wherever the chart appears: the sample grid, the questions page and the reading. Light mode, Samples
+and Real samples are unchanged. A theme switch swaps the chart on screen (the tiles hold both and
+CSS shows one; the questions and reading screens pick one from the theme as it changes).
+
+`draw.py` writes both from the same markup and maps only the colors, so the geometry is identical:
+560 × 400, every element in the same place, every reading region, mark and note lined up.
+`dark.test.ts` checks it: the same size and viewBox, and the same markup once color values are set
+aside.
+
+How the colors are worked out, and checked by `draw.py` on every run (it fails if one misses):
+
+- **Background:** `#060606`, the surface token's dark value (the theme switcher's background), not
+  the page's.
+- **Text:** the dark ink tokens, at least 4.5:1 on the background.
+- **Series and other marks:** each keeps its light version's OKLCH hue and chroma at a lightness
+  that reads on the background (chroma trimmed only where it would leave sRGB), at least 3:1 for
+  marks (WCAG's non-text floor) and 4.5:1 where the color also prints labels. Series in one chart
+  stay at least 0.07 apart in OKLab, or as far apart as in light where the source drew them closer.
+  The order of light and dark within a chart is kept, so the stored readings' "dark blue", "lighter
+  teal" and the like stay true.
+- **Gridlines, bands and shading:** quiet on purpose, as in light; no floor.
+- **Text on a fill** (EIA's area labels, Pew's segment values): white on the darker fills, ink
+  `#1f2328` on the lighter ones, 4.5:1 or more on its fill. These are roles of their own in
+  `draw.py` so the dark version can map them apart from the page's text and background: in light
+  they're `#fffffe` and `#1f2329`, one unit from white and ink, which no one can see.
+
+### Every chart
+
+| Role | Light | Dark | On `#060606` |
+| --- | --- | --- | --- |
+| Background (and what's drawn in it: Pew's segment separators, the watchdog's open endpoint circles) | `#ffffff` | `#060606` | |
+| Title, values, labels (ink) | `#1f2328` | `#ededed` (ink, dark) | 17.3:1 |
+| Subtitle, footer, tick labels (ink-muted) | `#57606a` | `#b8b8b8` (ink-muted, dark) | 10.2:1 |
+| Gridlines | `#e1e3e6` | `#2e2e2e` (line, dark) | 1.5:1 |
+| Axes and tick marks | `#8c959f` | `#737373` | 4.3:1 |
+| Text on a dark fill | white | white | |
+| Text on a light fill | `#1f2328` | `#1f2328` | |
+
+### Each chart's own colors
+
+| Chart | Element | Light | Dark | On `#060606` |
+| --- | --- | --- | --- | --- |
+| BLS productivity | Labor productivity bars | `#221F5B` | `#7479bd` | 5.0:1 |
+| | Output line | `#59A9AC` | `#5eaeb1` | 7.9:1 |
+| | Hours worked line | `#ED3434` | `#fc4541` | 5.9:1 |
+| | Recession band (60% opacity) | `#d9d9d9` | `#4d4d4d` | |
+| | Zero line | `#333333` | `#9a9a9a` | 7.2:1 |
+| BLS earnings and CPI | Average hourly earnings | `rgb(15,5,165)` | `#3056e5` | 3.5:1 |
+| | CPI-U | `rgb(120,139,255)` | `#91a3fe` | 8.6:1 |
+| | Real average hourly earnings | `rgb(210,35,42)` | `#e13637` | 4.6:1 |
+| | Dotted gridlines | `#c0c0c0` | `#444444` | |
+| | Dashed zero line | `#000000` | `#d0d0d0` | 13.1:1 |
+| BLS CPI categories | Bars that rose | `#07596b` | `#3a7f92` | 4.5:1 |
+| | Bars that fell (the lighter teal) | `#59A9AC` | `#77c7ca` | 10.4:1 |
+| | Gridlines | `#d9d9d9` | `#333333` | |
+| | Zero line | `#666666` | `#9a9a9a` | 7.2:1 |
+| EIA electricity losses | Sales area (dark blue, white label) | `#003953` | `#386986` | 3.4:1; white on it 5.9:1 |
+| | Losses area (light blue, ink label) | `#C4EDFF` | `#a3cbdd` | 11.7:1; ink on it 9.1:1 |
+| | Share-of-losses line and label | `#B0437F` | `#cf5f9a` | 5.6:1 |
+| | Gridlines | `#D9D9D9` | `#333333` | |
+| Pew tax frustrations | A lot, Some, Not much, Not at all | `#8c6d22`, `#c69825`, `#e7d49c`, `#d5d1bb` | unchanged | 4.2, 7.6, 13.8, 13.2:1 |
+| | Values on them | white, then ink | unchanged | 4.5:1 or more on each fill |
+| Pew news as watchdog | President bands | `#f1efe8` | `#1a1916` | |
+| | Gridlines | `#cfcdc8` | `#3a3936` | |
+| | All U.S. adults | `#818181` | `#a3a3a3` | 8.0:1 |
+| | Rep/Lean Rep (line and labels) | `#bf3b27` | `#da543f` | 5.1:1 |
+| | Dem/Lean Dem (line and labels) | `#456a83` | `#6b92ac` | 6.1:1 |
+| OWID China income | Low income | `#974e94` | `#ab60a7` | 4.8:1 |
+| | Lower-middle income | `#df9fdb` | unchanged | 9.8:1 |
+| | Upper-middle income | `#a1cb81` | unchanged | 11.0:1 |
+| | High income, and the threshold line and label | `#0d8553` | `#3aa26e` | 6.3:1 |
+| | Gray text | `#6b6b6b` | `#b8b8b8` | 10.2:1 |
+| | China's outline and the arrow | `#5b5b5b` | `#d0d0d0` | 13.1:1 |
+| | Axis | `#999999` | `#737373` | 4.3:1 |
+| | Gridlines | `#dddddd` | `#333333` | |
+| OWID poverty lines | 2000 curve, dots and labels | `#970046` | `#de5480` | 5.5:1 |
+| | 2024 curve, dots and labels | `#286bbb` | `#5194e7` | 6.5:1 |
+| | Arrows between them | `#777777` | `#8f8f8f` | 6.3:1 |
+| | Gray text, axis, gridlines | `#6b6b6b`, `#999999`, `#dddddd` | `#b8b8b8`, `#737373`, `#333333` | |
+| OWID tobacco use | Dots' outline | `#c9a57b` | unchanged | 8.8:1 |
+| | Dots' fill (38% opacity) | `#bd9061` | unchanged | |
+| | Named-country labels and rings | `#996d39` | `#b68854` | 6.4:1 |
+| | "More women" labels and rings | `#883039` | `#c4666b` | 5.3:1 |
+| | Shading below the diagonal | `#f5f5f5` | `#161616` | |
+| | Diagonal and axes | `#999999` | `#8a8a8a` | 5.9:1 |
+| | Gray text, gridlines | `#6b6b6b`, `#dddddd` | `#b8b8b8`, `#2e2e2e` | |
+
+### Logos
+
+The logos stay in color at the top right. Where a logo's light-mode color would vanish on the dark
+background, it's changed; nothing else in a logo is. The build environment couldn't check the
+sources' brand pages for a published reversed or dark-background version, so none is used: each
+change below is a lift, made by `draw.py`, and can be swapped for the brand's own file if Adi has
+one.
+
+| Logo | Light | Dark | On `#060606` | |
+| --- | --- | --- | --- | --- |
+| Pew Research Center | black (one-color mark) | white | 20.3:1 | Reversed, the way a one-color mark reverses |
+| EIA | `#333` letters | `#ededed` | 17.3:1 | Lifted (1.6:1 before); the blue swoosh `#019eda` kept (6.7:1) |
+| BLS | `#11287a` navy | `#587bd4` | 5.0:1 | Lifted (1.6:1 before), same hue |
+| | `#900` red | `#d54b3d` | 4.7:1 | Lifted (2.3:1 before), same hue |
+| OWID | `#00234B` navy box (display-p3 in the file) | `#3b5f8c` | 3.1:1 | Lifted to 3:1 (1.3:1 before); white lettering on it 6.6:1, the red bar `#E80003` kept (4.3:1) |
 
 ## What each chart is drawn from
 

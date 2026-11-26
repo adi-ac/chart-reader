@@ -52,6 +52,9 @@ def f(n):
 W, H = 560, 400
 L, R = 20, 540  # side margins
 INK, MUTED, GRID, AXIS = "#1f2328", "#57606a", "#e1e3e6", "#8c959f"
+# Text on a fill, as roles of their own so the dark version can map them apart from the page's
+# text and background. In light they render as white and as INK (one unit apart, unseen).
+ON_DARK_FILL, ON_LIGHT_FILL = "#fffffe", "#1f2329"
 TITLE = 15  # bold; two lines at most, 19px apart
 SUB = 12  # up to two lines, 15px apart
 AX = 11  # axis and category labels
@@ -138,6 +141,7 @@ class Chart:
             foot.append(f'<text x="{L}" y="{y}" font-size="{SMALL}" fill="{MUTED}">{esc(line)}</text>')
         svg = head + self.out + foot + [self.logo, "</svg>", ""]
         open(os.path.join(HERE, self.name + ".svg"), "w").write("\n".join(svg))
+        open(os.path.join(HERE, self.name + ".dark.svg"), "w").write(dark_svg(self.name, self.source, "\n".join(svg)))
         out = {"claims": {}, "traps": []}
         for cid, keys in claims.items():
             out["claims"][cid] = [self.regions[k] for k in keys]
@@ -149,6 +153,198 @@ class Chart:
         """The box of footer line i (0 = first)."""
         y = FOOT_LAST - FOOT_LH * (len(self.foot_lines) - 1 - i)
         return self.text_box(L, y, self.foot_lines[i], SMALL)
+
+
+# ---- Dark versions --------------------------------------------------------------------------------
+# Each chart also gets <name>.dark.svg (2026-11-26): the same markup, only the colors mapped, so
+# the geometry is identical. The background is the surface token's dark value; text takes the
+# dark ink tokens; each series keeps its hue (OKLCH hue and chroma) at a lightness that reads on
+# the dark background. A ("L", x) entry means the light color's hue and chroma at OKLCH L = x
+# (chroma trimmed only if it leaves sRGB). check_dark() holds every color to its floor against the
+# background: 4.5:1 for text, 3:1 for marks (WCAG); "fill" roles (areas a label or mark sits on)
+# are checked against what's on them instead.
+DARK_BG = "#060606"  # surface, dark: oklch(0.12 0 0)
+
+
+def _lin(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _gam(c):
+    c = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return c * 255
+
+
+def rgb_of(c):
+    m = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", c)
+    if m:
+        return tuple(int(v) for v in m.groups())
+    c = c.lstrip("#")
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def hex_of(rgb):
+    return "#%02x%02x%02x" % tuple(max(0, min(255, round(v))) for v in rgb)
+
+
+def oklch(c):
+    r, g, b = (_lin(v) for v in rgb_of(c))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s_ = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s_
+    A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s_
+    B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s_
+    return L, math.hypot(A, B), math.atan2(B, A)
+
+
+def from_oklch(L, C, h):
+    A, B = C * math.cos(h), C * math.sin(h)
+    l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+    m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+    s_ = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3
+    rgb = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s_,
+           -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s_,
+           -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s_)
+    return rgb
+
+
+def at_L(c, L):
+    """The color's OKLCH hue and chroma at lightness L, chroma trimmed into sRGB."""
+    _, C, h = oklch(c)
+    while C > 0:
+        rgb = from_oklch(L, C, h)
+        if all(-1e-4 <= v <= 1.0001 for v in rgb):
+            return hex_of([_gam(max(0, min(1, v))) for v in rgb])
+        C -= 0.002
+    return hex_of([_gam(max(0, min(1, v))) for v in from_oklch(L, 0, 0)])
+
+
+def lum(c):
+    r, g, b = (_lin(v) for v in rgb_of(c))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def ratio(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def oklab_dist(a, b):
+    La, Ca, ha = oklch(a)
+    Lb, Cb, hb = oklch(b)
+    return math.dist((La, Ca * math.cos(ha), Ca * math.sin(ha)), (Lb, Cb * math.cos(hb), Cb * math.sin(hb)))
+
+
+# Light color -> (dark color, role). Roles: "text" (4.5:1 on the background), "mark" (3:1),
+# "line" (gridlines and bands: quiet on purpose, no floor), "bg", "fill" (checked below).
+COMMON = {
+    "#ffffff": (DARK_BG, "bg"),  # the background, and anything drawn in it (separators, open dots)
+    INK: ("#ededed", "text"),  # ink, dark
+    MUTED: ("#b8b8b8", "text"),  # ink-muted, dark
+    GRID: ("#2e2e2e", "line"),  # line, dark
+    AXIS: ("#737373", "mark"),
+    ON_DARK_FILL: ("#ffffff", "on-fill"),
+    ON_LIGHT_FILL: ("#1f2328", "on-fill"),
+}
+DARK = {
+    "bls-productivity": {"#221F5B": (("L", 0.6), "mark"), "#59A9AC": (("L", 0.7), "mark"), "#ED3434": (("L", 0.66), "mark"),
+                         "#d9d9d9": ("#4d4d4d", "line"), "#333333": ("#9a9a9a", "mark")},
+    "bls-earnings-cpi": {"rgb(15,5,165)": (("L", 0.52), "mark"), "rgb(120,139,255)": (("L", 0.74), "mark"), "rgb(210,35,42)": (("L", 0.6), "mark"),
+                         "#c0c0c0": ("#444444", "line"), "#000000": ("#d0d0d0", "mark")},
+    "bls-cpi-categories": {"#07596b": (("L", 0.56), "mark"), "#59A9AC": (("L", 0.78), "mark"), "#d9d9d9": ("#333333", "line"), "#666666": ("#9a9a9a", "mark")},
+    "eia-electricity-losses": {"#003953": (("L", 0.5), "fill"), "#C4EDFF": (("L", 0.82), "fill"), "#B0437F": (("L", 0.64), "mark"), "#D9D9D9": ("#333333", "line")},
+    "pew-tax-frustrations": {"#8c6d22": ("#8c6d22", "fill"), "#c69825": ("#c69825", "fill"), "#e7d49c": ("#e7d49c", "fill"), "#d5d1bb": ("#d5d1bb", "fill")},
+    "pew-news-watchdog": {"#f1efe8": ("#1a1916", "line"), "#cfcdc8": ("#3a3936", "line"), "#818181": ("#a3a3a3", "mark"),
+                          "#bf3b27": (("L", 0.62), "text"), "#456a83": (("L", 0.64), "text")},
+    "owid-china-income": {"#974e94": (("L", 0.6), "mark"), "#df9fdb": ("#df9fdb", "mark"), "#a1cb81": ("#a1cb81", "fill"), "#0d8553": (("L", 0.64), "text"),
+                          "#6b6b6b": ("#b8b8b8", "text"), "#dddddd": ("#333333", "line"), "#999999": ("#737373", "mark"), "#5b5b5b": ("#d0d0d0", "mark")},
+    "owid-poverty-lines": {"#970046": (("L", 0.64), "text"), "#286bbb": (("L", 0.66), "text"), "#6b6b6b": ("#b8b8b8", "text"),
+                           "#dddddd": ("#333333", "line"), "#999999": ("#737373", "mark"), "#777777": ("#8f8f8f", "mark")},
+    "owid-tobacco-use": {"#996d39": (("L", 0.66), "text"), "#883039": (("L", 0.62), "text"), "#bd9061": ("#bd9061", "line"), "#c9a57b": ("#c9a57b", "mark"),
+                         "#f5f5f5": ("#161616", "line"), "#6b6b6b": ("#b8b8b8", "text"), "#dddddd": ("#2e2e2e", "line"), "#999999": ("#8a8a8a", "mark")},
+}
+# The series a reader has to tell apart, per chart (light colors).
+SERIES = {
+    "bls-productivity": ["#221F5B", "#59A9AC", "#ED3434"],
+    "bls-earnings-cpi": ["rgb(15,5,165)", "rgb(120,139,255)", "rgb(210,35,42)"],
+    "bls-cpi-categories": ["#07596b", "#59A9AC"],
+    "eia-electricity-losses": ["#003953", "#C4EDFF", "#B0437F"],
+    "pew-tax-frustrations": ["#8c6d22", "#c69825", "#e7d49c", "#d5d1bb"],
+    "pew-news-watchdog": ["#818181", "#bf3b27", "#456a83"],
+    "owid-china-income": ["#974e94", "#df9fdb", "#a1cb81", "#0d8553"],
+    "owid-poverty-lines": ["#970046", "#286bbb"],
+    "owid-tobacco-use": ["#996d39", "#883039", "#c9a57b"],
+}
+# Which text sits on which fill (light colors), for the 4.5:1 check.
+ON_FILL = {
+    "eia-electricity-losses": [(ON_DARK_FILL, "#003953"), (ON_LIGHT_FILL, "#C4EDFF")],
+    "pew-tax-frustrations": [(ON_DARK_FILL, "#8c6d22"), (ON_LIGHT_FILL, "#c69825"), (ON_LIGHT_FILL, "#e7d49c"), (ON_LIGHT_FILL, "#d5d1bb")],
+}
+# Logos on the dark background: lift only what would vanish (none of the four publishes a
+# reversed file we could check). Light color (as written in the logo file) -> dark.
+LOGO_DARK = {
+    "owid": {"#00234B": ("L", 0.48), "color(display-p3 0.0000 0.1373 0.2941)": ("L", 0.48)},  # navy box, lifted to 3:1; white lettering and red bar kept
+    "pew": {'fill="black"': 'fill="#ffffff"', "fill:black": "fill:#ffffff"},  # one-color mark, reversed to white
+    "eia": {"#333": "#ededed"},  # gray letters to light; the blue swoosh kept
+    "bls": {"#11287a": ("L", 0.6), "#900": ("L", 0.6)},  # the seal's navy and red, lifted
+}
+DARK_LOG = []
+
+
+def resolve(light, d):
+    return at_L(light if not light.startswith("color(") else "#00234B", d[1]) if isinstance(d, tuple) else d
+
+
+def dark_svg(name, source, svg):
+    table = {**COMMON, **DARK.get(name, {})}
+    out = svg
+    # Every color in the body (not the logo, mapped below) must have a mapping.
+    body, logo_at = svg, svg.rfind("<svg x=")
+    used = set(re.findall(r'(?:fill|stroke)="(#[0-9A-Fa-f]{6}|rgb\([^)]*\))"', body[:logo_at]))
+    missing = used - set(table)
+    assert not missing, (name, missing)
+    mapped = {}
+    for light, (d, role) in table.items():
+        if light not in used:
+            continue
+        mapped[light] = (resolve(light, d), role)
+    head, logo = out[:logo_at], out[logo_at:]
+    for light, (dark, _) in mapped.items():
+        head = re.sub(r'((?:fill|stroke)=")' + re.escape(light) + '"', lambda m: m.group(1) + dark + '"', head)
+    for light, d in LOGO_DARK[source].items():
+        if light.startswith("fill"):
+            logo = logo.replace(light, d)
+        else:
+            logo = logo.replace(light, resolve(light, d))
+    check_dark(name, mapped)
+    DARK_LOG.append((name, mapped))
+    return head + logo
+
+
+def check_dark(name, mapped):
+    for light, (dark, role) in mapped.items():
+        r = ratio(dark, DARK_BG)
+        if role == "text":
+            assert r >= 4.5, (name, light, dark, round(r, 2))
+        if role == "mark":
+            assert r >= 3, (name, light, dark, round(r, 2))
+    # Labels on fills: white on the darker fills, ink on the lighter ones, 4.5:1 each.
+    for text, fill in ON_FILL.get(name, []):
+        r = ratio(mapped[text][0], mapped[fill][0])
+        assert r >= 4.5, (name, text, fill, round(r, 2))
+    # Series stay apart from each other: at least 0.07 in OKLab, or as far apart as in light where
+    # the source drew them closer (Pew's two lightest browns, kept as they are, and split by the
+    # white separators and their printed values).
+    series = [s for s in SERIES.get(name, []) if s in mapped]
+    for i, a in enumerate(series):
+        for b in series[i + 1:]:
+            floor = min(0.07, oklab_dist(a if a.startswith("#") else hex_of(rgb_of(a)), b if b.startswith("#") else hex_of(rgb_of(b))) - 1e-3)
+            d = oklab_dist(mapped[a][0], mapped[b][0])
+            assert d >= floor, (name, a, b, round(d, 3))
 
 
 def load(name):
@@ -334,8 +530,8 @@ def eia():
     lx, ly = xv(1960), yp(60)
     c.text(lx, ly, "share of losses", AX, "#B0437F", bold=True); c.text(lx, ly + 13, "(right axis)", AX, "#B0437F", bold=True)
     c.region("sharelabel", lx - 2, ly - 11, tw("share of losses", AX, True) + 4, 28)
-    c.text(xv(1990), yq(22), "electrical system energy losses", AX, INK, bold=True); c.text(xv(1990), yq(22) + 13, "(left axis)", AX, INK, bold=True)
-    c.text(xv(1989), yq(7.2), "electricity sales to end-use sectors", AX, "#ffffff", bold=True); c.text(xv(1989), yq(7.2) + 13, "(left axis)", AX, "#ffffff", bold=True)
+    c.text(xv(1990), yq(22), "electrical system energy losses", AX, ON_LIGHT_FILL, bold=True); c.text(xv(1990), yq(22) + 13, "(left axis)", AX, ON_LIGHT_FILL, bold=True)
+    c.text(xv(1989), yq(7.2), "electricity sales to end-use sectors", AX, ON_DARK_FILL, bold=True); c.text(xv(1989), yq(7.2) + 13, "(left axis)", AX, ON_DARK_FILL, bold=True)
     pt = lambda key, x, y: c.region(key, x - 4, y - 4, 8, 8)
     pt("share1950", *share[0]); pt("share2025", *share[-1]); pt("sales1950", *sales[0]); pt("sales2025", *sales[-1])
     pk = max(range(len(Y)), key=lambda i: Y[i]["total_quads"]); pt("peak", *top[pk])
@@ -357,7 +553,7 @@ def pew_tax():
     c = Chart("pew-tax-frustrations", "pew", d["title"], d["subtitle"], d["notes"])
     # The subtitle's box (for the missing-axis trap)
     c.region("subtitle", *c.text_box(L, 66, c.sub_lines[0], SUB))
-    cols = [("a_lot", "A lot", "#8c6d22", "#ffffff"), ("some", "Some", "#c69825", INK), ("not_much", "Not much", "#e7d49c", INK), ("not_at_all", "Not at all", "#d5d1bb", INK)]
+    cols = [("a_lot", "A lot", "#8c6d22", ON_DARK_FILL), ("some", "Some", "#c69825", ON_LIGHT_FILL), ("not_much", "Not much", "#e7d49c", ON_LIGHT_FILL), ("not_at_all", "Not at all", "#d5d1bb", ON_LIGHT_FILL)]
     lab_w = 150
     px0, px1 = L + lab_w + 10, R
     x = px0
@@ -641,4 +837,8 @@ def owid_tobacco():
 if __name__ == "__main__":
     for fn in (bls_productivity, bls_earnings, bls_cpi, eia, pew_tax, pew_watchdog, owid_china, owid_poverty, owid_tobacco):
         fn()
-    print("drew nine")
+    print("drew nine, light and dark")
+    for name, mapped in DARK_LOG:
+        print(name)
+        for light, (dark, role) in mapped.items():
+            print(f"  {light:>18} -> {dark}  {role:7} {ratio(dark, DARK_BG):5.2f}:1")

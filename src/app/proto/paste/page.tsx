@@ -72,6 +72,15 @@ import watchdogRecreated from "./recreated/pew-news-watchdog.svg";
 import chinaRecreated from "./recreated/owid-china-income.svg";
 import povertyRecreated from "./recreated/owid-poverty-lines.svg";
 import tobaccoRecreated from "./recreated/owid-tobacco-use.svg";
+import productivityDark from "./recreated/bls-productivity.dark.svg";
+import earningsDark from "./recreated/bls-earnings-cpi.dark.svg";
+import cpiDark from "./recreated/bls-cpi-categories.dark.svg";
+import lossesDark from "./recreated/eia-electricity-losses.dark.svg";
+import taxDark from "./recreated/pew-tax-frustrations.dark.svg";
+import watchdogDark from "./recreated/pew-news-watchdog.dark.svg";
+import chinaDark from "./recreated/owid-china-income.dark.svg";
+import povertyDark from "./recreated/owid-poverty-lines.dark.svg";
+import tobaccoDark from "./recreated/owid-tobacco-use.dark.svg";
 import { RECREATED_READINGS } from "./recreated/readings";
 import type { Sample } from "./Flow";
 import { Harness } from "./Harness";
@@ -121,23 +130,24 @@ const drawn: Sample[] = [
 // Recreated (2026-11-26): the same nine, in the same order, redrawn as 560 × 400 SVGs in one frame
 // from each chart's own data (recreated/README.md), each with its stored reading's text and its
 // regions measured again on the redrawn chart (recreated/readings.ts). Each tile is named for the
-// real chart it redraws, with its source's credit.
+// real chart it redraws, with its source's credit. Each has a dark version (2026-11-26), shown in
+// dark mode in the grid and on the questions and reading screens (recreated/README.md).
 const recreatedFiles = {
-  productivity: { image: productivityRecreated, file: "bls-productivity" },
-  earnings: { image: earningsRecreated, file: "bls-earnings-cpi" },
-  cpi: { image: cpiRecreated, file: "bls-cpi-categories" },
-  losses: { image: lossesRecreated, file: "eia-electricity-losses" },
-  tax: { image: taxRecreated, file: "pew-tax-frustrations" },
-  watchdog: { image: watchdogRecreated, file: "pew-news-watchdog" },
-  china: { image: chinaRecreated, file: "owid-china-income" },
-  poverty: { image: povertyRecreated, file: "owid-poverty-lines" },
-  tobacco: { image: tobaccoRecreated, file: "owid-tobacco-use" },
+  productivity: { image: productivityRecreated, imageDark: productivityDark, file: "bls-productivity" },
+  earnings: { image: earningsRecreated, imageDark: earningsDark, file: "bls-earnings-cpi" },
+  cpi: { image: cpiRecreated, imageDark: cpiDark, file: "bls-cpi-categories" },
+  losses: { image: lossesRecreated, imageDark: lossesDark, file: "eia-electricity-losses" },
+  tax: { image: taxRecreated, imageDark: taxDark, file: "pew-tax-frustrations" },
+  watchdog: { image: watchdogRecreated, imageDark: watchdogDark, file: "pew-news-watchdog" },
+  china: { image: chinaRecreated, imageDark: chinaDark, file: "owid-china-income" },
+  poverty: { image: povertyRecreated, imageDark: povertyDark, file: "owid-poverty-lines" },
+  tobacco: { image: tobaccoRecreated, imageDark: tobaccoDark, file: "owid-tobacco-use" },
 };
 const recreated: Sample[] = grid.map((s) => {
-  const { image, file } = recreatedFiles[s.id as keyof typeof recreatedFiles];
+  const { image, imageDark, file } = recreatedFiles[s.id as keyof typeof recreatedFiles];
   const read = RECREATED_READINGS.find((r) => r.id === file);
   if (!read) throw new Error(`No recreated reading for ${file}`);
-  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, reading: read.reading };
+  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading };
 });
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };
