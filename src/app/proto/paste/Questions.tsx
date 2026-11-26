@@ -1,11 +1,8 @@
 "use client";
 // PROTOTYPE (2026-11-23): a copy of src/app/test-questions/QuestionsFlow.tsx for /proto/paste,
 // changed in three ways only: the header row is the page's (so it never remounts after the
-// paste), the image is whatever was pasted ({ src, width, height }, a blob URL), and it takes
-// `enter`, how it arrives from the reading step:
-//   "fade"   the whole page fades in (300ms, ease-fade), as the reading does after the loader
-//   "around" the chart is already in place (the Slot direction): only the stepper, the
-//            spotlight and the question fade in around it
+// paste), the image is whatever was pasted ({ src, width, height }, a blob URL), and the whole
+// page fades in from the reading step (300ms, ease-fade), as the reading does after the loader.
 // Everything else (focus, keys, the handoff into the reading) is QuestionsFlow's.
 // Delete src/app/proto with the prototype.
 import type { StaticImageData } from "next/image";
@@ -56,9 +53,8 @@ function reveal(top: number, bottom: number, reduced: boolean) {
 const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transition-none";
 const fadeIn = "animate-fade-in motion-reduce:animate-none";
 
-export type Enter = "fade" | "around";
 
-export function Questions({ reading, image, enter }: { reading: ChartReading; image: StaticImageData; enter: Enter }) {
+export function Questions({ reading, image }: { reading: ChartReading; image: StaticImageData }) {
   const questions = toQuestionScreens(reading);
   const reduced = useReducedMotion();
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
@@ -194,10 +190,10 @@ export function Questions({ reading, image, enter }: { reading: ChartReading; im
     );
   } else {
     main = (
-      <main className={cx(fadeOut, "flex w-full flex-1 flex-col", leaving && "opacity-0", enter === "fade" && fadeIn)}>
+      <main className={cx(fadeOut, "flex w-full flex-1 flex-col", leaving && "opacity-0", fadeIn)}>
         <div className="mx-auto flex w-full max-w-page flex-col px-gutter pb-page-start sm:pt-6">
           {/* Back and the stepper (see Layout, above). */}
-          <div className={cx("relative flex flex-col gap-2 sm:block", enter === "around" && fadeIn)}>
+          <div className="relative flex flex-col gap-2 sm:block">
             {/* Pulled left so the arrow's tip starts where "ChartReader" does: 18px under 640px
                 (in a 48px button the 14px arrow's tip is 19px in), 14px from 640px (38px). */}
             <div className="flex -ms-4.5 sm:absolute sm:top-0 sm:left-0 sm:-ms-3.5 sm:h-1 sm:items-center">
@@ -225,10 +221,7 @@ export function Questions({ reading, image, enter }: { reading: ChartReading; im
 
           <div ref={chartBox} className="mx-auto mt-8 w-full max-w-chart side:max-w-question">
             <ChartFigure layout="side" image={image} alt={chartAlt(reading.chart)}>
-              {/* PROTOTYPE: wrapped so "around" can fade the wash in; it still sits on the chart. */}
-              <div className={cx(enter === "around" && fadeIn)}>
-                <ChartSpotlight region={question?.spotlight ?? null} />
-              </div>
+              <ChartSpotlight region={question?.spotlight ?? null} />
             </ChartFigure>
           </div>
 
@@ -237,7 +230,7 @@ export function Questions({ reading, image, enter }: { reading: ChartReading; im
               ref={block}
               role="group"
               aria-labelledby="question"
-              className={cx("mx-auto mt-6 flex w-full max-w-chart flex-col gap-4.5 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-question", enter === "around" && fadeIn)}
+              className="mx-auto mt-6 flex w-full max-w-chart flex-col gap-4.5 pt-1.5 sm:mt-8 sm:pt-0 side:max-w-question"
             >
               {/* The page's one heading is the question it's asking. */}
               <h1 ref={heading} id="question" tabIndex={-1} className="focus-target text-heading text-ink max-sm:text-center">

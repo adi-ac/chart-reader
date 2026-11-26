@@ -1,0 +1,47 @@
+{
+ "title": "Americans’ frustrations with the federal tax system",
+ "subtitle": "% who say each bothers them __ about the federal tax system",
+ "source": "Pew Research Center",
+ "exactness": "Every value exact: Pew's own CSV.",
+ "notes": [
+  "Note: No answer responses are not shown.",
+  "Source: Survey of U.S. adults conducted Jan. 20-26, 2026."
+ ],
+ "items": [
+  {
+   "item": "The feeling that some wealthy people don't pay their fair share",
+   "a_lot": 61,
+   "some": 21,
+   "not_much": 11,
+   "not_at_all": 6
+  },
+  {
+   "item": "The feeling that some corporations don't pay their fair share",
+   "a_lot": 60,
+   "some": 23,
+   "not_much": 11,
+   "not_at_all": 5
+  },
+  {
+   "item": "The complexity of the tax system",
+   "a_lot": 51,
+   "some": 34,
+   "not_much": 10,
+   "not_at_all": 3
+  },
+  {
+   "item": "The amount you pay in taxes",
+   "a_lot": 41,
+   "some": 34,
+   "not_much": 18,
+   "not_at_all": 6
+  },
+  {
+   "item": "The feeling that some poor people don't pay their fair share",
+   "a_lot": 12,
+   "some": 21,
+   "not_much": 31,
+   "not_at_all": 35
+  }
+ ]
+}

@@ -1,0 +1,644 @@
+# PROTOTYPE (2026-11-26): draws the nine Real samples again as 560 x 400 SVGs in one frame, from
+# the data beside each (<name>.json), and writes the regions each stored reading points at
+# (<name>.regions.json, in SVG pixels). README.md says where each value came from.
+#
+#   python3 src/app/proto/paste/recreated/draw.py
+#
+# Needs Pillow (text widths, from Liberation Sans, metric-compatible with Arial). Delete with
+# src/app/proto.
+import json, math, os, re
+from PIL import ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ART = os.path.join(HERE, "..", "art")
+FONTS = "/usr/share/fonts/truetype/liberation/LiberationSans-%s.ttf"
+_fonts = {}
+
+
+def font(size, bold=False):
+    k = (size, bold)
+    if k not in _fonts:
+        _fonts[k] = ImageFont.truetype(FONTS % ("Bold" if bold else "Regular"), size)
+    return _fonts[k]
+
+
+def tw(text, size, bold=False):
+    return font(size, bold).getlength(text)
+
+
+def wrap(text, size, widths, bold=False):
+    words, lines, cur = text.split(" "), [], ""
+    for w in words:
+        lim = widths[min(len(lines), len(widths) - 1)]
+        t = (cur + " " + w).strip()
+        if tw(t, size, bold) <= lim or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    return lines
+
+
+def esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def f(n):
+    return ("%.2f" % n).rstrip("0").rstrip(".")
+
+
+# ---- The frame -------------------------------------------------------------------------------
+W, H = 560, 400
+L, R = 20, 540  # side margins
+INK, MUTED, GRID, AXIS = "#1f2328", "#57606a", "#e1e3e6", "#8c959f"
+TITLE = 15  # bold; two lines at most, 19px apart
+SUB = 12  # up to two lines, 15px apart
+AX = 11  # axis and category labels
+SMALL = 10  # footer, legends, data labels
+LOGO_H = 24
+PLOT_TOP = 92  # every plot starts here, below the title block's two lines and the subtitle's two
+FOOT_LAST = 390  # the footer's last baseline ("Redrawn from ...")
+FOOT_LH = 12
+LOGOS = {  # file, aspect (width / height), and the source's name for the footer
+    "bls": ("bls-logo.svg", 225.69628 / 197.61962, "the U.S. Bureau of Labor Statistics"),
+    "eia": ("eia-logo.svg", 55 / 40, "the U.S. Energy Information Administration"),
+    "pew": ("pew-logo.svg", 286 / 113, "Pew Research Center"),
+    "owid": ("owid-logo.svg", 1260 / 720, "Our World in Data"),
+}
+
+
+def logo_svg(key, x, y, h):
+    path, aspect, _ = LOGOS[key]
+    s = open(os.path.join(ART, path)).read()
+    inner = re.sub(r"^.*?<svg[^>]*>", "", s, flags=re.S)
+    inner = re.sub(r"</svg>\s*$", "", inner.strip())
+    inner = re.sub(r"<\?xml[^>]*>|<!--.*?-->|<metadata.*?</metadata>", "", inner, flags=re.S)
+    vb = re.search(r'viewBox="([^"]*)"', s).group(1)
+    return f'<svg x="{f(x)}" y="{f(y)}" width="{f(h * aspect)}" height="{f(h)}" viewBox="{vb}" overflow="visible">{inner}</svg>'
+
+
+class Chart:
+    def __init__(self, name, source, title, subtitle, footer):
+        self.name, self.source = name, source
+        self.out = []
+        self.regions = {}
+        logo_w = LOGO_H * LOGOS[source][1]
+        self.title_lines = wrap(title, TITLE, (R - L - logo_w - 14, R - L), bold=True)
+        assert len(self.title_lines) <= 2, (name, self.title_lines)
+        self.sub_lines = wrap(subtitle, SUB, (R - L,)) if subtitle else []
+        assert len(self.sub_lines) <= 2, (name, self.sub_lines)
+        lines = []
+        for note in footer:
+            lines += wrap(note, SMALL, (R - L,))
+        lines.append(f"Redrawn from {LOGOS[source][2]} for ChartReader.")
+        self.foot_lines = lines
+        self.foot_top = FOOT_LAST - FOOT_LH * (len(lines) - 1) - 9  # cap height of the first line
+        self.logo = logo_svg(source, R - logo_w, 10, LOGO_H)
+
+    def add(self, s):
+        self.out.append(s)
+
+    def region(self, key, x, y, w, h):
+        x0, y0 = max(0, x), max(0, y)
+        self.regions[key] = [round(x0, 1), round(y0, 1), round(min(W, x + w) - x0, 1), round(min(H, y + h) - y0, 1)]
+
+    def union(self, key, *keys, pad=0):
+        boxes = [self.regions[k] for k in keys]
+        x0 = min(b[0] for b in boxes) - pad
+        y0 = min(b[1] for b in boxes) - pad
+        x1 = max(b[0] + b[2] for b in boxes) + pad
+        y1 = max(b[1] + b[3] for b in boxes) + pad
+        self.region(key, x0, y0, x1 - x0, y1 - y0)
+
+    def text(self, x, y, s, size=AX, fill=MUTED, anchor="start", bold=False, extra=""):
+        b = ' font-weight="700"' if bold else ""
+        a = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        self.add(f'<text x="{f(x)}" y="{f(y)}" font-size="{size}" fill="{fill}"{a}{b}{extra}>{esc(s)}</text>')
+
+    def text_box(self, x, y, s, size, anchor="start", bold=False):
+        """The box a text line covers (baseline y), for regions."""
+        w = tw(s, size, bold)
+        x0 = x - w if anchor == "end" else x - w / 2 if anchor == "middle" else x
+        return x0, y - size * 0.8, w, size * 1.05
+
+    def save(self, comment, claims, traps):
+        head = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Arial, Helvetica, sans-serif">',
+            f"<!-- {esc(comment)} -->",
+            f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+        ]
+        for i, line in enumerate(self.title_lines):
+            head.append(f'<text x="{L}" y="{27 + 19 * i}" font-size="{TITLE}" font-weight="700" fill="{INK}">{esc(line)}</text>')
+        for i, line in enumerate(self.sub_lines):
+            head.append(f'<text x="{L}" y="{66 + 15 * i}" font-size="{SUB}" fill="{MUTED}">{esc(line)}</text>')
+        foot = []
+        for i, line in enumerate(self.foot_lines):
+            y = FOOT_LAST - FOOT_LH * (len(self.foot_lines) - 1 - i)
+            foot.append(f'<text x="{L}" y="{y}" font-size="{SMALL}" fill="{MUTED}">{esc(line)}</text>')
+        svg = head + self.out + foot + [self.logo, "</svg>", ""]
+        open(os.path.join(HERE, self.name + ".svg"), "w").write("\n".join(svg))
+        out = {"claims": {}, "traps": []}
+        for cid, keys in claims.items():
+            out["claims"][cid] = [self.regions[k] for k in keys]
+        for keys in traps:
+            out["traps"].append([self.regions[k] for k in keys])
+        json.dump(out, open(os.path.join(HERE, self.name + ".regions.json"), "w"), indent=1)
+
+    def footer_line_box(self, i):
+        """The box of footer line i (0 = first)."""
+        y = FOOT_LAST - FOOT_LH * (len(self.foot_lines) - 1 - i)
+        return self.text_box(L, y, self.foot_lines[i], SMALL)
+
+
+def load(name):
+    return json.load(open(os.path.join(HERE, name + ".json")))
+
+
+def ylabels(c, x, ticks, ypos, fill=MUTED, anchor="end"):
+    for t, y in zip(ticks, ypos):
+        c.text(x, y + 3.5, t, fill=fill, anchor=anchor)
+
+
+def hgrid(c, x0, x1, ys, stroke=GRID, dash=None):
+    d = f' stroke-dasharray="{dash}"' if dash else ""
+    c.add(f'<g stroke="{stroke}" stroke-width="1"{d}>' + "".join(f'<line x1="{f(x0)}" y1="{f(y)}" x2="{f(x1)}" y2="{f(y)}"/>' for y in ys) + "</g>")
+
+
+def vgrid(c, xs, y0, y1, stroke=GRID, dash=None):
+    d = f' stroke-dasharray="{dash}"' if dash else ""
+    c.add(f'<g stroke="{stroke}" stroke-width="1"{d}>' + "".join(f'<line x1="{f(x)}" y1="{f(y0)}" x2="{f(x)}" y2="{f(y1)}"/>' for x in xs) + "</g>")
+
+
+def polyline(pts):
+    return " ".join(f"{f(x)},{f(y)}" for x, y in pts)
+
+
+# ---- 1. BLS productivity -----------------------------------------------------------------------
+def bls_productivity():
+    d = load("bls-productivity")
+    c = Chart("bls-productivity", "bls", d["title"], None, [])
+    S = {s["name"]: [v["value"] for v in s["values"]] for s in d["series"]}
+    Q = [v["quarter"] for v in d["series"][0]["values"]]
+    BAR, OUT, HRS = "#221F5B", "#59A9AC", "#ED3434"
+    # Legend, then the plot
+    ly = PLOT_TOP + 6
+    x = L + 52
+    c.add(f'<rect x="{x}" y="{ly - 9}" width="10" height="10" fill="{BAR}"/>'); c.text(x + 15, ly, "Labor productivity", SMALL, INK, bold=True)
+    x += 15 + tw("Labor productivity", SMALL, True) + 22
+    c.add(f'<line x1="{x}" y1="{ly - 4}" x2="{x + 16}" y2="{ly - 4}" stroke="{OUT}" stroke-width="2"/>'); c.text(x + 21, ly, "Output", SMALL, INK, bold=True)
+    x += 21 + tw("Output", SMALL, True) + 22
+    c.add(f'<line x1="{x}" y1="{ly - 4}" x2="{x + 16}" y2="{ly - 4}" stroke="{HRS}" stroke-width="2"/>'); c.text(x + 21, ly, "Hours worked", SMALL, INK, bold=True)
+    px0, px1 = L + 34, R - 6
+    py0, py1 = PLOT_TOP + 18, c.foot_top - 26
+    yv = lambda v: py1 - (v + 20) / 40 * (py1 - py0)
+    n = len(Q)
+    step = (px1 - px0) / n
+    xc = lambda i: px0 + step * (i + 0.5)
+    # Recession band, Q1-Q2 2020 (categories 14 and 15), as the source draws it
+    i0, i1 = Q.index("Q1 2020"), Q.index("Q2 2020")
+    c.add(f'<rect x="{f(px0 + step * i0)}" y="{f(py0)}" width="{f(step * (i1 - i0 + 1))}" height="{f(py1 - py0)}" fill="#d9d9d9" fill-opacity="0.6"/>')
+    hgrid(c, px0, px1, [yv(v) for v in range(-15, 25, 5) if v != 0], GRID, "4 3")
+    ylabels(c, px0 - 6, [f"{v}%" for v in range(-20, 25, 5)], [yv(v) for v in range(-20, 25, 5)])
+    bw = step * 0.62
+    bars = []
+    for i, v in enumerate(S["Labor productivity"]):
+        y0, y1 = sorted((yv(0), yv(v)))
+        bars.append((xc(i) - bw / 2, y0, bw, max(y1 - y0, 0.5)))
+        c.region(f"bar{i}", xc(i) - bw / 2, y0, bw, max(y1 - y0, 0.5))
+    c.add(f'<g fill="{BAR}">' + "".join(f'<rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}"/>' for x, y, w, h in bars) + "</g>")
+    c.add(f'<line x1="{px0}" y1="{f(yv(0))}" x2="{px1}" y2="{f(yv(0))}" stroke="#333333" stroke-width="1"/>')
+    for name, col in (("Output", OUT), ("Hours worked", HRS)):
+        pts = [(xc(i), yv(v)) for i, v in enumerate(S[name])]
+        c.add(f'<polyline points="{polyline(pts)}" fill="none" stroke="{col}" stroke-width="1.6" stroke-linejoin="round"/>')
+        for i, (x, y) in enumerate(pts):
+            c.region(f"{name}{i}", x - 4, y - 4, 8, 8)
+    c.add(f'<line x1="{px0}" y1="{py0}" x2="{px0}" y2="{py1}" stroke="{AXIS}"/><line x1="{px0}" y1="{py1}" x2="{px1}" y2="{py1}" stroke="{AXIS}"/>')
+    for i in range(0, n, 8):
+        c.add(f'<line x1="{f(xc(i))}" y1="{py1}" x2="{f(xc(i))}" y2="{py1 + 4}" stroke="{AXIS}"/>')
+        c.text(xc(i), py1 + 15, Q[i], fill=INK, anchor="middle")
+        c.region(f"tick{i}", *c.text_box(xc(i), py1 + 15, Q[i], AX, "middle"))
+    # Regions
+    def span(key, idxs, series):
+        boxes = []
+        for i in idxs:
+            for s in series:
+                boxes.append(f"bar{i}" if s == "bar" else f"{s}{i}")
+        c.union(key, *boxes, pad=2)
+    i23, i26 = Q.index("Q1 2023"), Q.index("Q3 2026")
+    span("c1", range(i23, i26 + 1), ["bar"])
+    span("c2", [i26], ["bar", "Output", "Hours worked"])
+    lo_h = min(range(n), key=lambda i: S["Hours worked"][i]); lo_o = min(range(n), key=lambda i: S["Output"][i])
+    hi = Q.index("Q2 2021")
+    span("c6", [hi], ["Output", "Hours worked"])
+    neg = [i for i in range(n) if Q[i][-4:] in ("2021", "2022") and S["Labor productivity"][i] < 0]
+    span("c7", neg, ["bar"])
+    span("c8", [i for i in range(n) if Q[i].endswith("2020")], ["bar", "Output", "Hours worked"])
+    c.save("Redrawn from the BLS chart's own data (bls-productivity.json): labor productivity (bars), output and hours worked (lines), percent change from the same quarter a year earlier, Q3 2016 to Q3 2026, with the recession band over Q1 and Q2 2020.",
+           {"c1": ["c1"], "c2": ["c2", f"tick{i26}"], "c3": [f"Hours worked{lo_h}"], "c4": [f"Output{lo_o}"], "c5": [f"bar{Q.index('Q3 2020')}"], "c6": ["c6"], "c7": ["c7"], "c8": ["c8"]}, [])
+
+
+# ---- 2. BLS earnings and CPI ------------------------------------------------------------------
+def bls_earnings():
+    d = load("bls-earnings-cpi")
+    c = Chart("bls-earnings-cpi", "bls", d["title"], None, [])
+    cols = {"Average hourly earnings": "rgb(15,5,165)", "Consumer Price Index for All Urban Consumers": "rgb(120,139,255)", "Real average hourly earnings[1]": "rgb(210,35,42)"}
+    keys = list(cols)
+    for i, k in enumerate(keys):
+        y = PLOT_TOP + 4 + 13 * i
+        c.add(f'<rect x="{L + 160}" y="{y - 9}" width="10" height="10" fill="{cols[k]}"/>')
+        c.text(L + 175, y, k, SMALL, INK, bold=True)
+    c.region("legend", L + 158, PLOT_TOP - 7, 260, 40)
+    px0, px1 = L + 40, R - 6
+    py0, py1 = PLOT_TOP + 46, c.foot_top - 26
+    yv = lambda v: py1 - (v + 0.5) / 1.25 * (py1 - py0)
+    ticks = [-0.5, -0.25, 0, 0.25, 0.5, 0.75]
+    labels = ["-0.5%", "-0.3%", "0.0%", "0.3%", "0.5%", "0.8%"]
+    hgrid(c, px0, px1, [yv(v) for v in ticks if v not in (0, -0.5)], "#c0c0c0", "1 3")
+    ylabels(c, px0 - 6, labels, [yv(v) for v in ticks])
+    c.region("ylabels", px0 - 44, yv(0.75) - 9, 40, yv(-0.5) - yv(0.75) + 14)
+    months = [v["month"] for v in d["series"][0]["values"]]
+    gw = (px1 - px0) / 3
+    bw = gw * 0.17
+    for m, month in enumerate(months):
+        gx = px0 + gw * (m + 0.5)
+        c.text(gx, py1 + 15, month, fill=INK, anchor="middle")
+        for s, k in enumerate(keys):
+            v = next(x["value"] for x in d["series"][s]["values"] if x["month"] == month)
+            x = gx + (s - 1) * (bw + 6) - bw / 2
+            y0, y1 = sorted((yv(0), yv(v)))
+            h = y1 - y0 if v != 0 else 1.2  # a zero bar is the source's thin sliver
+            c.add(f'<rect x="{f(x)}" y="{f(y0)}" width="{f(bw)}" height="{f(h)}" fill="{cols[k]}"/>')
+            c.region(f"{s}{m}", x - 1, y0 - (3 if v == 0 else 1), bw + 2, max(h, 6) + 2)
+    c.add(f'<line x1="{px0}" y1="{f(yv(0))}" x2="{px1}" y2="{f(yv(0))}" stroke="#000000" stroke-dasharray="3 2"/>')
+    c.add(f'<line x1="{px0}" y1="{py0 - 6}" x2="{px0}" y2="{py1}" stroke="{AXIS}"/><line x1="{px0}" y1="{py1}" x2="{px1}" y2="{py1}" stroke="{AXIS}"/>')
+    c.save("Redrawn from the BLS chart's own data (bls-earnings-cpi.json): 1-month percent change, Aug to Oct 2026. Gridlines every 0.25 from -0.5 to 0.75, labeled as the source prints them (-0.5%, -0.3%, 0.0%, 0.3%, 0.5%, 0.8%).",
+           {"c1": ["20", "21", "22"], "c2": ["21", "ylabels"], "c3": ["11", "ylabels"], "c4": ["00", "01", "02"], "c5": ["10", "12"], "c6": ["01", "11"], "c7": ["02", "12", "22"]}, [])
+
+
+# ---- 3. BLS CPI categories ----------------------------------------------------------------------
+def bls_cpi():
+    d = load("bls-cpi-categories")
+    c = Chart("bls-cpi-categories", "bls", d["title"], None, [])
+    cats = d["categories"]
+    bold = {"All items", "All items less food and energy"}
+    lab_w = max(tw(x["category"], AX, x["category"] in bold) for x in cats)
+    px0, px1 = L + lab_w + 14, R - 8
+    py0, py1 = PLOT_TOP + 2, c.foot_top - 22
+    xv = lambda v: px0 + (v + 60) / 120 * (px1 - px0)
+    vgrid(c, [xv(v) for v in range(-60, 80, 20) if v != 0], py0, py1, "#d9d9d9", "4 3")
+    rh = (py1 - py0) / len(cats)
+    for i, x in enumerate(cats):
+        yc = py0 + rh * (i + 0.5)
+        c.text(L, yc + 4, x["category"], fill=INK, bold=x["category"] in bold)
+        v = x["value"]
+        x0, x1 = sorted((xv(0), xv(v)))
+        bh = rh * 0.62
+        c.add(f'<rect x="{f(x0)}" y="{f(yc - bh / 2)}" width="{f(x1 - x0)}" height="{f(bh)}" fill="{"#07596b" if v >= 0 else "#59A9AC"}"/>')
+        c.region(x["category"], x0 - 1, yc - bh / 2 - 1, x1 - x0 + 2, bh + 2)
+    c.add(f'<line x1="{f(xv(0))}" y1="{py0}" x2="{f(xv(0))}" y2="{py1}" stroke="#666666"/>')
+    c.add(f'<line x1="{px0}" y1="{py1}" x2="{px1}" y2="{py1}" stroke="{AXIS}"/>')
+    for v in range(-60, 80, 20):
+        c.text(xv(v), py1 + 14, f"{v}%", fill=MUTED, anchor="middle")
+    c.union("all", *[x["category"] for x in cats], pad=2)
+    c.save("Redrawn from the BLS chart's own data (bls-cpi-categories.json): 5-year percentage change in the CPI by category to October 2026, bars that fell in the lighter teal.",
+           {"c1": ["All items"], "c2": ["All items less food and energy"], "c3": ["Public transportation"], "c4": ["Smartphones"], "c5": ["Communication"], "c6": ["Energy"], "c7": ["Energy", "All items"], "c8": ["Apparel", "Medical care"], "c9": ["all"]}, [])
+
+
+# ---- 4. EIA electricity losses ------------------------------------------------------------------
+def eia():
+    d = load("eia-electricity-losses")
+    c = Chart("eia-electricity-losses", "eia", d["title"], "quadrillion British thermal units (quads)", [])
+    Y = d["years"]
+    px0, px1 = L + 22, R - 34
+    py0, py1 = PLOT_TOP + 8, c.foot_top - 26
+    xv = lambda y: px0 + (y - 1950) / 75 * (px1 - px0)
+    yq = lambda q: py1 - q / 45 * (py1 - py0)
+    yp = lambda p: py1 - p / 80 * (py1 - py0)
+    hgrid(c, px0, px1, [yq(q) for q in range(5, 50, 5)], "#D9D9D9")
+    ylabels(c, px0 - 5, [str(q) for q in range(0, 50, 5)], [yq(q) for q in range(0, 50, 5)], fill=INK)
+    ylabels(c, px1 + 5, [f"{p}%" for p in range(0, 90, 10)], [yp(p) for p in range(0, 90, 10)], fill=INK, anchor="start")
+    c.region("left", px0 - 22, yq(45) - 9, 20, yq(0) - yq(45) + 14)
+    c.region("right", px1 + 3, yp(80) - 9, 30, yp(0) - yp(80) + 14)
+    top = [(xv(r["year"]), yq(r["total_quads"])) for r in Y]
+    sales = [(xv(r["year"]), yq(r["sales_quads"])) for r in Y]
+    c.add(f'<polygon points="{polyline(top + sales[::-1])}" fill="#C4EDFF"/>')
+    c.add(f'<polygon points="{polyline(sales + [(px1, yq(0)), (px0, yq(0))])}" fill="#003953"/>')
+    share = [(xv(r["year"]), yp(r["share_of_losses_pct"])) for r in Y]
+    c.add(f'<polyline points="{polyline(share)}" fill="none" stroke="#B0437F" stroke-width="2.6" stroke-linejoin="round"/>')
+    c.add(f'<line x1="{px0}" y1="{f(yq(0))}" x2="{px1}" y2="{f(yq(0))}" stroke="#D9D9D9"/>')
+    for yr in range(1950, 2030, 10):
+        c.add(f'<line x1="{f(xv(yr))}" y1="{f(yq(0))}" x2="{f(xv(yr))}" y2="{f(yq(0) + 4)}" stroke="#D9D9D9"/>')
+        c.text(xv(yr), py1 + 15, str(yr), fill=INK, anchor="middle")
+    # Inline labels, where the source puts them
+    lx, ly = xv(1960), yp(60)
+    c.text(lx, ly, "share of losses", AX, "#B0437F", bold=True); c.text(lx, ly + 13, "(right axis)", AX, "#B0437F", bold=True)
+    c.region("sharelabel", lx - 2, ly - 11, tw("share of losses", AX, True) + 4, 28)
+    c.text(xv(1990), yq(22), "electrical system energy losses", AX, INK, bold=True); c.text(xv(1990), yq(22) + 13, "(left axis)", AX, INK, bold=True)
+    c.text(xv(1989), yq(7.2), "electricity sales to end-use sectors", AX, "#ffffff", bold=True); c.text(xv(1989), yq(7.2) + 13, "(left axis)", AX, "#ffffff", bold=True)
+    pt = lambda key, x, y: c.region(key, x - 4, y - 4, 8, 8)
+    pt("share1950", *share[0]); pt("share2025", *share[-1]); pt("sales1950", *sales[0]); pt("sales2025", *sales[-1])
+    pk = max(range(len(Y)), key=lambda i: Y[i]["total_quads"]); pt("peak", *top[pk])
+    i60, i08 = 10, 58
+    ys = [p[1] for p in share[i60:i08 + 1]]
+    c.region("flat", xv(1960), min(ys) - 4, xv(2008) - xv(1960), max(ys) - min(ys) + 8)
+    c.region("band2025", top[-1][0] - 5, top[-1][1], 9, sales[-1][1] - top[-1][1])
+    ys = [p[1] for p in share]
+    c.region("shareline", px0, min(ys) - 4, px1 - px0, max(ys) - min(ys) + 8)
+    c.region("stack", px0, min(p[1] for p in top), px1 - px0, yq(0) - min(p[1] for p in top))
+    c.save("Redrawn from values derived from the EIA chart's own SVG paths (eia-electricity-losses.json): sales and losses stacked on the left axis in quads, the share of losses on the right axis in percent, 1950 to 2025.",
+           {"c1": ["share1950"], "c2": ["share2025"], "c3": ["flat"], "c4": ["sales2025", "sales1950"], "c5": ["peak"], "c6": ["band2025"], "c7": ["share1950", "share2025"], "c8": ["shareline"]},
+           [["stack"], ["left", "right", "sharelabel"]])
+
+
+# ---- 5. Pew tax frustrations --------------------------------------------------------------------
+def pew_tax():
+    d = load("pew-tax-frustrations")
+    c = Chart("pew-tax-frustrations", "pew", d["title"], d["subtitle"], d["notes"])
+    # The subtitle's box (for the missing-axis trap)
+    c.region("subtitle", *c.text_box(L, 66, c.sub_lines[0], SUB))
+    cols = [("a_lot", "A lot", "#8c6d22", "#ffffff"), ("some", "Some", "#c69825", INK), ("not_much", "Not much", "#e7d49c", INK), ("not_at_all", "Not at all", "#d5d1bb", INK)]
+    lab_w = 150
+    px0, px1 = L + lab_w + 10, R
+    x = px0
+    ly = PLOT_TOP + 6
+    for k, name, col, _ in cols:
+        c.add(f'<rect x="{f(x)}" y="{ly - 9}" width="10" height="10" fill="{col}"/>'); c.text(x + 14, ly, name, AX, INK)
+        x += 14 + tw(name, AX) + 16
+    c.region("legend", px0 - 2, ly - 11, x - px0, 14)
+    py0, py1 = PLOT_TOP + 18, c.foot_top - 10
+    rh = (py1 - py0) / len(d["items"])
+    for i, it in enumerate(d["items"]):
+        yc = py0 + rh * (i + 0.5)
+        bh = rh * 0.66
+        lines = wrap(it["item"], AX, (lab_w,))
+        for j, line in enumerate(lines):
+            c.text(px0 - 8, yc + 4 + (j - (len(lines) - 1) / 2) * 13, line, AX, INK, anchor="end")
+        x = px0
+        for k, name, col, tcol in cols:
+            w = it[k] / 100 * (px1 - px0)
+            c.add(f'<rect x="{f(x)}" y="{f(yc - bh / 2)}" width="{f(w)}" height="{f(bh)}" fill="{col}" stroke="#ffffff" stroke-width="1"/>')
+            c.text(x + w / 2, yc + 4, str(it[k]), AX, tcol, anchor="middle")
+            c.region(f"{i}{k}", x, yc - bh / 2, w, bh)
+            x += w
+    c.union("bars", *[f"{i}{k}" for i in range(len(d["items"])) for k, *_ in cols])
+    c.union("0ab", "0a_lot", "0some"); c.union("1ab", "1a_lot", "1some"); c.union("2ab", "2a_lot", "2some"); c.union("3ab", "3a_lot", "3some")
+    c.union("4cd", "4not_much", "4not_at_all"); c.union("4ab", "4a_lot", "4some")
+    c.save("Redrawn from Pew's own CSV (pew-tax-frustrations.json): % who say each bothers them a lot, some, not much or not at all, stacked, values printed in each segment, no value axis.",
+           {"c1": ["0a_lot"], "c2": ["1a_lot"], "c3": ["2a_lot"], "c4": ["3a_lot"], "c5": ["4a_lot", "4not_at_all"], "c6": ["0ab", "1ab"], "c7": ["2ab", "3ab"], "c8": ["4cd", "4ab"]},
+           [["bars", "legend"], ["bars", "subtitle"]])
+
+
+# ---- 6. Pew news as watchdog ---------------------------------------------------------------------
+def pew_watchdog():
+    d = load("pew-news-watchdog")
+    c = Chart("pew-news-watchdog", "pew", d["title"], d["subtitle"], d["notes"])
+    P = d["points"]
+    REP, DEM, ALL, BAND = "#bf3b27", "#456a83", "#818181", "#f1efe8"
+    px0, px1 = L + 24, R - 22
+    py0, py1 = PLOT_TOP + 6, c.foot_top - 26
+    X0, X1 = 1985.4, 2027.0
+    xv = lambda y: px0 + (y - X0) / (X1 - X0) * (px1 - px0)
+    yv = lambda v: py1 - v / 100 * (py1 - py0)
+    for i, (name, a, b) in enumerate(d["presidents"]):
+        x0, x1 = xv(max(a, X0)), xv(min(b, X1))
+        if i % 2 == 0:
+            c.add(f'<rect x="{f(x0)}" y="{f(py0)}" width="{f(x1 - x0)}" height="{f(py1 - py0)}" fill="{BAND}"/>')
+        c.text((x0 + x1) / 2, py1 - 8, name, SMALL, INK, anchor="middle")
+        c.region(name + str(a), x0, py0, x1 - x0, py1 - py0)
+    hgrid(c, px0, px1, [yv(v) for v in (25, 50, 75, 100)], "#cfcdc8", "3 3")
+    ylabels(c, px0 - 5, ["25", "50", "75", "100"], [yv(v) for v in (25, 50, 75, 100)])
+    c.add(f'<line x1="{px0}" y1="{f(py1)}" x2="{px1}" y2="{f(py1)}" stroke="{AXIS}"/>')
+    for yr in range(1986, 2027, 2):
+        c.add(f'<line x1="{f(xv(yr))}" y1="{f(py1)}" x2="{f(xv(yr))}" y2="{f(py1 + 4)}" stroke="{AXIS}"/>')
+        c.text(xv(yr), py1 + 15, "'" + str(yr)[2:], SMALL, MUTED, anchor="middle")
+    mode0, mode1 = 2013 + 6.5 / 12, 2016 + 1.5 / 12  # 7/2013 to 2/2016: the survey mode changed
+    for key, col, w in (("all", ALL, 2.6), ("rep", REP, 2.6), ("dem", DEM, 2.6)):
+        pts = [(xv(p["year"]), yv(p[key])) for p in P if p[key] is not None]
+        yrs = [p["year"] for p in P if p[key] is not None]
+        a = [pt for pt, y in zip(pts, yrs) if y <= mode0 + 0.01]
+        b = [pt for pt, y in zip(pts, yrs) if y >= mode1 - 0.01]
+        c.add(f'<polyline points="{polyline(a)}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linejoin="round"/>')
+        c.add(f'<polyline points="{polyline([a[-1], b[0]])}" fill="none" stroke="{col}" stroke-width="{w}" stroke-dasharray="4 3"/>')
+        c.add(f'<polyline points="{polyline(b)}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linejoin="round"/>')
+        for p, (x, y) in zip([p for p in P if p[key] is not None], pts):
+            c.region(f"{key}{p['date']}", x - 4, y - 4, 8, 8)
+    def endpoint(key, date, col, dx, dy, anchor):
+        p = next(p for p in P if p["date"] == date)
+        x, y = xv(p["year"]), yv(p[key])
+        c.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="3.5" fill="#ffffff" stroke="{col}" stroke-width="1.5"/>')
+        c.text(x + dx, y + dy, str(p[key]), AX, col, anchor=anchor)
+    endpoint("all", "7/1985", ALL, 0, -8, "middle")
+    endpoint("rep", "1/1994", REP, 0, -8, "middle"); endpoint("dem", "1/1994", DEM, 0, 15, "middle")
+    endpoint("dem", "8/2026", DEM, 6, 4, "start"); endpoint("all", "8/2026", ALL, 6, 4, "start"); endpoint("rep", "8/2026", REP, 6, 4, "start")
+    c.text(xv(1986.3), yv(60), "All U.S. adults", SMALL, ALL, bold=True)
+    c.text(xv(2021.2), yv(90), "Dem/Lean Dem", SMALL, DEM, bold=True, anchor="middle")
+    c.text(xv(2021.5), yv(44), "Rep/Lean Rep", SMALL, REP, bold=True, anchor="start")
+    # The survey-mode note, its leader pointing at the dashed segment
+    nx, ny = xv(2011.2), yv(87)
+    for j, line in enumerate(["Indicates change", "in survey mode"]):
+        c.text(nx, ny + 12 * j, line, SMALL, INK, anchor="end")
+    c.add(f'<line x1="{f(nx + 3)}" y1="{f(ny + 9)}" x2="{f(xv(2014.4) - 3)}" y2="{f(yv(73))}" stroke="{INK}" stroke-width="0.8" stroke-dasharray="2 2"/>')
+    c.union("c2", "all7/1985", "all8/2026")
+    # c8: the president ranges, over the lines
+    lines_y = lambda a, b: [yv(p[k]) for p in P for k in ("rep", "dem") if p[k] is not None and a <= p["year"] <= b]
+    for key, a, b in (("bush", 2001, 2009), ("trump", 2017, 2021), ("obama", 2009, 2017)):
+        ys = lines_y(a, b)
+        c.region(key, xv(a), min(ys) - 4, xv(b) - xv(a), max(ys) - min(ys) + 8)
+    low = min((p for p in P if p["rep"] is not None), key=lambda p: p["rep"])
+    c.save("Redrawn from Pew's own CSV (pew-news-watchdog.json): all U.S. adults, Rep/Lean Rep and Dem/Lean Dem, 1985 to 2026, with president bands and the survey-mode change (7/2013 to 2/2016) dashed. 1985, 1989 and 1998 have no party values.",
+           {"c1": ["all8/2026"], "c2": ["all7/1985", "all8/2026"], "c3": ["dem8/2026"], "c4": ["rep8/2026"], "c5": ["dem8/2026", "rep8/2026"], "c6": ["rep1/1994", "dem1/1994"], "c7": [f"rep{low['date']}"], "c8": ["bush", "trump", "obama"]}, [])
+
+
+# ---- 7. OWID China income -------------------------------------------------------------------------
+OWID_GRAY, OWID_AXIS, OWID_GRID = "#6b6b6b", "#999999", "#dddddd"
+
+
+def owid_china():
+    d = load("owid-china-income")
+    c = Chart("owid-china-income", "owid", d["title"], d["subtitle"], d["notes"] + ["Data source: World Bank (2026). CC BY."])
+    G = {"low": ("Low income", "#974e94"), "lower_middle": ("Lower-middle income", "#df9fdb"), "upper_middle": ("Upper-middle income", "#a1cb81"), "high": ("High income", "#0d8553")}
+    x = L
+    ly = PLOT_TOP + 6
+    for k, (name, col) in G.items():
+        c.add(f'<rect x="{f(x)}" y="{ly - 9}" width="10" height="10" fill="{col}"/>'); c.text(x + 14, ly, name, AX, OWID_GRAY)
+        x += 14 + tw(name, AX) + 16
+    px0, px1 = L + 50, R
+    py0, py1 = PLOT_TOP + 22, c.foot_top - 50
+    B = d["bars"]
+    top = max(b["value"] for b in B)
+    yv = lambda v: py1 - v / top * (py1 - py0)
+    hgrid(c, px0, px1, [yv(v) for v in (20000, 40000, 60000, 80000)], OWID_GRID, "4 3")
+    ylabels(c, px0 - 6, ["$0", "$20,000", "$40,000", "$60,000", "$80,000"], [yv(v) for v in (0, 20000, 40000, 60000, 80000)], fill=OWID_GRAY)
+    c.region("tick80", *c.text_box(px0 - 6, yv(80000) + 3.5, "$80,000", AX, "end"))
+    step = (px1 - px0) / len(B)
+    bw = step * 0.82
+    for i, b in enumerate(B):
+        x = px0 + step * i + (step - bw) / 2
+        y = yv(b["value"])
+        extra = ' stroke="#5b5b5b" stroke-width="1.2"' if b.get("outlined") else ""
+        c.add(f'<rect x="{f(x)}" y="{f(y)}" width="{f(bw)}" height="{f(py1 - y)}" fill="{G[b["group"]][1]}"{extra}/>')
+        c.region(f"bar{i}", x - 1, y - 1, bw + 2, py1 - y + 1)
+        if b["country"] and b["country"] != "China":
+            cx = x + bw / 2
+            c.add(f'<line x1="{f(cx)}" y1="{f(py1)}" x2="{f(cx)}" y2="{f(py1 + 4)}" stroke="{OWID_AXIS}"/>')
+            c.add(f'<text transform="translate({f(cx + 3)},{f(py1 + 10)}) rotate(-45)" font-size="{AX}" fill="{OWID_GRAY}" text-anchor="end">{esc(b["country"])}</text>')
+    c.add(f'<line x1="{px0}" y1="{f(py1)}" x2="{px1}" y2="{f(py1)}" stroke="{OWID_AXIS}"/>')
+    # The threshold: a dotted line with its label
+    ty = yv(d["threshold"])
+    lab = "High-income threshold: $14,375"
+    lw = tw(lab, AX)
+    lx = px0 + 120
+    c.add(f'<line x1="{L}" y1="{f(ty)}" x2="{f(lx - 4)}" y2="{f(ty)}" stroke="#0d8553" stroke-width="1" stroke-dasharray="2 2"/>')
+    c.add(f'<line x1="{f(lx + lw + 4)}" y1="{f(ty)}" x2="{px1}" y2="{f(ty)}" stroke="#0d8553" stroke-width="1" stroke-dasharray="2 2"/>')
+    c.text(lx, ty + 4, lab, AX, "#0d8553", extra=' font-style="italic"')
+    c.region("thrlabel", *c.text_box(lx, ty + 4, lab, AX))
+    c.region("thrline", L, ty - 3, px1 - L, 6)
+    # The annotation, and its arrow to China's bar
+    ci = next(i for i, b in enumerate(B) if b["country"] == "China")
+    ax, ay = px0 + 150, yv(50000)
+    ann = ["In 2025, China’s GNI per capita was", "$14,230, against the World Bank’s"]
+    for j, line in enumerate(ann):
+        c.text(ax, ay + 14 * j, line, AX, OWID_GRAY)
+    c.add(f'<text x="{f(ax)}" y="{f(ay + 28)}" font-size="{AX}" fill="#0d8553">high-income threshold<tspan fill="{OWID_GRAY}"> of $14,375</tspan></text>')
+    c.region("annotation", ax - 2, ay - 10, max(tw(l, AX) for l in ann) + 4, 42)
+    c.region("annline2", *c.text_box(ax, ay + 14, ann[1], AX))
+    bx = px0 + step * ci + step / 2
+    sx, sy = ax + tw(ann[1], AX) + 6, ay + 8
+    c.add(f'<path d="M{f(sx)},{f(sy)} C{f(bx + 20)},{f(sy + 4)} {f(bx + 6)},{f(yv(28000))} {f(bx + 1)},{f(yv(16500))}" fill="none" stroke="{OWID_GRAY}" stroke-width="1.1"/>')
+    c.add(f'<path d="M{f(bx - 2.5)},{f(yv(16500) - 6)} L{f(bx + 1)},{f(yv(16500))} L{f(bx + 4.5)},{f(yv(16500) - 6)}" fill="none" stroke="{OWID_GRAY}" stroke-width="1.1"/>')
+    c.region("note", *c.footer_line_box(1))
+    note_lines = [i for i, l in enumerate(c.foot_lines) if "Argentina" in l or "inflation" in l or "classified" in l]
+    c.union("notebox", "note")
+    idx = {b["country"]: i for i, b in enumerate(B) if b["country"]}
+    if note_lines:
+        boxes = []
+        for k, i in enumerate(note_lines):
+            c.region(f"nl{k}", *c.footer_line_box(i)); boxes.append(f"nl{k}")
+        c.union("notebox", *boxes)
+    c.save("Redrawn from World Bank GNI per person values traced from the OWID chart (owid-china-income.json; China's $14,230 and the $14,375 threshold are printed, so exact). 52 countries of at least 25 million people, in the chart's order, colored by income group.",
+           {"c1": ["annotation", f"bar{ci}"], "c2": ["thrlabel", "thrline"], "c3": ["annline2"], "c4": [f"bar{ci}", f"bar{idx['Russia']}"], "c5": [f"bar{idx['US']}", "tick80"], "c6": [f"bar{idx['Japan']}"], "c7": ["notebox"]}, [])
+
+
+# ---- 8. OWID poverty lines ------------------------------------------------------------------------
+def owid_poverty():
+    d = load("owid-poverty-lines")
+    c = Chart("owid-poverty-lines", "owid", d["title"], d["subtitle"], ["Data source: World Bank PIP (Sept 2026 release), in international-$ at 2021 prices. CC BY."])
+    RED, BLUE = "#970046", "#286bbb"
+    px0, px1 = L + 36, R
+    py0, py1 = PLOT_TOP + 6, c.foot_top - 36
+    lo, hi = math.log10(0.75), math.log10(78)
+    xv = lambda inc: px0 + (math.log10(inc) - lo) / (hi - lo) * (px1 - px0)
+    yv = lambda s: py1 - s / 100 * (py1 - py0)
+    levels = [1, 2, 3, 5, 10, 20, 30, 50]
+    vgrid(c, [xv(v) for v in levels], py0, py1, OWID_GRID, "4 3")
+    hgrid(c, px0, px1, [yv(v) for v in (25, 50, 75)], OWID_GRID, "4 3")
+    hgrid(c, px0, px1, [yv(100)], OWID_AXIS)
+    c.add(f'<line x1="{px0}" y1="{f(py1)}" x2="{px1}" y2="{f(py1)}" stroke="{OWID_AXIS}"/>')
+    ylabels(c, px0 - 6, ["0%", "25%", "50%", "75%", "100%"], [yv(v) for v in (0, 25, 50, 75, 100)], fill=OWID_GRAY)
+    for v in levels:
+        c.text(xv(v), py1 + 14, f"${v}", AX, OWID_GRAY, anchor="middle")
+    c.region("ticks", xv(1) - 12, py1 + 3, xv(50) - xv(1) + 24, 15)
+    xt = "Daily income per person on a logarithmic axis"
+    c.text((px0 + px1) / 2, py1 + 30, xt, AX, OWID_GRAY, anchor="middle", bold=True)
+    c.region("xtitle", *c.text_box((px0 + px1) / 2, py1 + 30, xt, AX, "middle", True))
+    pts = {}
+    for yr, col in (("2000", RED), ("2024", BLUE)):
+        S = d["series"][yr]
+        cur = [(xv(p["income"]), yv(p["share"])) for p in S["curve"]]
+        c.add(f'<polyline points="{polyline(cur)}" fill="none" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
+        for p in S["labeled"]:
+            pts[(yr, p["income"])] = (xv(p["income"]), yv(p["traced"]), p["printed"])
+    # Arrows from each 2000 dot down to its 2024 dot
+    for v in levels:
+        x, ya, _ = pts[("2000", v)]; _, yb, _ = pts[("2024", v)]
+        if yb - ya > 14:
+            c.add(f'<line x1="{f(x)}" y1="{f(ya + 5)}" x2="{f(x)}" y2="{f(yb - 6)}" stroke="#777777" stroke-width="1"/><path d="M{f(x - 3)},{f(yb - 10)} L{f(x)},{f(yb - 6)} L{f(x + 3)},{f(yb - 10)}" fill="none" stroke="#777777"/>')
+    for (yr, v), (x, y, pv) in pts.items():
+        col = RED if yr == "2000" else BLUE
+        c.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="3.6" fill="{col}"/>')
+        if v == 3:
+            continue  # its value is in the annotation
+        if yr == "2000":
+            c.text(x, y - 7, f"{pv}%", SMALL, col, anchor="middle", bold=True)
+        else:
+            c.text(x + (9 if v in (1, 2, 50) else 0), y + 15 if v not in (1, 2) else y + 4, f"{pv}%", SMALL, col, anchor="start" if v in (1, 2) else "middle", bold=True)
+        c.region(f"{yr}-{v}", x - 5, y - 5, 10, 10)
+    for yr in ("2000", "2024"):
+        x, y, _ = pts[(yr, 3)]; c.region(f"{yr}-3", x - 5, y - 5, 10, 10)
+    # The two $3 annotations and the series labels
+    x, y, _ = pts[("2000", 3)]
+    for j, line in enumerate(["36% lived on less", "than $3 a day"]):
+        c.text(x - 8, y - 18 + 12 * j, line, SMALL, RED, anchor="end", bold=True)
+    c.region("ann2000", x - 8 - tw("36% lived on less", SMALL, True) - 2, y - 28, tw("36% lived on less", SMALL, True) + 4, 26)
+    x, y, _ = pts[("2024", 3)]
+    for j, line in enumerate(["10% lived on less", "than $3 a day"]):
+        c.text(x + 8, y + 4 + 12 * j, line, SMALL, BLUE, bold=True)
+    c.region("ann2024", x + 6, y - 6, tw("10% lived on less", SMALL, True) + 4, 26)
+    c.text(xv(2.3), yv(76), "The global income", AX, RED, bold=True); c.text(xv(2.3), yv(76) + 13, "distribution in 2000", AX, RED, bold=True)
+    c.text(xv(9.5), yv(36), "The global income", AX, BLUE, bold=True); c.text(xv(9.5), yv(36) + 13, "distribution in 2024", AX, BLUE, bold=True)
+    c.union("all", *[f"{yr}-{v}" for yr in ("2000", "2024") for v in levels], pad=8)
+    c.save("Redrawn from the OWID chart (owid-poverty-lines.json): the share of people below each daily income, 2000 and 2024, on a log income axis. The 16 printed values are exact; the curves are traced.",
+           {"c1": ["2000-3", "ann2000"], "c2": ["2024-3", "ann2024"], "c3": ["2000-3", "2024-3"], "c4": ["2000-10", "2024-10"], "c5": ["2000-5", "2024-5"], "c6": ["2000-1", "2024-1", "2000-50", "2024-50"], "c7": ["all"]},
+           [["xtitle", "ticks"]])
+
+
+# ---- 9. OWID tobacco use ---------------------------------------------------------------------------
+def owid_tobacco():
+    d = load("owid-tobacco-use")
+    c = Chart("owid-tobacco-use", "owid", d["title"], d["subtitle"], ["Data source: World Health Organization - Global Health Observatory (2026). CC BY."])
+    BROWN, RED = "#996d39", "#883039"
+    px0, px1 = L + 34, R
+    py0, py1 = PLOT_TOP + 22, c.foot_top - 34
+    XM, YM = 41.0, 76.5
+    xv = lambda v: px0 + v / XM * (px1 - px0)
+    yv = lambda v: py1 - v / YM * (py1 - py0)
+    c.text(L, PLOT_TOP + 8, "Share of men", AX, OWID_GRAY, bold=True)
+    c.add(f'<polygon points="{polyline([(xv(0), yv(0)), (xv(XM), yv(XM)), (xv(XM), yv(0))])}" fill="#f5f5f5"/>')
+    vgrid(c, [xv(v) for v in range(5, 45, 5)], py0, py1, OWID_GRID)
+    hgrid(c, px0, px1, [yv(v) for v in range(10, 80, 10)], OWID_GRID)
+    c.add(f'<line x1="{f(xv(0))}" y1="{f(yv(0))}" x2="{f(xv(XM))}" y2="{f(yv(XM))}" stroke="{OWID_AXIS}" stroke-width="1.2"/>')
+    c.region("diagonal", xv(0), yv(XM), xv(XM) - xv(0), yv(0) - yv(XM))
+    c.add(f'<line x1="{px0}" y1="{py0}" x2="{px0}" y2="{py1}" stroke="{OWID_AXIS}"/><line x1="{px0}" y1="{py1}" x2="{px1}" y2="{py1}" stroke="{OWID_AXIS}"/>')
+    ylabels(c, px0 - 5, ["10%", "30%", "50%", "70%"], [yv(v) for v in (10, 30, 50, 70)], fill=OWID_GRAY)
+    for v in range(0, 50, 10):
+        c.text(xv(v), py1 + 14, f"{v}%", AX, OWID_GRAY, anchor="middle")
+    c.text(px1, py1 + 29, "Share of women", AX, OWID_GRAY, anchor="end", bold=True)
+    named = []
+    dots = []
+    for p in d["points"]:
+        x, y = xv(p["women"]), yv(p["men"])
+        if "country" in p:
+            named.append((p, x, y))
+        else:
+            dots.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="3.3"/>')
+    c.add('<g fill="#bd9061" fill-opacity="0.38" stroke="#c9a57b" stroke-width="0.7">' + "".join(dots) + "</g>")
+    place = {"Indonesia": (0, -9, "middle"), "China": (8, 4, "start"), "India": (0, 16, "middle"), "US": (-7, -6, "end"), "Rwanda": (7, -5, "start"),
+             "Denmark": (7, -6, "start"), "Chile": (-7, -6, "end"), "France": (-7, -7, "end"), "Serbia": (-6, -8, "end"), "Andorra": (-8, 4, "end"), "Nauru": (-6, 15, "end")}
+    for p, x, y in named:
+        col = RED if p["women"] > p["men"] else BROWN
+        c.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="3.3" fill="{col}"/><circle cx="{f(x)}" cy="{f(y)}" r="5.6" fill="none" stroke="{col}" stroke-width="1.3"/>')
+        dx, dy, a = place[p["country"]]
+        c.text(x + dx, y + dy, p["country"], AX, col, anchor=a)
+        c.region(p["country"], x - 6, y - 6, 12, 12)
+    # The two annotations
+    ax, ay = px1 - 4, yv(72)
+    c.add(f'<text x="{f(ax)}" y="{f(ay)}" font-size="{AX}" fill="{OWID_GRAY}" text-anchor="end">In <tspan fill="{BROWN}" font-weight="700">164 of 167 countries</tspan>,</text>')
+    c.text(ax, ay + 13, "more men use tobacco.", AX, OWID_GRAY, anchor="end")
+    w1 = tw("In 164 of 167 countries,", AX, True)
+    c.region("ann_top", ax - w1 - 2, ay - 10, w1 + 4, 26)
+    c.region("ann_count", ax - tw("164 of 167 countries,", AX, True), ay - 10, tw("164 of 167 countries", AX, True), 13)
+    by = yv(13)
+    c.add(f'<text x="{f(ax)}" y="{f(by)}" font-size="{AX}" fill="{OWID_GRAY}" text-anchor="end">In <tspan fill="{RED}" font-weight="700">only three countries</tspan>,</text>')
+    c.text(ax, by + 13, "women are more likely to", AX, OWID_GRAY, anchor="end")
+    c.text(ax, by + 26, "use tobacco than men.", AX, OWID_GRAY, anchor="end")
+    w2 = tw("women are more likely to", AX)
+    c.region("ann_bottom", ax - w2 - 2, by - 10, w2 + 4, 39)
+    c.save("Redrawn from the OWID chart (owid-tobacco-use.json): 167 countries traced from the chart's dots, the share of women (x) and men (y) aged 15 and older who use tobacco, 2024, with the equal-share diagonal and the chart's 11 labeled countries.",
+           {"c1": ["ann_top"], "c2": ["ann_count"], "c3": ["ann_bottom", "Serbia", "Andorra", "Nauru"], "c4": ["Indonesia"], "c5": ["Nauru"], "c6": ["US"], "c7": ["Denmark"], "c8": ["diagonal"]}, [])
+
+
+if __name__ == "__main__":
+    for fn in (bls_productivity, bls_earnings, bls_cpi, eia, pew_tax, pew_watchdog, owid_china, owid_poverty, owid_tobacco):
+        fn()
+    print("drew nine")

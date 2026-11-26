@@ -63,6 +63,16 @@ import reservoirLevelImage from "./drawn/reservoir-level.svg";
 import { reservoirLevelReading } from "./drawn/reservoir-level-reading";
 import temperatureIceCreamImage from "./drawn/temperature-ice-cream.svg";
 import { temperatureIceCreamReading } from "./drawn/temperature-ice-cream-reading";
+import productivityRecreated from "./recreated/bls-productivity.svg";
+import earningsRecreated from "./recreated/bls-earnings-cpi.svg";
+import cpiRecreated from "./recreated/bls-cpi-categories.svg";
+import lossesRecreated from "./recreated/eia-electricity-losses.svg";
+import taxRecreated from "./recreated/pew-tax-frustrations.svg";
+import watchdogRecreated from "./recreated/pew-news-watchdog.svg";
+import chinaRecreated from "./recreated/owid-china-income.svg";
+import povertyRecreated from "./recreated/owid-poverty-lines.svg";
+import tobaccoRecreated from "./recreated/owid-tobacco-use.svg";
+import { RECREATED_READINGS } from "./recreated/readings";
 import type { Sample } from "./Flow";
 import { Harness } from "./Harness";
 
@@ -108,8 +118,30 @@ const drawn: Sample[] = [
   { id: "reservoir-level", name: "Reservoir", note: "axis start, gap", image: reservoirLevelImage, reading: reservoirLevelReading, credit: SAMPLE_DATA },
 ];
 
+// Recreated (2026-11-26): the same nine, in the same order, redrawn as 560 × 400 SVGs in one frame
+// from each chart's own data (recreated/README.md), each with its stored reading's text and its
+// regions measured again on the redrawn chart (recreated/readings.ts). Each tile is named for the
+// real chart it redraws, with its source's credit.
+const recreatedFiles = {
+  productivity: { image: productivityRecreated, file: "bls-productivity" },
+  earnings: { image: earningsRecreated, file: "bls-earnings-cpi" },
+  cpi: { image: cpiRecreated, file: "bls-cpi-categories" },
+  losses: { image: lossesRecreated, file: "eia-electricity-losses" },
+  tax: { image: taxRecreated, file: "pew-tax-frustrations" },
+  watchdog: { image: watchdogRecreated, file: "pew-news-watchdog" },
+  china: { image: chinaRecreated, file: "owid-china-income" },
+  poverty: { image: povertyRecreated, file: "owid-poverty-lines" },
+  tobacco: { image: tobaccoRecreated, file: "owid-tobacco-use" },
+};
+const recreated: Sample[] = grid.map((s) => {
+  const { image, file } = recreatedFiles[s.id as keyof typeof recreatedFiles];
+  const read = RECREATED_READINGS.find((r) => r.id === file);
+  if (!read) throw new Error(`No recreated reading for ${file}`);
+  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, reading: read.reading };
+});
+
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };
 
 export default function Page() {
-  return <Harness ferry={ferry} sets={{ drawn, real: grid }} />;
+  return <Harness ferry={ferry} sets={{ drawn, real: grid, recreated }} />;
 }
