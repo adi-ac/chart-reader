@@ -609,3 +609,15 @@ Adi picked Fullscreen, "but not the recreated loader": the first build reproduce
 - **Reduced motion:** no fades; the Loader still shows for 3.3s, its bars still (SMIL ignores the media query, so the Loader pauses its own clock).
 
 The reading is computed the moment the last answer lands, so the 3.3s is a pause the product doesn't need; Adi chose it knowingly (gaps.md). Seamless remains the no-wait option if that changes.
+
+## 2026-11-26: the read's progress is the Loader
+
+Decided by Adi on `/proto/paste`, between the panel's two "Progress" styles. Closes the read's progress in [gaps](../design/gaps.md) (item 12).
+
+- **Line (not chosen):** PRODUCT.md's one-line stepper under the image. Three 4px segments, the questions Stepper's lines and colors, the current one filling left to right over its step; the step's words under it, each fading in as its step started. The screen around it was the reading's frame: an overline, "Reading your chart", a subheading and the pasted chart.
+- **Loader (chosen), with Line's text animation:** the Loader (Loading Segments) alone, with the step's words ("Finding the axes…", "Reading the values…", "Checking for traps…") as its line, each fading in (`animate-fade-in`, 300ms on `ease-fade`) as its step starts, as Line's did.
+- **Nothing else on the screen:** no overline, heading, subheading, chart or other text. The Loader and its words are centered in the window under the header row, placed exactly as the Loader after the last answer (`flex-1`, centered, `px-gutter pb-section`), and fade in and out the same way.
+- **Both Loaders match:** the text animation is in the Loader itself, so the handoff's "Putting your reading together…" fades in too, on `/test-questions` as on `/proto/paste`. Its words appear a frame after the Loader mounts, as before, so the fade starts there.
+- **Reduced motion:** as Line had it, the words appear without the fade; the bars hold still (the Loader's own rule).
+- **Gone:** the panel's "Progress" control and Line's code (the segments and their fill). A screen reader still hears each step's words from the Loader's `role="status"`, with "Step N of 3" ahead of them on the page.
+

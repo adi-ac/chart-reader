@@ -24,7 +24,7 @@
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, ChartFigure, Overline, ReadingHeader } from "@/components/ui";
+import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { AlertIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
@@ -32,7 +32,7 @@ import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, ju
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { Questions } from "./Questions";
-import { type ProgressStyle, ReadProgress, STEPS } from "./ReadProgress";
+import { ReadProgress, STEPS } from "./ReadProgress";
 
 
 export type Sample = {
@@ -53,7 +53,6 @@ const SAMPLES_HEADING = "What does this chart say?";
 export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
 
 export type Settings = {
-  progress: ProgressStyle;
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
@@ -268,7 +267,6 @@ export function Flow({
     drag: dragShown,
     message: messageShown,
     touch,
-    reduced,
     settings,
     samples: grid,
     onFile: (file) => take(judgeFile(file)),
@@ -282,7 +280,6 @@ type ScreenProps = {
   drag: "image" | "not-image" | "unknown" | null;
   message: string | null;
   touch: boolean;
-  reduced: boolean;
   settings: Settings;
   samples: Sample[];
   onSample: (s: Sample) => void;
@@ -291,21 +288,11 @@ type ScreenProps = {
 
 // ---- Shared parts ----
 
-/** The step's chart: the pasted image, named for what it is until the read names it. */
-function PastedChart({ chart, layout = "side" }: { chart: Chart; layout?: "side" | "stacked" }) {
-  return <ChartFigure layout={layout} image={chart.image} alt="The chart you pasted, being read." />;
-}
-
-function Progress({ p, stage }: { p: ScreenProps; stage: Extract<Stage, { kind: "reading" }> }) {
+/** The read's progress, focused while it runs (a focus-target: no ring). */
+function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
   return (
     <div id={PROGRESS} tabIndex={-1} className="focus-target">
-      <ReadProgress
-        style={p.settings.progress}
-        step={stage.step}
-        stepMs={p.settings.readMs / STEPS.length}
-        frozen={p.settings.freeze === "reading"}
-        reduced={p.reduced}
-      />
+      <ReadProgress step={stage.step} />
     </div>
   );
 }
@@ -363,27 +350,12 @@ function Samples(p: ScreenProps) {
 
   const reading = p.stage.kind === "reading" ? p.stage : null;
   if (reading) {
-    // The read: the reading's own frame (ReadingView), words on the left and the chart on the
-    // right from 1024px, stacked below it.
+    // The read: only the Loader and its words, centered in the window under the header row,
+    // placed as the Loader after the last answer is (Questions.tsx). Adi's pick, 2026-11-26.
     return (
-      <main className={cx(fadeOut, "flex w-full flex-col", reading.leaving && "opacity-0")}>
-        <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">
-          <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
-            <div className={cx(fadeIn, "min-w-0")}>
-              <ReadingHeader
-                layout="side"
-                overline="Reading"
-                headline="Reading your chart"
-                subheading="It takes a few seconds. If anything on it isn’t clear, ChartReader asks before it explains."
-              />
-            </div>
-            <div className={cx(fadeIn, "min-w-0")}>
-              <PastedChart chart={reading.chart} />
-              <div className="mt-8">
-                <Progress p={p} stage={reading} />
-              </div>
-            </div>
-          </div>
+      <main className={cx(fadeOut, "flex w-full flex-1 flex-col items-center justify-center px-gutter pb-section", reading.leaving && "opacity-0")}>
+        <div className={fadeIn}>
+          <Progress stage={reading} />
         </div>
       </main>
     );
