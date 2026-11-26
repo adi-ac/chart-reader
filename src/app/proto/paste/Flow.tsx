@@ -28,6 +28,7 @@ import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { AlertIcon } from "@/components/ui/icons";
 import type { ChartReading } from "@/lib/reading/contract";
+import type { MarkAvoid } from "@/lib/reading/screen";
 import { ACCEPT, FORMATS, type Verdict, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
@@ -44,6 +45,9 @@ export type Sample = {
   // Recreated only (2026-11-26): the chart's dark version, the same size and layout, shown in
   // place of image in dark mode (recreated/README.md, "Dark versions").
   imageDark?: StaticImageData;
+  // Recreated only (2026-11-26): the chart's printed text (draw.py), which the reading's marks
+  // keep off: never on the header, and on other text only where nothing beside is clear.
+  avoid?: MarkAvoid;
   // What the read "returns": its stored reading.
   reading: ChartReading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
@@ -68,7 +72,7 @@ export type Settings = {
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
 
-type Chart = { image: StaticImageData; imageDark?: StaticImageData; reading: ChartReading };
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: ChartReading };
 type Stage =
   | { kind: "empty" }
   | { kind: "reading"; chart: Chart; step: number; leaving: boolean }
@@ -162,7 +166,7 @@ export function Flow({
         samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
         null;
       onPasted({ ...size, matched: sample?.id ?? null });
-      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, reading: (sample ?? samples[0]).reading };
+      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, avoid: sample?.avoid, reading: (sample ?? samples[0]).reading };
       setMessage(null);
       setStage({ kind: "reading", chart, step: 0, leaving: false });
 
@@ -255,7 +259,7 @@ export function Flow({
 
   // The panel can hold the screen in one state, for review and screenshots.
   const f = settings.freeze;
-  const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, reading: samples[0].reading };
+  const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
   const messageShown =
@@ -263,7 +267,7 @@ export function Flow({
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in.
-  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} />;
+  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
 
   const props: ScreenProps = {
     stage: shown,

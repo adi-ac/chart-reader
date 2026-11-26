@@ -147,7 +147,8 @@ const recreated: Sample[] = grid.map((s) => {
   const { image, imageDark, file } = recreatedFiles[s.id as keyof typeof recreatedFiles];
   const read = RECREATED_READINGS.find((r) => r.id === file);
   if (!read) throw new Error(`No recreated reading for ${file}`);
-  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading };
+  // avoid: the chart's own text, which its marks keep off (screen.ts, placeMarks).
+  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading, avoid: read.avoid };
 });
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };

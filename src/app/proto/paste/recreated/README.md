@@ -227,6 +227,15 @@ couldn't be reached from the build environment (its network policy denied
   Andorra, Nauru). Positions in the densest cluster are the least certain, to within about 3 px
   (0.1 points of women's share, 0.3 of men's).
 
+## The charts' text, for mark placement
+
+`draw.py` measures every text element it draws (each `<text>`, a rotated one by the box around it)
+and writes the boxes into `<name>.regions.json` as `"text"`: the header as one band across the
+chart, from the top to the lowest of the title, subtitle, logo and legend, and every other text
+(axis and data labels, annotations, notes, the footer) as its own box. `readings.ts` hands them to
+the reading screen as `avoid`, so the marks never sit on the header and sit on other text only
+where no spot beside their region is clear (`docs/decisions/reading.md`, 2026-11-26).
+
 ## Kept so the stored readings stay true
 
 The readings are the stored ones, text unchanged, with only the regions measured again, except
