@@ -183,6 +183,8 @@
   --color-mark-edge: oklch(0.21 0 0 / 0.6); /* chart mark edge at rest: ink at 60% */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
   --color-chart-edge: oklch(0.209 0 0 / 0.12); /* the chart image's 1px edge, inside it: #181818 at 12% */
+  --color-chart-edge-faint: oklch(0.209 0 0 / 0.12); /* CANDIDATE: a dark chart's edge in dark mode, white at 6% (chart-edge in light) */
+  --color-chart-edge-strong: oklch(0.209 0 0 / 0.12); /* CANDIDATE: a dark chart's edge in dark mode, white at 24% (chart-edge in light) */
   --color-spotlight: oklch(0.5 0.131 249); /* the spotlight's ring on the chart: sky, the same in both modes */
   --color-spotlight-wash: oklch(1 0 0 / 0.6); /* the wash over the chart around the spotlight: white at 60% */
   --color-chart-edge-washed: oklch(0.209 0 0 / 0.1); /* the chart's edge drawn over the spotlight's wash: #181818 at 10% */
@@ -259,6 +261,8 @@
     --color-mark-edge: oklch(0.21 0 0 / 0.6);
     --color-mark-ink: oklch(0.209 0 0);
     --color-chart-edge: oklch(0.209 0 0 / 0.12);
+    --color-chart-edge-faint: oklch(0.209 0 0 / 0.12);
+    --color-chart-edge-strong: oklch(0.209 0 0 / 0.12);
     --color-spotlight: oklch(0.5 0.131 249);
     --color-spotlight-wash: oklch(1 0 0 / 0.6);
     --color-chart-edge-washed: oklch(0.209 0 0 / 0.1);
@@ -326,6 +330,8 @@
     --color-question: oklch(0.255 0.053 249);
     --color-on-question: oklch(0.945 0 0);
     --color-question-icon: oklch(0.83 0.084 249);
+    --color-chart-edge-faint: oklch(1 0 0 / 0.06);
+    --color-chart-edge-strong: oklch(1 0 0 / 0.24);
     --color-mark-pair-1: oklch(0.36 0.061 200);
     --color-mark-pair-2: oklch(0.36 0.08 30);
     --color-mark-pair-3: oklch(0.36 0.08 292);
@@ -389,6 +395,8 @@
       --color-question: oklch(0.255 0.053 249);
       --color-on-question: oklch(0.945 0 0);
       --color-question-icon: oklch(0.83 0.084 249);
+      --color-chart-edge-faint: oklch(1 0 0 / 0.06);
+      --color-chart-edge-strong: oklch(1 0 0 / 0.24);
       --color-mark-pair-1: oklch(0.36 0.061 200);
       --color-mark-pair-2: oklch(0.36 0.08 30);
       --color-mark-pair-3: oklch(0.36 0.08 292);
@@ -842,6 +850,10 @@
   outline: var(--line-hairline) solid var(--color-chart-edge);
   outline-offset: calc(var(--line-hairline) * -1);
 }
+/* CANDIDATES (2026-11-26): the dark-mode chart edge tokens on /proto/paste's panel are only
+ * read through var() there (proto/paste/chart-edge.css), and Tailwind emits a theme variable only
+ * when a utility uses it, so these two are named here. Remove with the tokens once Adi picks. */
+@source inline("outline-chart-edge-faint outline-chart-edge-strong");
 
 /*
  * The spotlight question (ChartSpotlight, 2026-11-22). chart-edge-washed: the chart's edge drawn

@@ -6,7 +6,7 @@
 // U.S. Energy Information Administration, Pew Research Center and Our World in Data, in Adi's
 // order, below. All are in samples/, outside the test set, 2000 × 1430 PNGs, unmodified apart
 // from resizing (samples/README.md has sources, licences and the resizing). 3 × 3 from 1024px; on
-// tablets (2 × 4) and phones (1 × 8) the ninth, OWID tobacco use, is hidden. The Statista
+// tablets (2 × 4) the ninth, OWID tobacco use, is hidden; phones show all nine in one column (2026-11-26). The Statista
 // samples (seven test-set charts, the multi-chart image with its crop stand-in, heat records and
 // food recalls) were replaced the same day.
 //
@@ -18,7 +18,7 @@
 //
 // The drawn set (the default, 2026-11-25): nine charts with invented data, drawn in the ferry's
 // style, each read by hand (drawn/SPEC.md, drawn/*-reading.ts), in the spec's order; the ninth,
-// reservoir level, is hidden on tablets and phones. The picker's Real samples shows the real charts
+// reservoir level, is hidden on tablets. The picker's Real samples shows the real charts
 // above, unchanged.
 //
 // Outside the grid, the ferry (sample-chart.svg, written by hand, 2 questions) is what any other
@@ -108,7 +108,7 @@ const grid: Sample[] = [
   { id: "watchdog", name: "News as watchdog", note: "lines, edited", image: watchdogImage, reading: stored(watchdogRead), credit: PEW },
   { id: "china", name: "China income", note: "bars", image: chinaImage, reading: stored(chinaRead), credit: OWID },
   { id: "poverty", name: "Poverty lines", note: "log x-axis", image: povertyImage, reading: stored(povertyRead), credit: OWID },
-  // Last: hidden under 1024px.
+  // Last: hidden on tablets (640 to 1023px).
   { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), credit: OWID },
 ];
 
@@ -123,7 +123,7 @@ const drawn: Sample[] = [
   { id: "ad-spend-sales", name: "Ad spend", note: "point past the axis", image: adSpendSalesImage, reading: adSpendSalesReading, credit: SAMPLE_DATA },
   { id: "temperature-ice-cream", name: "Ice cream", note: "dual axes, 2q", image: temperatureIceCreamImage, reading: temperatureIceCreamReading, credit: SAMPLE_DATA },
   { id: "remote-work", name: "Remote work", note: "label vs bar", image: remoteWorkImage, reading: remoteWorkReading, credit: SAMPLE_DATA },
-  // Last: hidden under 1024px.
+  // Last: hidden on tablets (640 to 1023px).
   { id: "reservoir-level", name: "Reservoir", note: "axis start, gap", image: reservoirLevelImage, reading: reservoirLevelReading, credit: SAMPLE_DATA },
 ];
 
