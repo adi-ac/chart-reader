@@ -20,6 +20,11 @@
 [data-logo-row] > :last-child {
   margin-inline-start: calc(var(--spacing-1) * -1);
 }
+/* On the panel (2026-11-26): Pew to OWID 11px, the 14px gap less 3px. No spacing token is odd,
+ * so the 3px is three quarters of spacing-1 (4px). */
+[data-logo-row][data-pew-owid="11"] > :last-child {
+  margin-inline-start: calc(var(--spacing-1) * -0.75);
+}
 @media (width >= 40rem) {
   [data-logo-row] > svg {
     height: var(--spacing-5);
