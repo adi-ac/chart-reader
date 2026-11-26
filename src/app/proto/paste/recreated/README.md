@@ -25,7 +25,8 @@ The same on all nine, in SVG pixels:
   first line. The ferry's title is 16px; at 16px BLS's earnings title can't fit two lines at any
   margin (its last word, "Index", runs over), so all nine are 15px.
 - **Subtitle:** 12px, at most two lines (baselines 66 and 81), where the chart has one.
-- **Plot:** from y 92 to just above the footer. Each plot fills that space.
+- **Plot:** from y 92 to just above the footer. Each plot fills that space, except the five fitted
+  plots below.
 - **Footer:** the chart's own notes and source lines, where it has them, 10px, 12 apart, anchored
   at the bottom: the last line is always at baseline 390, and the others stack up from it (Pew tax,
   Pew watchdog, OWID's three). There's no "Redrawn from [source] for ChartReader." line (removed
@@ -34,8 +35,29 @@ The same on all nine, in SVG pixels:
   charts are CC BY, which asks that changes be indicated (Adi, the same day). The other six have
   none (Adi's call): BLS's and EIA's are public domain, and Pew's are used under Pew's terms of use
   (`samples/README.md`), not checked here for a changes notice.
-- **Bottom:** every chart's last line of text sits on baseline 390. On a chart with no footer (BLS's
-  three, EIA) the plot runs down so its x-axis labels sit there.
+- **Fitted plots (BLS's three, EIA, Pew tax; Adi, 2026-11-26):** these five have a short header
+  (one or two title lines, at most one subtitle line), so a plot from y 92 left dead space above
+  it. Their legend, if any, now sits 11px under the last title or subtitle line (the title-to-
+  subtitle gap), and the plot grows (a taller y axis or taller rows, never stretched sideways) so
+  its ink starts 13px under the header's last ink and ends 13px above the footer's first line or,
+  with no footer, above baseline 390. 13px is the gap the other four already have above and below
+  their plot. `draw.py` (`Chart.fit`) records the measures in `<name>.regions.json` ("frame"), and
+  `frame.test.ts` holds them.
+
+  | Chart | Header ends | Plot ink | Below it | Plot box, was → now |
+  | --- | --- | --- | --- | --- |
+  | BLS productivity | legend, y 67 | 80 to 377 | baseline 390 | 265 → 277.6px tall (y axis) |
+  | BLS earnings and CPI | legend, y 93 | 106 to 377 | baseline 390 | 237 → 250px (y axis) |
+  | BLS CPI categories | title, baseline 46 | 59 to 377 | baseline 390 | 282 → 304px (20 rows) |
+  | EIA electricity losses | subtitle, baseline 66 | 79 to 377 | baseline 390 | 275 → 278.6px (y axes) |
+  | Pew tax frustrations | legend, y 87 | 100 to 357.8 | footer, 370.8 | 249 → 276.6px (5 rows) |
+
+  Each grew into the space and moved up with it; none was stretched sideways. EIA grew least: its
+  header (a subtitle) already ended low, and the 13px gap it now keeps above 390 takes back most
+  of what the higher top gave.
+
+- **Bottom:** on the other four, and on Pew tax, the last line of text is the footer's, on baseline
+  390. On BLS's three and EIA, which have no footer, the plot's x-axis labels end 13px above 390.
 - **Type:** Arial throughout; axis and category labels 11px; nothing smaller than 10px.
 
 ## Dark versions
