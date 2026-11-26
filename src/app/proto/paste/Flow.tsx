@@ -41,6 +41,9 @@ export type Sample = {
   // What the panel says beside the name.
   note: string;
   image: StaticImageData;
+  // Recreated only (2026-11-26): the chart's dark version, the same size and layout, shown in
+  // place of image in dark mode (recreated/README.md, "Dark versions").
+  imageDark?: StaticImageData;
   // What the read "returns": its stored reading.
   reading: ChartReading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
@@ -65,7 +68,7 @@ export type Settings = {
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
 
-type Chart = { image: StaticImageData; reading: ChartReading };
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; reading: ChartReading };
 type Stage =
   | { kind: "empty" }
   | { kind: "reading"; chart: Chart; step: number; leaving: boolean }
@@ -159,7 +162,7 @@ export function Flow({
         samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
         null;
       onPasted({ ...size, matched: sample?.id ?? null });
-      const chart: Chart = { image: { src, ...size }, reading: (sample ?? samples[0]).reading };
+      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, reading: (sample ?? samples[0]).reading };
       setMessage(null);
       setStage({ kind: "reading", chart, step: 0, leaving: false });
 
@@ -252,7 +255,7 @@ export function Flow({
 
   // The panel can hold the screen in one state, for review and screenshots.
   const f = settings.freeze;
-  const frozenChart: Chart = { image: samples[0].image, reading: samples[0].reading };
+  const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, reading: samples[0].reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
   const messageShown =
@@ -260,7 +263,7 @@ export function Flow({
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in.
-  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} />;
+  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} />;
 
   const props: ScreenProps = {
     stage: shown,
@@ -495,14 +498,25 @@ function Samples(p: ScreenProps) {
                   aria-label={`Sample chart: ${s.reading.chart.title || s.name}. ${s.credit}.`}
                   className="flex w-full cursor-pointer rounded-chart"
                 >
-                  <NextImage
-                    src={s.image}
-                    alt=""
-                    // design-lint-allow: next/image builds its srcset from pixel widths (a third of the 900px column)
-                    sizes="(min-width: 1024px) 284px, (min-width: 640px) 50vw, 100vw"
-                    loading="eager"
-                    className="chart-edge block h-auto w-full rounded-chart object-contain"
-                  />
+                  {/* A Recreated chart has a dark version too: both are in the tile, and
+                      theme-image.css shows the one that fits the theme, so a theme switch
+                      swaps it at once. */}
+                  {[s.image, s.imageDark].map((image, dark) =>
+                    image ? (
+                      <NextImage
+                        key={dark}
+                        src={image}
+                        alt=""
+                        // design-lint-allow: next/image builds its srcset from pixel widths (a third of the 900px column)
+                        sizes="(min-width: 1024px) 284px, (min-width: 640px) 50vw, 100vw"
+                        loading="eager"
+                        className={cx(
+                          "chart-edge block h-auto w-full rounded-chart object-contain",
+                          s.imageDark && (dark ? "proto-dark-image" : "proto-light-image"),
+                        )}
+                      />
+                    ) : null,
+                  )}
                 </button>
               </li>
             ))}
