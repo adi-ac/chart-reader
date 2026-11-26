@@ -1,0 +1,155 @@
+/*
+ * PROTOTYPE (2026-11-26): the marks' dark-mode options on /proto/paste's panel (Harness.tsx), for
+ * Adi to compare. Harness puts the picks on <html> (data-proto-mark-rest, data-proto-mark-active);
+ * every rule here needs dark mode too, so light mode never changes. The first option of each,
+ * today's look, has no rule. Tokens only: each option points today's tokens at others in
+ * palette.ts (MARK_ACTIVE_DARK), which hold the values and their contrast checks.
+ *
+ * Marks at rest, "Dark fill": a chart mark on a dark chart (Questions.tsx marks the screen
+ * data-proto-dark-chart while a chart's dark version is on it) takes the list markers' dark
+ * colors: the dark fill (surface's dark value, the chart's own background), the light numeral
+ * and the light edge at 60%. On a light chart (Samples, Real samples) marks stay white.
+ *
+ * Marks active: Deep and Deeper swap each pastel and its gradient for a darker one in the same
+ * hue, with the numeral and edge light (mark-list-ink). Tinted edge is Deeper's fill with each
+ * pair's edge in its own hue, light. The range outline's active edge goes light with them.
+ */
+:root[data-theme="dark"][data-proto-mark-rest="dark"] [data-proto-dark-chart] {
+  --color-mark: var(--color-mark-list);
+  --color-mark-edge: var(--color-mark-list-edge);
+  --color-mark-ink: var(--color-mark-list-ink);
+}
+
+:root[data-theme="dark"][data-proto-mark-active="deep"] {
+  --color-mark-pair-1: var(--color-mark-pair-1-deep);
+  --color-mark-pair-1-top: var(--color-mark-pair-1-deep-top);
+  --color-mark-pair-1-bottom: var(--color-mark-pair-1-deep-bottom);
+  --color-mark-pair-1-edge: var(--color-mark-list-ink);
+  --color-mark-pair-2: var(--color-mark-pair-2-deep);
+  --color-mark-pair-2-top: var(--color-mark-pair-2-deep-top);
+  --color-mark-pair-2-bottom: var(--color-mark-pair-2-deep-bottom);
+  --color-mark-pair-2-edge: var(--color-mark-list-ink);
+  --color-mark-pair-3: var(--color-mark-pair-3-deep);
+  --color-mark-pair-3-top: var(--color-mark-pair-3-deep-top);
+  --color-mark-pair-3-bottom: var(--color-mark-pair-3-deep-bottom);
+  --color-mark-pair-3-edge: var(--color-mark-list-ink);
+  --color-mark-pair-4: var(--color-mark-pair-4-deep);
+  --color-mark-pair-4-top: var(--color-mark-pair-4-deep-top);
+  --color-mark-pair-4-bottom: var(--color-mark-pair-4-deep-bottom);
+  --color-mark-pair-4-edge: var(--color-mark-list-ink);
+  --color-mark-ink-active: var(--color-mark-list-ink);
+  --color-mark-edge-active: var(--color-mark-list-ink);
+}
+
+:root[data-theme="dark"][data-proto-mark-active="deeper"] {
+  --color-mark-pair-1: var(--color-mark-pair-1-deeper);
+  --color-mark-pair-1-top: var(--color-mark-pair-1-deeper-top);
+  --color-mark-pair-1-bottom: var(--color-mark-pair-1-deeper-bottom);
+  --color-mark-pair-1-edge: var(--color-mark-list-ink);
+  --color-mark-pair-2: var(--color-mark-pair-2-deeper);
+  --color-mark-pair-2-top: var(--color-mark-pair-2-deeper-top);
+  --color-mark-pair-2-bottom: var(--color-mark-pair-2-deeper-bottom);
+  --color-mark-pair-2-edge: var(--color-mark-list-ink);
+  --color-mark-pair-3: var(--color-mark-pair-3-deeper);
+  --color-mark-pair-3-top: var(--color-mark-pair-3-deeper-top);
+  --color-mark-pair-3-bottom: var(--color-mark-pair-3-deeper-bottom);
+  --color-mark-pair-3-edge: var(--color-mark-list-ink);
+  --color-mark-pair-4: var(--color-mark-pair-4-deeper);
+  --color-mark-pair-4-top: var(--color-mark-pair-4-deeper-top);
+  --color-mark-pair-4-bottom: var(--color-mark-pair-4-deeper-bottom);
+  --color-mark-pair-4-edge: var(--color-mark-list-ink);
+  --color-mark-ink-active: var(--color-mark-list-ink);
+  --color-mark-edge-active: var(--color-mark-list-ink);
+}
+
+:root[data-theme="dark"][data-proto-mark-active="tint-edge"] {
+  --color-mark-pair-1: var(--color-mark-pair-1-deeper);
+  --color-mark-pair-1-top: var(--color-mark-pair-1-deeper-top);
+  --color-mark-pair-1-bottom: var(--color-mark-pair-1-deeper-bottom);
+  --color-mark-pair-1-edge: var(--color-mark-pair-1-tint-edge);
+  --color-mark-pair-2: var(--color-mark-pair-2-deeper);
+  --color-mark-pair-2-top: var(--color-mark-pair-2-deeper-top);
+  --color-mark-pair-2-bottom: var(--color-mark-pair-2-deeper-bottom);
+  --color-mark-pair-2-edge: var(--color-mark-pair-2-tint-edge);
+  --color-mark-pair-3: var(--color-mark-pair-3-deeper);
+  --color-mark-pair-3-top: var(--color-mark-pair-3-deeper-top);
+  --color-mark-pair-3-bottom: var(--color-mark-pair-3-deeper-bottom);
+  --color-mark-pair-3-edge: var(--color-mark-pair-3-tint-edge);
+  --color-mark-pair-4: var(--color-mark-pair-4-deeper);
+  --color-mark-pair-4-top: var(--color-mark-pair-4-deeper-top);
+  --color-mark-pair-4-bottom: var(--color-mark-pair-4-deeper-bottom);
+  --color-mark-pair-4-edge: var(--color-mark-pair-4-tint-edge);
+  --color-mark-ink-active: var(--color-mark-list-ink);
+  --color-mark-edge-active: var(--color-mark-list-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"])[data-proto-mark-rest="dark"] [data-proto-dark-chart] {
+    --color-mark: var(--color-mark-list);
+    --color-mark-edge: var(--color-mark-list-edge);
+    --color-mark-ink: var(--color-mark-list-ink);
+  }
+
+    :root:not([data-theme="light"])[data-proto-mark-active="deep"] {
+    --color-mark-pair-1: var(--color-mark-pair-1-deep);
+    --color-mark-pair-1-top: var(--color-mark-pair-1-deep-top);
+    --color-mark-pair-1-bottom: var(--color-mark-pair-1-deep-bottom);
+    --color-mark-pair-1-edge: var(--color-mark-list-ink);
+    --color-mark-pair-2: var(--color-mark-pair-2-deep);
+    --color-mark-pair-2-top: var(--color-mark-pair-2-deep-top);
+    --color-mark-pair-2-bottom: var(--color-mark-pair-2-deep-bottom);
+    --color-mark-pair-2-edge: var(--color-mark-list-ink);
+    --color-mark-pair-3: var(--color-mark-pair-3-deep);
+    --color-mark-pair-3-top: var(--color-mark-pair-3-deep-top);
+    --color-mark-pair-3-bottom: var(--color-mark-pair-3-deep-bottom);
+    --color-mark-pair-3-edge: var(--color-mark-list-ink);
+    --color-mark-pair-4: var(--color-mark-pair-4-deep);
+    --color-mark-pair-4-top: var(--color-mark-pair-4-deep-top);
+    --color-mark-pair-4-bottom: var(--color-mark-pair-4-deep-bottom);
+    --color-mark-pair-4-edge: var(--color-mark-list-ink);
+    --color-mark-ink-active: var(--color-mark-list-ink);
+    --color-mark-edge-active: var(--color-mark-list-ink);
+  }
+
+    :root:not([data-theme="light"])[data-proto-mark-active="deeper"] {
+    --color-mark-pair-1: var(--color-mark-pair-1-deeper);
+    --color-mark-pair-1-top: var(--color-mark-pair-1-deeper-top);
+    --color-mark-pair-1-bottom: var(--color-mark-pair-1-deeper-bottom);
+    --color-mark-pair-1-edge: var(--color-mark-list-ink);
+    --color-mark-pair-2: var(--color-mark-pair-2-deeper);
+    --color-mark-pair-2-top: var(--color-mark-pair-2-deeper-top);
+    --color-mark-pair-2-bottom: var(--color-mark-pair-2-deeper-bottom);
+    --color-mark-pair-2-edge: var(--color-mark-list-ink);
+    --color-mark-pair-3: var(--color-mark-pair-3-deeper);
+    --color-mark-pair-3-top: var(--color-mark-pair-3-deeper-top);
+    --color-mark-pair-3-bottom: var(--color-mark-pair-3-deeper-bottom);
+    --color-mark-pair-3-edge: var(--color-mark-list-ink);
+    --color-mark-pair-4: var(--color-mark-pair-4-deeper);
+    --color-mark-pair-4-top: var(--color-mark-pair-4-deeper-top);
+    --color-mark-pair-4-bottom: var(--color-mark-pair-4-deeper-bottom);
+    --color-mark-pair-4-edge: var(--color-mark-list-ink);
+    --color-mark-ink-active: var(--color-mark-list-ink);
+    --color-mark-edge-active: var(--color-mark-list-ink);
+  }
+
+    :root:not([data-theme="light"])[data-proto-mark-active="tint-edge"] {
+    --color-mark-pair-1: var(--color-mark-pair-1-deeper);
+    --color-mark-pair-1-top: var(--color-mark-pair-1-deeper-top);
+    --color-mark-pair-1-bottom: var(--color-mark-pair-1-deeper-bottom);
+    --color-mark-pair-1-edge: var(--color-mark-pair-1-tint-edge);
+    --color-mark-pair-2: var(--color-mark-pair-2-deeper);
+    --color-mark-pair-2-top: var(--color-mark-pair-2-deeper-top);
+    --color-mark-pair-2-bottom: var(--color-mark-pair-2-deeper-bottom);
+    --color-mark-pair-2-edge: var(--color-mark-pair-2-tint-edge);
+    --color-mark-pair-3: var(--color-mark-pair-3-deeper);
+    --color-mark-pair-3-top: var(--color-mark-pair-3-deeper-top);
+    --color-mark-pair-3-bottom: var(--color-mark-pair-3-deeper-bottom);
+    --color-mark-pair-3-edge: var(--color-mark-pair-3-tint-edge);
+    --color-mark-pair-4: var(--color-mark-pair-4-deeper);
+    --color-mark-pair-4-top: var(--color-mark-pair-4-deeper-top);
+    --color-mark-pair-4-bottom: var(--color-mark-pair-4-deeper-bottom);
+    --color-mark-pair-4-edge: var(--color-mark-pair-4-tint-edge);
+    --color-mark-ink-active: var(--color-mark-list-ink);
+    --color-mark-edge-active: var(--color-mark-list-ink);
+  }
+}

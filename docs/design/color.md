@@ -66,7 +66,10 @@ The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) a
 | Token | For |
 | --- | --- |
 | `mark`, `mark-edge`, `mark-ink` | a chart mark at rest: white, an edge of ink at 60%, a `#181818` numeral |
-| `mark-edge-active` | the edge of either mark in the active pair: 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke (`stroke-mark-edge-active`), never a `ring-*` |
+| `mark-edge-active` | the active edge of a range outline (ChartMark's `range`), `#181818`. A mark's own active edge is its pair's `mark-pair-N-edge` (below) |
+| `mark-pair-1-edge` … `mark-pair-4-edge` | the edge of either mark in the active pair: `#181818` for all four, one token per pair so a theme can tint it (2026-11-26). 1.33px (`--mark-edge-active`), hovered, focused or pinned, on every device (2026-11-20, `docs/decisions/reading.md`). Drawn as an SVG stroke, never a `ring-*` |
+| `mark-ink-active` | the numeral of either mark in the active pair: `#181818` (2026-11-26; it was `mark-ink`, the same value), its own token so a theme can change it apart from a resting chart mark's |
+| `mark-pair-N-deep`, `-deeper` (with `-top`, `-bottom`), `mark-pair-N-tint-edge` | **Candidates, not in use outside `/proto/paste`.** Dark mode's active-mark options for Adi to compare on the prototype panel (2026-11-26, `decisions/color.md`). In light mode each equals today's pastel or `#181818`, so light can't change. Remove the ones not picked |
 | `mark-pair-1` … `mark-pair-4` | the active pair's pastel, in the order pairs take them: aqua, coral, lavender, apricot. Apricot and coral, the closest pair, are never neighbors (`decisions/color.md`, 2026-11-18). |
 | `mark-pair-1-top` … `mark-pair-4-bottom` | each pastel's gradient stops, 0.02 above and below it in L, the same in both modes. Only `Mark` uses them, on the layer it fades in while a pair is active (2026-11-20) |
 | `chart-edge` | the chart image's faint edge, drawn inside it: `#181818` at 12%, the same in both modes. Only ChartFigure uses it, through the `chart-edge` utility. While a spotlight is up it's off, and `chart-edge-washed` takes its place. |
