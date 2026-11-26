@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400" font-family="Arial, Helvetica, sans-serif">
+  <!-- Drawn sample, invented data (SPEC.md, chart 3). Stacked: gas, then wind on gas, then solar on wind (2.3px a unit, 0 at 340.5). Each band at 60% opacity. Even years interpolated. -->
+  <rect width="560" height="400" fill="#ffffff"/>
+  <text x="24" y="32" font-size="16" font-weight="700" fill="#1f2328">Electricity generation by source</text>
+  <text x="24" y="52" font-size="12" fill="#57606a">Gas, wind and solar, 2015 to 2025</text>
+  <text x="24" y="72" font-size="11" fill="#57606a">Generation</text>
+  <!-- Legend -->
+  <g font-size="11" fill="#57606a">
+    <rect x="96" y="63" width="10" height="10" fill="#8c959f" fill-opacity="0.6"/>
+    <text x="110" y="72">Gas</text>
+    <rect x="147.5" y="63" width="10" height="10" fill="#3d6fb4" fill-opacity="0.6"/>
+    <text x="161.5" y="72">Wind</text>
+    <rect x="205.5" y="63" width="10" height="10" fill="#e0a030" fill-opacity="0.6"/>
+    <text x="219.5" y="72">Solar</text>
+  </g>
+  <!-- Gridlines at 20, 40, 60, 80 and 100 -->
+  <g stroke="#e4e6e9" stroke-width="1">
+    <line x1="56" y1="294.5" x2="536" y2="294.5"/>
+    <line x1="56" y1="248.5" x2="536" y2="248.5"/>
+    <line x1="56" y1="202.5" x2="536" y2="202.5"/>
+    <line x1="56" y1="156.5" x2="536" y2="156.5"/>
+    <line x1="56" y1="110.5" x2="536" y2="110.5"/>
+  </g>
+  <!-- Gas: 60, 59, 58, 56.5, 55, 53.5, 52, 50, 48, 46.5, 45 -->
+  <polygon points="80,202.5 124,204.8 168,207.1 212,210.6 256,214 300,217.4 344,220.9 388,225.5 432,230.1 476,233.6 520,237 520,340.5 476,340.5 432,340.5 388,340.5 344,340.5 300,340.5 256,340.5 212,340.5 168,340.5 124,340.5 80,340.5" fill="#8c959f" fill-opacity="0.6"/>
+  <polyline points="80,202.5 124,204.8 168,207.1 212,210.6 256,214 300,217.4 344,220.9 388,225.5 432,230.1 476,233.6 520,237" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Wind, on gas: 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30 -->
+  <polygon points="80,179.5 124,177.2 168,174.9 212,173.8 256,172.6 300,171.5 344,170.3 388,170.3 432,170.3 476,169.2 520,168 520,237 476,233.6 432,230.1 388,225.5 344,220.9 300,217.4 256,214 212,210.6 168,207.1 124,204.8 80,202.5" fill="#3d6fb4" fill-opacity="0.6"/>
+  <polyline points="80,179.5 124,177.2 168,174.9 212,173.8 256,172.6 300,171.5 344,170.3 388,170.3 432,170.3 476,169.2 520,168" fill="none" stroke="#3d6fb4" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Solar, on wind: 2, 3, 4, 5.5, 7, 9, 11, 13, 15, 17.5, 20 -->
+  <polygon points="80,174.9 124,170.3 168,165.7 212,161.1 256,156.5 300,150.8 344,145 388,140.4 432,135.8 476,128.9 520,122 520,168 476,169.2 432,170.3 388,170.3 344,170.3 300,171.5 256,172.6 212,173.8 168,174.9 124,177.2 80,179.5" fill="#e0a030" fill-opacity="0.6"/>
+  <polyline points="80,174.9 124,170.3 168,165.7 212,161.1 256,156.5 300,150.8 344,145 388,140.4 432,135.8 476,128.9 520,122" fill="none" stroke="#e0a030" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="56" y1="340.5" x2="536" y2="340.5" stroke="#8c959f" stroke-width="1"/>
+  <g font-size="11" fill="#57606a" text-anchor="end">
+    <text x="48" y="114">100</text>
+    <text x="48" y="160">80</text>
+    <text x="48" y="206">60</text>
+    <text x="48" y="252">40</text>
+    <text x="48" y="298">20</text>
+    <text x="48" y="344">0</text>
+  </g>
+  <g font-size="11" fill="#1f2328" text-anchor="middle">
+    <text x="80" y="358">2015</text>
+    <text x="124" y="358">2016</text>
+    <text x="168" y="358">2017</text>
+    <text x="212" y="358">2018</text>
+    <text x="256" y="358">2019</text>
+    <text x="300" y="358">2020</text>
+    <text x="344" y="358">2021</text>
+    <text x="388" y="358">2022</text>
+    <text x="432" y="358">2023</text>
+    <text x="476" y="358">2024</text>
+    <text x="520" y="358">2025</text>
+  </g>
+  <text x="24" y="386" font-size="11" fill="#57606a">Sample data.</text>
+</svg>

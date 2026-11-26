@@ -143,6 +143,8 @@
   --color-page: oklch(0.99 0 0); /* page background (#FCFCFC) */
   --color-surface: oklch(1 0 0); /* raised surface: floating pills (grouped controls, such as the theme switch) */
   --color-ink: oklch(0.21 0 0); /* text */
+  --color-logo-soft: oklch(0.565 0 0); /* the EIA logo in the credit row, a little softer than ink-muted */
+  --color-logo-shade: oklch(0.45 0 0); /* the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted */
   --color-ink-muted: oklch(0.52 0 0); /* secondary text: the subheading and overline */
   --color-ink-subtle: oklch(0.62 0 0); /* large text and hints only, never body text */
   --color-line: oklch(0.9 0 0); /* hairline divider (decorative) */
@@ -177,6 +179,7 @@
   --color-question: oklch(0.94 0.022 249); /* Open question: chip fill */
   --color-on-question: oklch(0.21 0 0); /* Open question: chip text */
   --color-question-icon: oklch(0.45 0.117 249); /* Open question: icon */
+  --color-error: oklch(0.5 0.182 25); /* an error's text and icon: red, the drop box's rejection */
   --color-mark: oklch(1 0 0); /* mark fill at rest (white) */
   --color-mark-edge: oklch(0.21 0 0 / 0.6); /* chart mark edge at rest: ink at 60% */
   --color-mark-ink: oklch(0.209 0 0); /* mark numeral (#181818) */
@@ -184,7 +187,7 @@
   --color-spotlight: oklch(0.5 0.131 249); /* the spotlight's ring on the chart: sky, the same in both modes */
   --color-spotlight-wash: oklch(1 0 0 / 0.6); /* the wash over the chart around the spotlight: white at 60% */
   --color-chart-edge-washed: oklch(0.209 0 0 / 0.1); /* the chart's edge drawn over the spotlight's wash: #181818 at 10% */
-  --color-mark-edge-active: oklch(0.209 0 0); /* mark edge when active (#181818) */
+  --color-mark-edge-active: oklch(0.209 0 0); /* a range outline's edge when its pair is active (#181818); light on a dark chart (dark-chart) */
   --color-mark-pair-1: oklch(0.91 0.062 200); /* active mark pair: aqua 200° */
   --color-mark-pair-2: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
   --color-mark-pair-3: oklch(0.9 0.05 292); /* active mark pair: lavender 292° */
@@ -197,6 +200,11 @@
   --color-mark-pair-3-bottom: oklch(0.88 0.06 292); /* active mark pair gradient, bottom: lavender at L -0.02 */
   --color-mark-pair-4-top: oklch(0.93 0.042 60); /* active mark pair gradient, top: apricot at L +0.02 */
   --color-mark-pair-4-bottom: oklch(0.89 0.068 60); /* active mark pair gradient, bottom: apricot at L -0.02 */
+  --color-mark-ink-active: oklch(0.209 0 0); /* mark numeral when active: #181818 in light, light in dark */
+  --color-mark-pair-1-edge: oklch(0.209 0 0); /* active mark edge, pair 1: #181818 in light, aqua at L 0.82 in dark */
+  --color-mark-pair-2-edge: oklch(0.209 0 0); /* active mark edge, pair 2: #181818 in light, coral at L 0.82 in dark */
+  --color-mark-pair-3-edge: oklch(0.209 0 0); /* active mark edge, pair 3: #181818 in light, lavender at L 0.82 in dark */
+  --color-mark-pair-4-edge: oklch(0.209 0 0); /* active mark edge, pair 4: #181818 in light, apricot at L 0.82 in dark */
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
   --color-mark-list-edge: oklch(0.21 0 0 / 0.6); /* list marker edge at rest: ink at 60%, following the theme */
@@ -212,6 +220,8 @@
     --color-page: oklch(0.99 0 0);
     --color-surface: oklch(1 0 0);
     --color-ink: oklch(0.21 0 0);
+    --color-logo-soft: oklch(0.565 0 0);
+    --color-logo-shade: oklch(0.45 0 0);
     --color-ink-muted: oklch(0.52 0 0);
     --color-ink-subtle: oklch(0.62 0 0);
     --color-line: oklch(0.9 0 0);
@@ -246,6 +256,7 @@
     --color-question: oklch(0.94 0.022 249);
     --color-on-question: oklch(0.21 0 0);
     --color-question-icon: oklch(0.45 0.117 249);
+    --color-error: oklch(0.5 0.182 25);
     --color-mark: oklch(1 0 0);
     --color-mark-edge: oklch(0.21 0 0 / 0.6);
     --color-mark-ink: oklch(0.209 0 0);
@@ -266,6 +277,11 @@
     --color-mark-pair-3-bottom: oklch(0.88 0.06 292);
     --color-mark-pair-4-top: oklch(0.93 0.042 60);
     --color-mark-pair-4-bottom: oklch(0.89 0.068 60);
+    --color-mark-ink-active: oklch(0.209 0 0);
+    --color-mark-pair-1-edge: oklch(0.209 0 0);
+    --color-mark-pair-2-edge: oklch(0.209 0 0);
+    --color-mark-pair-3-edge: oklch(0.209 0 0);
+    --color-mark-pair-4-edge: oklch(0.209 0 0);
     --color-mark-list: oklch(1 0 0);
     --color-mark-list-ink: oklch(0.209 0 0);
     --color-mark-list-edge: oklch(0.21 0 0 / 0.6);
@@ -276,6 +292,8 @@
     --color-page: oklch(0.185 0 0);
     --color-surface: oklch(0.12 0 0);
     --color-ink: oklch(0.945 0 0);
+    --color-logo-soft: oklch(0.754 0 0);
+    --color-logo-shade: oklch(0.7 0 0);
     --color-ink-muted: oklch(0.784 0 0);
     --color-ink-subtle: oklch(0.69 0 0);
     --color-line: oklch(0.3 0 0);
@@ -310,6 +328,24 @@
     --color-question: oklch(0.255 0.053 249);
     --color-on-question: oklch(0.945 0 0);
     --color-question-icon: oklch(0.83 0.084 249);
+    --color-error: oklch(0.8 0.102 25);
+    --color-mark-pair-1: oklch(0.36 0.061 200);
+    --color-mark-pair-2: oklch(0.36 0.08 30);
+    --color-mark-pair-3: oklch(0.36 0.08 292);
+    --color-mark-pair-4: oklch(0.36 0.08 60);
+    --color-mark-pair-1-top: oklch(0.38 0.064 200);
+    --color-mark-pair-1-bottom: oklch(0.34 0.057 200);
+    --color-mark-pair-2-top: oklch(0.38 0.084 30);
+    --color-mark-pair-2-bottom: oklch(0.34 0.076 30);
+    --color-mark-pair-3-top: oklch(0.38 0.084 292);
+    --color-mark-pair-3-bottom: oklch(0.34 0.075 292);
+    --color-mark-pair-4-top: oklch(0.38 0.084 60);
+    --color-mark-pair-4-bottom: oklch(0.34 0.075 60);
+    --color-mark-ink-active: oklch(0.946 0 0);
+    --color-mark-pair-1-edge: oklch(0.82 0.076 200);
+    --color-mark-pair-2-edge: oklch(0.82 0.086 30);
+    --color-mark-pair-3-edge: oklch(0.82 0.093 292);
+    --color-mark-pair-4-edge: oklch(0.82 0.117 60);
     --color-mark-list: oklch(0.12 0 0);
     --color-mark-list-ink: oklch(0.946 0 0);
     --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
@@ -320,6 +356,8 @@
       --color-page: oklch(0.185 0 0);
       --color-surface: oklch(0.12 0 0);
       --color-ink: oklch(0.945 0 0);
+      --color-logo-soft: oklch(0.754 0 0);
+      --color-logo-shade: oklch(0.7 0 0);
       --color-ink-muted: oklch(0.784 0 0);
       --color-ink-subtle: oklch(0.69 0 0);
       --color-line: oklch(0.3 0 0);
@@ -354,6 +392,24 @@
       --color-question: oklch(0.255 0.053 249);
       --color-on-question: oklch(0.945 0 0);
       --color-question-icon: oklch(0.83 0.084 249);
+      --color-error: oklch(0.8 0.102 25);
+      --color-mark-pair-1: oklch(0.36 0.061 200);
+      --color-mark-pair-2: oklch(0.36 0.08 30);
+      --color-mark-pair-3: oklch(0.36 0.08 292);
+      --color-mark-pair-4: oklch(0.36 0.08 60);
+      --color-mark-pair-1-top: oklch(0.38 0.064 200);
+      --color-mark-pair-1-bottom: oklch(0.34 0.057 200);
+      --color-mark-pair-2-top: oklch(0.38 0.084 30);
+      --color-mark-pair-2-bottom: oklch(0.34 0.076 30);
+      --color-mark-pair-3-top: oklch(0.38 0.084 292);
+      --color-mark-pair-3-bottom: oklch(0.34 0.075 292);
+      --color-mark-pair-4-top: oklch(0.38 0.084 60);
+      --color-mark-pair-4-bottom: oklch(0.34 0.075 60);
+      --color-mark-ink-active: oklch(0.946 0 0);
+      --color-mark-pair-1-edge: oklch(0.82 0.076 200);
+      --color-mark-pair-2-edge: oklch(0.82 0.086 30);
+      --color-mark-pair-3-edge: oklch(0.82 0.093 292);
+      --color-mark-pair-4-edge: oklch(0.82 0.117 60);
       --color-mark-list: oklch(0.12 0 0);
       --color-mark-list-ink: oklch(0.946 0 0);
       --color-mark-list-edge: oklch(0.945 0 0 / 0.6);
@@ -381,6 +437,7 @@
       --color-unreadable-icon: oklch(0.45 0.171 344);
       --color-question: oklch(0.94 0.025 249);
       --color-question-icon: oklch(0.45 0.152 249);
+      --color-error: oklch(0.5 0.205 25);
       --color-spotlight: oklch(0.5 0.169 249);
       --color-mark-pair-1: oklch(0.91 0.067 200);
       --color-mark-pair-2: oklch(0.9 0.057 30);
@@ -415,6 +472,23 @@
       --color-unreadable-icon: oklch(0.83 0.128 344);
       --color-question: oklch(0.255 0.069 249);
       --color-question-icon: oklch(0.83 0.091 249);
+      --color-error: oklch(0.8 0.132 25);
+      --color-mark-pair-1: oklch(0.36 0.082 200);
+      --color-mark-pair-2: oklch(0.36 0.089 30);
+      --color-mark-pair-3: oklch(0.36 0.082 292);
+      --color-mark-pair-4: oklch(0.36 0.091 60);
+      --color-mark-pair-1-top: oklch(0.38 0.086 200);
+      --color-mark-pair-1-bottom: oklch(0.34 0.077 200);
+      --color-mark-pair-2-top: oklch(0.38 0.094 30);
+      --color-mark-pair-2-bottom: oklch(0.34 0.084 30);
+      --color-mark-pair-3-top: oklch(0.38 0.086 292);
+      --color-mark-pair-3-bottom: oklch(0.34 0.077 292);
+      --color-mark-pair-4-top: oklch(0.38 0.096 60);
+      --color-mark-pair-4-bottom: oklch(0.34 0.086 60);
+      --color-mark-pair-1-edge: oklch(0.82 0.102 200);
+      --color-mark-pair-2-edge: oklch(0.82 0.11 30);
+      --color-mark-pair-3-edge: oklch(0.82 0.102 292);
+      --color-mark-pair-4-edge: oklch(0.82 0.149 60);
     }
   }
   @media (prefers-color-scheme: dark) and (color-gamut: p3) {
@@ -438,6 +512,23 @@
       --color-unreadable-icon: oklch(0.83 0.128 344);
       --color-question: oklch(0.255 0.069 249);
       --color-question-icon: oklch(0.83 0.091 249);
+      --color-error: oklch(0.8 0.132 25);
+      --color-mark-pair-1: oklch(0.36 0.082 200);
+      --color-mark-pair-2: oklch(0.36 0.089 30);
+      --color-mark-pair-3: oklch(0.36 0.082 292);
+      --color-mark-pair-4: oklch(0.36 0.091 60);
+      --color-mark-pair-1-top: oklch(0.38 0.086 200);
+      --color-mark-pair-1-bottom: oklch(0.34 0.077 200);
+      --color-mark-pair-2-top: oklch(0.38 0.094 30);
+      --color-mark-pair-2-bottom: oklch(0.34 0.084 30);
+      --color-mark-pair-3-top: oklch(0.38 0.086 292);
+      --color-mark-pair-3-bottom: oklch(0.34 0.077 292);
+      --color-mark-pair-4-top: oklch(0.38 0.096 60);
+      --color-mark-pair-4-bottom: oklch(0.34 0.086 60);
+      --color-mark-pair-1-edge: oklch(0.82 0.102 200);
+      --color-mark-pair-2-edge: oklch(0.82 0.11 30);
+      --color-mark-pair-3-edge: oklch(0.82 0.102 292);
+      --color-mark-pair-4-edge: oklch(0.82 0.149 60);
     }
   }
 }
@@ -772,6 +863,24 @@
 }
 [data-chart-figure]:has([data-chart-spotlight]) .chart-edge {
   outline-color: transparent;
+}
+
+/*
+ * dark-chart: a dark chart image (a chart's dark version, shown in dark mode; Adi, 2026-11-26,
+ * docs/decisions/color.md). Its marks at rest take the list markers' colors, which in dark mode
+ * are the dark fill (surface's dark value, the chart's own background), the light numeral and
+ * the light edge at 60%, instead of white; a range outline's lines and its active edge follow.
+ * And its own edge, the inset chart-edge outline, takes line (the hairline gray, "Firm"), so the
+ * chart's #060606 reads against the #131313 page. ChartFigure sets it for imageTone="dark"; the
+ * prototype's grid sets it on a tile's dark version. A light chart keeps white marks and its faint
+ * dark edge in either mode.
+ */
+@utility dark-chart {
+  --color-mark: var(--color-mark-list);
+  --color-mark-edge: var(--color-mark-list-edge);
+  --color-mark-ink: var(--color-mark-list-ink);
+  --color-mark-edge-active: var(--color-mark-list-ink);
+  --color-chart-edge: var(--color-line);
 }
 @utility clip-chart {
   clip-path: inset(0 round var(--radius-chart));

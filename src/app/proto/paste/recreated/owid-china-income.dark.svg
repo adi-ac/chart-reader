@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400" font-family="Arial, Helvetica, sans-serif">
+<!-- Redrawn from World Bank GNI per person values traced from the OWID chart (owid-china-income.json; China's $14,230 and the $14,375 threshold are printed, so exact). 52 countries of at least 25 million people, in the chart's order, colored by income group. -->
+<rect width="560" height="400" fill="#060606"/>
+<text x="20" y="27" font-size="15" font-weight="700" fill="#ededed">China only just missed the income cutoff to become a</text>
+<text x="20" y="46" font-size="15" font-weight="700" fill="#ededed">high-income country</text>
+<text x="20" y="66" font-size="12" fill="#b8b8b8">Gross national income (GNI) per person for countries with at least 25 million people. Income</text>
+<text x="20" y="81" font-size="12" fill="#b8b8b8">groups follow the World Bank’s 2026–2027 classification.</text>
+<rect x="20" y="89" width="10" height="10" fill="#ab60a7"/>
+<text x="34" y="98" font-size="11" fill="#b8b8b8">Low income</text>
+<rect x="108.72" y="89" width="10" height="10" fill="#df9fdb"/>
+<text x="122.72" y="98" font-size="11" fill="#b8b8b8">Lower-middle income</text>
+<rect x="243.28" y="89" width="10" height="10" fill="#a1cb81"/>
+<text x="257.28" y="98" font-size="11" fill="#b8b8b8">Upper-middle income</text>
+<rect x="377.84" y="89" width="10" height="10" fill="#3aa26e"/>
+<text x="391.84" y="98" font-size="11" fill="#b8b8b8">High income</text>
+<g stroke="#333333" stroke-width="1" stroke-dasharray="4 3"><line x1="70" y1="244.91" x2="540" y2="244.91"/><line x1="70" y1="206.83" x2="540" y2="206.83"/><line x1="70" y1="168.74" x2="540" y2="168.74"/><line x1="70" y1="130.66" x2="540" y2="130.66"/></g>
+<text x="64" y="286.5" font-size="11" fill="#b8b8b8" text-anchor="end">$0</text>
+<text x="64" y="248.41" font-size="11" fill="#b8b8b8" text-anchor="end">$20,000</text>
+<text x="64" y="210.33" font-size="11" fill="#b8b8b8" text-anchor="end">$40,000</text>
+<text x="64" y="172.24" font-size="11" fill="#b8b8b8" text-anchor="end">$60,000</text>
+<text x="64" y="134.16" font-size="11" fill="#b8b8b8" text-anchor="end">$80,000</text>
+<rect x="70.81" y="281.84" width="7.41" height="1.16" fill="#ab60a7"/>
+<line x1="74.52" y1="283" x2="74.52" y2="287" stroke="#737373"/>
+<text transform="translate(77.52,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Madagascar</text>
+<rect x="79.85" y="281.84" width="7.41" height="1.16" fill="#ab60a7"/>
+<rect x="88.89" y="281.52" width="7.41" height="1.48" fill="#ab60a7"/>
+<rect x="97.93" y="281.5" width="7.41" height="1.5" fill="#ab60a7"/>
+<rect x="106.97" y="281.21" width="7.41" height="1.79" fill="#ab60a7"/>
+<rect x="116.01" y="280.81" width="7.41" height="2.19" fill="#ab60a7"/>
+<line x1="119.71" y1="283" x2="119.71" y2="287" stroke="#737373"/>
+<text transform="translate(122.71,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Ethiopia</text>
+<rect x="125.04" y="280.79" width="7.41" height="2.21" fill="#ab60a7"/>
+<rect x="134.08" y="280.79" width="7.41" height="2.21" fill="#ab60a7"/>
+<rect x="143.12" y="280.47" width="7.41" height="2.53" fill="#df9fdb"/>
+<rect x="152.16" y="280.42" width="7.41" height="2.58" fill="#df9fdb"/>
+<rect x="161.2" y="280.34" width="7.41" height="2.66" fill="#df9fdb"/>
+<line x1="164.9" y1="283" x2="164.9" y2="287" stroke="#737373"/>
+<text transform="translate(167.9,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Nigeria</text>
+<rect x="170.24" y="280.05" width="7.41" height="2.95" fill="#df9fdb"/>
+<rect x="179.27" y="279.94" width="7.41" height="3.06" fill="#df9fdb"/>
+<rect x="188.31" y="279.39" width="7.41" height="3.61" fill="#df9fdb"/>
+<rect x="197.35" y="278.73" width="7.41" height="4.27" fill="#df9fdb"/>
+<rect x="206.39" y="277.91" width="7.41" height="5.09" fill="#df9fdb"/>
+<rect x="215.43" y="277.68" width="7.41" height="5.32" fill="#df9fdb"/>
+<line x1="219.13" y1="283" x2="219.13" y2="287" stroke="#737373"/>
+<text transform="translate(222.13,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">India</text>
+<rect x="224.47" y="277.62" width="7.41" height="5.38" fill="#df9fdb"/>
+<rect x="233.51" y="277.52" width="7.41" height="5.48" fill="#df9fdb"/>
+<rect x="242.54" y="277.47" width="7.41" height="5.53" fill="#df9fdb"/>
+<rect x="251.58" y="276.67" width="7.41" height="6.33" fill="#df9fdb"/>
+<line x1="255.29" y1="283" x2="255.29" y2="287" stroke="#737373"/>
+<text transform="translate(258.29,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Egypt</text>
+<rect x="260.62" y="275.94" width="7.41" height="7.06" fill="#df9fdb"/>
+<rect x="269.66" y="275.57" width="7.41" height="7.43" fill="#df9fdb"/>
+<rect x="278.7" y="274.57" width="7.41" height="8.43" fill="#df9fdb"/>
+<rect x="287.74" y="274.07" width="7.41" height="8.93" fill="#a1cb81"/>
+<rect x="296.77" y="273.7" width="7.41" height="9.3" fill="#a1cb81"/>
+<rect x="305.81" y="273.46" width="7.41" height="9.54" fill="#a1cb81"/>
+<rect x="314.85" y="273.17" width="7.41" height="9.83" fill="#a1cb81"/>
+<line x1="318.56" y1="283" x2="318.56" y2="287" stroke="#737373"/>
+<text transform="translate(321.56,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Indonesia</text>
+<rect x="323.89" y="272.43" width="7.41" height="10.57" fill="#a1cb81"/>
+<rect x="332.93" y="272.09" width="7.41" height="10.91" fill="#a1cb81"/>
+<rect x="341.97" y="271.8" width="7.41" height="11.2" fill="#a1cb81"/>
+<rect x="351.01" y="270.98" width="7.41" height="12.02" fill="#a1cb81"/>
+<rect x="360.04" y="268.29" width="7.41" height="14.71" fill="#a1cb81"/>
+<rect x="369.08" y="267.9" width="7.41" height="15.1" fill="#a1cb81"/>
+<line x1="372.79" y1="283" x2="372.79" y2="287" stroke="#737373"/>
+<text transform="translate(375.79,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Colombia</text>
+<rect x="378.12" y="266.9" width="7.41" height="16.1" fill="#a1cb81"/>
+<rect x="387.16" y="262.86" width="7.41" height="20.14" fill="#a1cb81"/>
+<line x1="390.87" y1="283" x2="390.87" y2="287" stroke="#737373"/>
+<text transform="translate(393.87,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Brazil</text>
+<rect x="396.2" y="259.38" width="7.41" height="23.62" fill="#a1cb81"/>
+<rect x="405.24" y="256.8" width="7.41" height="26.2" fill="#a1cb81"/>
+<rect x="414.27" y="255.9" width="7.41" height="27.1" fill="#a1cb81" stroke="#d0d0d0" stroke-width="1.2"/>
+<rect x="423.31" y="252.56" width="7.41" height="30.44" fill="#3aa26e"/>
+<line x1="427.02" y1="283" x2="427.02" y2="287" stroke="#737373"/>
+<text transform="translate(430.02,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Russia</text>
+<rect x="432.35" y="234.37" width="7.41" height="48.63" fill="#3aa26e"/>
+<rect x="441.39" y="214.31" width="7.41" height="68.69" fill="#3aa26e"/>
+<rect x="450.43" y="212.31" width="7.41" height="70.69" fill="#3aa26e"/>
+<rect x="459.47" y="210.86" width="7.41" height="72.14" fill="#3aa26e"/>
+<rect x="468.51" y="209.99" width="7.41" height="73.01" fill="#3aa26e"/>
+<line x1="472.21" y1="283" x2="472.21" y2="287" stroke="#737373"/>
+<text transform="translate(475.21,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">Japan</text>
+<rect x="477.54" y="202.88" width="7.41" height="80.12" fill="#3aa26e"/>
+<rect x="486.58" y="190.43" width="7.41" height="92.57" fill="#3aa26e"/>
+<rect x="495.62" y="179.18" width="7.41" height="103.82" fill="#3aa26e"/>
+<rect x="504.66" y="175.62" width="7.41" height="107.38" fill="#3aa26e"/>
+<rect x="513.7" y="168.43" width="7.41" height="114.57" fill="#3aa26e"/>
+<rect x="522.74" y="160.97" width="7.41" height="122.03" fill="#3aa26e"/>
+<rect x="531.77" y="114" width="7.41" height="169" fill="#3aa26e"/>
+<line x1="535.48" y1="283" x2="535.48" y2="287" stroke="#737373"/>
+<text transform="translate(538.48,293) rotate(-45)" font-size="11" fill="#b8b8b8" text-anchor="end">US</text>
+<line x1="70" y1="283" x2="540" y2="283" stroke="#737373"/>
+<line x1="20" y1="255.63" x2="186" y2="255.63" stroke="#3aa26e" stroke-width="1" stroke-dasharray="2 2"/>
+<line x1="350.03" y1="255.63" x2="540" y2="255.63" stroke="#3aa26e" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="190" y="259.63" font-size="11" fill="#3aa26e" font-style="italic">High-income threshold: $14,375</text>
+<text x="220" y="187.79" font-size="11" fill="#b8b8b8">In 2025, China’s GNI per capita was</text>
+<text x="220" y="201.79" font-size="11" fill="#b8b8b8">$14,230, against the World Bank’s</text>
+<text x="220" y="215.79" font-size="11" fill="#3aa26e">high-income threshold<tspan fill="#b8b8b8"> of $14,375</tspan></text>
+<path d="M393.28,195.79 C437.98,199.79 423.98,229.68 418.98,251.58" fill="none" stroke="#b8b8b8" stroke-width="1.1"/>
+<path d="M415.48,245.58 L418.98,251.58 L422.48,245.58" fill="none" stroke="#b8b8b8" stroke-width="1.1"/>
+<text x="20" y="342" font-size="10" fill="#b8b8b8">Note: 2025 GNI per capita in current US dollars (Atlas method). Countries without 2025 data are omitted. Argentina</text>
+<text x="20" y="354" font-size="10" fill="#b8b8b8">and Turkey are not shown – despite exceeding the threshold, the World Bank keeps them classified as upper-middle</text>
+<text x="20" y="366" font-size="10" fill="#b8b8b8">income, judging the Atlas method unreliable under persistent high inflation.</text>
+<text x="20" y="378" font-size="10" fill="#b8b8b8">Data source: World Bank (2026). CC BY.</text>
+<text x="20" y="390" font-size="10" fill="#b8b8b8">Chart redrawn for ChartReader.</text>
+<svg x="498" y="10" width="42" height="24" viewBox="0 0 1260 720" overflow="visible"><g clip-path="url(#clip0_43_563)">
+<path d="M0 0H1260V640.708V720H0V640.714V0Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M0 640.714L1260 640.708V720H0V640.714Z" fill="#E80003" style="fill:#E80003;fill:color(display-p3 0.9098 0.0000 0.0118);fill-opacity:1;"/>
+<path d="M149.29 94.5389C202.216 91.8762 247.284 132.621 249.968 185.559C252.652 238.496 211.935 283.592 159.012 286.298C106.057 289.006 60.9406 248.251 58.2553 195.282C55.57 142.314 96.3341 97.2029 149.29 94.5389Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M151.734 115.955C167.492 114.676 186.387 120.754 198.295 131.35C227.654 157.477 228.565 215.799 203.123 244.785C191.61 257.903 175.286 263.779 158.135 264.662C115.575 265.817 90.0983 240.569 87.3316 198.648C84.3557 153.563 104.209 118.818 151.734 115.955Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M516.331 365.982C516.62 365.966 516.909 365.953 517.198 365.941C531.015 365.375 546.468 366.098 560.455 365.836C593.651 365.044 626.168 364.993 651.989 389.516C689.684 425.312 689.537 491.754 654.604 528.935C627.232 555.444 601.067 555.096 565.899 555.091L516.324 555.046L516.331 365.982Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M542.069 386.567L574.081 386.531C595.323 386.524 615.013 386.775 631.525 401.94C661.512 429.474 660.964 486.34 635.014 515.702C616.237 534.077 598.432 534.298 574.002 534.255L542.049 534.231L542.069 386.567Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M604.15 248.93C605.766 243.798 606.778 238.487 608.52 233.263C621.633 193.949 635.069 154.748 648.278 115.465C649.853 112.022 651.902 102.695 654.068 100.037C659.525 93.3377 674.826 93.4331 677.914 102.924C680.707 111.506 683.451 118.813 686.06 126.574L700.813 170.348C708.374 192.751 721.054 226.842 726.062 248.424C726.998 243.244 728.154 238.105 729.514 233.02C732.959 220.414 767.412 101.468 770.802 98.1211C774.998 93.982 791.068 95.8405 797.048 95.9451L787.832 125.173C782.873 142.738 776.438 161.916 770.962 179.451L738.01 285.034L715.074 285.021L682.873 188.003C676.825 169.788 669.719 149.813 664.478 131.556C661.604 144.426 652.339 169.781 647.848 183.236L613.877 285.029L590.987 285.014C584.492 267.501 576.88 240.252 571.116 221.773L531.883 95.9241C538.279 95.9081 554.32 94.6675 558.865 97.7512C562.135 99.9697 568.054 122.773 569.37 127.202L582.407 171.116C588.842 192.812 600.415 227.835 604.15 248.93Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M1168.45 90.5883L1192.05 90.5723C1192.4 112.442 1192.09 135.212 1192.09 157.14L1192.07 284.999C1169.06 285.408 1172.71 285.195 1169.43 263.988C1153.29 283.879 1131.53 291.525 1106.96 283.871C1083.93 274.213 1076.21 251.893 1074.41 228.725C1072.72 206.786 1076.62 184.049 1091.2 166.866C1106.67 148.655 1135.06 143.402 1155.98 154.834C1160.7 157.418 1164.37 160.639 1168.43 164.199L1168.45 90.5883Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M1131.42 167.565C1148.54 166.18 1157.44 170.018 1168.45 182.96L1168.44 247.77C1159.64 259.123 1151.21 265.445 1136.87 267.677C1129.18 267.805 1119.56 267.443 1113.39 262.441C1093.28 246.149 1094.43 201.079 1108.18 181.059C1113.84 172.809 1122.35 169.046 1131.42 167.565Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M851.238 149.204C890.595 149.165 914.558 173.322 916.65 212.563C918.834 253.519 898.464 284.707 855.533 286.821C815.955 286.787 791.764 264.231 789.383 224.245C786.891 182.429 807.557 151.448 851.238 149.204Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M851.86 167.638C878.628 166.98 890.281 185.611 892.194 209.914C893.437 225.674 891.788 244.216 881.299 256.935C874.716 264.922 865.948 267.669 855.951 268.441C827.379 268.792 815.567 252.529 813.647 226.061C811.58 197.485 818.428 169.943 851.86 167.638Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M949.455 419.308C966.515 417.325 984.757 421.71 994.902 436.643C1006.61 453.872 1004.1 477.297 1004.09 497.251L1004.06 555.055C985.249 555.127 986.27 555.415 982.751 536.855C965.321 552.351 947.461 561.241 923.172 555.531C913.285 553.208 906.61 546.932 901.755 538.228C899.805 533.62 898.692 528.701 898.47 523.702C896.975 485.737 954.235 480.788 980.992 479.899C981.004 469.971 981.594 458.877 976.845 450.036C965.635 429.137 937.593 438.718 922.6 449.552C912.842 456.604 908.972 447.241 905.072 440.176C917.739 427.763 931.939 421.16 949.455 419.308Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M976.217 495.036C977.786 494.849 979.478 494.685 980.653 495.522C981.355 500.138 980.985 516.561 980.992 522.414C968.472 536.52 947.88 546.149 929.558 537.51C926.236 535.165 923.332 531.947 922.175 527.959C913.673 498.616 957.428 496.242 976.217 495.036Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M741.339 419.315C765.635 415.44 789.322 428.768 794.053 453.858C796.649 467.626 795.781 482.077 795.769 496.074L795.708 555.045C776.783 555.4 777.878 554.668 774.599 536.858C756.77 552.507 738.682 561.616 713.912 555.253C704.235 552.767 697.805 546.051 693.154 537.471C691.438 532.96 690.472 528.199 690.3 523.375C689.211 485.722 746.089 480.704 772.827 479.903C772.962 462.8 772.926 440.15 750.433 438.091C744.299 437.471 738.103 438.168 732.265 440.138C727.718 441.698 722.396 444.527 718.403 447.179C705.324 455.871 703.533 452.358 696.84 440.019C711.421 427.511 721.886 421.354 741.339 419.315Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M767.37 495.077C769.259 494.927 771.043 494.502 772.538 495.45C773.239 501.072 772.846 516.277 772.821 522.642C759.6 536.597 740.281 546.047 721.314 537.543C718.157 535.205 715.266 532.238 714.091 528.37C705.151 498.942 748.47 496.247 767.37 495.077Z" fill="#3b5f8c" style="fill:#3b5f8c;fill:#3b5f8c;fill-opacity:1;"/>
+<path d="M374.493 419.314C375.471 419.23 376.453 419.181 377.434 419.165C389.21 418.992 400.861 421.975 409.4 430.523C426.483 447.624 423.309 474.591 423.301 496.713L423.272 555.048L399.603 555.054L399.638 496.085C399.643 485.523 399.967 474.951 399.273 464.413C397.436 436.57 371.572 432.301 350.431 443.906C344.022 447.943 340.519 451.13 335.477 456.682L335.461 555.046L311.882 555.064L311.896 421.264C332.596 420.887 331.916 420.17 333.992 440.541C345.853 427.89 357.214 421.009 374.493 419.314Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M354.975 151.293L378.454 151.299L378.464 188.615L378.461 284.984C357.896 285.122 358.7 286.809 356.228 265.772C343.37 278.94 331.916 286.677 312.917 287.102C289.329 287.629 272.413 274.391 268.444 250.767C266.238 237.635 267.053 222.315 267.055 208.709L267.067 151.335L290.603 151.298L290.545 210.646C290.54 221.657 290.072 233.167 291.288 244.084C295.241 279.568 339.11 271.792 354.986 249.425L354.975 151.293Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M839.439 377.957C843.745 377.758 849.079 377.888 853.466 377.88L853.454 423.928L892.219 423.929L892.213 441.084L853.46 441.099L853.417 494.834C853.404 504.432 853.023 514.146 853.823 523.737C854.85 536.042 862.688 540.218 874.082 536.669C877.94 535.466 881.699 532.597 885.63 531.956C888.817 532.969 892.699 540.666 894.644 543.928L894.939 544.674C891.469 552.797 869.425 557.269 860.947 556.996C825.153 555.842 829.909 522.546 829.915 497.306L829.97 441.096C827.072 441.092 822.975 441.01 820.194 441.208C807.766 442.094 808.689 436.429 808.911 426.457C816.238 425.451 823.578 424.561 830.93 423.787C832.191 411.24 834.283 393.748 836.762 381.13C836.971 380.069 838.546 378.7 839.439 377.957Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M1027.57 90.5964L1051.12 90.5767C1051.56 112.648 1051.16 136.115 1051.16 158.278L1051.13 284.995L1027.55 284.997L1027.57 90.5964Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M995.148 149.123C1003.07 148.514 1006.99 149.217 1014.07 152.558C1013.73 157.35 1013.43 168.58 1011.19 172.154C1006.45 175.773 985.581 166.638 973.75 180.249C959.193 196.996 962.196 207.515 962.208 227.542L962.245 284.991C958.486 285.017 941.616 285.803 938.927 284.156L938.626 282L938.651 151.305C964.257 150.766 959.292 153.952 960.854 177.511C969.505 162.494 976.475 151.575 995.148 149.123Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M464.126 149.118C472.109 148.443 476.089 149.379 483.278 152.397C482.899 157.432 482.484 167.839 480.661 171.953C476.204 175.798 454.532 166.462 442.592 180.628C428.159 197.753 431.299 207.962 431.308 228.073L431.34 284.99C426.388 284.936 413.26 285.98 408.415 284.283C407.74 284.046 407.862 282.439 407.774 281.385L407.784 151.298C434.169 150.742 427.546 153.575 430.197 177.811C437.894 162.571 445.955 151.651 464.126 149.118Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M257.662 421.306C265.235 421.13 273.518 421.289 281.143 421.29L281.148 555.049L257.651 555.055L257.662 421.306Z" fill="white" style="fill:white;fill-opacity:1;"/>
+<path d="M265.678 362.881C274.595 360.867 283.476 366.395 285.607 375.287C287.738 384.18 282.329 393.134 273.468 395.383C267.631 396.865 261.448 395.09 257.285 390.738C253.122 386.386 251.622 380.129 253.359 374.361C255.097 368.594 259.803 364.208 265.678 362.881Z" fill="white" style="fill:white;fill-opacity:1;"/>
+</g>
+<defs>
+<clipPath id="clip0_43_563">
+<rect width="1260" height="720" fill="white" style="fill:white;fill-opacity:1;"/>
+</clipPath>
+</defs>
+</svg>
+</svg>

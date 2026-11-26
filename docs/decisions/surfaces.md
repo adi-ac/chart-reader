@@ -520,3 +520,40 @@ Decided by Adi on `/proto/spotlight` and `/proto/questions` (both deleted); the 
 - **`max-w-question`: 618px from 1024px** for the stepper, the chart and the question together, so their edges line up. 560px (`max-w-chart`) left room on a laptop; 620px (`max-w-lede`) scrolled by 1px at 1280 × 800 once the question's gaps were 18px.
 - **`h-loader`: 96px**, the Loader's height, as tall as the pen it comes from; its width follows its viewBox (about 249px). Centered in the window under the header row while it shows.
 - **The Stepper's lines borrow `rounded-chip`**, the full pill; there's no stepper radius.
+
+## 2026-11-23: the drop box, a deliberate exception to "no containers"
+
+Decided by Adi for the paste screen's Samples direction on `/proto/paste` (gaps.md item 12), from a reference he likes. Still a prototype: no component yet.
+
+- **What it is:** the paste screen's file target, a large rounded area with a dashed edge holding an upload icon, "Drop a chart image here", the accepted formats and size, and the primary Choose file button. It's the one box on the page.
+- **Why it's allowed:** it's a functional drop target, not a card. The edge tells you where a file goes and that the area takes one. It groups nothing and decorates nothing, so the rule's reason (an edge around a note competes with the chart's lines) doesn't apply: there's no chart on the screen yet.
+- **Its look, as built:** a 1px dashed edge in `line`, the hairline gray (Adi, later on 2026-11-23: `control-edge`, the input's 3:1 gray it started with, was too strong; picked from `control-edge` at 3.54:1 on the light page and 6.72:1 on the dark, `on-disabled-quiet` at 1.82:1 and 2.20:1, `line` at 1.31:1 and 1.37:1, and the 10% chart edge at 1.23:1 and 1.00:1, invisible in dark mode; there's no `line-strong` token). The text, the icon and the button say what the box is for, so the edge only has to show where it is. No fill at rest (`surface` was tried on 2026-11-24 and reverted: below), and corners borrowed from `rounded-input` (10px). While an image is dragged over the window, the edge turns solid `focus` and the area takes `secondary`, the pale sky. A drop anywhere in the window lands in it.
+- **What it isn't:** a pattern for anything else. No other group gets a box, dashed or not. A drop box elsewhere needs a decision of its own.
+- **Open:** it borrows the input's radius and the secondary button's fill; a component (`DropBox`, say) would need its own radius token and a check of the drag-over fill against the page. The fill sits under ink text and the primary button.
+
+## 2026-11-24: the drop box takes the `surface` fill
+
+Decided by Adi on `/proto/paste`'s Samples direction, the day after the box itself (above).
+
+- **The fill:** `surface`, the theme switch's background, at rest: white (L 1) on the light page (L 0.99), 1.03:1 from it, and L 0.12 in dark, a little under the page (L 0.185), 1.09:1. Same token, nothing new. While an image is dragged over the window it still takes `secondary` and a solid `focus` edge (5.82:1 on the light page, 10.04:1 on the dark), so the drag-over state reads by its edge, not by the change of fill.
+- **The edge stays `line`** (1.35:1 on the light fill, 1.49:1 on the dark; it was 1.31 and 1.37:1 on the page). Three darker steps (L 0.88, 0.86, 0.84) were offered on the panel and not taken. The dash, 1px width and 10px corners are unchanged.
+- **What's on it:** the upload icon and the formats line in `ink-muted` (5.51:1 light, 10.28:1 dark), the line in `ink` (17.72, 17.28:1), and Choose file, now a secondary Button, whose fill is 1.19:1 against the box (1.29:1 dark) and whose label is 6.24:1 on it (9.38:1 dark), so the button is carried by its words, as it was on the page. The illustration sits above the heading, on the page, not on the box.
+- **`surface` has a second use.** It was the floating pills' surface only; the drop box is the second, recorded in `palette.ts`'s note (and so in `globals.css`), DESIGN.md and `design/color.md`. The pair `surface` on `page` and `line` on `surface` are in the contrast test (decorative).
+- **It bends "no containers" further.** On 2026-11-23 the exception was an edge with no fill, a target drawn on the page. With a fill as well, the box looks like a card: a white panel in light, a slightly sunken well in dark. It's still the only box, it still groups nothing (it holds the one action the screen is for), and there's no chart on the screen for it to compete with, which is the rule's reason. Nothing is elevated: no shadow, and in dark mode it sits below the page, not above it.
+
+**Reverted by Adi, 2026-11-24.** The drop box has no fill again: its dashed `line` edge on the page, as on 2026-11-23, so the exception is back to an edge with no fill, and it no longer looks like a card. `surface` is the floating pills' surface only again (`palette.ts`'s note, and so `globals.css`), and the `surface` on `page` and `line` on `surface` test pairs are gone. Drag-over is unchanged: the `secondary` fill and a solid `focus` edge. Reason: _(none given)_.
+
+**Choose file on phones, options (Adi, 2026-11-25).** Its height under 640px is on the panel ("Choose file height, phone"), starting on today's 48px (Button's action size on phones). The steps are 44px (`hit`), 38px (`control-action`, the action size from 640px), 36px (`input`) and 32px (`control`, Button's default size). Later, 40px between 44 and 38 (Adi). No spacing token is 40px, so it's built from two, `spacing-8` plus `spacing-2` (32 + 8); picked, it would need a token of its own. The label stays 14px. 44, 40, 38 and 36 keep the action size's 16px side padding; 32 takes the default size's 14px. Under 44px, an invisible box the button's width and 44px tall takes the tap. From 640px it stays 38px. Computed in `choose-height.css` for now; the pick becomes a Button size.
+
+**Choose file on phones: 38px, Adi's pick (2026-11-25).** Picked from the panel's 48, 44, 40, 38, 36 and 32px; the control is gone. 38px is the action size's height from 640px (`control-action`), so Choose file is 38px at every width. On phones an invisible box, the button's width and 44px tall (`hit`), takes the tap. The label stays 14px and the side padding 16px. It's set in the prototype only (`choose-height.css`, on the button inside a marked wrapper); Button is unchanged.
+
+If the action size's phone height (`control-action-phone`, 48px, set on 2026-11-18) became 38px everywhere, these would change on phones:
+
+- **The reading's action bar** (`ReadingView`, through `ActionBar`): Copy reading as image (secondary) and Read another chart (text), stacked full width.
+- **The questions page** (`/test-questions`, `QuestionsFlow`): every answer choice (secondary, full width) and Skip (text, full width).
+- **Back's arrow** (`size="icon"`, the same heights, square): 48 to 38px on phones. Its row is pulled left 18px so the arrow's tip lines up with "ChartReader", a number worked out for the 48px button, so the pull would need redoing. On a touch screen it already has a 44px hit circle.
+- **`/components`**: the action and icon size cells and the action bar demo.
+- **The prototype's copies** (`/proto/paste`): its questions page (choices, Skip, Back), Statement's Paste button, Slot's held Back arrow, and Choose file.
+
+Each full-width action button would also need the 44px hit area Choose file has, since Button's action size has none. Not decided: Choose file alone is 38px for now.
+

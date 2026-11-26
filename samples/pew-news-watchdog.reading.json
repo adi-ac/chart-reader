@@ -1,0 +1,425 @@
+{
+  "edits": [
+    {
+      "claim": "headline",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "The first point (67%) sits half a year before the '86 tick, in mid-1985; the note names a 1985 survey.",
+      "original": "That is up from 67% in 1986.",
+      "now": "That is up from 67% in 1985."
+    },
+    {
+      "claim": "c2",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "The first point (67%) is mid-1985, not 1986.",
+      "original": "The share among all U.S. adults rose from 67% in 1986 to 80% in 2026, a 13-point increase.",
+      "now": "The share among all U.S. adults rose from 67% in 1985 to 80% in 2026, a 13-point increase."
+    },
+    {
+      "claim": "c8",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "It said the gap tends to flip with the party in the White House and left out Biden's term, when Republicans stayed well below Democrats under a Democratic president.",
+      "original": "The partisan gap tends to flip with the party in the White House. Republicans were lower than Democrats during the W. Bush years and far lower during Trump's first term. They were similar to or above Democrats in the 1990s and during Obama's term. This is a pattern in the lines, not a proven cause.",
+      "now": "The partisan gap flipped with the party in the White House under Clinton, W. Bush and Trump: Republicans were above Democrats in the 1990s, below them in the W. Bush years and far below them in Trump's first term. It didn't flip under Biden, when Democrats stayed well above Republicans. This is a pattern in the lines, not a proven cause.",
+      "unchanged": "Everything else in the reading, including c8's basis and status, and every other claim and limit. (chart.timeRange was left until 2026-11-25's later edit, below.)"
+    },
+    {
+      "claim": "chart.timeRange",
+      "by": "hand, Adi's call, 2026-11-25",
+      "why": "To match the corrected claims: the first point (67%) is mid-1985.",
+      "original": "1986–2026",
+      "now": "1985–2026"
+    }
+  ],
+  "ok": true,
+  "reading": {
+    "path": "read",
+    "chart": {
+      "type": "line",
+      "title": "80% of Americans say criticism from news organizations keeps political leaders from doing things they shouldn't",
+      "axes": [
+        {
+          "id": "x",
+          "side": "bottom",
+          "title": null,
+          "unit": "year",
+          "scale": "time",
+          "shown": true,
+          "min": 1986,
+          "max": 2026,
+          "ticks": [
+            "'86",
+            "'88",
+            "'90",
+            "'92",
+            "'94",
+            "'96",
+            "'98",
+            "'00",
+            "'02",
+            "'04",
+            "'06",
+            "'08",
+            "'10",
+            "'12",
+            "'14",
+            "'16",
+            "'18",
+            "'20",
+            "'22",
+            "'24",
+            "'26"
+          ]
+        },
+        {
+          "id": "y",
+          "side": "left",
+          "title": "% of U.S. adults who say criticism from news organizations keeps political leaders from doing things that shouldn't be done",
+          "unit": "%",
+          "scale": "linear",
+          "shown": true,
+          "min": 25,
+          "max": 100,
+          "ticks": [
+            "25",
+            "50",
+            "75",
+            "100"
+          ]
+        }
+      ],
+      "series": [
+        {
+          "id": "all",
+          "name": "All U.S. adults",
+          "color": "grey",
+          "axis": "y"
+        },
+        {
+          "id": "dem",
+          "name": "Dem/Lean Dem",
+          "color": "blue",
+          "axis": "y"
+        },
+        {
+          "id": "rep",
+          "name": "Rep/Lean Rep",
+          "color": "red",
+          "axis": "y"
+        }
+      ],
+      "stacked": false,
+      "timeRange": "1985–2026",
+      "traps": []
+    },
+    "headline": "In 2026, 80% of U.S. adults say criticism from news organizations keeps political leaders from doing things that shouldn't be done. That is up from 67% in 1985. Democrats (89%) are more likely than Republicans (73%) to say so.",
+    "questions": [],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "In 2026, 80% of all U.S. adults say criticism from news organizations keeps political leaders from doing things that shouldn't be done (printed value).",
+        "basis": "read",
+        "value": {
+          "number": 80,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.842,
+              "y": 0.292,
+              "width": 0.035,
+              "height": 0.03
+            },
+            "label": "All U.S. adults, 2026: 80"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c2",
+        "text": "The share among all U.S. adults rose from 67% in 1985 to 80% in 2026, a 13-point increase.",
+        "basis": "calculated",
+        "value": {
+          "number": 13,
+          "unit": "percentage points"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.155,
+              "y": 0.345,
+              "width": 0.025,
+              "height": 0.035
+            },
+            "label": "All U.S. adults, 1986: 67"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.842,
+              "y": 0.292,
+              "width": 0.035,
+              "height": 0.03
+            },
+            "label": "All U.S. adults, 2026: 80"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c3",
+        "text": "In 2026, 89% of Democrats and Democratic leaners hold this view (printed value).",
+        "basis": "read",
+        "value": {
+          "number": 89,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.842,
+              "y": 0.24,
+              "width": 0.035,
+              "height": 0.035
+            },
+            "label": "Dem/Lean Dem, 2026: 89"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c4",
+        "text": "In 2026, 73% of Republicans and Republican leaners hold this view (printed value).",
+        "basis": "read",
+        "value": {
+          "number": 73,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.842,
+              "y": 0.33,
+              "width": 0.035,
+              "height": 0.035
+            },
+            "label": "Rep/Lean Rep, 2026: 73"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c5",
+        "text": "In 2026, Democrats are 16 points more likely than Republicans to hold this view (89% vs 73%).",
+        "basis": "calculated",
+        "value": {
+          "number": 16,
+          "unit": "percentage points"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.842,
+              "y": 0.24,
+              "width": 0.035,
+              "height": 0.035
+            },
+            "label": "Dem/Lean Dem, 2026: 89"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.842,
+              "y": 0.33,
+              "width": 0.035,
+              "height": 0.035
+            },
+            "label": "Rep/Lean Rep, 2026: 73"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c6",
+        "text": "The party series start in 1994 at 70% for Republicans and 64% for Democrats (printed values). Republicans were then 6 points higher.",
+        "basis": "read",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.3,
+              "y": 0.33,
+              "width": 0.025,
+              "height": 0.035
+            },
+            "label": "Rep/Lean Rep, 1994: 70"
+          },
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.3,
+              "y": 0.38,
+              "width": 0.025,
+              "height": 0.04
+            },
+            "label": "Dem/Lean Dem, 1994: 64"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c7",
+        "text": "Republican agreement fell to its lowest point around 2018. Estimated from the drawing at about 42%, since no label is printed there.",
+        "basis": "read",
+        "value": {
+          "number": 42,
+          "unit": "%"
+        },
+        "evidence": [
+          {
+            "kind": "point",
+            "region": {
+              "x": 0.715,
+              "y": 0.495,
+              "width": 0.02,
+              "height": 0.025
+            },
+            "label": "Rep/Lean Rep low, about 2018 (estimated)"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      },
+      {
+        "id": "c8",
+        "text": "The partisan gap flipped with the party in the White House under Clinton, W. Bush and Trump: Republicans were above Democrats in the 1990s, below them in the W. Bush years and far below them in Trump's first term. It didn't flip under Biden, when Democrats stayed well above Republicans. This is a pattern in the lines, not a proven cause.",
+        "basis": "interpretation",
+        "value": null,
+        "evidence": [
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.43,
+              "y": 0.32,
+              "width": 0.14,
+              "height": 0.2
+            },
+            "label": "W. Bush years: Dem line above Rep line"
+          },
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.7,
+              "y": 0.25,
+              "width": 0.14,
+              "height": 0.27
+            },
+            "label": "Trump first term: wide Dem–Rep gap"
+          },
+          {
+            "kind": "range",
+            "region": {
+              "x": 0.57,
+              "y": 0.35,
+              "width": 0.135,
+              "height": 0.1
+            },
+            "label": "Obama years: Rep line at or above Dem line"
+          }
+        ],
+        "dependsOnQuestionIds": [],
+        "status": "clear",
+        "assumption": null
+      }
+    ],
+    "limits": [
+      {
+        "id": "l1",
+        "text": "The survey mode changed partway through, from phone surveys (1986–2013) to the American Trends Panel (2016–2026). The dashed segment marks this change. Comparisons across it, including 1986 vs 2026, mix two methods.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l2",
+        "text": "The note says survey methodology and question wording have changed over time. Long-run changes may partly reflect those changes.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l3",
+        "text": "Surveys from 1985, 1989 and 1998 are excluded from the party lines because they did not ask independents which way they lean. The party lines start in 1994.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l4",
+        "text": "Surveys were not taken every year. The lines connect survey points, and values between them are not measured.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l5",
+        "text": "The presidential shading shows timing only. The chart can't show that the party in power causes the shifts in partisan views.",
+        "kind": "causation",
+        "trap": null,
+        "questionId": null
+      },
+      {
+        "id": "l6",
+        "text": "No sample sizes or margins of error are shown. Small gaps, such as year-to-year moves of a few points, may not be meaningful.",
+        "kind": "data_caveat",
+        "trap": null,
+        "questionId": null
+      }
+    ]
+  },
+  "meta": {
+    "stopReason": "end_turn",
+    "servedModel": "claude-opus-5-5",
+    "fallbackServed": false,
+    "usage": {
+      "inputTokens": 756,
+      "outputTokens": 4347,
+      "cacheCreationInputTokens": 18657,
+      "cacheReadInputTokens": 0
+    },
+    "calls": {
+      "structure": {
+        "inputTokens": 42,
+        "outputTokens": 865,
+        "cacheCreationInputTokens": 9475,
+        "cacheReadInputTokens": 0
+      },
+      "details": {
+        "inputTokens": 714,
+        "outputTokens": 3482,
+        "cacheCreationInputTokens": 9182,
+        "cacheReadInputTokens": 0
+      }
+    },
+    "retry": null
+  }
+}

@@ -1,0 +1,63 @@
+{
+ "title": "1-month percent change in average and real average hourly earnings of all private sector employees, and the Consumer Price Index",
+ "source": "U.S. Bureau of Labor Statistics",
+ "exactness": "Every value exact: read from the BLS chart SVG's aria-labels.",
+ "axis_note": "Gridlines every 0.25 from -0.5 to 0.75, labeled as printed: -0.5%, -0.3%, 0.0%, 0.3%, 0.5%, 0.8%",
+ "notes": [
+  "[1]The Consumer Price Index for All Urban Consumers (CPI-U) is used to deflate the earnings series for all employees.",
+  "Note: Data are seasonally adjusted and the most recent two months of earnings data are preliminary."
+ ],
+ "series": [
+  {
+   "name": "Average hourly earnings",
+   "values": [
+    {
+     "month": "Aug 2026",
+     "value": 0.3
+    },
+    {
+     "month": "Sep 2026",
+     "value": 0.3
+    },
+    {
+     "month": "Oct 2026",
+     "value": 0.4
+    }
+   ]
+  },
+  {
+   "name": "Consumer Price Index for All Urban Consumers",
+   "values": [
+    {
+     "month": "Aug 2026",
+     "value": 0.4
+    },
+    {
+     "month": "Sep 2026",
+     "value": 0.6
+    },
+    {
+     "month": "Oct 2026",
+     "value": 0.4
+    }
+   ]
+  },
+  {
+   "name": "Real average hourly earnings[1]",
+   "values": [
+    {
+     "month": "Aug 2026",
+     "value": -0.1
+    },
+    {
+     "month": "Sep 2026",
+     "value": -0.4
+    },
+    {
+     "month": "Oct 2026",
+     "value": 0.0
+    }
+   ]
+  }
+ ]
+}

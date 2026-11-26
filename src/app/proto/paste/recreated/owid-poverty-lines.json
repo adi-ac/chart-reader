@@ -1,0 +1,748 @@
+{
+ "title": "No matter what poverty line you choose, the share below it has declined globally",
+ "subtitle": "Incomes are adjusted for price changes over time and for price differences between countries.",
+ "source": "Our World in Data, from World Bank PIP (Sept 2026 release), in international-$ at 2021 prices, CC BY",
+ "exactness": "The 16 printed values (\"printed\") are exact. The two curves are traced from the 1620px PNG, column by column, against the log x-axis ($1 at x 265.5, 689 px a decade, fitted to the eight marked incomes) and the 0–100% gridlines (9.87 px a point): each share is to within about 0.3 points (smoothed over 7 columns). \"traced\" at each marked income is where the curve and its dot sit; it rounds to the printed value except 2000 at $3 (traced 36.8, printed 36), within the trace's error.",
+ "series": {
+  "2000": {
+   "curve": [
+    {
+     "income": 0.75,
+     "share": 1.4
+    },
+    {
+     "income": 0.794,
+     "share": 1.7
+    },
+    {
+     "income": 0.842,
+     "share": 2.2
+    },
+    {
+     "income": 0.891,
+     "share": 2.6
+    },
+    {
+     "income": 0.944,
+     "share": 3.1
+    },
+    {
+     "income": 1.0,
+     "share": 4.3
+    },
+    {
+     "income": 1.059,
+     "share": 4.3
+    },
+    {
+     "income": 1.122,
+     "share": 5.0
+    },
+    {
+     "income": 1.189,
+     "share": 5.7
+    },
+    {
+     "income": 1.259,
+     "share": 6.5
+    },
+    {
+     "income": 1.334,
+     "share": 7.5
+    },
+    {
+     "income": 1.413,
+     "share": 8.5
+    },
+    {
+     "income": 1.496,
+     "share": 9.7
+    },
+    {
+     "income": 1.585,
+     "share": 11.0
+    },
+    {
+     "income": 1.679,
+     "share": 12.5
+    },
+    {
+     "income": 1.779,
+     "share": 14.2
+    },
+    {
+     "income": 1.884,
+     "share": 16.1
+    },
+    {
+     "income": 1.996,
+     "share": 18.3
+    },
+    {
+     "income": 2.114,
+     "share": 20.2
+    },
+    {
+     "income": 2.239,
+     "share": 22.6
+    },
+    {
+     "income": 2.372,
+     "share": 25.2
+    },
+    {
+     "income": 2.512,
+     "share": 27.8
+    },
+    {
+     "income": 2.661,
+     "share": 30.4
+    },
+    {
+     "income": 2.819,
+     "share": 33.1
+    },
+    {
+     "income": 2.986,
+     "share": 36.6
+    },
+    {
+     "income": 3.163,
+     "share": 38.2
+    },
+    {
+     "income": 3.35,
+     "share": 41.2
+    },
+    {
+     "income": 3.549,
+     "share": 43.8
+    },
+    {
+     "income": 3.759,
+     "share": 46.3
+    },
+    {
+     "income": 3.982,
+     "share": 48.7
+    },
+    {
+     "income": 4.218,
+     "share": 51.0
+    },
+    {
+     "income": 4.467,
+     "share": 53.2
+    },
+    {
+     "income": 4.732,
+     "share": 55.2
+    },
+    {
+     "income": 5.013,
+     "share": 56.8
+    },
+    {
+     "income": 5.31,
+     "share": 59.0
+    },
+    {
+     "income": 5.624,
+     "share": 60.8
+    },
+    {
+     "income": 5.957,
+     "share": 62.5
+    },
+    {
+     "income": 6.31,
+     "share": 64.0
+    },
+    {
+     "income": 6.684,
+     "share": 65.5
+    },
+    {
+     "income": 7.08,
+     "share": 66.9
+    },
+    {
+     "income": 7.5,
+     "share": 68.2
+    },
+    {
+     "income": 7.944,
+     "share": 69.5
+    },
+    {
+     "income": 8.415,
+     "share": 70.7
+    },
+    {
+     "income": 8.914,
+     "share": 71.8
+    },
+    {
+     "income": 9.442,
+     "share": 72.8
+    },
+    {
+     "income": 10.001,
+     "share": 73.9
+    },
+    {
+     "income": 10.594,
+     "share": 74.7
+    },
+    {
+     "income": 11.222,
+     "share": 75.6
+    },
+    {
+     "income": 11.887,
+     "share": 76.4
+    },
+    {
+     "income": 12.591,
+     "share": 77.3
+    },
+    {
+     "income": 13.337,
+     "share": 78.0
+    },
+    {
+     "income": 14.127,
+     "share": 78.7
+    },
+    {
+     "income": 14.964,
+     "share": 79.4
+    },
+    {
+     "income": 15.851,
+     "share": 80.1
+    },
+    {
+     "income": 16.79,
+     "share": 80.7
+    },
+    {
+     "income": 17.785,
+     "share": 81.3
+    },
+    {
+     "income": 18.839,
+     "share": 81.9
+    },
+    {
+     "income": 19.955,
+     "share": 82.7
+    },
+    {
+     "income": 21.138,
+     "share": 83.1
+    },
+    {
+     "income": 22.39,
+     "share": 83.7
+    },
+    {
+     "income": 23.717,
+     "share": 84.3
+    },
+    {
+     "income": 25.122,
+     "share": 84.8
+    },
+    {
+     "income": 26.611,
+     "share": 85.4
+    },
+    {
+     "income": 28.188,
+     "share": 86.1
+    },
+    {
+     "income": 29.858,
+     "share": 86.6
+    },
+    {
+     "income": 31.627,
+     "share": 87.3
+    },
+    {
+     "income": 33.501,
+     "share": 87.9
+    },
+    {
+     "income": 35.486,
+     "share": 88.5
+    },
+    {
+     "income": 37.589,
+     "share": 89.2
+    },
+    {
+     "income": 39.816,
+     "share": 89.8
+    },
+    {
+     "income": 42.176,
+     "share": 90.5
+    },
+    {
+     "income": 44.675,
+     "share": 91.2
+    },
+    {
+     "income": 47.322,
+     "share": 91.8
+    },
+    {
+     "income": 50.126,
+     "share": 92.5
+    },
+    {
+     "income": 53.096,
+     "share": 93.0
+    },
+    {
+     "income": 56.242,
+     "share": 93.6
+    },
+    {
+     "income": 59.575,
+     "share": 94.2
+    },
+    {
+     "income": 63.105,
+     "share": 94.7
+    },
+    {
+     "income": 66.844,
+     "share": 95.2
+    },
+    {
+     "income": 70.805,
+     "share": 95.7
+    },
+    {
+     "income": 75.0,
+     "share": 96.1
+    }
+   ],
+   "labeled": [
+    {
+     "income": 1,
+     "printed": 4,
+     "traced": 4.2
+    },
+    {
+     "income": 2,
+     "printed": 18,
+     "traced": 18.3
+    },
+    {
+     "income": 3,
+     "printed": 36,
+     "traced": 36.8
+    },
+    {
+     "income": 5,
+     "printed": 57,
+     "traced": 56.8
+    },
+    {
+     "income": 10,
+     "printed": 74,
+     "traced": 73.9
+    },
+    {
+     "income": 20,
+     "printed": 83,
+     "traced": 82.7
+    },
+    {
+     "income": 30,
+     "printed": 87,
+     "traced": 86.6
+    },
+    {
+     "income": 50,
+     "printed": 93,
+     "traced": 92.5
+    }
+   ]
+  },
+  "2024": {
+   "curve": [
+    {
+     "income": 0.75,
+     "share": 0.4
+    },
+    {
+     "income": 0.794,
+     "share": 0.5
+    },
+    {
+     "income": 0.842,
+     "share": 0.6
+    },
+    {
+     "income": 0.891,
+     "share": 0.7
+    },
+    {
+     "income": 0.944,
+     "share": 0.8
+    },
+    {
+     "income": 1.0,
+     "share": 0.9
+    },
+    {
+     "income": 1.059,
+     "share": 1.1
+    },
+    {
+     "income": 1.122,
+     "share": 1.2
+    },
+    {
+     "income": 1.189,
+     "share": 2.4
+    },
+    {
+     "income": 1.259,
+     "share": 1.8
+    },
+    {
+     "income": 1.334,
+     "share": 1.9
+    },
+    {
+     "income": 1.413,
+     "share": 2.1
+    },
+    {
+     "income": 1.496,
+     "share": 2.5
+    },
+    {
+     "income": 1.585,
+     "share": 2.8
+    },
+    {
+     "income": 1.679,
+     "share": 3.2
+    },
+    {
+     "income": 1.779,
+     "share": 3.6
+    },
+    {
+     "income": 1.884,
+     "share": 4.0
+    },
+    {
+     "income": 1.996,
+     "share": 4.9
+    },
+    {
+     "income": 2.114,
+     "share": 5.1
+    },
+    {
+     "income": 2.239,
+     "share": 5.7
+    },
+    {
+     "income": 2.372,
+     "share": 6.4
+    },
+    {
+     "income": 2.512,
+     "share": 7.1
+    },
+    {
+     "income": 2.661,
+     "share": 8.0
+    },
+    {
+     "income": 2.819,
+     "share": 8.8
+    },
+    {
+     "income": 2.986,
+     "share": 10.0
+    },
+    {
+     "income": 3.163,
+     "share": 10.8
+    },
+    {
+     "income": 3.35,
+     "share": 12.1
+    },
+    {
+     "income": 3.549,
+     "share": 13.4
+    },
+    {
+     "income": 3.759,
+     "share": 14.9
+    },
+    {
+     "income": 3.982,
+     "share": 16.5
+    },
+    {
+     "income": 4.218,
+     "share": 18.2
+    },
+    {
+     "income": 4.467,
+     "share": 20.2
+    },
+    {
+     "income": 4.732,
+     "share": 22.3
+    },
+    {
+     "income": 5.013,
+     "share": 24.6
+    },
+    {
+     "income": 5.31,
+     "share": 27.1
+    },
+    {
+     "income": 5.624,
+     "share": 29.7
+    },
+    {
+     "income": 5.957,
+     "share": 32.3
+    },
+    {
+     "income": 6.31,
+     "share": 34.9
+    },
+    {
+     "income": 6.684,
+     "share": 37.4
+    },
+    {
+     "income": 7.08,
+     "share": 39.9
+    },
+    {
+     "income": 7.5,
+     "share": 42.3
+    },
+    {
+     "income": 7.944,
+     "share": 44.6
+    },
+    {
+     "income": 8.415,
+     "share": 46.9
+    },
+    {
+     "income": 8.914,
+     "share": 49.1
+    },
+    {
+     "income": 9.442,
+     "share": 51.1
+    },
+    {
+     "income": 10.001,
+     "share": 52.9
+    },
+    {
+     "income": 10.594,
+     "share": 55.0
+    },
+    {
+     "income": 11.222,
+     "share": 56.9
+    },
+    {
+     "income": 11.887,
+     "share": 58.6
+    },
+    {
+     "income": 12.591,
+     "share": 60.4
+    },
+    {
+     "income": 13.337,
+     "share": 62.1
+    },
+    {
+     "income": 14.127,
+     "share": 63.7
+    },
+    {
+     "income": 14.964,
+     "share": 65.3
+    },
+    {
+     "income": 15.851,
+     "share": 66.9
+    },
+    {
+     "income": 16.79,
+     "share": 68.4
+    },
+    {
+     "income": 17.785,
+     "share": 69.8
+    },
+    {
+     "income": 18.839,
+     "share": 71.2
+    },
+    {
+     "income": 19.955,
+     "share": 72.3
+    },
+    {
+     "income": 21.138,
+     "share": 73.7
+    },
+    {
+     "income": 22.39,
+     "share": 75.1
+    },
+    {
+     "income": 23.717,
+     "share": 76.3
+    },
+    {
+     "income": 25.122,
+     "share": 77.5
+    },
+    {
+     "income": 26.611,
+     "share": 78.6
+    },
+    {
+     "income": 28.188,
+     "share": 79.7
+    },
+    {
+     "income": 29.858,
+     "share": 80.5
+    },
+    {
+     "income": 31.627,
+     "share": 81.7
+    },
+    {
+     "income": 33.501,
+     "share": 82.7
+    },
+    {
+     "income": 35.486,
+     "share": 83.7
+    },
+    {
+     "income": 37.589,
+     "share": 84.6
+    },
+    {
+     "income": 39.816,
+     "share": 85.6
+    },
+    {
+     "income": 42.176,
+     "share": 86.5
+    },
+    {
+     "income": 44.675,
+     "share": 87.4
+    },
+    {
+     "income": 47.322,
+     "share": 88.2
+    },
+    {
+     "income": 50.126,
+     "share": 88.4
+    },
+    {
+     "income": 53.096,
+     "share": 89.9
+    },
+    {
+     "income": 56.242,
+     "share": 90.6
+    },
+    {
+     "income": 59.575,
+     "share": 91.4
+    },
+    {
+     "income": 63.105,
+     "share": 92.1
+    },
+    {
+     "income": 66.844,
+     "share": 92.8
+    },
+    {
+     "income": 70.805,
+     "share": 93.5
+    },
+    {
+     "income": 75.0,
+     "share": 94.1
+    }
+   ],
+   "labeled": [
+    {
+     "income": 1,
+     "printed": 1,
+     "traced": 0.9
+    },
+    {
+     "income": 2,
+     "printed": 5,
+     "traced": 4.9
+    },
+    {
+     "income": 3,
+     "printed": 10,
+     "traced": 10.0
+    },
+    {
+     "income": 5,
+     "printed": 25,
+     "traced": 24.6
+    },
+    {
+     "income": 10,
+     "printed": 53,
+     "traced": 52.9
+    },
+    {
+     "income": 20,
+     "printed": 72,
+     "traced": 72.3
+    },
+    {
+     "income": 30,
+     "printed": 81,
+     "traced": 80.5
+    },
+    {
+     "income": 50,
+     "printed": 89,
+     "traced": 88.4
+    }
+   ]
+  }
+ }
+}

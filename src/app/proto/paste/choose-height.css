@@ -1,0 +1,27 @@
+/*
+ * PROTOTYPE (2026-11-25): Choose file's height on phones, Adi's pick: 38px, the action size's
+ * height from 640px (control-action), so the button is 38px at every width. Picked on the panel
+ * from 48 (the action size under 640px), 44, 40, 38, 36 and 32px. Button isn't changed yet: it
+ * takes no className, so the height is set here, on the button inside the wrapper Flow.tsx marks.
+ * Making it Button's own phone action size would change every action button on phones
+ * (docs/decisions/surfaces.md).
+ *
+ * The label stays 14px (text-button) and the side padding 16px (control-action-x). The visible
+ * button is shorter than the 44px tap target, so an invisible box, the button's width and 44px
+ * tall (hit), centered on it, takes the tap. (A tap anywhere in the drop box opens the picker
+ * too.) From 640px Button's own size already does this height; the hit area is phones only, as
+ * before. Delete with src/app/proto.
+ */
+@media (width < 40rem) {
+  [data-choose-file] button {
+    height: var(--spacing-control-action);
+  }
+  [data-choose-file] button::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--spacing-hit);
+    translate: 0 -50%;
+  }
+}
