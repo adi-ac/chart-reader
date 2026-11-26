@@ -19,7 +19,7 @@ import {
 } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
-import { type Answer, type Answers, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
+import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
 import { ReadingView } from "@/app/test-screen/ReadingView";
 
 // The handoff's timing (2026-11-23).
@@ -77,9 +77,12 @@ export function Questions({
   reading,
   image: lightImage,
   imageDark,
+  avoid,
 }: {
   reading: ChartReading;
   image: StaticImageData;
+  // The chart's printed text, where it's known (Recreated): the reading's marks keep off it.
+  avoid?: MarkAvoid;
   // A Recreated chart's dark version: the same size and layout, so every region still lines up.
   imageDark?: StaticImageData;
 }) {
@@ -203,7 +206,7 @@ export function Questions({
     const screenAnswers: Answers = Object.fromEntries(
       Object.entries(answers).map(([id, a]) => [id, offGuess.some((q) => q.id === id) ? "skipped" : a]),
     );
-    const result = toReadingScreen(reading, { image, answers: screenAnswers });
+    const result = toReadingScreen(reading, { image, answers: screenAnswers, avoid });
     if (!result.ok) throw new Error(`The reading has no screen: ${result.message}`);
     main = (
       <div className={cx(fadeIn, "flex flex-1 flex-col")}>

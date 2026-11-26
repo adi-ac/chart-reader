@@ -122,9 +122,56 @@ class Chart:
         else:
             self.foot_top = FOOT_LAST + AXIS_LABEL_GAP
         self.logo = logo_svg(source, R - logo_w, 10, LOGO_H)
+        # The header's boxes, which a reading's marks never cover (screen.ts, placeMarks): the
+        # logo here, the title and subtitle lines and any legend (legend_box) at save, where they
+        # become one band across the chart.
+        self.header_boxes = [[R - logo_w, 10, logo_w, LOGO_H]]
 
     def add(self, s):
         self.out.append(s)
+
+    def legend_box(self, x, y, w, h):
+        """A legend's extent, swatches and names: part of the header for mark placement."""
+        self.header_boxes.append([x, y, w, h])
+
+    def text_boxes(self, svg):
+        """Every <text> in the chart, as a box: its cap height (0.8 of the size above the baseline,
+        as text_box) to a little under the baseline, and its measured width; a rotated one by the
+        box around its turned run. Split into the header's (title, subtitle, legend names) and the
+        rest (axis and data labels, annotations, notes, the footer)."""
+        header, other = [], []
+        heads = {(27 + 19 * i, line) for i, line in enumerate(self.title_lines)} | {(66 + 15 * i, line) for i, line in enumerate(self.sub_lines)}
+        for m in re.finditer(r"<text ([^>]*)>(.*?)</text>", svg, re.S):
+            attrs, inner = m.groups()
+            a = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
+            size = float(a["font-size"])
+            bold = a.get("font-weight") == "700" or 'font-weight="700"' in inner
+            text = re.sub(r"<[^>]+>", "", inner).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+            w = tw(text, size, bold)
+            anchor = a.get("text-anchor", "start")
+            if "transform" in a:
+                tx, ty, ang = map(float, re.match(r"translate\(([-\d.]+),([-\d.]+)\) rotate\(([-\d.]+)\)", a["transform"]).groups())
+                x0 = -w if anchor == "end" else -w / 2 if anchor == "middle" else 0
+                t = math.radians(ang)
+                pts = [(x * math.cos(t) - y * math.sin(t) + tx, x * math.sin(t) + y * math.cos(t) + ty) for x in (x0, x0 + w) for y in (-size * 0.8, size * 0.25)]
+                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                box = [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]
+            else:
+                x, y = float(a["x"]), float(a["y"])
+                box = list(self.text_box(x, y, text, size, anchor, bold))
+            box = [round(v, 1) for v in box]
+            inside_legend = any(b[0] - 1 <= box[0] and box[0] + box[2] <= b[0] + b[2] + 1 and b[1] - 1 <= box[1] and box[1] + box[3] <= b[1] + b[3] + 1 for b in self.header_boxes[1:])
+            if "transform" not in a and (round(float(a["y"])), text) in heads or inside_legend:
+                if not inside_legend:
+                    header.append(box)
+            else:
+                other.append(box)
+        # The header is one band: the chart's full width, from the top to its lowest ink (title,
+        # subtitle, legend or logo), so a mark never sits in the header row either, between its
+        # text and the logo.
+        boxes = self.header_boxes + header
+        bottom = max(b[1] + b[3] for b in boxes)
+        return [[0, 0, W, round(bottom, 1)]], other
 
     def header_bottom(self):
         """The last title or subtitle line's baseline: where the header's ink ends."""
@@ -197,6 +244,10 @@ class Chart:
         out = {"claims": {}, "traps": []}
         if getattr(self, "frame", None):
             out["frame"] = self.frame
+        # The chart's own text, for mark placement (screen.ts): the header's boxes, which marks
+        # never cover, and the rest, which they cover only where nothing else is free.
+        header, other = self.text_boxes("\n".join(head + self.out + foot))
+        out["text"] = {"header": header, "other": other}
         for cid, keys in claims.items():
             out["claims"][cid] = [self.regions[k] for k in keys]
         for keys in traps:
@@ -478,6 +529,7 @@ def bls_productivity():
     c.add(f'<line x1="{x}" y1="{ly - 4}" x2="{x + 16}" y2="{ly - 4}" stroke="{OUT}" stroke-width="2"/>'); c.text(x + 21, ly, "Output", SMALL, INK, bold=True)
     x += 21 + tw("Output", SMALL, True) + 22
     c.add(f'<line x1="{x}" y1="{ly - 4}" x2="{x + 16}" y2="{ly - 4}" stroke="{HRS}" stroke-width="2"/>'); c.text(x + 21, ly, "Hours worked", SMALL, INK, bold=True)
+    c.legend_box(L + 52, ly - 11, x + 21 + tw("Hours worked", SMALL, True) - (L + 52), 14)
     px0, px1 = L + 34, R - 6
     # Top: the "20%" label's cap height (baseline py0 + 3.5); bottom: the quarters' baseline.
     py0, py1 = c.fit(ly + 1, lambda a, b: a + 3.5 - CAP * AX, lambda a, b: b + 15)
@@ -540,6 +592,7 @@ def bls_earnings():
         c.add(f'<rect x="{L + 160}" y="{y - 9}" width="10" height="10" fill="{cols[k]}"/>')
         c.text(L + 175, y, k, SMALL, INK, bold=True)
     c.region("legend", L + 158, ly - 11, 260, 40)
+    c.legend_box(L + 158, ly - 11, 17 + max(tw(k, SMALL, True) for k in keys) + 2, 13 * (len(keys) - 1) + 14)
     px0, px1 = L + 40, R - 6
     # Top: the y axis, which runs 6 above py0; bottom: the months' baseline.
     py0, py1 = c.fit(ly + 26 + 1, lambda a, b: a - 6, lambda a, b: b + 15)
@@ -660,6 +713,7 @@ def pew_tax():
         c.add(f'<rect x="{f(x)}" y="{ly - 9}" width="10" height="10" fill="{col}"/>'); c.text(x + 14, ly, name, AX, INK)
         x += 14 + tw(name, AX) + 16
     c.region("legend", px0 - 2, ly - 11, x - px0, 14)
+    c.legend_box(px0 - 2, ly - 11, x - px0, 14)
     # The rows' ink: each row's bar (0.66 of the row, centered) and its label, up to three lines
     # 13 apart centered on the row. Top: the first row's; bottom: the last row's.
     n_items = len(d["items"])
@@ -767,6 +821,7 @@ def owid_china():
     for k, (name, col) in G.items():
         c.add(f'<rect x="{f(x)}" y="{ly - 9}" width="10" height="10" fill="{col}"/>'); c.text(x + 14, ly, name, AX, OWID_GRAY)
         x += 14 + tw(name, AX) + 16
+    c.legend_box(L, ly - 11, x - 16 - L, 14)
     px0, px1 = L + 50, R
     py0, py1 = PLOT_TOP + 22, c.foot_top - 50
     B = d["bars"]

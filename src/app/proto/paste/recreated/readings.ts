@@ -2,6 +2,7 @@
 // grid's order (the ninth, OWID tobacco use, is hidden on tablets and phones). Plain data, so the
 // test can load it without the images. Delete with src/app/proto.
 import type { ChartReading } from "@/lib/reading/contract";
+import type { MarkAvoid } from "@/lib/reading/screen";
 import blsProductivityStored from "../../../../../samples/bls-productivity.reading.json";
 import blsProductivityRegions from "./bls-productivity.regions.json";
 import blsProductivityEdits from "./bls-productivity.edits.json";
@@ -21,16 +22,18 @@ import owidPovertyLinesStored from "../../../../../samples/owid-poverty-lines.re
 import owidPovertyLinesRegions from "./owid-poverty-lines.regions.json";
 import owidTobaccoUseStored from "../../../../../samples/owid-tobacco-use.reading.json";
 import owidTobaccoUseRegions from "./owid-tobacco-use.regions.json";
-import { type Edits, recreate } from "./recreate";
+import { type Edits, recreate, textAvoid } from "./recreate";
 
-export const RECREATED_READINGS: { id: string; reading: ChartReading }[] = [
-  { id: "bls-productivity", reading: recreate(blsProductivityStored.reading as ChartReading, blsProductivityRegions, blsProductivityEdits as Edits) },
-  { id: "bls-earnings-cpi", reading: recreate(blsEarningsCpiStored.reading as ChartReading, blsEarningsCpiRegions) },
-  { id: "bls-cpi-categories", reading: recreate(blsCpiCategoriesStored.reading as ChartReading, blsCpiCategoriesRegions) },
-  { id: "eia-electricity-losses", reading: recreate(eiaElectricityLossesStored.reading as ChartReading, eiaElectricityLossesRegions) },
-  { id: "pew-tax-frustrations", reading: recreate(pewTaxFrustrationsStored.reading as ChartReading, pewTaxFrustrationsRegions) },
-  { id: "pew-news-watchdog", reading: recreate(pewNewsWatchdogStored.reading as ChartReading, pewNewsWatchdogRegions) },
-  { id: "owid-china-income", reading: recreate(owidChinaIncomeStored.reading as ChartReading, owidChinaIncomeRegions) },
-  { id: "owid-poverty-lines", reading: recreate(owidPovertyLinesStored.reading as ChartReading, owidPovertyLinesRegions) },
-  { id: "owid-tobacco-use", reading: recreate(owidTobaccoUseStored.reading as ChartReading, owidTobaccoUseRegions) },
+// avoid: the chart's own printed text, so its marks keep off the header and, where they can, off
+// other text (screen.ts, placeMarks; draw.py measures it).
+export const RECREATED_READINGS: { id: string; reading: ChartReading; avoid: MarkAvoid }[] = [
+  { id: "bls-productivity", reading: recreate(blsProductivityStored.reading as ChartReading, blsProductivityRegions, blsProductivityEdits as Edits), avoid: textAvoid(blsProductivityRegions) },
+  { id: "bls-earnings-cpi", reading: recreate(blsEarningsCpiStored.reading as ChartReading, blsEarningsCpiRegions), avoid: textAvoid(blsEarningsCpiRegions) },
+  { id: "bls-cpi-categories", reading: recreate(blsCpiCategoriesStored.reading as ChartReading, blsCpiCategoriesRegions), avoid: textAvoid(blsCpiCategoriesRegions) },
+  { id: "eia-electricity-losses", reading: recreate(eiaElectricityLossesStored.reading as ChartReading, eiaElectricityLossesRegions), avoid: textAvoid(eiaElectricityLossesRegions) },
+  { id: "pew-tax-frustrations", reading: recreate(pewTaxFrustrationsStored.reading as ChartReading, pewTaxFrustrationsRegions), avoid: textAvoid(pewTaxFrustrationsRegions) },
+  { id: "pew-news-watchdog", reading: recreate(pewNewsWatchdogStored.reading as ChartReading, pewNewsWatchdogRegions), avoid: textAvoid(pewNewsWatchdogRegions) },
+  { id: "owid-china-income", reading: recreate(owidChinaIncomeStored.reading as ChartReading, owidChinaIncomeRegions), avoid: textAvoid(owidChinaIncomeRegions) },
+  { id: "owid-poverty-lines", reading: recreate(owidPovertyLinesStored.reading as ChartReading, owidPovertyLinesRegions), avoid: textAvoid(owidPovertyLinesRegions) },
+  { id: "owid-tobacco-use", reading: recreate(owidTobaccoUseStored.reading as ChartReading, owidTobaccoUseRegions), avoid: textAvoid(owidTobaccoUseRegions) },
 ];

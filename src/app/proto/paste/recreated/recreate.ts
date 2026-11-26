@@ -4,9 +4,10 @@
 // chart makes part of a stored reading untrue, <name>.edits.json records the edit (so far only
 // deleting a limit: "now": null) and recreate applies it. Delete with src/app/proto.
 import type { ChartReading, Region } from "@/lib/reading/contract";
+import type { MarkAvoid } from "@/lib/reading/screen";
 
 type Px = number[];
-export type Regions = { claims: Record<string, Px[]>; traps: Px[][] };
+export type Regions = { claims: Record<string, Px[]>; traps: Px[][]; text: { header: Px[]; other: Px[] } };
 export type Edits = { edits: { limit: string; now: null }[] };
 
 /** The stored reading with the recreated chart's edits applied: so far, deleted limits. */
@@ -18,6 +19,11 @@ export function applyEdits(stored: ChartReading, edits?: Edits): ChartReading {
 }
 
 const box = ([x, y, width, height]: Px): Region => ({ x: x / 560, y: y / 400, width: width / 560, height: height / 400 });
+
+/** The chart's printed text, for mark placement: the header's boxes and the rest (draw.py). */
+export function textAvoid(regions: Regions): MarkAvoid {
+  return { header: regions.text.header.map(box), text: regions.text.other.map(box) };
+}
 
 export function recreate(stored: ChartReading, regions: Regions, edits?: Edits): ChartReading {
   stored = applyEdits(stored, edits);
