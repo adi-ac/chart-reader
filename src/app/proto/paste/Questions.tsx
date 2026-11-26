@@ -85,7 +85,7 @@ export function Questions({
 }) {
   const dark = useDark();
   const image = dark && imageDark ? imageDark : lightImage;
-  // The dark version's marks rest on its dark fill (marks-on-dark, 2026-11-26).
+  // The dark version's marks rest on its dark fill (dark-chart, 2026-11-26).
   const imageTone = dark && imageDark ? "dark" : "light";
   const questions = toQuestionScreens(reading);
   const reduced = useReducedMotion();

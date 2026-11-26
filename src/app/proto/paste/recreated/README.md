@@ -129,12 +129,19 @@ sources' brand pages for a published reversed or dark-background version, so non
 change below is a lift, made by `draw.py`, and can be swapped for the brand's own file if Adi has
 one.
 
+An element with no fill of its own or from a parent renders black, the SVG default, so a color map
+can't reach it. `draw.py` finds every such element in a logo and, in the dark version only, gives it
+an explicit fill, the dark ink `#ededed` (as EIA's letters). Of the four logos, only BLS's ring
+lettering is one; EIA, Pew and OWID set every fill. `dark.test.ts` holds it: no element of a dark
+version's logo is left without a fill.
+
 | Logo | Light | Dark | On `#060606` | |
 | --- | --- | --- | --- | --- |
 | Pew Research Center | black (one-color mark) | white | 20.3:1 | Reversed, the way a one-color mark reverses |
 | EIA | `#333` letters | `#ededed` | 17.3:1 | Lifted (1.6:1 before); the blue swoosh `#019eda` kept (6.7:1) |
 | BLS | `#11287a` navy | `#587bd4` | 5.0:1 | Lifted (1.6:1 before), same hue |
 | | `#900` red | `#d54b3d` | 4.7:1 | Lifted (2.3:1 before), same hue |
+| | ring lettering, "U.S. BUREAU OF LABOR STATISTICS": no fill in the file, so black | `#ededed`, an explicit fill | 17.3:1 | Added 2026-11-26: it was black on the dark background (1.04:1), invisible. Light still renders it black, with no fill, as the file has it |
 | OWID | `#00234B` navy box (display-p3 in the file) | `#3b5f8c` | 3.1:1 | Lifted to 3:1 (1.3:1 before); white lettering on it 6.6:1, the red bar `#E80003` kept (4.3:1) |
 
 ## What each chart is drawn from

@@ -292,6 +292,43 @@ LOGO_DARK = {
     "eia": {"#333": "#ededed"},  # gray letters to light; the blue swoosh kept
     "bls": {"#11287a": ("L", 0.6), "#900": ("L", 0.6)},  # the seal's navy and red, lifted
 }
+# A logo element with no fill of its own or from a parent renders black, the SVG default: BLS's
+# ring lettering ("U.S. BUREAU OF LABOR STATISTICS") does, and vanished on the dark background
+# (2026-11-26). In the dark version each such element gets an explicit fill, the dark ink (as
+# EIA's letters); the light version is left as the source drew it.
+LOGO_DEFAULT_FILL_DARK = "#ededed"
+DRAWN = ("path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "text", "tspan", "use")
+
+
+def has_fill(attrs):
+    return re.search(r'(?:^|\s)fill="', attrs) is not None or re.search(r'style="[^"]*(?:^|;|")\s*fill\s*:', attrs) is not None
+
+
+def default_filled(svg):
+    """The start tags of drawn elements with no fill on themselves or any parent."""
+    found, stack = [], []
+    for m in re.finditer(r"<(/?)([A-Za-z][\w:-]*)([^>]*?)(/?)>", svg):
+        close, tag, attrs, selfclose = m.groups()
+        if close:
+            if stack:  # the slice can end with the chart's own </svg>
+                stack.pop()
+            continue
+        inherited = any(f for _, f in stack)
+        hidden = any(t in ("defs", "clipPath", "mask") for t, _ in stack)
+        if tag in DRAWN and not hidden and not inherited and not has_fill(attrs):
+            found.append(m)
+        if not selfclose:
+            stack.append((tag, has_fill(attrs)))
+    return found
+
+
+def fill_defaults(svg, color):
+    for m in reversed(default_filled(svg)):
+        at = m.start(3)
+        svg = svg[:at] + f' fill="{color}"' + svg[at:]
+    return svg
+
+
 DARK_LOG = []
 
 
@@ -320,6 +357,8 @@ def dark_svg(name, source, svg):
             logo = logo.replace(light, d)
         else:
             logo = logo.replace(light, resolve(light, d))
+    logo = fill_defaults(logo, LOGO_DEFAULT_FILL_DARK)
+    assert not default_filled(logo), (name, "a logo element still has no fill")
     check_dark(name, mapped)
     DARK_LOG.append((name, mapped))
     return head + logo

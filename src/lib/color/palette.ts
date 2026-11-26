@@ -264,24 +264,7 @@ export const tokens: Record<string, Spec> = {
   "mark-ink": { ramp: "neutral", L: MARK_INK_L, fixed: true, note: "mark numeral (#181818)" },
   // The chart's own edge sits on the chart image too, so it's fixed like the marks.
   "chart-edge": { ramp: "neutral", L: MARK_INK_L, alpha: CHART_EDGE_ALPHA, fixed: true, note: "the chart image's 1px edge, inside it: #181818 at 12%" },
-  // CANDIDATES (2026-11-26), on /proto/paste's panel ("Chart edge, dark mode"): a dark chart's
-  // edge in dark mode, quieter and stronger than the theme switcher's (nav-edge, white at 10%;
-  // "Firm" is line). Their light values are chart-edge's, so light can't change. Remove the ones
-  // Adi doesn't pick (docs/decisions/color.md).
-  "chart-edge-faint": {
-    ramp: "neutral",
-    L: MARK_INK_L,
-    alpha: CHART_EDGE_ALPHA,
-    dark: { L: 1, alpha: 0.06 },
-    note: "CANDIDATE: a dark chart's edge in dark mode, white at 6% (chart-edge in light)",
-  },
-  "chart-edge-strong": {
-    ramp: "neutral",
-    L: MARK_INK_L,
-    alpha: CHART_EDGE_ALPHA,
-    dark: { L: 1, alpha: 0.24 },
-    note: "CANDIDATE: a dark chart's edge in dark mode, white at 24% (chart-edge in light)",
-  },
+
   // The spotlight question's ring, wash and edge (SPOTLIGHT_L above).
   spotlight: { ramp: "sky", L: SPOTLIGHT_L, fixed: true, note: "the spotlight's ring on the chart: sky, the same in both modes" },
   "spotlight-wash": { ramp: "neutral", L: 1, alpha: SPOTLIGHT_WASH_ALPHA, fixed: true, note: "the wash over the chart around the spotlight: white at 60%" },
@@ -296,7 +279,7 @@ export const tokens: Record<string, Spec> = {
     ramp: "neutral",
     L: MARK_INK_L,
     fixed: true,
-    note: "a range outline's edge when its pair is active (#181818); light on a dark chart (marks-on-dark)",
+    note: "a range outline's edge when its pair is active (#181818); light on a dark chart (dark-chart)",
   },
   // The pastels in the order pairs take them (pastelFor). Apricot and coral, the closest
   // pair at 30° apart, are never neighbors (decisions/color.md, 2026-11-18).
@@ -433,7 +416,7 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["spotlight", "mark", "ui"],
   ["on-secondary", "page", "text"],
   ["mark-list-edge", "page", "ui"],
-  // A chart mark at rest on a dark chart takes the list marker's colors (marks-on-dark,
+  // A chart mark at rest on a dark chart takes the list marker's colors (dark-chart,
   // 2026-11-26): its edge against its own fill.
   ["mark-list-edge", "mark-list", "ui", ["dark"]],
   // Reported, not required: separation a label, a shape or the shadow already carries.
@@ -441,12 +424,9 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The chart's edge on the chart's white (mark, the white chart marks sit on). Faint by
   // design: it defines the chart against the near-white page; the test holds it there.
   ["chart-edge", "mark", "decorative"],
-  // The dark-mode chart edge candidates (2026-11-26) on a dark chart's background (surface's
-  // dark value), and the two existing tokens on the panel with them.
-  ["chart-edge-faint", "surface", "decorative", ["dark"]],
-  ["nav-edge", "surface", "decorative", ["dark"]],
+  // A dark chart's edge (dark-chart, Adi's "Firm", 2026-11-26): line on the chart's own
+  // background (surface's dark value), and on the page beside it.
   ["line", "surface", "decorative", ["dark"]],
-  ["chart-edge-strong", "surface", "decorative", ["dark"]],
   ["nav-edge", "page", "decorative"],
   ["secondary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],

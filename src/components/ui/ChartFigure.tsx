@@ -41,8 +41,8 @@ export type ChartFigureProps = {
   image: StaticImageData;
   alt: string;
   // "dark" when the image is a dark chart (a chart's dark version, shown in dark mode): its marks
-  // at rest take the dark fill, light numeral and light edge (marks-on-dark, 2026-11-26) instead
-  // of white. Default "light".
+  // at rest take the dark fill, light numeral and light edge instead of white, and its own edge
+  // is line, the hairline gray (the dark-chart utility, 2026-11-26). Default "light".
   imageTone?: "light" | "dark";
   caption?: ReactNode;
   layout?: ChartFigureLayout;
@@ -67,11 +67,7 @@ const sizes: Record<ChartFigureLayout, string> = {
 
 export function ChartFigure({ image, alt, caption, layout = "stacked", imageTone = "light", children }: ChartFigureProps) {
   return (
-    <figure
-      data-chart-figure
-      data-image-tone={imageTone}
-      className={cx("mx-auto w-full", widths[layout], imageTone === "dark" && "marks-on-dark")}
-    >
+    <figure data-chart-figure className={cx("mx-auto w-full", widths[layout], imageTone === "dark" && "dark-chart")}>
       <div className="relative">
         <Image
           src={image}
