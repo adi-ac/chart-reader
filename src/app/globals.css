@@ -81,6 +81,22 @@
   --text-failure--letter-spacing: 0em;
   --text-failure--font-weight: 360;
 
+  /* CANDIDATES (2026-11-27), remove the ones Adi doesn't pick: text-failure at a taller line
+     height, for /proto/paste's panel ("Failure line height"). text-failure's size, tracking and
+     weight; 1.6 is 22.4px, 1.65 23.1px, 1.7 23.8px (text-failure's 1.55 is 21.7px). */
+  --text-failure-160: 0.875rem; /* CANDIDATE */
+  --text-failure-160--line-height: 1.6; /* CANDIDATE */
+  --text-failure-160--letter-spacing: 0em; /* CANDIDATE */
+  --text-failure-160--font-weight: 360; /* CANDIDATE */
+  --text-failure-165: 0.875rem; /* CANDIDATE */
+  --text-failure-165--line-height: 1.65; /* CANDIDATE */
+  --text-failure-165--letter-spacing: 0em; /* CANDIDATE */
+  --text-failure-165--font-weight: 360; /* CANDIDATE */
+  --text-failure-170: 0.875rem; /* CANDIDATE */
+  --text-failure-170--line-height: 1.7; /* CANDIDATE */
+  --text-failure-170--letter-spacing: 0em; /* CANDIDATE */
+  --text-failure-170--font-weight: 360; /* CANDIDATE */
+
   /* field-label: the label above an input. Added 2026-11-17 with the components. */
   --text-field-label: 0.875rem;
   --text-field-label--line-height: 1.4;
@@ -637,7 +653,7 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
-  --container-failure: 28rem; /* CANDIDATE (2026-11-27): 448px, a failed read's message from 640px; remove unless Adi picks it */
+  --container-failure: 28rem; /* 448px: a failed read's message in the drop box, from 640px (Adi, 2026-11-27) */
   --container-question: 38.625rem; /* 618px: the questions page's column from 1024px, stepper, chart and question
                                       (2026-11-22): 620 scrolled by 1px at 1280 × 800 */
 
