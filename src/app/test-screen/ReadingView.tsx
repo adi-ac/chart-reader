@@ -58,9 +58,12 @@ export type ReadingViewProps = {
   headerRef?: Ref<HTMLDivElement>;
   // "dark" when the chart image is a dark version (ChartFigure's imageTone, 2026-11-26).
   imageTone?: "light" | "dark";
+  // The action bar's buttons, Copy first. Left out, the bar shows the two unwired ones below;
+  // /proto/paste passes its wired Copy (2026-11-27).
+  actions?: ReactNode;
 };
 
-export function ReadingView({ reading, note, headerRef, imageTone }: ReadingViewProps) {
+export function ReadingView({ reading, note, headerRef, imageTone, actions }: ReadingViewProps) {
   const { claims, limits } = reading;
   return (
     <>
@@ -169,15 +172,19 @@ export function ReadingView({ reading, note, headerRef, imageTone }: ReadingView
             column's left edge, in the same order in the code, in the row and in the phone
             stack. There's no primary on this screen, by design (decisions/reading.md). */}
         <ActionBar aria-label="Reading actions">
-          {/* GAP: Copy reading as image isn't designed (no image render, no "copied"
-              confirmation), so this does nothing yet (gaps.md). */}
-          <Button variant="secondary" size="action" width="full-on-phone">
-            Copy reading as image
-          </Button>
-          {/* GAP: the paste screen isn't designed, so this does nothing yet (gaps.md). */}
-          <Button variant="text" size="action" width="full-on-phone">
-            Read another chart
-          </Button>
+          {actions ?? (
+            <>
+              {/* GAP: Copy reading as image is prototyped on /proto/paste only (gaps.md), so
+                  this does nothing yet. */}
+              <Button variant="secondary" size="action" width="full-on-phone">
+                Copy reading as image
+              </Button>
+              {/* GAP: the paste screen isn't designed, so this does nothing yet (gaps.md). */}
+              <Button variant="text" size="action" width="full-on-phone">
+                Read another chart
+              </Button>
+            </>
+          )}
         </ActionBar>
       </main>
     </>

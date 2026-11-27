@@ -34,7 +34,7 @@ import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { failureMessage } from "./failure";
-import { Questions } from "./Questions";
+import { type CopySettings, Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 
 
@@ -81,6 +81,9 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated" | "failures";
+  // "Copy reading as image" (2026-11-27, copy/), for Adi to pick: the direction, the image's
+  // theme, and a preview under the reading.
+  copy: CopySettings;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -317,7 +320,8 @@ export function Flow({
   // this itself), faded in. Only a reading gets here: a failure path is back on the paste screen.
   if (shown.kind === "questions") {
     const { reading: r, image: img } = shown.chart;
-    if (r.path === "read") return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+    if (r.path === "read")
+      return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} copy={settings.copy} />;
   }
 
   const props: ScreenProps = {
