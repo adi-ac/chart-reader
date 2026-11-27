@@ -63,17 +63,8 @@ export type Sample = {
 // was mt-4). The message's margin is there only with a message, so the box's padding stays even.
 const DROP_GAP = "mt-6";
 
-// A failed read's message (failure.ts) is text only, no icon, in text-failure (ui at 1.55),
-// 448px wide from 640px (max-w-failure; lede's on phones) (Adi, 2026-11-27). Its line height is
-// on the panel again, for Adi to pick: 1.55 first, then three candidate roles (globals.css).
-export const FAILURE_LEADINGS = ["1.55", "1.6", "1.65", "1.7"] as const;
-export type FailureLeading = (typeof FAILURE_LEADINGS)[number];
-const FAILURE_LEADING: Record<FailureLeading, string> = {
-  "1.55": "text-failure",
-  "1.6": "text-failure-160",
-  "1.65": "text-failure-165",
-  "1.7": "text-failure-170",
-};
+// A failed read's message (failure.ts) is text only, no icon, in text-failure (ui at 1.7), 448px
+// wide from 640px (max-w-failure; lede's on phones) (Adi, 2026-11-27).
 
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
@@ -88,8 +79,6 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated" | "failures";
-  // A failed read's message's line height (2026-11-27, Adi to pick; FAILURE_LEADING).
-  failureLeading: FailureLeading;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -524,15 +513,14 @@ function Samples(p: ScreenProps) {
               stays even. role="alert" is always there, so a message is heard when it lands. Red
               (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
               icon, centered in the box, the icon centered on the text's height. A failed read
-              lands here too (failure.ts), as text only in text-failure (or the panel's candidate
-              line height), 448px wide from 640px, and takes focus (a focus-target: no ring). */}
+              lands here too (failure.ts), as text only in text-failure (1.7), 448px wide from 640px, and takes focus (a focus-target: no ring). */}
           <div
             id={REJECTION}
             role="alert"
             tabIndex={-1}
             className={cx(
               "focus-target flex w-full max-w-lede justify-center text-error",
-              p.message?.read ? cx(FAILURE_LEADING[p.settings.failureLeading], "sm:max-w-failure") : "text-ui",
+              p.message?.read ? "text-failure sm:max-w-failure" : "text-ui",
               p.message && DROP_GAP,
             )}
           >
