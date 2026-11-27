@@ -22,13 +22,8 @@ import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
 import { ReadingView } from "@/app/test-screen/ReadingView";
 import { CopyReading } from "./copy/CopyReading";
-import { Preview } from "./copy/Preview";
 import { renderReadingImage } from "./copy/render";
-import { type ImageLayout, imageContent } from "./copy/select";
-
-// "Copy reading as image" (2026-11-27, copy/): the panel's direction, the image's theme (light, or
-// the page's), and whether the image is previewed under the reading.
-export type CopySettings = { layout: ImageLayout; theme: "light" | "page"; preview: boolean };
+import { imageContent } from "./copy/select";
 
 // The handoff's timing (2026-11-23).
 // The reading's fade in, 300ms, is the animate-fade-in token (globals.css); the exits match it.
@@ -86,7 +81,6 @@ export function Questions({
   image: lightImage,
   imageDark,
   avoid,
-  copy,
 }: {
   reading: ChartReading;
   image: StaticImageData;
@@ -94,7 +88,6 @@ export function Questions({
   avoid?: MarkAvoid;
   // A Recreated chart's dark version: the same size and layout, so every region still lines up.
   imageDark?: StaticImageData;
-  copy: CopySettings;
 }) {
   const dark = useDark();
   const image = dark && imageDark ? imageDark : lightImage;
@@ -218,18 +211,15 @@ export function Questions({
     );
     const result = toReadingScreen(reading, { image, answers: screenAnswers, avoid });
     if (!result.ok) throw new Error(`The reading has no screen: ${result.message}`);
-    // The image: light by default, or the page's theme; a dark image takes the chart's dark
-    // version where there is one, and its marks rest on the dark fill.
-    const imageTheme = copy.theme === "page" && dark ? "dark" : "light";
-    const chartForImage = imageTheme === "dark" && imageDark ? imageDark : lightImage;
-    const content = imageContent(reading, result.screen, copy.layout);
+    // "Copy reading as image" (copy/): the Full reading card in the page's theme (Adi,
+    // 2026-11-27). On a dark page the image is dark, with the chart's dark version where there is
+    // one (its marks rest on the dark fill), as the screen shows it.
     const renderImage = () =>
       renderReadingImage({
-        content,
-        layout: copy.layout,
-        theme: imageTheme,
-        tone: imageTheme === "dark" && imageDark ? "dark" : "light",
-        chart: chartForImage,
+        content: imageContent(reading, result.screen),
+        theme: dark ? "dark" : "light",
+        tone: imageTone,
+        chart: image,
       });
     main = (
       <div className={cx(fadeIn, "flex flex-1 flex-col")}>
@@ -255,9 +245,6 @@ export function Questions({
             </>
           }
         />
-        {copy.preview ? (
-          <Preview render={renderImage} layout={copy.layout} deps={`${copy.layout}|${imageTheme}|${JSON.stringify(screenAnswers)}`} />
-        ) : null}
       </div>
     );
   } else {

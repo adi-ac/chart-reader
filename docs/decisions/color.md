@@ -986,3 +986,8 @@ All are decorative: the chart's own content carries it, like `nav-edge` on the p
 - **Dark: L 0.8 through the remap, `oklch(0.8 0.102 25)`** (P3 `oklch(0.8 0.132 25)`). 9.59:1 (Lc 64.6) on the page, 8.10:1 (Lc 62.6) on the drag fill.
 - Text and icon are one color, so both clear body text (4.5:1, Lc 60) and the icon's 3:1 with room; `palette.test.ts` checks all four pairs in both modes.
 - **Where:** only the drop box's message so far (since 2026-11-27 text only, no icon, for every message: `decisions/reading.md`, "one message in the drop box"): a refused file and, since 2026-11-27, a read that gives no reading (the three failure paths, Adi's call; `decisions/reading.md`, "failures come back to the drop box"). TextInput's errors stay `ink` with an icon and an `ink` edge until that's decided (DESIGN.md). Never on a chip, a mark or the chart.
+
+## 2026-11-27: the copied image follows the page's theme
+
+"Copy reading as image" (`decisions/reading.md`) makes the image in the page's theme (Adi's pick on `/proto/paste`, over Light-only, the prototype's default): its colors are the theme's own tokens, read off the page when Copy is pressed. On a dark page the image is dark: the dark page fill, ink and lines, the dark list markers, and the chart's dark version where there is one, with its chart marks on the dark fill and its faint edge in `line` (`dark-chart`), as on the screen. The status chips keep their dark-mode colors. A one-device-pixel edge in `line` frames the image in either theme, so it holds on a background close to its own.
+

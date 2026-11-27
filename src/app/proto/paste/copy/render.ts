@@ -1,5 +1,6 @@
-// PROTOTYPE (2026-11-27): "Copy reading as image", drawn in the browser (gaps.md, items 12 and
-// 14). Delete src/app/proto with the prototype.
+// PROTOTYPE (2026-11-27): "Copy reading as image", drawn in the browser (decisions/reading.md,
+// "Copy reading as image"; gaps.md, item 38). Adi's picks: the Full reading card, in the page's
+// theme. Delete src/app/proto with the prototype.
 //
 // How: straight onto a canvas, not a DOM layout rasterized (html-to-image and the like). The
 // design system's values come in through the page itself: a hidden probe, set to the image's
@@ -18,7 +19,7 @@
 // Output: SCALE device pixels per CSS pixel, always 2, whatever the device, so the same reading
 // gives the same file everywhere and stays sharp when Slack or a deck scales it.
 import type { ScreenClaim, ScreenLimit, ScreenStatus } from "@/lib/reading/screen";
-import { type ImageContent, type ImageLayout, HOLDS, cuts } from "./select";
+import type { ImageContent } from "./select";
 
 export const SCALE = 2;
 
@@ -47,7 +48,6 @@ const COLOR_CLASS = {
   ink: "text-ink",
   muted: "text-ink-muted",
   line: "text-line",
-  chartEdge: "text-chart-edge",
   listFill: "text-mark-list",
   listInk: "text-mark-list-ink",
   listEdge: "text-mark-list-edge",
@@ -66,9 +66,9 @@ const COLOR_CLASS = {
   questionIcon: "text-question-icon",
 } as const;
 
-// The chart marks take the chart's tone, not the theme (Mark.tsx): read inside dark-chart for a
-// dark version.
-const CHART_MARK_CLASS = { fill: "text-mark", edge: "text-mark-edge", ink: "text-mark-ink" } as const;
+// The chart marks and the chart's faint edge take the chart's tone, not the theme (Mark.tsx,
+// ChartFigure): read inside dark-chart for a dark version, where the edge is line.
+const CHART_MARK_CLASS = { fill: "text-mark", edge: "text-mark-edge", ink: "text-mark-ink", chartEdge: "text-chart-edge" } as const;
 
 const SIZE_CLASS = {
   mark: "w-mark",
@@ -338,10 +338,10 @@ const notes = (c: ImageContent): { claims: Note[]; limits: Note[] } => ({
 });
 
 /** A note: its list marker, its text and its chip, as NoteItem lays them out. Returns its bottom. */
-function note(ctx: Ctx, t: Tokens, n: Note, x: number, y: number, w: number, clamp: number | null) {
+function note(ctx: Ctx, t: Tokens, n: Note, x: number, y: number, w: number) {
   const f = t.type.body;
   const indent = t.size.mark + t.size.marker;
-  const lines = wrap(ctx, f, n.text, w - indent, clamp);
+  const lines = wrap(ctx, f, n.text, w - indent);
   // The marker sits on the first line's center.
   mark(ctx, t, n.kind, n.id, x + t.size.mark / 2, y + f.lh / 2, false, n.wholeChart);
   let bottom = drawLines(ctx, f, lines, x + indent, y, t.color.ink);
@@ -353,10 +353,10 @@ function note(ctx: Ctx, t: Tokens, n: Note, x: number, y: number, w: number, cla
   return bottom;
 }
 
-function noteList(ctx: Ctx, t: Tokens, list: Note[], x: number, y: number, w: number, clamp: number | null) {
+function noteList(ctx: Ctx, t: Tokens, list: Note[], x: number, y: number, w: number) {
   let bottom = y;
   list.forEach((n, i) => {
-    bottom = note(ctx, t, n, x, i === 0 ? bottom : bottom + t.size.item, w, clamp);
+    bottom = note(ctx, t, n, x, i === 0 ? bottom : bottom + t.size.item, w);
   });
   return bottom;
 }
@@ -372,7 +372,7 @@ function chart(ctx: Ctx, t: Tokens, img: HTMLImageElement, src: ChartSource, x: 
   // chart-edge: one device pixel, inside the image.
   const hair = 1 / SCALE;
   roundRect(ctx, x + hair / 2, y + hair / 2, w - hair, h - hair, t.radius.chart);
-  ctx.strokeStyle = t.color.chartEdge;
+  ctx.strokeStyle = t.color.markChartEdge;
   ctx.lineWidth = hair;
   ctx.stroke();
   for (const n of c.claims) mark(ctx, t, "claim", n.id, x + n.mark.x * w, y + n.mark.y * h, true);
@@ -413,18 +413,15 @@ function chipWidth(t: Tokens, words: string, maxW: number) {
 const CREDIT = "Read with ChartReader";
 
 /** The credit: "Read with" in the caption, "ChartReader" in the wordmark's face. */
-function credit(ctx: Ctx, t: Tokens, x: number, top: number, align: "left" | "right" = "left") {
+function credit(ctx: Ctx, t: Tokens, x: number, top: number) {
   const cap = t.type.caption;
   const [lead, name] = [CREDIT.replace(/ChartReader$/, ""), "ChartReader"];
   // The name in the wordmark's face and weight, at the caption's size.
   const word = { ...t.type.credit, size: cap.size, lh: cap.lh };
   setFont(ctx, cap);
   const leadW = ctx.measureText(lead).width;
-  setFont(ctx, word);
-  const nameW = ctx.measureText(name).width;
-  const start = align === "left" ? x : x - leadW - nameW;
-  drawLines(ctx, cap, [lead], start, top, t.color.muted);
-  drawLines(ctx, word, [name], start + leadW, top, t.color.muted);
+  drawLines(ctx, cap, [lead], x, top, t.color.muted);
+  drawLines(ctx, word, [name], x + leadW, top, t.color.muted);
   return top + cap.lh;
 }
 
@@ -444,15 +441,14 @@ function sectionTitle(ctx: Ctx, t: Tokens, title: string, x: number, y: number, 
   return drawLines(ctx, f, wrap(ctx, f, title, w), x, y, t.color.muted) + t.size.meta;
 }
 
-// ---- The three directions ----
+// ---- The image ----
 
-// overflow: a fixed-size direction's words ran past the credit, so it takes fewer notes.
-type Painted = { width: number; height: number; content: ImageContent; overflow?: boolean };
-type Paint = (ctx: Ctx, t: Tokens, img: HTMLImageElement, src: ChartSource, c: ImageContent, height: number | null) => Painted;
-
-// Card: the reading as a portrait card, as wide as the reading's chart (w-chart) plus a 24px
-// margin; the first four claims and three key limits in full, under section titles.
-const card: Paint = (ctx, t, img, src, c, height) => {
+// The reading as a portrait card (Adi's pick, "Full reading", 2026-11-27), as wide as the
+// reading's chart (w-chart) plus a 24px margin: the overline, the headline, the confirmed
+// answers, the chart with its marks, and the first four claims and three key limits in full,
+// under section titles; the credit at the foot. As tall as it needs: the first pass measures
+// (height null, on the scratch canvas), the second draws. Returns the height it took.
+function card(ctx: Ctx, t: Tokens, img: HTMLImageElement, src: ChartSource, c: ImageContent, height: number | null) {
   const s = t.size;
   const pad = s.s6;
   const w = s.chart;
@@ -464,80 +460,11 @@ const card: Paint = (ctx, t, img, src, c, height) => {
   if (c.confirmed.length) y = confirmedChips(ctx, t, c.confirmed, pad, y + s.s4, w);
   y = chart(ctx, t, img, src, pad, y + s.s6, w, c);
   const { claims, limits } = notes(c);
-  if (claims.length) y = noteList(ctx, t, claims, pad, sectionTitle(ctx, t, "What it shows", pad, y + s.s8, w), w, null);
-  if (limits.length) y = noteList(ctx, t, limits, pad, sectionTitle(ctx, t, "What it can’t tell you", pad, y + s.s8, w), w, null);
+  if (claims.length) y = noteList(ctx, t, claims, pad, sectionTitle(ctx, t, "What it shows", pad, y + s.s8, w), w);
+  if (limits.length) y = noteList(ctx, t, limits, pad, sectionTitle(ctx, t, "What it can’t tell you", pad, y + s.s8, w), w);
   y = credit(ctx, t, pad, y + s.s8);
-  return { width, height: y + pad, content: c };
-};
-
-// Slide: 16:9 for a deck, 960 × 540 CSS pixels (1920 × 1080). The chart fills the left half,
-// centered top to bottom; the words take the right, the credit at its foot.
-const SLIDE = { width: 960, ratio: 9 / 16 };
-const slide: Paint = (ctx, t, img, src, c, height) => {
-  const s = t.size;
-  const width = SLIDE.width;
-  const h = Math.round(width * SLIDE.ratio);
-  const pad = s.s12;
-  const gap = s.s8;
-  const inner = width - pad * 2 - gap;
-  let cw = Math.round(inner / 2);
-  let ch = (cw * src.height) / src.width;
-  if (ch > h - pad * 2) {
-    ch = h - pad * 2;
-    cw = (ch * src.width) / src.height;
-  }
-  const tx = pad + cw + gap;
-  const tw = width - tx - pad;
-  if (height !== null) frame(ctx, t, width, h);
-  chart(ctx, t, img, src, pad, (h - ch) / 2, cw, c);
-  let y = pad;
-  y = drawLines(ctx, t.type.overline, wrap(ctx, t.type.overline, c.overline, tw), tx, y, t.color.muted) + s.s3;
-  y = drawLines(ctx, t.type.heading, wrap(ctx, t.type.heading, c.headline, tw, 5), tx, y, t.color.ink);
-  if (c.confirmed.length) y = confirmedChips(ctx, t, c.confirmed, tx, y + s.s4, tw);
-  const { claims, limits } = notes(c);
-  const list = [...claims, ...limits];
-  if (list.length) y = noteList(ctx, t, list, tx, y + s.s6, tw, null);
-  const creditTop = h - pad - t.type.caption.lh;
-  credit(ctx, t, tx, creditTop);
-  return { width, height: h, content: c, overflow: y > creditTop - s.s4 }
-};
-
-// Glance: a square for a chat thread, 480 × 480 CSS pixels (960 × 960), which Slack shows close
-// to full size: the headline (three lines at most), the confirmed answers, two claims and one key
-// limit cut to two lines each, and the chart in the height that's left: 3/8 of the square at
-// most, and a cut with fewer notes before it goes under 1/4. The credit at the foot.
-const GLANCE = 480;
-const glance: Paint = (ctx, t, img, src, c, height) => {
-  const s = t.size;
-  const width = GLANCE;
-  const h = GLANCE;
-  const pad = s.s6;
-  const w = width - pad * 2;
-  if (height !== null) frame(ctx, t, width, h);
-  const { claims, limits } = notes(c);
-  const list = [...claims, ...limits];
-  const creditTop = h - pad - t.type.caption.lh;
-  // The words' heights first, on the scratch canvas, so the chart can take what's left.
-  const headline = wrap(ctx, t.type.heading, c.headline, w, 3);
-  const headlineH = headline.length * t.type.heading.lh;
-  const chipsH = c.confirmed.length ? confirmedChips(scratch(), t, c.confirmed, 0, 0, w) + s.s4 : 0;
-  const notesH = list.length ? noteList(scratch(), t, list, 0, 0, w, HOLDS.glance.clamp) + s.s4 : 0;
-  const room = creditTop - s.s3 - (pad + headlineH + s.s4 + s.s4 + chipsH + notesH);
-  let ch = Math.min((h * 3) / 8, room);
-  let cw = (ch * src.width) / src.height;
-  if (cw > w) {
-    cw = w;
-    ch = (cw * src.height) / src.width;
-  }
-  let y = drawLines(ctx, t.type.heading, headline, pad, pad, t.color.ink);
-  y = chart(ctx, t, img, src, pad + (w - cw) / 2, y + s.s4, cw, c) + s.s4;
-  if (c.confirmed.length) y = confirmedChips(ctx, t, c.confirmed, pad, y, w) + s.s4;
-  if (list.length) noteList(ctx, t, list, pad, y, w, HOLDS.glance.clamp);
-  credit(ctx, t, width - pad, creditTop, "right");
-  return { width, height: h, content: c, overflow: ch < h / 4 };
-};
-
-const PAINT: Record<ImageLayout, Paint> = { card, slide, glance };
+  return { width, height: y + pad };
+}
 
 // ---- Render ----
 
@@ -551,18 +478,18 @@ function loadImage(src: string) {
   });
 }
 
-export type Rendered = { blob: Blob; width: number; height: number; content: ImageContent };
+export type Rendered = { blob: Blob; width: number; height: number };
 
 /** The reading as a PNG, at SCALE device pixels per CSS pixel. */
 export async function renderReadingImage({
   content,
-  layout,
   theme,
   tone,
   chart: src,
 }: {
   content: ImageContent;
-  layout: ImageLayout;
+  // The page's theme when Copy is pressed (Adi, 2026-11-27): a light page makes a light image,
+  // a dark page a dark one.
   theme: Theme;
   // The chart image's tone: "dark" for a chart's dark version (its marks rest on the dark fill).
   tone: Theme;
@@ -573,24 +500,17 @@ export async function renderReadingImage({
   // point at local() fonts a machine may not have, and those reject: the real face still loads.
   await Promise.all(Object.values(t.type).map((f) => document.fonts.load(fontOf(f), "AgChartReader0123").catch(() => [])));
   const img = await loadImage(src.src);
-  const paint = PAINT[layout];
 
-  // Measure on a scratch canvas: a fixed size takes the best cut that fits (select.ts, cuts).
-  let measured = paint(scratch(), t, img, src, content, null);
-  for (const cut of cuts(content)) {
-    measured = paint(scratch(), t, img, src, cut, null);
-    if (!measured.overflow) break;
-  }
-  const final = measured.content;
-
+  // Measure on the scratch canvas, then draw at that size.
+  const measured = card(scratch(), t, img, src, content, null);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(measured.width * SCALE);
   canvas.height = Math.round(measured.height * SCALE);
   const ctx = canvas.getContext("2d")!;
   ctx.scale(SCALE, SCALE);
-  paint(ctx, t, img, src, final, measured.height);
+  card(ctx, t, img, src, content, measured.height);
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The canvas gave no PNG"))), "image/png"),
   );
-  return { blob, width: canvas.width, height: canvas.height, content: final };
+  return { blob, width: canvas.width, height: canvas.height };
 }
