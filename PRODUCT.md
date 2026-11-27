@@ -154,6 +154,8 @@ The user and the buyer are the same person, and the app is free with no account,
 
 The user pastes it back into the Slack thread, email or deck the chart came from. Everyone there sees a verified chart and where it came from. It needs no backend, and it's the artifact they already wanted to send.
 
+It's a portrait card in the page's theme, drawn in the browser: the first four claims and the three key limits in full, the confirmed answers once each, and "Read with ChartReader" at the foot. Where a browser can't copy an image, the PNG downloads instead, and the button says so.
+
 No invite prompts, no sign-up to export, no watermark that gets in the way.
 
 ## Where the quality goes

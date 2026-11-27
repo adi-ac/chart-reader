@@ -22,7 +22,7 @@ Variants: `primary`, `secondary`, `text`. Nothing else exists. Three sizes, `def
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
 - `primary`: the one action the screen exists for. At most one per view; two primary buttons mean the screen has no hierarchy. **The reading screen has none, by design** (`decisions/reading.md`): the reading is the point, and its actions are ways onward.
-- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", first in the ActionBar.
+- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", first in the ActionBar. Copy confirms in its own label for 2 seconds ("Copying…", then "Copied" or "Downloaded as PNG"), every label stacked in one cell so the width holds, with a visually hidden status; secondary has no `loading`, so "Copying…" and `aria-busy` are its busy state (`decisions/reading.md`, "Copy reading as image").
 - `text`: ways out and quiet actions: "Read another chart", "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. At the default size its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
 
 **Pressed.** Every variant takes its pressed fill. A button that fits its words also scales to 0.98, and the scale and the colors move together, 150ms `ease-out`. A full-width button doesn't scale (`full`, and `full-on-phone` under 640px): at 358px, 0.98 is a 7px jump, and the fill already confirms the press. Under reduced motion nothing transitions and nothing scales. Decided 2026-11-17 (`decisions/reading.md`).
