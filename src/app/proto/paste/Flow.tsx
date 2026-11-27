@@ -63,9 +63,10 @@ export type Sample = {
 const DROP_GAP = "mt-6";
 
 // Every message in the drop box, a refused file's or a failed read's, is one treatment (Adi,
-// 2026-11-27): red text, no icon, text-failure (14px at 1.7), centered, max-w-lede on phones and
-// max-w-failure (448px) from 640px, DROP_GAP above, role="alert". DropMessage draws it; nothing
-// else does.
+// 2026-11-27): red text, no icon, text-failure (14px at 1.7), centered, DROP_GAP above,
+// role="alert". Only the width differs by kind: a file's is max-w-lede at every width; a read's is
+// max-w-lede on phones and max-w-failure (448px) from 640px. DropMessage draws both; nothing else
+// does.
 
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
@@ -154,7 +155,8 @@ export function Flow({
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
   const ready = stage.kind === "empty";
   // The drop box's message: a refused file's, or a read that gave no reading (failure.ts).
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<DropMessageProps | null>(null);
+  const refuse = (text: string) => setMessage({ text, kind: "file" });
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
   const urls = useRef<string[]>([]);
@@ -179,7 +181,7 @@ export function Flow({
           file = (await heicToJpeg(file)).file;
         } catch {
           setStage({ kind: "empty" });
-          setMessage(HEIC_FAILED);
+          refuse(HEIC_FAILED);
           return;
         }
       }
@@ -189,7 +191,7 @@ export function Flow({
       const tooBig = judgeSize(size);
       if (tooBig) {
         setStage({ kind: "empty" });
-        setMessage(tooBig);
+        refuse(tooBig);
         return;
       }
       const sample =
@@ -213,7 +215,7 @@ export function Flow({
       at(settings.readMs + out, () => {
         if (failed) {
           setStage({ kind: "empty" });
-          setMessage(failed);
+          setMessage({ text: failed, kind: "read" });
         } else setStage({ kind: "questions", chart });
       });
     },
@@ -224,7 +226,7 @@ export function Flow({
     (v: Verdict, sampleId?: string) => {
       if (!ready) return;
       if (v.ok) void start(v.file, sampleId);
-      else setMessage(v.message);
+      else refuse(v.message);
     },
     [ready, start],
   );
@@ -309,7 +311,7 @@ export function Flow({
   const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
-  const messageShown = f === "rejected" ? PDF : message;
+  const messageShown: DropMessageProps | null = f === "rejected" ? { text: PDF, kind: "file" } : message;
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in. Only a reading gets here: a failure path is back on the paste screen.
@@ -334,7 +336,7 @@ export function Flow({
 type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
-  message: string | null;
+  message: DropMessageProps | null;
   touch: boolean;
   settings: Settings;
   samples: Sample[];
@@ -400,23 +402,31 @@ function UploadIcon() {
   );
 }
 
-/** The drop box's one message: a refused file (PDF, HEIC that couldn't be opened, another type,
- *  pasted text, too big) or a read that gave no reading (failure.ts), all alike (Adi,
- *  2026-11-27). Empty, it takes no room, so the box's padding stays even. role="alert" is always
- *  there, so a message is heard when it lands; back from a read it also takes focus (a
- *  focus-target: no ring). Red (error, docs/decisions/color.md), text only, centered. */
-function DropMessage({ message }: { message: string | null }) {
+type DropMessageProps = {
+  text: string;
+  // "file": a refused file (PDF, HEIC that couldn't be opened, another type, pasted text, too
+  // big), max-w-lede at every width. "read": a read that gave no reading (failure.ts), 448px
+  // (max-w-failure) from 640px (Adi, 2026-11-27).
+  kind: "file" | "read";
+};
+
+/** The drop box's one message. Both kinds are alike but for the width (above). Empty, it takes
+ *  no room, so the box's padding stays even. role="alert" is always there, so a message is heard
+ *  when it lands; back from a read it also takes focus (a focus-target: no ring). Red (error,
+ *  docs/decisions/color.md), text only, centered. */
+function DropMessage({ message }: { message: DropMessageProps | null }) {
   return (
     <div
       id={REJECTION}
       role="alert"
       tabIndex={-1}
       className={cx(
-        "focus-target flex w-full max-w-lede justify-center text-failure text-error sm:max-w-failure",
+        "focus-target flex w-full max-w-lede justify-center text-failure text-error",
+        message?.kind === "read" && "sm:max-w-failure",
         message && DROP_GAP,
       )}
     >
-      {message ? <p className={cx("text-center", fadeIn)}>{message}</p> : null}
+      {message ? <p className={cx("text-center", fadeIn)}>{message.text}</p> : null}
     </div>
   );
 }
