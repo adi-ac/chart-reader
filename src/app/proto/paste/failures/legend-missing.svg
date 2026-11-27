@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="555" viewBox="0 0 1200 555" font-family="Arial, Helvetica, sans-serif">
+<rect width="1200" height="555" fill="#ffffff"/>
+<line x1="130" y1="470.0" x2="1150" y2="470.0" stroke="#e3e3e3" stroke-width="2"/>
+<text x="116" y="478.0" font-size="22" fill="#666666" text-anchor="end">0%</text>
+<line x1="130" y1="360.0" x2="1150" y2="360.0" stroke="#e3e3e3" stroke-width="2"/>
+<text x="116" y="368.0" font-size="22" fill="#666666" text-anchor="end">20%</text>
+<line x1="130" y1="250.0" x2="1150" y2="250.0" stroke="#e3e3e3" stroke-width="2"/>
+<text x="116" y="258.0" font-size="22" fill="#666666" text-anchor="end">40%</text>
+<line x1="130" y1="140.0" x2="1150" y2="140.0" stroke="#e3e3e3" stroke-width="2"/>
+<text x="116" y="148.0" font-size="22" fill="#666666" text-anchor="end">60%</text>
+<line x1="130" y1="30.0" x2="1150" y2="30.0" stroke="#e3e3e3" stroke-width="2"/>
+<text x="116" y="38.0" font-size="22" fill="#666666" text-anchor="end">80%</text>
+<text x="300" y="510" font-size="22" fill="#666666" text-anchor="middle">2020</text>
+<text x="640" y="510" font-size="22" fill="#666666" text-anchor="middle">2023</text>
+<text x="980" y="510" font-size="22" fill="#666666" text-anchor="middle">2026</text>
+<polyline points="300,41.0 640,85.0 980,206.0" fill="none" stroke="#5aa9e6" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="41.0" r="6" fill="#5aa9e6"/>
+<circle cx="640" cy="85.0" r="6" fill="#5aa9e6"/>
+<circle cx="980" cy="206.0" r="6" fill="#5aa9e6"/>
+<polyline points="300,140.0 640,184.0 980,244.5" fill="none" stroke="#4caf50" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="140.0" r="6" fill="#4caf50"/>
+<circle cx="640" cy="184.0" r="6" fill="#4caf50"/>
+<circle cx="980" cy="244.5" r="6" fill="#4caf50"/>
+<polyline points="300,184.0 640,167.5 980,145.5" fill="none" stroke="#b39ddb" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="184.0" r="6" fill="#b39ddb"/>
+<circle cx="640" cy="167.5" r="6" fill="#b39ddb"/>
+<circle cx="980" cy="145.5" r="6" fill="#b39ddb"/>
+<polyline points="300,261.0 640,250.0 980,228.0" fill="none" stroke="#f5a623" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="261.0" r="6" fill="#f5a623"/>
+<circle cx="640" cy="250.0" r="6" fill="#f5a623"/>
+<circle cx="980" cy="228.0" r="6" fill="#f5a623"/>
+<polyline points="300,222.5 640,195.0 980,156.5" fill="none" stroke="#6a3d9a" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="222.5" r="6" fill="#6a3d9a"/>
+<circle cx="640" cy="195.0" r="6" fill="#6a3d9a"/>
+<circle cx="980" cy="156.5" r="6" fill="#6a3d9a"/>
+<polyline points="300,107.0 640,151.0 980,189.5" fill="none" stroke="#1f4e9c" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="107.0" r="6" fill="#1f4e9c"/>
+<circle cx="640" cy="151.0" r="6" fill="#1f4e9c"/>
+<circle cx="980" cy="189.5" r="6" fill="#1f4e9c"/>
+<polyline points="300,288.5 640,310.5 980,332.5" fill="none" stroke="#d93025" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="288.5" r="6" fill="#d93025"/>
+<circle cx="640" cy="310.5" r="6" fill="#d93025"/>
+<circle cx="980" cy="332.5" r="6" fill="#d93025"/>
+<polyline points="300,321.5 640,305.0 980,272.0" fill="none" stroke="#e6c229" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="321.5" r="6" fill="#e6c229"/>
+<circle cx="640" cy="305.0" r="6" fill="#e6c229"/>
+<circle cx="980" cy="272.0" r="6" fill="#e6c229"/>
+<polyline points="300,211.5 640,244.5 980,305.0" fill="none" stroke="#26a69a" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="211.5" r="6" fill="#26a69a"/>
+<circle cx="640" cy="244.5" r="6" fill="#26a69a"/>
+<circle cx="980" cy="305.0" r="6" fill="#26a69a"/>
+<polyline points="300,354.5 640,288.5 980,211.5" fill="none" stroke="#e86aa6" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="300" cy="354.5" r="6" fill="#e86aa6"/>
+<circle cx="640" cy="288.5" r="6" fill="#e86aa6"/>
+<circle cx="980" cy="211.5" r="6" fill="#e86aa6"/>
+<text x="286" y="49.0" font-size="22" font-weight="700" fill="#5aa9e6" text-anchor="end">78%</text>
+<text x="286" y="115.0" font-size="22" font-weight="700" fill="#1f4e9c" text-anchor="end">66%</text>
+<text x="286" y="148.0" font-size="22" font-weight="700" fill="#4caf50" text-anchor="end">60%</text>
+<text x="286" y="192.0" font-size="22" font-weight="700" fill="#b39ddb" text-anchor="end">52%</text>
+<text x="286" y="219.5" font-size="22" font-weight="700" fill="#26a69a" text-anchor="end">47%</text>
+<text x="286" y="243.5" font-size="22" font-weight="700" fill="#6a3d9a" text-anchor="end">45%</text>
+<text x="286" y="269.0" font-size="22" font-weight="700" fill="#f5a623" text-anchor="end">38%</text>
+<text x="286" y="296.5" font-size="22" font-weight="700" fill="#d93025" text-anchor="end">33%</text>
+<text x="286" y="329.5" font-size="22" font-weight="700" fill="#e6c229" text-anchor="end">27%</text>
+<text x="286" y="362.5" font-size="22" font-weight="700" fill="#e86aa6" text-anchor="end">21%</text>
+<text x="994" y="153.5" font-size="22" font-weight="700" fill="#b39ddb" text-anchor="start">59%</text>
+<text x="994" y="177.5" font-size="22" font-weight="700" fill="#6a3d9a" text-anchor="start">57%</text>
+<text x="994" y="201.5" font-size="22" font-weight="700" fill="#1f4e9c" text-anchor="start">51%</text>
+<text x="994" y="225.5" font-size="22" font-weight="700" fill="#5aa9e6" text-anchor="start">48%</text>
+<text x="994" y="249.5" font-size="22" font-weight="700" fill="#e86aa6" text-anchor="start">47%</text>
+<text x="994" y="273.5" font-size="22" font-weight="700" fill="#f5a623" text-anchor="start">44%</text>
+<text x="994" y="297.5" font-size="22" font-weight="700" fill="#4caf50" text-anchor="start">41%</text>
+<text x="994" y="321.5" font-size="22" font-weight="700" fill="#e6c229" text-anchor="start">36%</text>
+<text x="994" y="345.5" font-size="22" font-weight="700" fill="#26a69a" text-anchor="start">30%</text>
+<text x="994" y="369.5" font-size="22" font-weight="700" fill="#d93025" text-anchor="start">25%</text>
+</svg>

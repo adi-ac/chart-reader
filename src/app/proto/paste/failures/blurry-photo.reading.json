@@ -1,0 +1,373 @@
+{
+ "reading": {
+  "path": "cant_read_reliably",
+  "reasons": [
+   "too_many_questions"
+  ],
+  "message": "Settling this chart would take more than three questions. In this blurry photo, the printed 2025 values for all four series (33.8%, 33.0%, 24.4%, 8.9%) sit well above where their drawn lines end, about 28%, 28%, 19% and 4% read against the axis. Each of the four values needs its own check of which to trust.",
+  "chart": {
+   "type": "line",
+   "title": "Renewables Overtake Coal in Global Electricity Mix",
+   "axes": [
+    {
+     "id": "x",
+     "side": "bottom",
+     "title": null,
+     "unit": null,
+     "scale": "time",
+     "shown": true,
+     "min": 2000,
+     "max": 2025,
+     "ticks": [
+      "2000",
+      "2005",
+      "2010",
+      "2015",
+      "2020",
+      "2025"
+     ]
+    },
+    {
+     "id": "y",
+     "side": "left",
+     "title": "Share of global electricity generation by source",
+     "unit": "%",
+     "scale": "linear",
+     "shown": true,
+     "min": 0,
+     "max": 50,
+     "ticks": [
+      "0%",
+      "10%",
+      "20%",
+      "30%",
+      "40%",
+      "50%"
+     ]
+    }
+   ],
+   "series": [
+    {
+     "id": "renewables",
+     "name": "Renewables",
+     "color": "teal",
+     "axis": "y"
+    },
+    {
+     "id": "coal",
+     "name": "Coal",
+     "color": "grey",
+     "axis": "y"
+    },
+    {
+     "id": "gas",
+     "name": "Gas & other fossil",
+     "color": "blue",
+     "axis": "y"
+    },
+    {
+     "id": "nuclear",
+     "name": "Nuclear",
+     "color": "yellow",
+     "axis": "y"
+    }
+   ],
+   "stacked": false,
+   "timeRange": "2000–2025",
+   "traps": []
+  },
+  "claims": [
+   {
+    "id": "c1",
+    "text": "Renewables' share of global electricity generation rose over the period. It starts near 18–19% in 2000, estimated from the drawn line, and climbs steadily after about 2010.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "range",
+      "region": {
+       "x": 0.2417,
+       "y": 0.5173,
+       "width": 0.5083,
+       "height": 0.0974
+      },
+      "label": "Renewables line, 2000–2025"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "clear",
+    "assumption": null
+   },
+   {
+    "id": "c2",
+    "text": "Coal's share sat near 38–39% through the 2000s, estimated from the drawn line, and has fallen since about 2014.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "range",
+      "region": {
+       "x": 0.2417,
+       "y": 0.4151,
+       "width": 0.5083,
+       "height": 0.1139
+      },
+      "label": "Coal line, 2000–2025"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "clear",
+    "assumption": null
+   },
+   {
+    "id": "c3",
+    "text": "Gas & other fossil's share drifted down from about 27% in 2000, estimated from the drawn line.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "range",
+      "region": {
+       "x": 0.2417,
+       "y": 0.526,
+       "width": 0.5083,
+       "height": 0.0827
+      },
+      "label": "Gas & other fossil line, 2000–2025"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "clear",
+    "assumption": null
+   },
+   {
+    "id": "c4",
+    "text": "Nuclear's share fell steadily from about 17% in 2000, estimated from the drawn line. It ends as the smallest of the four sources.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "range",
+      "region": {
+       "x": 0.2417,
+       "y": 0.6127,
+       "width": 0.5083,
+       "height": 0.1243
+      },
+      "label": "Nuclear line, 2000–2025"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "clear",
+    "assumption": null
+   },
+   {
+    "id": "c5",
+    "text": "The drawn renewables line passes above the gas & other fossil line around 2019–2020.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "point",
+      "region": {
+       "x": 0.5995,
+       "y": 0.5559,
+       "width": 0.0367,
+       "height": 0.0489
+      },
+      "label": "Renewables and gas lines cross"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "clear",
+    "assumption": null
+   },
+   {
+    "id": "c6",
+    "text": "Renewables' 2025 share can't be read reliably. The printed label says 33.8%, but the drawn line ends lower in this blurry photo, and it can't be checked which to trust.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "label",
+      "region": {
+       "x": 0.7617,
+       "y": 0.4493,
+       "width": 0.0473,
+       "height": 0.0233
+      },
+      "label": "Printed 33.8%"
+     },
+     {
+      "kind": "point",
+      "region": {
+       "x": 0.7383,
+       "y": 0.5084,
+       "width": 0.0233,
+       "height": 0.0311
+      },
+      "label": "End of renewables line"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "unreadable",
+    "assumption": null
+   },
+   {
+    "id": "c7",
+    "text": "Coal's 2025 share can't be read reliably. The printed label says 33.0%, but the drawn line ends lower in this blurry photo.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "label",
+      "region": {
+       "x": 0.7617,
+       "y": 0.4807,
+       "width": 0.0473,
+       "height": 0.0233
+      },
+      "label": "Printed 33.0%"
+     },
+     {
+      "kind": "point",
+      "region": {
+       "x": 0.7383,
+       "y": 0.5067,
+       "width": 0.0233,
+       "height": 0.0311
+      },
+      "label": "End of coal line"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "unreadable",
+    "assumption": null
+   },
+   {
+    "id": "c8",
+    "text": "Gas & other fossil's 2025 share can't be read reliably. The printed label says 24.4%, but the drawn line ends lower in this blurry photo.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "label",
+      "region": {
+       "x": 0.7617,
+       "y": 0.5441,
+       "width": 0.0473,
+       "height": 0.0233
+      },
+      "label": "Printed 24.4%"
+     },
+     {
+      "kind": "point",
+      "region": {
+       "x": 0.7383,
+       "y": 0.5864,
+       "width": 0.0233,
+       "height": 0.0311
+      },
+      "label": "End of gas line"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "unreadable",
+    "assumption": null
+   },
+   {
+    "id": "c9",
+    "text": "Nuclear's 2025 share can't be read reliably. The printed label says 8.9%, but the drawn line ends lower in this blurry photo.",
+    "basis": "read",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "label",
+      "region": {
+       "x": 0.7617,
+       "y": 0.6784,
+       "width": 0.038,
+       "height": 0.0233
+      },
+      "label": "Printed 8.9%"
+     },
+     {
+      "kind": "point",
+      "region": {
+       "x": 0.7383,
+       "y": 0.7147,
+       "width": 0.0233,
+       "height": 0.0311
+      },
+      "label": "End of nuclear line"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "unreadable",
+    "assumption": null
+   },
+   {
+    "id": "c10",
+    "text": "Whether renewables overtook coal, as the title says, rests on the 2025 values. The drawn lines meet at the end and the printed labels differ by only 0.8 points, so the size of any lead can't be confirmed.",
+    "basis": "interpretation",
+    "value": null,
+    "evidence": [
+     {
+      "kind": "label",
+      "region": {
+       "x": 0.1833,
+       "y": 0.112,
+       "width": 0.3953,
+       "height": 0.0841
+      },
+      "label": "Title"
+     },
+     {
+      "kind": "point",
+      "region": {
+       "x": 0.7383,
+       "y": 0.5067,
+       "width": 0.0233,
+       "height": 0.0328
+      },
+      "label": "Renewables and coal line ends"
+     }
+    ],
+    "dependsOnQuestionIds": [],
+    "status": "unreadable",
+    "assumption": null
+   }
+  ],
+  "limits": [
+   {
+    "id": "l1",
+    "text": "The 2025 values for all four sources can't be confirmed. The printed labels and the drawn line ends don't line up in this photo, and each would need its own check. Don't repeat the 2025 figures from this image.",
+    "kind": "unreadable",
+    "trap": null,
+    "questionId": null
+   },
+   {
+    "id": "l2",
+    "text": "This is a blurry photo of a screen. Values estimated from the lines are rough, within a few points.",
+    "kind": "data_caveat",
+    "trap": null,
+    "questionId": null
+   },
+   {
+    "id": "l3",
+    "text": "These are shares of total generation, not amounts. A falling share for coal or nuclear doesn't mean their generation fell; total demand may have grown.",
+    "kind": "data_caveat",
+    "trap": null,
+    "questionId": null
+   },
+   {
+    "id": "l4",
+    "text": "The chart doesn't show why the mix changed. Policy, prices or demand growth can't be read from it.",
+    "kind": "causation",
+    "trap": null,
+    "questionId": null
+   }
+  ]
+ },
+ "note": "Stored run eval/results/2026-11-15T20-22-15-324Z/runs/blurry-photo_0330_simulated.jpg__1.json (the simulated blurry-photo test chart), text unchanged; regions measured on blurry-photo.jpg, a stand-in drawn here and blurred (the test chart may not be published). The drawn values are chosen to match the reading."
+}

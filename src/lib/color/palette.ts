@@ -203,6 +203,11 @@ export const tokens: Record<string, Spec> = {
   // (4.43:1 on the page), 0.754 in dark (8.50:1; the remap would give 0.748, so dark is set by hand).
   "logo-soft": { ramp: "neutral", L: 0.565, dark: { L: 0.754 }, note: "the EIA logo in the credit row, a little softer than ink-muted" },
   "logo-shade": { ramp: "neutral", L: 0.45, dark: { L: 0.7 }, note: "the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted" },
+  // Our World in Data's box in the credit row (Adi, 2026-11-27, docs/decisions/color.md): the
+  // layer its lettering is knocked out of, marginally less light than ink-muted (0.784) in dark
+  // mode, at EIA's dark value, 0.754. Light keeps ink-muted's 0.52, so light mode doesn't change
+  // (logo-soft has 0.754 in dark too, but 0.565 in light, so it isn't reused).
+  "logo-box": { ramp: "neutral", L: 0.52, dark: { L: 0.754 }, note: "Our World in Data's box in the credit row: ink-muted in light, EIA's 0.754 in dark" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
   // than ink-muted falls under Lc 60 on the pill surface. So ink-subtle is for large text
@@ -450,8 +455,10 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The chart's edge over the spotlight's wash, on the chart's white.
   ["chart-edge-washed", "mark", "decorative"],
   ["highlight", "page", "decorative"],
-  // The credit row's Our World in Data logo: its bar against its box (2026-11-25).
-  ["logo-shade", "ink-muted", "decorative"],
+  // The credit row's Our World in Data logo: its bar against its box (2026-11-25; the box is
+  // logo-box since 2026-11-27), and its knocked-out lettering (the page) against the box.
+  ["logo-shade", "logo-box", "decorative"],
+  ["page", "logo-box", "decorative"],
   // The credit row's EIA logo, a graphic on the page (3:1).
   ["logo-soft", "page", "ui"],
   ["fill-hover", "page", "decorative"],

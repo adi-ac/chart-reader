@@ -87,9 +87,12 @@ Missing units and time ranges are still never asked about. They're stated as a l
 
 **When the read can't be trusted:**
 
-- **More than three questions needed:** it doesn't ask seven. It says "I can't read this reliably" and names why (legend cropped off, labels unreadable, too many overlapping series to tell apart). What it could read stays visible. Everything that depends on the unreadable parts is marked unreadable, not guessed.
-- **Can't read it at all:** it says so on the image itself, explains what was missing, and offers to try again with a sharper or tighter crop.
+Each of these gives no reading. You're back on the paste screen, with one message in the drop box, in red under Choose file, as a refused file gets, and no image. A new chart clears it. Nothing it half-read is shown.
+
+- **More than three questions needed:** it doesn't ask seven and it doesn't guess. It says "ChartReader is unable to reliably read this chart.", then one sentence for why (legend cropped off, labels unreadable, too blurry, too many overlapping series to tell apart, too much unclear for a few questions), and asks for a clearer chart.
+- **Can't read it at all:** the same message, with the reason it couldn't read it.
 - **Dashboard or multi-chart slide:** one sentence asking you to crop to a single chart.
+- **A chart type it doesn't read:** it names the type it sees ("This looks like a polar area chart") and lists the six it reads.
 - **Phone photo of a screen:** fine if the axes and labels are legible. Otherwise it goes to "can't read reliably".
 
 ## Out of scope
@@ -141,7 +144,7 @@ The design is reviewed against these 13, and the case study screens use them. Th
 
 The user and the buyer are the same person, and the app is free with no account, so it spreads bottom-up or not at all. The reading is the distribution.
 
-**v1: Copy reading as image.** One button copies a clean image showing:
+**v1: Download reading as image.** One button saves a clean image showing:
 
 - the chart with its numbered marks
 - the headline
@@ -149,7 +152,9 @@ The user and the buyer are the same person, and the app is free with no account,
 - the key limits
 - a small ChartReader credit
 
-The user pastes it back into the Slack thread, email or deck the chart came from. Everyone there sees a verified chart and where it came from. It needs no backend, and it's the artifact they already wanted to send.
+The user attaches it to, or drops it into, the Slack thread, email or deck the chart came from. Everyone there sees a verified chart and where it came from. It needs no backend, and it's the artifact they already wanted to send.
+
+It's a light portrait card, drawn in the browser whatever the page's theme: the first four claims and the three key limits in full, the confirmed answers once each, and "Read with ChartReader" at the foot. It saves as a PNG through the system's own Save dialog where the browser has one, or as a normal download everywhere else; that dialog or download is the only feedback.
 
 No invite prompts, no sign-up to export, no watermark that gets in the way.
 

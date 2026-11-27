@@ -745,3 +745,13 @@ Decided by Adi on `/proto/questions` (deleted); the page is in [reading](reading
 - **The question's heading stays `text-heading`, 18px.** 17, 16 and 15px were tried; none changed a line count on the ferry, and 17 and 15 aren't on the scale.
 - **The best-guess sentence stays upright.** It was to be italic. Stack Sans Text has no italic and no slant axis: Google Fonts' record for the family lists one upright file with a `wght` axis (200 to 700), Fontsource lists `styles: ["normal"]`, and the woff2 here has only `wght`. `font-synthesis` is off, so a slant would be faked. Options put to Adi: leave it upright (chosen), another family's italic for this line (a fourth face), a faked slant, or a different treatment.
 - **The Loader's words are `text-ui` in `ink-muted`**, centered under the bars, static ("Putting your reading together…", the ellipsis one character). Since 2026-11-26 the words have no ellipsis and fade in as they change (`decisions/reading.md`).
+
+## 2026-11-27: `text-failure`, ui at 1.55
+
+Decided by Adi on `/proto/paste`, from the panel's "Failure line height": 1.4 (ui's, 19.6px), 1.45 (20.3px), 1.5 (21px) and 1.55 (21.7px).
+
+- **`text-failure`: 14px / 1.55 / 0em / 360.** ui's size, tracking and weight at 1.55, for a failed read's message in the drop box only (can't read reliably, crop to a single chart, not supported; `decisions/reading.md`, "failures come back to the drop box"). The message runs two to four lines, longer than anything else at 14px; at ui's 1.4 its lines read cramped.
+- **Named for its use,** like `field-label` and `wordmark`, not for its line height: `text-ui-155` was the candidate's name. The two other candidates (`text-ui-145`, `text-ui-150`) and the panel control are deleted.
+- **The file rejections** (PDF, HEIC, other types, pasted text, too big) stay `text-ui` with their icon; whether they should match is open ([gaps](../design/gaps.md), item 37).
+- **Later the same day (Adi): 1.7.** Adi asked for taller options and picked 1.7 (23.8px) from 1.55 (21.7px, the role's first value), 1.6 (22.4px), 1.65 (23.1px) and 1.7, tried on the panel through candidate roles (`text-failure-160`, `-165`, `-170`, now deleted with the control). `text-failure` is now **14px / 1.7 / 0em / 360**; replaces 1.55 above. The long can't-read message keeps its breaks: three lines at 448px from 640px (`max-w-failure`), four on a phone.
+- **Later the same day (Adi): every drop box message.** The file rejections match: `text-failure` is now the role of every message in the drop box, a refused file's too, replacing their `text-ui` (`decisions/reading.md`, "one message in the drop box").

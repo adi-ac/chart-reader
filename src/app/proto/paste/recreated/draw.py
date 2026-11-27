@@ -57,6 +57,10 @@ INK, MUTED, GRID, AXIS = "#1f2328", "#57606a", "#e1e3e6", "#8c959f"
 ON_DARK_FILL, ON_LIGHT_FILL = "#fffffe", "#1f2329"
 TITLE = 15  # bold; two lines at most, 19px apart
 SUB = 12  # up to two lines, 15px apart
+# The subtitle's first baseline is SUB_GAP under the title's last: 66 under a two-line title (every
+# chart but Pew tax), 47 under a one-line one (Adi, 2026-11-27: Pew tax's sat at 66, a title line
+# lower than its own title needed).
+SUB_GAP = 20
 AX = 11  # axis and category labels
 SMALL = 10  # footer, legends, data labels
 LOGO_H = 24
@@ -140,7 +144,7 @@ class Chart:
         box around its turned run. Split into the header's (title, subtitle, legend names) and the
         rest (axis and data labels, annotations, notes, the footer)."""
         header, other = [], []
-        heads = {(27 + 19 * i, line) for i, line in enumerate(self.title_lines)} | {(66 + 15 * i, line) for i, line in enumerate(self.sub_lines)}
+        heads = {(27 + 19 * i, line) for i, line in enumerate(self.title_lines)} | {(self.sub_y(i), line) for i, line in enumerate(self.sub_lines)}
         for m in re.finditer(r"<text ([^>]*)>(.*?)</text>", svg, re.S):
             attrs, inner = m.groups()
             a = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
@@ -176,8 +180,12 @@ class Chart:
     def header_bottom(self):
         """The last title or subtitle line's baseline: where the header's ink ends."""
         if self.sub_lines:
-            return 66 + 15 * (len(self.sub_lines) - 1)
+            return self.sub_y(len(self.sub_lines) - 1)
         return 27 + 19 * (len(self.title_lines) - 1)
+
+    def sub_y(self, i):
+        """The subtitle's line i's baseline: SUB_GAP under the title's last line, 15 apart."""
+        return 27 + 19 * (len(self.title_lines) - 1) + SUB_GAP + 15 * i
 
     def legend_top(self):
         """Where a legend's ink starts: LEGEND_GAP under the header."""
@@ -233,7 +241,7 @@ class Chart:
         for i, line in enumerate(self.title_lines):
             head.append(f'<text x="{L}" y="{27 + 19 * i}" font-size="{TITLE}" font-weight="700" fill="{INK}">{esc(line)}</text>')
         for i, line in enumerate(self.sub_lines):
-            head.append(f'<text x="{L}" y="{66 + 15 * i}" font-size="{SUB}" fill="{MUTED}">{esc(line)}</text>')
+            head.append(f'<text x="{L}" y="{self.sub_y(i)}" font-size="{SUB}" fill="{MUTED}">{esc(line)}</text>')
         foot = []
         for i, line in enumerate(self.foot_lines):
             y = FOOT_LAST - FOOT_LH * (len(self.foot_lines) - 1 - i)
@@ -701,14 +709,19 @@ def eia():
 # ---- 5. Pew tax frustrations --------------------------------------------------------------------
 def pew_tax():
     d = load("pew-tax-frustrations")
-    c = Chart("pew-tax-frustrations", "pew", d["title"], d["subtitle"], d["notes"])
+    # Pew's subtitle has a blank ("bothers them __ about"), which its legend's answer scale fills.
+    # Adi asked for it gone (2026-11-27): a change from the source (README, Changes).
+    subtitle = d["subtitle"].replace(" __ ", " ")
+    c = Chart("pew-tax-frustrations", "pew", d["title"], subtitle, d["notes"])
     # The subtitle's box (for the missing-axis trap)
-    c.region("subtitle", *c.text_box(L, 66, c.sub_lines[0], SUB))
+    c.region("subtitle", *c.text_box(L, c.sub_y(0), c.sub_lines[0], SUB))
     cols = [("a_lot", "A lot", "#8c6d22", ON_DARK_FILL), ("some", "Some", "#c69825", ON_LIGHT_FILL), ("not_much", "Not much", "#e7d49c", ON_LIGHT_FILL), ("not_at_all", "Not at all", "#d5d1bb", ON_LIGHT_FILL)]
     lab_w = 150
     px0, px1 = L + lab_w + 10, R
     x = px0
-    ly = c.legend_top() + 9  # its swatch's top is the legend's top
+    # The legend and the plot as one block, PLOT_GAP under the subtitle and PLOT_GAP over the
+    # footer (Adi, 2026-11-27: the space between them shared evenly); the plot grows to fill.
+    ly = c.header_bottom() + PLOT_GAP + 9  # its swatch's top is the block's top
     for k, name, col, _ in cols:
         c.add(f'<rect x="{f(x)}" y="{ly - 9}" width="10" height="10" fill="{col}"/>'); c.text(x + 14, ly, name, AX, INK)
         x += 14 + tw(name, AX) + 16

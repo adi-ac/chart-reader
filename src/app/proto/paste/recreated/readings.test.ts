@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { MARK_LAYOUT, toReadingScreen } from "@/lib/reading/screen";
+import { MARK_LAYOUT, chartAlt, toReadingScreen } from "@/lib/reading/screen";
 import { validateReading } from "@/lib/reading/validate";
 import { applyEdits } from "./recreate";
 import { RECREATED_READINGS } from "./readings";
@@ -48,3 +48,21 @@ for (const { id, reading, avoid } of RECREATED_READINGS) {
       for (const b of avoid.header) assert.ok(gapTo(m.mark!, b) >= MARK_LAYOUT.markSize / 2 - 1e-6, `mark ${m.id} covers the header box at ${JSON.stringify(b)}`);
   });
 }
+
+// Pew tax's subtitle lost its blank (2026-11-27), so the Recreated reading's x axis title, which
+// quotes it, is edited to match; the stored reading, which Real samples uses, keeps the blank
+// (pew-tax-frustrations.edits.json). The description doesn't name axis titles today; the check on
+// it guards against one creeping in.
+test("pew-tax-frustrations: the x axis title has the recreated subtitle's wording, and the description no blank", () => {
+  const { reading } = RECREATED_READINGS.find((r) => r.id === "pew-tax-frustrations")!;
+  assert.equal(reading.chart.axes.find((a) => a.id === "x")!.title, "% who say each bothers them about the federal tax system");
+  assert.doesNotMatch(chartAlt(reading.chart), /_/);
+  const stored = JSON.parse(readFileSync("samples/pew-tax-frustrations.reading.json", "utf8")).reading;
+  assert.equal(stored.chart.axes.find((a: { id: string }) => a.id === "x").title, "% who say each bothers them ___ about the federal tax system");
+});
+
+test("an axis-title edit refuses a reading whose title isn't the original", () => {
+  const { reading } = RECREATED_READINGS.find((r) => r.id === "pew-tax-frustrations")!;
+  assert.throws(() => applyEdits(reading, { edits: [{ axis: "x", field: "title", original: "something else", now: "x" }] }));
+});
+

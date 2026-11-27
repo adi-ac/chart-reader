@@ -27,6 +27,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-lede` | 16px / 1.75 / 360, −0.0075em | the subheading under the headline, in `ink-muted`. Its values equal the body's at every width but are its own, so retuning the body doesn't move it (2026-11-18) | body copy |
 | `text-body` | 16px / 1.75 / 360 | claims, limits, questions, running text. It's the page default. | — |
 | `text-ui` | 14px / 1.4 / 360 | table cells, menus, input text | sentences someone reads as content |
+| `text-failure` | 14px / 1.7 / 360 | every message in the drop box, a refused file's or a failed read's (can't read reliably, crop to a single chart, not supported), in `error`, centered, no icon, through `DropMessage` (2026-11-27, `decisions/type.md`, `decisions/reading.md`) | anything else |
 | `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
 | `text-button` | 14px / 1.2 / 460 | button labels (Button sets it) | anything else |
 | `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |

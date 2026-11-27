@@ -5,9 +5,12 @@
 // display-p3 color() fills included, and OWID's whole-box clip is dropped. Recolored to one gray,
 // Adi's call (docs/decisions/color.md): every shape draws in currentColor, which the credit row
 // sets to ink-muted (EIA's to logo-soft, a little softer: its solid strokes looked darker than
-// OWID's box with its cut-out lettering, Adi, 2026-11-25), except Our World in Data's white lettering, knocked out to the page color
+// OWID's box with its cut-out lettering, Adi, 2026-11-25; OWID's to logo-box, ink-muted in light
+// and EIA's 0.754 in dark, marginally less light than ink-muted's 0.784 there, Adi, 2026-11-27;
+// the lettering 8.50:1 against it in dark, 5.35:1 in light), except Our World in Data's white lettering, knocked out to the page color
 // (var(--color-page)) so it reads as cut from the gray box in both modes. OWID's red bar is a
-// step darker than the box, in logo-shade (L 0.45 light, 0.70 dark; 1.35:1 against the box), so
+// step darker than the box, in logo-shade (L 0.45 light, 0.70 dark; 1.35:1 against the box in
+// light, 1.22:1 in dark since the box went to 0.754), so
 // it doesn't vanish into it (Adi, 2026-11-25). All four are trademarks: check each brand's
 // guidelines before this ships (samples/README.md). Decorative here: the row carries one accessible name for all four.
 // Delete with src/app/proto.

@@ -21,6 +21,9 @@ import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
 import { ReadingView } from "@/app/test-screen/ReadingView";
+import { DownloadReading } from "./copy/DownloadReading";
+import { renderReadingImage } from "./copy/render";
+import { imageContent } from "./copy/select";
 
 // The handoff's timing (2026-11-23).
 // The reading's fade in, 300ms, is the animate-fade-in token (globals.css); the exits match it.
@@ -208,6 +211,15 @@ export function Questions({
     );
     const result = toReadingScreen(reading, { image, answers: screenAnswers, avoid });
     if (!result.ok) throw new Error(`The reading has no screen: ${result.message}`);
+    // "Download reading as image" (copy/): the Full reading card, always light, with the light
+    // chart, whatever the page's theme (Adi, 2026-11-27).
+    const renderImage = () =>
+      renderReadingImage({
+        content: imageContent(reading, result.screen),
+        theme: "light",
+        tone: "light",
+        chart: lightImage,
+      });
     main = (
       <div className={cx(fadeIn, "flex flex-1 flex-col")}>
         <ReadingView
@@ -221,6 +233,15 @@ export function Questions({
                 A different answer needs a re-read, which isn’t built yet, so these notes stay on the best guess, unconfirmed.
               </p>
             ) : null
+          }
+          actions={
+            <>
+              <DownloadReading render={renderImage} fileName="ChartReader reading.png" />
+              {/* GAP: Read another chart is still unwired here (gaps.md, item 14). */}
+              <Button variant="text" size="action" width="full-on-phone">
+                Read another chart
+              </Button>
+            </>
           }
         />
       </div>
