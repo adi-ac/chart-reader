@@ -11,6 +11,10 @@
 // <name>.regions.json ("frame"); a chart with no footer is checked against its SVG too (its last
 // line of text, the x-axis labels, sits that gap above 390). The other four keep the frame as it
 // was: the last line on 390.
+//
+// Every subtitle starts 20 under its title's last line (2026-11-27): 66 under a two-line title,
+// 47 under Pew tax's one line. Pew tax's legend and plot are one block with the plot gap above it,
+// from the subtitle, and below it, to the footer; its subtitle has no blank (README.md, Changes).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -48,6 +52,23 @@ for (const { id } of RECREATED_READINGS) {
   }
   for (const file of [`${id}.svg`, `${id}.dark.svg`]) {
     const svg = readFileSync(`${dir}/${file}`, "utf8");
+
+    test(`${file}: the subtitle starts 20 under the title's last line`, () => {
+      const lines = texts(svg);
+      const titles = lines.filter((t) => t.size === 15).map((t) => t.y);
+      const sub = lines.find((t) => t.size === 12 && t.y > Math.max(...titles));
+      if (sub) assert.equal(sub.y, Math.max(...titles) + 20);
+    });
+
+    if (id === "pew-tax-frustrations") {
+      test(`${file}: the legend and plot sit the plot gap under the subtitle and over the footer, with no blank`, () => {
+        const sub = texts(svg).find((t) => t.size === 12)!;
+        assert.equal(sub.s, "% who say each bothers them about the federal tax system");
+        const legendTop = Number(/<rect x="[^"]*" y="([^"]*)" width="10" height="10"/.exec(svg)![1]);
+        assert.equal(legendTop - sub.y, PLOT_GAP);
+        assert.ok(frame && Math.abs(frame.band_bottom - frame.plot_bottom - PLOT_GAP) < 0.05);
+      });
+    }
 
     test(`${file}: no "Redrawn from" line`, () => {
       assert.equal(texts(svg).filter((t) => /Redrawn from/.test(t.s)).length, 0);
