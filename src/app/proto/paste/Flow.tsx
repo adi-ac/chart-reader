@@ -63,15 +63,15 @@ export type Sample = {
 // was mt-4). The message's margin is there only with a message, so the box's padding stays even.
 const DROP_GAP = "mt-6";
 
-// A failed read's message (failure.ts) is text only, no icon (Adi, 2026-11-27), at one of these
-// line heights: ui's 1.4 first, then three candidate roles (globals.css), for Adi to pick.
-export const FAILURE_LEADINGS = ["1.4", "1.45", "1.5", "1.55"] as const;
-export type FailureLeading = (typeof FAILURE_LEADINGS)[number];
-const FAILURE_LEADING: Record<FailureLeading, string> = {
-  "1.4": "text-ui",
-  "1.45": "text-ui-145",
-  "1.5": "text-ui-150",
-  "1.55": "text-ui-155",
+// A failed read's message (failure.ts) is text only, no icon, in text-failure (ui at 1.55; Adi,
+// 2026-11-27). From 640px its width is one of these, for Adi to pick: lede's 620px first, then
+// chart's 560px and a candidate 448px (globals.css). Phones keep lede.
+export const FAILURE_WIDTHS = ["38.75rem", "35rem", "28rem"] as const;
+export type FailureWidth = (typeof FAILURE_WIDTHS)[number];
+const FAILURE_WIDTH: Record<FailureWidth, string> = {
+  "38.75rem": "sm:max-w-lede",
+  "35rem": "sm:max-w-chart",
+  "28rem": "sm:max-w-failure",
 };
 
 // The Samples heading (Adi, 2026-11-23).
@@ -87,8 +87,8 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated" | "failures";
-  // A failed read's message's line height (2026-11-27, Adi to pick; FAILURE_LEADING).
-  failureLeading: FailureLeading;
+  // A failed read's message's width from 640px (2026-11-27, Adi to pick; FAILURE_WIDTH).
+  failureWidth: FailureWidth;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -523,15 +523,15 @@ function Samples(p: ScreenProps) {
               stays even. role="alert" is always there, so a message is heard when it lands. Red
               (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
               icon, centered in the box, the icon centered on the text's height. A failed read
-              lands here too (failure.ts), as text only, at the panel's line height, and takes
-              focus (a focus-target: no ring). */}
+              lands here too (failure.ts), as text only in text-failure (1.55), at the panel's
+              width from 640px, and takes focus (a focus-target: no ring). */}
           <div
             id={REJECTION}
             role="alert"
             tabIndex={-1}
             className={cx(
               "focus-target flex w-full max-w-lede justify-center text-error",
-              p.message?.read ? FAILURE_LEADING[p.settings.failureLeading] : "text-ui",
+              p.message?.read ? cx("text-failure", FAILURE_WIDTH[p.settings.failureWidth]) : "text-ui",
               p.message && DROP_GAP,
             )}
           >

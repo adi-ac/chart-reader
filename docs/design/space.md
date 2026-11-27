@@ -93,6 +93,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `max-w-headline` | 900px | the headline |
 | `max-w-lede` | 620px | the subheading off the reading (ReadingHeader `stacked`), paragraphs, a form. Not the reading's header, which spans the content width under 1024px and fills the left column beside the chart (2026-11-18), nor its notes: below 900px they run the full width (2026-11-18) |
 | `max-w-question` | 618px | the questions page's column from 1024px: the stepper, the chart and the question (`side:max-w-question`; 560px, `max-w-chart`, below). 620px scrolled by 1px at 1280 × 800 with the question block's 18px gaps (2026-11-22, `decisions/surfaces.md`) |
+| `max-w-failure` | 448px | **Candidate (2026-11-27), not decided:** a failed read's message in the drop box from 640px, one of three widths on `/proto/paste`'s panel ("Failure message width"; gaps item 37). Removed unless Adi picks it |
 | `max-w-chart` | 560px | the chart (ChartFigure), stacked; beside the header from 1024px it fills the right column instead, 464px at 1024 up to 602px from 1300 (`layout="side"`, `side:max-w-none`) |
 
 `max-w-*` reads spacing names before width names. That's why sizes are named `nav-height` and `control`, never the same as a width, and why `max-w-control` is 32px, not a width. Don't name a new size after a width.
