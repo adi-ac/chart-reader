@@ -21,7 +21,7 @@
     "eval:holdout": "tsx eval/holdout.ts",
     "eval:dev": "tsx eval/dev.ts",
     "read": "tsx scripts/read.ts",
-    "test:reading": "node --import tsx --test src/lib/reading/screen.test.ts src/app/proto/paste/drawn/readings.test.ts src/app/proto/paste/recreated/readings.test.ts src/app/proto/paste/recreated/dark.test.ts src/app/proto/paste/recreated/frame.test.ts src/app/proto/paste/intake.test.ts",
+    "test:reading": "node --import tsx --test src/lib/reading/screen.test.ts src/app/proto/paste/drawn/readings.test.ts src/app/proto/paste/recreated/readings.test.ts src/app/proto/paste/recreated/dark.test.ts src/app/proto/paste/recreated/frame.test.ts src/app/proto/paste/intake.test.ts src/app/proto/paste/failures/readings.test.ts",
     "screen:eval": "tsx scripts/screen-eval.ts"
   },
   "dependencies": {

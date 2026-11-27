@@ -1,0 +1,7 @@
+{
+ "reading": {
+  "path": "crop_to_single_chart",
+  "message": "This image has four separate charts (USA, Germany, France, UK), so please crop it to the single country chart you need to discuss."
+ },
+ "note": "Stored run eval/results/2026-11-15T20-22-15-324Z/runs/multi-chart_0283.jpg__1.json, unchanged. Its image is test-set/multi-chart_0283.jpg (Statista, CC BY-ND), shown unmodified."
+}

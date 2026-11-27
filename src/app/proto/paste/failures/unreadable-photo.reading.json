@@ -1,0 +1,13 @@
+{
+ "reading": {
+  "path": "cant_read_reliably",
+  "reasons": [
+   "too_blurry"
+  ],
+  "message": "This photo is too blurry to read anything on it. The title, the axis labels, the legend and the lines are all smeared, so no value, series or date can be made out.",
+  "chart": null,
+  "claims": [],
+  "limits": []
+ },
+ "note": "Hand-written (2026-11-27): no stored run reads a chart as not readable at all. Its image, unreadable-photo.jpg, is the blurry stand-in made far blurrier."
+}

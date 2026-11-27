@@ -8,11 +8,12 @@
 // The Samples direction (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
 // illustration over a centered heading, "What does this chart say?", centered supporting text, a
 // drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets,
-// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Three
-// picker entries (Harness.tsx), one set of nine each: Samples, the drawn charts with invented data
-// (drawn/SPEC.md); Real samples, the real charts as their sources published them; and Recreated,
-// the same nine redrawn in one frame (recreated/README.md). Real samples and Recreated show the
-// four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
+// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Four
+// picker entries (Harness.tsx): Samples, the drawn charts with invented data (drawn/SPEC.md);
+// Real samples, the real charts as their sources published them; Recreated, the same nine
+// redrawn in one frame (recreated/README.md); and Failures, five charts, one for each failure
+// path, whose screens' directions are on the panel (Failure.tsx, failures/README.md). Real
+// samples and Recreated show the four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
 // After a choice the image takes the chart's place beside "Reading your chart", as the reading
 // lays it out. Statement and Slot, the other two directions, were removed on 2026-11-26 (git
 // history keeps them).
@@ -23,16 +24,17 @@
 // questions page takes it, as on /test-questions.
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { AlertIcon } from "@/components/ui/icons";
-import type { ChartReading } from "@/lib/reading/contract";
+import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
 import { heicToJpeg } from "./heic";
 import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
+import { CantReadScreen, CropInBox, CropScreen, type Example, type FailureDirections, NotSupportedScreen } from "./Failure";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 
@@ -49,8 +51,8 @@ export type Sample = {
   // Recreated only (2026-11-26): the chart's printed text (draw.py), which the reading's marks
   // keep off: never on the header, and on other text only where nothing beside is clear.
   avoid?: MarkAvoid;
-  // What the read "returns": its stored reading.
-  reading: ChartReading;
+  // What the read "returns": its stored reading, or (the Failures set) a failure path's.
+  reading: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
 };
@@ -72,13 +74,15 @@ export type Settings = {
   // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
-  sampleSet: "drawn" | "real" | "recreated";
+  sampleSet: "drawn" | "real" | "recreated" | "failures";
+  // The failure screens' directions (2026-11-27, Failure.tsx), for Adi to pick.
+  failures: FailureDirections;
 };
 
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
 
-type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: ChartReading };
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
 type Stage =
   | { kind: "empty" }
   // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
@@ -131,8 +135,12 @@ export function Flow({
   settings,
   pasteRef,
   onPasted,
+  examples = [],
 }: {
   samples: Sample[];
+  // The Failures set's "Try a supported one": a drawn sample of each type the read takes. Their
+  // samples are in `samples` too, so a click reads them.
+  examples?: Example[];
   // The grid, in order: drawn (Samples), real (Real samples) or recreated (Recreated).
   grid: Sample[];
   settings: Settings;
@@ -144,6 +152,10 @@ export function Flow({
   const coarse = useMedia("(pointer: coarse)");
   const touch = settings.touch === "on" || coarse;
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
+  // A crop answer with "Back to the box" (Failure.tsx) shows on the paste screen itself, which
+  // takes the next paste or drop as if nothing were on screen.
+  const boxed = stage.kind === "questions" && stage.chart?.reading.path === "crop_to_single_chart" && settings.failures.crop === "box";
+  const ready = stage.kind === "empty" || boxed;
   const [message, setMessage] = useState<string | null>(null);
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
@@ -204,11 +216,11 @@ export function Flow({
 
   const take = useCallback(
     (v: Verdict, sampleId?: string) => {
-      if (stage.kind !== "empty") return;
+      if (!ready) return;
       if (v.ok) void start(v.file, sampleId);
       else setMessage(v.message);
     },
-    [stage.kind, start],
+    [ready, start],
   );
   useEffect(() => {
     pasteRef.current = take;
@@ -236,12 +248,12 @@ export function Flow({
       if (!files(e)) return;
       e.preventDefault();
       depth++;
-      if (stage.kind === "empty") setDrag(judgeDrag(e.dataTransfer) as "image" | "not-image" | "unknown");
+      if (ready) setDrag(judgeDrag(e.dataTransfer) as "image" | "not-image" | "unknown");
     };
     const over = (e: DragEvent) => {
       if (!files(e)) return;
       e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = stage.kind === "empty" && judgeDrag(e.dataTransfer) !== "not-image" ? "copy" : "none";
+      if (e.dataTransfer) e.dataTransfer.dropEffect = ready && judgeDrag(e.dataTransfer) !== "not-image" ? "copy" : "none";
     };
     const leave = (e: DragEvent) => {
       if (!files(e)) return;
@@ -265,7 +277,7 @@ export function Flow({
       window.removeEventListener("dragleave", leave);
       window.removeEventListener("drop", drop);
     };
-  }, [stage.kind, take]);
+  }, [ready, take]);
 
   // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
   // while the read runs.
@@ -286,12 +298,46 @@ export function Flow({
   const messageShown =
     f === "rejected" ? PDF : message;
 
+  // Back to the paste screen, from a failure screen.
+  const back = () => {
+    setMessage(null);
+    setStage({ kind: "empty" });
+    window.scrollTo({ top: 0 });
+  };
+
   // The questions page, or straight to the reading when the read asks nothing (Questions does
-  // this itself), faded in.
-  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+  // this itself), faded in. A failure path's answer gets its own screen (Failure.tsx), in the
+  // direction the panel picks.
+  if (shown.kind === "questions" && shown.chart) {
+    const { reading: r, image: img } = shown.chart;
+    const d = settings.failures;
+    if (r.path === "read") return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+    if (r.path === "cant_read_reliably") return <CantReadScreen reading={r} image={img} onBack={back} direction={d.cantRead} />;
+    if (r.path === "not_supported")
+      return (
+        <NotSupportedScreen
+          reading={r}
+          image={img}
+          onBack={back}
+          direction={d.notSupported}
+          examples={examples}
+          onTry={(id) => {
+            const s = samples.find((x) => x.id === id);
+            if (!s) return;
+            back();
+            void sampleFile(s).then((file) => start(file, s.id));
+          }}
+        />
+      );
+    if (d.crop !== "box") return <CropScreen reading={r} image={img} onBack={back} direction={d.crop} />;
+  }
 
   const props: ScreenProps = {
-    stage: shown,
+    stage: shown.kind === "questions" ? { kind: "empty" } : shown,
+    boxNote:
+      boxed && shown.kind === "questions" && shown.chart.reading.path === "crop_to_single_chart" ? (
+        <CropInBox reading={shown.chart.reading} image={shown.chart.image} />
+      ) : null,
     drag: dragShown,
     message: messageShown,
     touch,
@@ -305,6 +351,8 @@ export function Flow({
 
 type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
+  // A crop answer, in the drop box (Back to the box, Failure.tsx).
+  boxNote: ReactNode;
   drag: "image" | "not-image" | "unknown" | null;
   message: string | null;
   touch: boolean;
@@ -493,6 +541,11 @@ function Samples(p: ScreenProps) {
               </p>
             ) : null}
           </div>
+          {/* A crop answer (Back to the box, Failure.tsx): the read's sentence and a thumbnail,
+              under the button, where the next paste goes. */}
+          <div role="status" className={cx("w-full", p.boxNote ? DROP_GAP : null)}>
+            {p.boxNote}
+          </div>
         </div>
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
@@ -512,7 +565,7 @@ function Samples(p: ScreenProps) {
             </Overline>
             {/* The drawn set's charts have no sources, so only the real and recreated sets have the
                 logos. */}
-            {p.settings.sampleSet !== "drawn" ? (
+            {p.settings.sampleSet === "real" || p.settings.sampleSet === "recreated" ? (
               <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
               >
@@ -537,7 +590,7 @@ function Samples(p: ScreenProps) {
                 <button
                   type="button"
                   onClick={() => p.onSample(s)}
-                  aria-label={`Sample chart: ${s.reading.chart.title || s.name}. ${s.credit}.`}
+                  aria-label={`Sample chart: ${("chart" in s.reading && s.reading.chart?.title) || s.name}. ${s.credit}.`}
                   className="flex w-full cursor-pointer rounded-chart"
                 >
                   {/* A Recreated chart has a dark version too: both are in the tile, and
