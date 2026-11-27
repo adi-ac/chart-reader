@@ -27,7 +27,6 @@ import NextImage from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { AlertIcon } from "@/components/ui/icons";
 import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
 import { heicToJpeg } from "./heic";
@@ -63,8 +62,10 @@ export type Sample = {
 // was mt-4). The message's margin is there only with a message, so the box's padding stays even.
 const DROP_GAP = "mt-6";
 
-// A failed read's message (failure.ts) is text only, no icon, in text-failure (ui at 1.7), 448px
-// wide from 640px (max-w-failure; lede's on phones) (Adi, 2026-11-27).
+// Every message in the drop box, a refused file's or a failed read's, is one treatment (Adi,
+// 2026-11-27): red text, no icon, text-failure (14px at 1.7), centered, max-w-lede on phones and
+// max-w-failure (448px) from 640px, DROP_GAP above, role="alert". DropMessage draws it; nothing
+// else does.
 
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
@@ -83,8 +84,6 @@ export type Settings = {
 
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
-
-type Message = { text: string; read: boolean };
 
 type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
 type Stage =
@@ -154,9 +153,8 @@ export function Flow({
   const touch = settings.touch === "on" || coarse;
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
   const ready = stage.kind === "empty";
-  // The drop box's rejection: a refused file (read: false), or a read that gave no reading.
-  const [message, setMessage] = useState<Message | null>(null);
-  const reject = (text: string) => setMessage({ text, read: false });
+  // The drop box's message: a refused file's, or a read that gave no reading (failure.ts).
+  const [message, setMessage] = useState<string | null>(null);
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
   const urls = useRef<string[]>([]);
@@ -181,7 +179,7 @@ export function Flow({
           file = (await heicToJpeg(file)).file;
         } catch {
           setStage({ kind: "empty" });
-          reject(HEIC_FAILED);
+          setMessage(HEIC_FAILED);
           return;
         }
       }
@@ -191,7 +189,7 @@ export function Flow({
       const tooBig = judgeSize(size);
       if (tooBig) {
         setStage({ kind: "empty" });
-        reject(tooBig);
+        setMessage(tooBig);
         return;
       }
       const sample =
@@ -215,7 +213,7 @@ export function Flow({
       at(settings.readMs + out, () => {
         if (failed) {
           setStage({ kind: "empty" });
-          setMessage({ text: failed, read: true });
+          setMessage(failed);
         } else setStage({ kind: "questions", chart });
       });
     },
@@ -226,7 +224,7 @@ export function Flow({
     (v: Verdict, sampleId?: string) => {
       if (!ready) return;
       if (v.ok) void start(v.file, sampleId);
-      else reject(v.message);
+      else setMessage(v.message);
     },
     [ready, start],
   );
@@ -311,7 +309,7 @@ export function Flow({
   const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
-  const messageShown: Message | null = f === "rejected" ? { text: PDF, read: false } : message;
+  const messageShown = f === "rejected" ? PDF : message;
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in. Only a reading gets here: a failure path is back on the paste screen.
@@ -336,7 +334,7 @@ export function Flow({
 type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
-  message: Message | null;
+  message: string | null;
   touch: boolean;
   settings: Settings;
   samples: Sample[];
@@ -399,6 +397,27 @@ function UploadIcon() {
     >
       <path d="M8 10V2.75M4.75 6 8 2.75 11.25 6M2.75 9.75v2.5a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-2.5" />
     </svg>
+  );
+}
+
+/** The drop box's one message: a refused file (PDF, HEIC that couldn't be opened, another type,
+ *  pasted text, too big) or a read that gave no reading (failure.ts), all alike (Adi,
+ *  2026-11-27). Empty, it takes no room, so the box's padding stays even. role="alert" is always
+ *  there, so a message is heard when it lands; back from a read it also takes focus (a
+ *  focus-target: no ring). Red (error, docs/decisions/color.md), text only, centered. */
+function DropMessage({ message }: { message: string | null }) {
+  return (
+    <div
+      id={REJECTION}
+      role="alert"
+      tabIndex={-1}
+      className={cx(
+        "focus-target flex w-full max-w-lede justify-center text-failure text-error sm:max-w-failure",
+        message && DROP_GAP,
+      )}
+    >
+      {message ? <p className={cx("text-center", fadeIn)}>{message}</p> : null}
+    </div>
   );
 }
 
@@ -509,32 +528,8 @@ function Samples(p: ScreenProps) {
               if (file) p.onFile(file);
             }}
           />
-          {/* The rejection, under the button; empty, it takes no room, so the box's padding
-              stays even. role="alert" is always there, so a message is heard when it lands. Red
-              (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
-              icon, centered in the box, the icon centered on the text's height. A failed read
-              lands here too (failure.ts), as text only in text-failure (1.7), 448px wide from 640px, and takes focus (a focus-target: no ring). */}
-          <div
-            id={REJECTION}
-            role="alert"
-            tabIndex={-1}
-            className={cx(
-              "focus-target flex w-full max-w-lede justify-center text-error",
-              p.message?.read ? "text-failure sm:max-w-failure" : "text-ui",
-              p.message && DROP_GAP,
-            )}
-          >
-            {p.message?.read ? (
-              <p className={cx("text-center", fadeIn)}>{p.message.text}</p>
-            ) : p.message ? (
-              <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
-                <span className="flex">
-                  <AlertIcon />
-                </span>
-                <span>{p.message.text}</span>
-              </p>
-            ) : null}
-          </div>
+          {/* The message, under the button (DropMessage). */}
+          <DropMessage message={p.message} />
         </div>
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
