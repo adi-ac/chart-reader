@@ -11,8 +11,8 @@
 // where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Four
 // picker entries (Harness.tsx): Samples, the drawn charts with invented data (drawn/SPEC.md);
 // Real samples, the real charts as their sources published them; Recreated, the same nine
-// redrawn in one frame (recreated/README.md); and Failures, five charts, one for each failure
-// path, whose screens' directions are on the panel (Failure.tsx, failures/README.md). Real
+// redrawn in one frame (recreated/README.md); and Failures, five charts that each take a failure
+// path (failures/README.md), which comes back to the drop box as its rejection (failure.ts). Real
 // samples and Recreated show the four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
 // After a choice the image takes the chart's place beside "Reading your chart", as the reading
 // lays it out. Statement and Slot, the other two directions, were removed on 2026-11-26 (git
@@ -24,7 +24,7 @@
 // questions page takes it, as on /test-questions.
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
-import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { AlertIcon } from "@/components/ui/icons";
@@ -34,7 +34,7 @@ import { heicToJpeg } from "./heic";
 import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
-import { CantReadScreen, CropInBox, CropScreen, type Example, type FailureDirections, NotSupportedScreen } from "./Failure";
+import { failureMessage } from "./failure";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 
@@ -51,7 +51,8 @@ export type Sample = {
   // Recreated only (2026-11-26): the chart's printed text (draw.py), which the reading's marks
   // keep off: never on the header, and on other text only where nothing beside is clear.
   avoid?: MarkAvoid;
-  // What the read "returns": its stored reading, or (the Failures set) a failure path's.
+  // What the read "returns": its stored reading, or (the Failures set) a failure path's, which
+  // comes back to the drop box as a rejection (failure.ts).
   reading: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
@@ -75,8 +76,6 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated" | "failures";
-  // The failure screens' directions (2026-11-27, Failure.tsx), for Adi to pick.
-  failures: FailureDirections;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -90,6 +89,7 @@ type Stage =
   | { kind: "questions"; chart: Chart };
 
 const HEADING = "paste-heading";
+const REJECTION = "drop-rejection";
 const PROGRESS = "read-progress";
 const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
 
@@ -135,12 +135,8 @@ export function Flow({
   settings,
   pasteRef,
   onPasted,
-  examples = [],
 }: {
   samples: Sample[];
-  // The Failures set's "Try a supported one": a drawn sample of each type the read takes. Their
-  // samples are in `samples` too, so a click reads them.
-  examples?: Example[];
   // The grid, in order: drawn (Samples), real (Real samples) or recreated (Recreated).
   grid: Sample[];
   settings: Settings;
@@ -152,10 +148,7 @@ export function Flow({
   const coarse = useMedia("(pointer: coarse)");
   const touch = settings.touch === "on" || coarse;
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
-  // A crop answer with "Back to the box" (Failure.tsx) shows on the paste screen itself, which
-  // takes the next paste or drop as if nothing were on screen.
-  const boxed = stage.kind === "questions" && stage.chart?.reading.path === "crop_to_single_chart" && settings.failures.crop === "box";
-  const ready = stage.kind === "empty" || boxed;
+  const ready = stage.kind === "empty";
   const [message, setMessage] = useState<string | null>(null);
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
@@ -209,7 +202,15 @@ export function Flow({
       // The whole step fades out. Reduced motion: no fade.
       const out = reduced ? 0 : EXIT_MS;
       at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
-      at(settings.readMs + out, () => setStage({ kind: "questions", chart }));
+      // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
+      // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
+      const failed = failureMessage(chart.reading);
+      at(settings.readMs + out, () => {
+        if (failed) {
+          setStage({ kind: "empty" });
+          setMessage(failed);
+        } else setStage({ kind: "questions", chart });
+      });
     },
     [samples, settings.readMs, reduced, onPasted],
   );
@@ -280,9 +281,17 @@ export function Flow({
   }, [ready, take]);
 
   // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
-  // while the read runs.
+  // while the read runs. Back from a read with a rejection (a failure path, or a HEIC that
+  // couldn't be converted), the rejection takes focus and is scrolled to the middle of the
+  // viewport, so it's on screen and heard however far down the page the sample was.
   useEffect(() => {
-    if (stage.kind === "empty") document.getElementById(HEADING)?.focus({ preventScroll: true });
+    if (stage.kind === "empty") {
+      const rejection = message ? document.getElementById(REJECTION) : null;
+      if (rejection) {
+        rejection.focus({ preventScroll: true });
+        rejection.scrollIntoView({ block: "center" });
+      } else document.getElementById(HEADING)?.focus({ preventScroll: true });
+    }
     if (stage.kind === "reading" && stage.step === 0) {
       window.scrollTo({ top: 0 });
       document.getElementById(PROGRESS)?.focus({ preventScroll: true });
@@ -298,46 +307,15 @@ export function Flow({
   const messageShown =
     f === "rejected" ? PDF : message;
 
-  // Back to the paste screen, from a failure screen.
-  const back = () => {
-    setMessage(null);
-    setStage({ kind: "empty" });
-    window.scrollTo({ top: 0 });
-  };
-
   // The questions page, or straight to the reading when the read asks nothing (Questions does
-  // this itself), faded in. A failure path's answer gets its own screen (Failure.tsx), in the
-  // direction the panel picks.
-  if (shown.kind === "questions" && shown.chart) {
+  // this itself), faded in. Only a reading gets here: a failure path is back on the paste screen.
+  if (shown.kind === "questions") {
     const { reading: r, image: img } = shown.chart;
-    const d = settings.failures;
     if (r.path === "read") return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
-    if (r.path === "cant_read_reliably") return <CantReadScreen reading={r} image={img} onBack={back} direction={d.cantRead} />;
-    if (r.path === "not_supported")
-      return (
-        <NotSupportedScreen
-          reading={r}
-          image={img}
-          onBack={back}
-          direction={d.notSupported}
-          examples={examples}
-          onTry={(id) => {
-            const s = samples.find((x) => x.id === id);
-            if (!s) return;
-            back();
-            void sampleFile(s).then((file) => start(file, s.id));
-          }}
-        />
-      );
-    if (d.crop !== "box") return <CropScreen reading={r} image={img} onBack={back} direction={d.crop} />;
   }
 
   const props: ScreenProps = {
     stage: shown.kind === "questions" ? { kind: "empty" } : shown,
-    boxNote:
-      boxed && shown.kind === "questions" && shown.chart.reading.path === "crop_to_single_chart" ? (
-        <CropInBox reading={shown.chart.reading} image={shown.chart.image} />
-      ) : null,
     drag: dragShown,
     message: messageShown,
     touch,
@@ -351,8 +329,6 @@ export function Flow({
 
 type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
-  // A crop answer, in the drop box (Back to the box, Failure.tsx).
-  boxNote: ReactNode;
   drag: "image" | "not-image" | "unknown" | null;
   message: string | null;
   touch: boolean;
@@ -530,8 +506,14 @@ function Samples(p: ScreenProps) {
           {/* The rejection, under the button; empty, it takes no room, so the box's padding
               stays even. role="alert" is always there, so a message is heard when it lands. Red
               (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
-              icon, centered in the box, the icon centered on the text's height. */}
-          <div role="alert" className={cx("flex w-full max-w-lede justify-center text-ui text-error", p.message && DROP_GAP)}>
+              icon, centered in the box, the icon centered on the text's height. A failed read
+              lands here too (failure.ts), and takes focus (a focus-target: no ring). */}
+          <div
+            id={REJECTION}
+            role="alert"
+            tabIndex={-1}
+            className={cx("focus-target flex w-full max-w-lede justify-center text-ui text-error", p.message && DROP_GAP)}
+          >
             {p.message ? (
               <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
                 <span className="flex">
@@ -540,11 +522,6 @@ function Samples(p: ScreenProps) {
                 <span>{p.message}</span>
               </p>
             ) : null}
-          </div>
-          {/* A crop answer (Back to the box, Failure.tsx): the read's sentence and a thumbnail,
-              under the button, where the next paste goes. */}
-          <div role="status" className={cx("w-full", p.boxNote ? DROP_GAP : null)}>
-            {p.boxNote}
           </div>
         </div>
 
