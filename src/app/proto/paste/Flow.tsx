@@ -63,6 +63,17 @@ export type Sample = {
 // was mt-4). The message's margin is there only with a message, so the box's padding stays even.
 const DROP_GAP = "mt-6";
 
+// A failed read's message (failure.ts) is text only, no icon (Adi, 2026-11-27), at one of these
+// line heights: ui's 1.4 first, then three candidate roles (globals.css), for Adi to pick.
+export const FAILURE_LEADINGS = ["1.4", "1.45", "1.5", "1.55"] as const;
+export type FailureLeading = (typeof FAILURE_LEADINGS)[number];
+const FAILURE_LEADING: Record<FailureLeading, string> = {
+  "1.4": "text-ui",
+  "1.45": "text-ui-145",
+  "1.5": "text-ui-150",
+  "1.55": "text-ui-155",
+};
+
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
 
@@ -76,10 +87,14 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated" | "failures";
+  // A failed read's message's line height (2026-11-27, Adi to pick; FAILURE_LEADING).
+  failureLeading: FailureLeading;
 };
 
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
+
+type Message = { text: string; read: boolean };
 
 type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
 type Stage =
@@ -149,7 +164,9 @@ export function Flow({
   const touch = settings.touch === "on" || coarse;
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
   const ready = stage.kind === "empty";
-  const [message, setMessage] = useState<string | null>(null);
+  // The drop box's rejection: a refused file (read: false), or a read that gave no reading.
+  const [message, setMessage] = useState<Message | null>(null);
+  const reject = (text: string) => setMessage({ text, read: false });
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
   const urls = useRef<string[]>([]);
@@ -174,7 +191,7 @@ export function Flow({
           file = (await heicToJpeg(file)).file;
         } catch {
           setStage({ kind: "empty" });
-          setMessage(HEIC_FAILED);
+          reject(HEIC_FAILED);
           return;
         }
       }
@@ -184,7 +201,7 @@ export function Flow({
       const tooBig = judgeSize(size);
       if (tooBig) {
         setStage({ kind: "empty" });
-        setMessage(tooBig);
+        reject(tooBig);
         return;
       }
       const sample =
@@ -208,7 +225,7 @@ export function Flow({
       at(settings.readMs + out, () => {
         if (failed) {
           setStage({ kind: "empty" });
-          setMessage(failed);
+          setMessage({ text: failed, read: true });
         } else setStage({ kind: "questions", chart });
       });
     },
@@ -219,7 +236,7 @@ export function Flow({
     (v: Verdict, sampleId?: string) => {
       if (!ready) return;
       if (v.ok) void start(v.file, sampleId);
-      else setMessage(v.message);
+      else reject(v.message);
     },
     [ready, start],
   );
@@ -304,8 +321,7 @@ export function Flow({
   const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
-  const messageShown =
-    f === "rejected" ? PDF : message;
+  const messageShown: Message | null = f === "rejected" ? { text: PDF, read: false } : message;
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
   // this itself), faded in. Only a reading gets here: a failure path is back on the paste screen.
@@ -330,7 +346,7 @@ export function Flow({
 type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
-  message: string | null;
+  message: Message | null;
   touch: boolean;
   settings: Settings;
   samples: Sample[];
@@ -507,19 +523,26 @@ function Samples(p: ScreenProps) {
               stays even. role="alert" is always there, so a message is heard when it lands. Red
               (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
               icon, centered in the box, the icon centered on the text's height. A failed read
-              lands here too (failure.ts), and takes focus (a focus-target: no ring). */}
+              lands here too (failure.ts), as text only, at the panel's line height, and takes
+              focus (a focus-target: no ring). */}
           <div
             id={REJECTION}
             role="alert"
             tabIndex={-1}
-            className={cx("focus-target flex w-full max-w-lede justify-center text-ui text-error", p.message && DROP_GAP)}
+            className={cx(
+              "focus-target flex w-full max-w-lede justify-center text-error",
+              p.message?.read ? FAILURE_LEADING[p.settings.failureLeading] : "text-ui",
+              p.message && DROP_GAP,
+            )}
           >
-            {p.message ? (
+            {p.message?.read ? (
+              <p className={cx("text-center", fadeIn)}>{p.message.text}</p>
+            ) : p.message ? (
               <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
                 <span className="flex">
                   <AlertIcon />
                 </span>
-                <span>{p.message}</span>
+                <span>{p.message.text}</span>
               </p>
             ) : null}
           </div>
