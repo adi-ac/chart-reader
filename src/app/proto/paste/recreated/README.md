@@ -24,7 +24,9 @@ The same on all nine, in SVG pixels:
 - **Title:** bold, 15px, at most two lines (baselines 27 and 46), wrapping beside the logo on its
   first line. The ferry's title is 16px; at 16px BLS's earnings title can't fit two lines at any
   margin (its last word, "Index", runs over), so all nine are 15px.
-- **Subtitle:** 12px, at most two lines (baselines 66 and 81), where the chart has one.
+- **Subtitle:** 12px, at most two lines, 15 apart, where the chart has one; its first baseline is
+  20 under the title's last (Adi, 2026-11-27): 66 under a two-line title, 47 under Pew tax's
+  one-line title, which sat at 66 until then, a title line lower than it needed.
 - **Plot:** from y 92 to just above the footer. Each plot fills that space, except the five fitted
   plots below.
 - **Footer:** the chart's own notes and source lines, where it has them, 10px, 12 apart, anchored
@@ -50,11 +52,17 @@ The same on all nine, in SVG pixels:
   | BLS earnings and CPI | legend, y 93 | 106 to 377 | baseline 390 | 237 → 250px (y axis) |
   | BLS CPI categories | title, baseline 46 | 59 to 377 | baseline 390 | 282 → 304px (20 rows) |
   | EIA electricity losses | subtitle, baseline 66 | 79 to 377 | baseline 390 | 275 → 278.6px (y axes) |
-  | Pew tax frustrations | legend, y 87 | 100 to 357.8 | footer, 370.8 | 249 → 276.6px (5 rows) |
+  | Pew tax frustrations | legend, y 70 | 83 to 357.8 | footer, 370.8 | 249 → 276.6 → 294.8px (5 rows) |
 
   Each grew into the space and moved up with it; none was stretched sideways. EIA grew least: its
   header (a subtitle) already ended low, and the 13px gap it now keeps above 390 takes back most
   of what the higher top gave.
+
+  Pew tax, 2026-11-27 (Adi): with its subtitle moved up to baseline 47, its legend and plot are
+  one block with 13px above it, from the subtitle's baseline to the legend's top (was 11, under
+  the subtitle at 66), 13px from the legend to the plot, and 13px below it to the footer (as
+  before). The plot grew into the space: its ink 17px taller, its rows 55.3 → 59.0px and bars 36.5 → 38.9px (not stretched
+  sideways).
 
 - **Bottom:** on the other four, and on Pew tax, the last line of text is the footer's, on baseline
   390. On BLS's three and EIA, which have no footer, the plot's x-axis labels end 13px above 390.
@@ -278,5 +286,11 @@ them, though the source file has them:
   of their circles, not the left, so they don't collide at 560 wide. EIA's "electricity sales to
   end-use sectors (left axis)" label is white inside the dark area. Pew's subtitles are set upright,
   not in italics. OWID's titles are Arial, not its serif.
+- **Pew tax's subtitle has no blank** (Adi, 2026-11-27): Pew's reads "% who say each bothers them
+  __ about the federal tax system", the blank standing for the answer scale in its legend; the
+  Recreated chart reads "% who say each bothers them about the federal tax system". `draw.py`
+  drops it when drawing; `pew-tax-frustrations.json` and the source CSV keep Pew's wording. The
+  stored reading still quotes it with the blank, as the x axis's title ("% who say each bothers
+  them ___ about the federal tax system", three underscores), and isn't edited.
 - **BLS earnings' October real earnings bar** is 0 in the data; it's drawn as a 1.2 px sliver at
   zero, as the source draws it (the reading says it "is a thin sliver").
