@@ -23,7 +23,8 @@ Most of these are used only inside the components listed. A screen normally need
 | `ink-muted` | secondary text: the subheading, the overline above the headline, captions, counts, a note's range, hints, placeholders, quiet controls at rest | the main text of a note or claim |
 | `ink-subtle` | large text (18px+, or 14px+ bold) and hints only. No component uses it yet. | body text, captions, labels: it fails the body-text floor on a pill in dark mode |
 | `logo-soft` | the EIA logo in the paste screen's credit row, Adi's call: its solid strokes looked darker in `ink-muted` than Our World in Data's box, whose cut-out lettering lightens it. L 0.565 light (4.43:1 on the page), 0.754 dark (8.50:1), set by hand; a graphic, 3:1 floor (2026-11-25, `decisions/color.md`) | text of any kind; the other logos, which stay `ink-muted` |
-| `logo-shade` | the darker part of a source logo in the paste screen's credit row: Our World in Data's bar, under its box in `ink-muted`. L 0.45 light, 0.70 dark, 1.35:1 against `ink-muted` (2026-11-25, `decisions/color.md`). Decorative | text of any kind; anything outside the credit row |
+| `logo-shade` | the darker part of a source logo in the paste screen's credit row: Our World in Data's bar, under its box in `logo-box`. L 0.45 light, 0.70 dark; 1.35:1 against the box in light, 1.22:1 in dark (2026-11-25, `decisions/color.md`). Decorative | text of any kind; anything outside the credit row |
+| `logo-box` | Our World in Data's box in the paste screen's credit row, the layer its lettering is knocked out of: `ink-muted`'s L 0.52 in light, so light is unchanged, and 0.754 in dark, EIA's dark value, marginally less light than `ink-muted`'s 0.784 (Adi, 2026-11-27, `decisions/color.md`). The lettering (the page) against it: 5.35:1 light, 8.50:1 dark. Decorative | text of any kind; anything outside the credit row |
 | `link`, `link-hover` | link text, through `Link` | anything that isn't a link |
 
 ### Surfaces and lines
