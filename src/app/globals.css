@@ -73,29 +73,13 @@
   --text-ui--font-weight: 360;
 
   /* failure: a failed read's message in the drop box (can't read reliably, crop to a single
-     chart, not supported; failure.ts). ui at a taller line height, 1.55 (21.7px; ui's 1.4 is
-     19.6px), so its two to four lines don't read cramped (Adi's pick from 1.4, 1.45, 1.5 and
-     1.55, 2026-11-27, docs/decisions/type.md). */
+     chart, not supported; failure.ts). ui at a taller line height, 1.7 (23.8px; ui's 1.4 is
+     19.6px), so its two to four lines don't read cramped (Adi, 2026-11-27: 1.55 from 1.4 to
+     1.55, then 1.7 from 1.55 to 1.7; docs/decisions/type.md). */
   --text-failure: 0.875rem;
-  --text-failure--line-height: 1.55;
+  --text-failure--line-height: 1.7;
   --text-failure--letter-spacing: 0em;
   --text-failure--font-weight: 360;
-
-  /* CANDIDATES (2026-11-27), remove the ones Adi doesn't pick: text-failure at a taller line
-     height, for /proto/paste's panel ("Failure line height"). text-failure's size, tracking and
-     weight; 1.6 is 22.4px, 1.65 23.1px, 1.7 23.8px (text-failure's 1.55 is 21.7px). */
-  --text-failure-160: 0.875rem; /* CANDIDATE */
-  --text-failure-160--line-height: 1.6; /* CANDIDATE */
-  --text-failure-160--letter-spacing: 0em; /* CANDIDATE */
-  --text-failure-160--font-weight: 360; /* CANDIDATE */
-  --text-failure-165: 0.875rem; /* CANDIDATE */
-  --text-failure-165--line-height: 1.65; /* CANDIDATE */
-  --text-failure-165--letter-spacing: 0em; /* CANDIDATE */
-  --text-failure-165--font-weight: 360; /* CANDIDATE */
-  --text-failure-170: 0.875rem; /* CANDIDATE */
-  --text-failure-170--line-height: 1.7; /* CANDIDATE */
-  --text-failure-170--letter-spacing: 0em; /* CANDIDATE */
-  --text-failure-170--font-weight: 360; /* CANDIDATE */
 
   /* field-label: the label above an input. Added 2026-11-17 with the components. */
   --text-field-label: 0.875rem;
