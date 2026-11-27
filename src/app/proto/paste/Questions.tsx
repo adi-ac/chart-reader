@@ -21,7 +21,7 @@ import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
 import { ReadingView } from "@/app/test-screen/ReadingView";
-import { CopyReading } from "./copy/CopyReading";
+import { DownloadReading } from "./copy/DownloadReading";
 import { renderReadingImage } from "./copy/render";
 import { imageContent } from "./copy/select";
 
@@ -211,15 +211,14 @@ export function Questions({
     );
     const result = toReadingScreen(reading, { image, answers: screenAnswers, avoid });
     if (!result.ok) throw new Error(`The reading has no screen: ${result.message}`);
-    // "Copy reading as image" (copy/): the Full reading card in the page's theme (Adi,
-    // 2026-11-27). On a dark page the image is dark, with the chart's dark version where there is
-    // one (its marks rest on the dark fill), as the screen shows it.
+    // "Download reading as image" (copy/): the Full reading card, always light, with the light
+    // chart, whatever the page's theme (Adi, 2026-11-27).
     const renderImage = () =>
       renderReadingImage({
         content: imageContent(reading, result.screen),
-        theme: dark ? "dark" : "light",
-        tone: imageTone,
-        chart: image,
+        theme: "light",
+        tone: "light",
+        chart: lightImage,
       });
     main = (
       <div className={cx(fadeIn, "flex flex-1 flex-col")}>
@@ -237,7 +236,7 @@ export function Questions({
           }
           actions={
             <>
-              <CopyReading render={renderImage} fileName="ChartReader reading.png" />
+              <DownloadReading render={renderImage} fileName="ChartReader reading.png" />
               {/* GAP: Read another chart is still unwired here (gaps.md, item 14). */}
               <Button variant="text" size="action" width="full-on-phone">
                 Read another chart

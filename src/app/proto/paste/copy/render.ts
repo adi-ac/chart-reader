@@ -1,6 +1,6 @@
-// PROTOTYPE (2026-11-27): "Copy reading as image", drawn in the browser (decisions/reading.md,
-// "Copy reading as image"; gaps.md, item 38). Adi's picks: the Full reading card, in the page's
-// theme. Delete src/app/proto with the prototype.
+// PROTOTYPE (2026-11-27): "Download reading as image", drawn in the browser (decisions/reading.md,
+// "Copy reading as image"; gaps.md, item 38). Adi's picks: the Full reading card, always light.
+// Delete src/app/proto with the prototype.
 //
 // How: straight onto a canvas, not a DOM layout rasterized (html-to-image and the like). The
 // design system's values come in through the page itself: a hidden probe, set to the image's
@@ -346,7 +346,7 @@ function note(ctx: Ctx, t: Tokens, n: Note, x: number, y: number, w: number) {
   mark(ctx, t, n.kind, n.id, x + t.size.mark / 2, y + f.lh / 2, false, n.wholeChart);
   let bottom = drawLines(ctx, f, lines, x + indent, y, t.color.ink);
   // Confirmed answers show once, by the headline (confirmedChips), not again on every note that
-  // carries them; an open question can't be on a copied reading. Unconfirmed and Unreadable
+  // carries them; an open question can’t be on a saved reading. Unconfirmed and Unreadable
   // travel with their notes.
   if (n.status && (n.status.kind === "unconfirmed" || n.status.kind === "unreadable"))
     bottom = chip(ctx, t, n.status, x + indent, bottom + t.size.meta, w - indent);
@@ -488,8 +488,7 @@ export async function renderReadingImage({
   chart: src,
 }: {
   content: ImageContent;
-  // The page's theme when Copy is pressed (Adi, 2026-11-27): a light page makes a light image,
-  // a dark page a dark one.
+  // Always "light" on /proto/paste (Adi, 2026-11-27); dark still draws, from the dark tokens.
   theme: Theme;
   // The chart image's tone: "dark" for a chart's dark version (its marks rest on the dark fill).
   tone: Theme;

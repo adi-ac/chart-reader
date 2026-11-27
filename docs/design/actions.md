@@ -15,14 +15,14 @@ Never style a Link as a button or a Button as a link: a screen reader announces 
 
 ## Button
 
-Use for any action that changes something on this page: answering a question, skipping, copying the reading. Navigation is a Link. An icon alone is an IconButton.
+Use for any action that changes something on this page: answering a question, skipping, downloading the reading as an image. Navigation is a Link. An icon alone is an IconButton.
 
 Variants: `primary`, `secondary`, `text`. Nothing else exists. Three sizes, `default` (32px), `action` (48px under 640px, 38px from 640px) and `icon` (square at the action size's heights), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
 
 **The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
 
 - `primary`: the one action the screen exists for. At most one per view; two primary buttons mean the screen has no hierarchy. **The reading screen has none, by design** (`decisions/reading.md`): the reading is the point, and its actions are ways onward.
-- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Copy reading as image", first in the ActionBar. Copy confirms in its own label for 2 seconds ("Copying…", then "Copied" or "Downloaded as PNG"), every label stacked in one cell so the width holds, with a visually hidden status; secondary has no `loading`, so "Copying…" and `aria-busy` are its busy state (`decisions/reading.md`, "Copy reading as image").
+- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Download reading as image", first in the ActionBar. It saves the image through the system's Save dialog where the browser has one, else as a plain download, and its label never changes: the system's dialog or download indicator is the feedback, with a visually hidden status for screen readers; a press while the image renders is ignored (`decisions/reading.md`, "Copy reading as image").
 - `text`: ways out and quiet actions: "Read another chart", "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. At the default size its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
 
 **Pressed.** Every variant takes its pressed fill. A button that fits its words also scales to 0.98, and the scale and the colors move together, 150ms `ease-out`. A full-width button doesn't scale (`full`, and `full-on-phone` under 640px): at 358px, 0.98 is a 7px jump, and the fill already confirms the press. Under reduced motion nothing transitions and nothing scales. Decided 2026-11-17 (`decisions/reading.md`).
@@ -30,7 +30,7 @@ Variants: `primary`, `secondary`, `text`. Nothing else exists. Three sizes, `def
 ```
 Is it the one action this screen exists for?       → primary (and nothing else on the screen is)
 Is it a choice the person answers with,
-  or the reading's Copy?                           → variant="secondary"
+  or the reading's Download?                       → variant="secondary"
 Is it a way out (Read another chart, Skip)?        → variant="text"
 ```
 
@@ -59,20 +59,20 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 <Button>Skip</Button>
 // Incorrect: an icon with no name (Button throws), and an icon for an action that isn't a convention
 <Button variant="text" size="icon"><ArrowLeftIcon /></Button>
-<Button variant="text" size="icon" aria-label="Copy reading as image"><SystemIcon /></Button>
+<Button variant="text" size="icon" aria-label="Download reading as image"><SystemIcon /></Button>
 ```
 
 ## ActionBar
 
-The bar of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Copy reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17; the line, spacing and order on 2026-11-18 (`decisions/reading.md`, `decisions/surfaces.md`).
+The bar of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Download reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17; the line, spacing and order on 2026-11-18 (`decisions/reading.md`, `decisions/surfaces.md`).
 
 - **A hairline on top, the full width of the window**, edge to edge (`hairline-above`). No fill and no box.
 - **It sets its own column.** Inside the line, the buttons sit in the content column (`max-w-page`, `px-gutter`), as NavBar's do. So place it **outside** the content column, as the last thing in a full-width `main`. Never wrap it in `max-w-*` or a gutter.
 - **20px (`bar`) above the buttons and 32px (`bar-end`) under them**, inside the line; on a phone the safe area goes on top of the 32px once the page sets `viewport-fit=cover` (2026-11-18). The space between the notes and the line is the page's: `pb-block` (48px) on the content column.
 - Both buttons take `size="action"` (48px under 640px, 38px from 640px) and `width="full-on-phone"`.
-- It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Copy, then Read another chart**.
-- From 640px: one row at the content column's left edge, Copy first and Read another chart to its right, 8px apart (`inline`).
-- Under 640px: a full-width stack of 48px buttons in the same order, Copy on top, 8px apart; the bar is 157px tall (91px from 640px). The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
+- It draws its buttons in code order at every width, so Tab, a screen reader and the eye agree: **Download, then Read another chart**.
+- From 640px: one row at the content column's left edge, Download first and Read another chart to its right, 8px apart (`inline`).
+- Under 640px: a full-width stack of 48px buttons in the same order, Download on top, 8px apart; the bar is 157px tall (91px from 640px). The text button's hover and pressed fills span the row, and neither button scales while pressed (Button, `width`).
 
 | Prop | Type | Notes |
 | --- | --- | --- |
@@ -84,14 +84,14 @@ The bar of actions at the bottom of a reading, under "What it shows" and "What i
 <main className="flex w-full flex-col">
   <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">…the reading…</div>
   <ActionBar aria-label="Reading actions">
-    <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+    <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
     <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
   </ActionBar>
 </main>
 
 // Incorrect: inside the content column (the line stops at the gutter and the buttons are
 // inset twice), Read another chart first, the default size, a primary, a boxed row
-<div className="max-w-page px-gutter"><ActionBar aria-label="Reading actions"><Button variant="text">Read another chart</Button><Button>Copy reading as image</Button></ActionBar></div>
+<div className="max-w-page px-gutter"><ActionBar aria-label="Reading actions"><Button variant="text">Read another chart</Button><Button>Download reading as image</Button></ActionBar></div>
 <div className="flex justify-end gap-2 border-t border-line bg-surface p-4">…</div>
 ```
 
@@ -143,7 +143,7 @@ Both round their focus ring a little (`rounded-link`, 4px), so a link's ring isn
 <NoteMeta><Tag kind="read-off-chart" /><Link href="#question-2" variant="meta">Not right?</Link></NoteMeta>
 
 // Incorrect: a Link doing a button's job
-<Link href="#" onClick={copyReading}>Copy reading as image</Link>
+<Link href="#" onClick={downloadReading}>Download reading as image</Link>
 ```
 
 `Link` renders a plain `<a>`, not `next/link` ([gaps](gaps.md)).

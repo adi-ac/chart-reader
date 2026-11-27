@@ -13,7 +13,7 @@
 // on a phone. Each Button takes size="action" and width="full-on-phone".
 //
 //   <ActionBar aria-label="Reading actions">
-//     <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+//     <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
 //     <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
 //   </ActionBar>
 import type { ReactNode } from "react";

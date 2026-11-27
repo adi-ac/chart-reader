@@ -1,4 +1,4 @@
-// What "Copy reading as image" puts in the image (select.ts): the key limits, the confirmed
+// What "Download reading as image" puts in the image (select.ts): the key limits, the confirmed
 // answers once each, and how many notes the image holds.
 import assert from "node:assert/strict";
 import { test } from "node:test";

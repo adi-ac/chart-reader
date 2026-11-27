@@ -144,7 +144,7 @@ The design is reviewed against these 13, and the case study screens use them. Th
 
 The user and the buyer are the same person, and the app is free with no account, so it spreads bottom-up or not at all. The reading is the distribution.
 
-**v1: Copy reading as image.** One button copies a clean image showing:
+**v1: Download reading as image.** One button saves a clean image showing:
 
 - the chart with its numbered marks
 - the headline
@@ -152,9 +152,9 @@ The user and the buyer are the same person, and the app is free with no account,
 - the key limits
 - a small ChartReader credit
 
-The user pastes it back into the Slack thread, email or deck the chart came from. Everyone there sees a verified chart and where it came from. It needs no backend, and it's the artifact they already wanted to send.
+The user attaches it to, or drops it into, the Slack thread, email or deck the chart came from. Everyone there sees a verified chart and where it came from. It needs no backend, and it's the artifact they already wanted to send.
 
-It's a portrait card in the page's theme, drawn in the browser: the first four claims and the three key limits in full, the confirmed answers once each, and "Read with ChartReader" at the foot. Where a browser can't copy an image, the PNG downloads instead, and the button says so.
+It's a light portrait card, drawn in the browser whatever the page's theme: the first four claims and the three key limits in full, the confirmed answers once each, and "Read with ChartReader" at the foot. It saves as a PNG through the system's own Save dialog where the browser has one, or as a normal download everywhere else; that dialog or download is the only feedback.
 
 No invite prompts, no sign-up to export, no watermark that gets in the way.
 
