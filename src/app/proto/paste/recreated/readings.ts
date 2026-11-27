@@ -14,6 +14,7 @@ import eiaElectricityLossesStored from "../../../../../samples/eia-electricity-l
 import eiaElectricityLossesRegions from "./eia-electricity-losses.regions.json";
 import pewTaxFrustrationsStored from "../../../../../samples/pew-tax-frustrations.reading.json";
 import pewTaxFrustrationsRegions from "./pew-tax-frustrations.regions.json";
+import pewTaxFrustrationsEdits from "./pew-tax-frustrations.edits.json";
 import pewNewsWatchdogStored from "../../../../../samples/pew-news-watchdog.reading.json";
 import pewNewsWatchdogRegions from "./pew-news-watchdog.regions.json";
 import owidChinaIncomeStored from "../../../../../samples/owid-china-income.reading.json";
@@ -31,7 +32,7 @@ export const RECREATED_READINGS: { id: string; reading: ChartReading; avoid: Mar
   { id: "bls-earnings-cpi", reading: recreate(blsEarningsCpiStored.reading as ChartReading, blsEarningsCpiRegions), avoid: textAvoid(blsEarningsCpiRegions) },
   { id: "bls-cpi-categories", reading: recreate(blsCpiCategoriesStored.reading as ChartReading, blsCpiCategoriesRegions), avoid: textAvoid(blsCpiCategoriesRegions) },
   { id: "eia-electricity-losses", reading: recreate(eiaElectricityLossesStored.reading as ChartReading, eiaElectricityLossesRegions), avoid: textAvoid(eiaElectricityLossesRegions) },
-  { id: "pew-tax-frustrations", reading: recreate(pewTaxFrustrationsStored.reading as ChartReading, pewTaxFrustrationsRegions), avoid: textAvoid(pewTaxFrustrationsRegions) },
+  { id: "pew-tax-frustrations", reading: recreate(pewTaxFrustrationsStored.reading as ChartReading, pewTaxFrustrationsRegions, pewTaxFrustrationsEdits as Edits), avoid: textAvoid(pewTaxFrustrationsRegions) },
   { id: "pew-news-watchdog", reading: recreate(pewNewsWatchdogStored.reading as ChartReading, pewNewsWatchdogRegions), avoid: textAvoid(pewNewsWatchdogRegions) },
   { id: "owid-china-income", reading: recreate(owidChinaIncomeStored.reading as ChartReading, owidChinaIncomeRegions), avoid: textAvoid(owidChinaIncomeRegions) },
   { id: "owid-poverty-lines", reading: recreate(owidPovertyLinesStored.reading as ChartReading, owidPovertyLinesRegions), avoid: textAvoid(owidPovertyLinesRegions) },
