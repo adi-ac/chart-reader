@@ -83,7 +83,7 @@ function Components() {
         {(["primary", "secondary", "text"] as const).map((variant) => (
           <Row key={variant}>
             <Cell label={`${variant}`}>
-              <Button variant={variant}>{variant === "text" ? "Skip" : "Copy reading as image"}</Button>
+              <Button variant={variant}>{variant === "text" ? "Skip" : "Download reading as image"}</Button>
             </Cell>
             <Cell label="hover">
               <Button variant={variant} data-preview="hover" tabIndex={-1}>
@@ -117,7 +117,7 @@ function Components() {
           <Row key={`action-${variant}`}>
             <Cell label={`size="action", ${variant}`}>
               <Button variant={variant} size="action">
-                {variant === "text" ? "Read another chart" : "Copy reading as image"}
+                {variant === "text" ? "Read another chart" : "Download reading as image"}
               </Button>
             </Cell>
             <Cell label="hover">
@@ -169,7 +169,7 @@ function Components() {
         </Row>
         {/* Width: each in a lede-wide parent, so "fills its parent" shows. */}
         <div className="flex max-w-lede flex-col items-start gap-2">
-          <Button width="full">Copy reading as image</Button>
+          <Button width="full">Download reading as image</Button>
           <span className="text-caption text-ink-muted">width=&quot;full&quot;: fills its parent (here, 620px)</span>
         </div>
         <div className="flex max-w-lede flex-col items-start gap-2">
@@ -348,7 +348,7 @@ function Components() {
         <div className="-mx-gutter">
           <ActionBar aria-label="Example reading actions">
             <Button variant="secondary" size="action" width="full-on-phone">
-              Copy reading as image
+              Download reading as image
             </Button>
             <Button variant="text" size="action" width="full-on-phone">
               Read another chart

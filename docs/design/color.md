@@ -23,7 +23,8 @@ Most of these are used only inside the components listed. A screen normally need
 | `ink-muted` | secondary text: the subheading, the overline above the headline, captions, counts, a note's range, hints, placeholders, quiet controls at rest | the main text of a note or claim |
 | `ink-subtle` | large text (18px+, or 14px+ bold) and hints only. No component uses it yet. | body text, captions, labels: it fails the body-text floor on a pill in dark mode |
 | `logo-soft` | the EIA logo in the paste screen's credit row, Adi's call: its solid strokes looked darker in `ink-muted` than Our World in Data's box, whose cut-out lettering lightens it. L 0.565 light (4.43:1 on the page), 0.754 dark (8.50:1), set by hand; a graphic, 3:1 floor (2026-11-25, `decisions/color.md`) | text of any kind; the other logos, which stay `ink-muted` |
-| `logo-shade` | the darker part of a source logo in the paste screen's credit row: Our World in Data's bar, under its box in `ink-muted`. L 0.45 light, 0.70 dark, 1.35:1 against `ink-muted` (2026-11-25, `decisions/color.md`). Decorative | text of any kind; anything outside the credit row |
+| `logo-shade` | the darker part of a source logo in the paste screen's credit row: Our World in Data's bar, under its box in `logo-box`. L 0.45 light, 0.70 dark; 1.35:1 against the box in light, 1.22:1 in dark (2026-11-25, `decisions/color.md`). Decorative | text of any kind; anything outside the credit row |
+| `logo-box` | Our World in Data's box in the paste screen's credit row, the layer its lettering is knocked out of: `ink-muted`'s L 0.52 in light, so light is unchanged, and 0.754 in dark, EIA's dark value, marginally less light than `ink-muted`'s 0.784 (Adi, 2026-11-27, `decisions/color.md`). The lettering (the page) against it: 5.35:1 light, 8.50:1 dark. Decorative | text of any kind; anything outside the credit row |
 | `link`, `link-hover` | link text, through `Link` | anything that isn't a link |
 
 ### Surfaces and lines
@@ -58,7 +59,7 @@ In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 press
 | `unconfirmed`, `on-unconfirmed`, `unconfirmed-icon` | Unconfirmed (butter 98°) |
 | `unreadable`, `on-unreadable`, `unreadable-icon` | Unreadable (pink 344°) |
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
-| `error` | an error's text and its alert icon: red 25°, L 0.5 in light (`oklch(0.5 0.182 25)`), L 0.8 in dark (`oklch(0.8 0.102 25)`), 41° from Unreadable's pink. The drop box's rejection (2026-11-26). Not a status: never on a chip, a mark or the chart |
+| `error` | an error's text (and TextInput's alert icon, if its errors move to red): red 25°, L 0.5 in light (`oklch(0.5 0.182 25)`), L 0.8 in dark (`oklch(0.8 0.102 25)`), 41° from Unreadable's pink. The drop box's message, a refused file's or a failed read's, text only (2026-11-26; one treatment since 2026-11-27, `decisions/reading.md`). Not a status: never on a chip, a mark or the chart |
 
 The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 90 in both modes (98 until 2026-11-20, which leaned green, then 95: now a warmer yellow), exactly 30° from apricot, the minimum. In dark mode its fill is L 0.27, so it reads as clearly as Waiting's. In light mode Confirmed takes half its hue's share (chroma 0.038) and Unconfirmed sits a little lighter but richer, at L 0.944 with 0.65 of its share, chroma 0.041 (2026-11-20), so both sit closer to Waiting's quiet sky (0.022) instead of outshouting it. No chip fill carries an opacity: Unconfirmed's lightness came from an opacity trial but ships as an opaque color. Their icons keep the full share. Confirmed's is a solid disc and Unconfirmed's half filled, so at the other icons' L 0.45 they read darker than Waiting's thin outline: both moved to 0.475 (2026-11-19), and Unconfirmed's came back to 0.45, a touch darker at Adi's request (2026-11-20). In light mode Confirmed's icon is L 0.475 and Unconfirmed's 0.45. Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
 
@@ -89,7 +90,7 @@ Is it on a button, chip, tag or mark?            → the component sets it
 Is it the main text (headline, note, label)?     → text-ink
 Is it secondary (subheading, caption, count,
   a note's range, a hint)?                       → text-ink-muted
-Is it an error?                                  → text-error plus the alert icon (the drop box); TextInput still uses ink
+Is it an error?                                  → text-error, no icon, through DropMessage (the drop box); TextInput still uses ink
 Is it 18px+ and only a hint?                     → text-ink-subtle is allowed; text-ink-muted is safer
 ```
 

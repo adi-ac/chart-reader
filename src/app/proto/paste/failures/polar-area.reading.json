@@ -1,0 +1,16 @@
+{
+ "reading": {
+  "path": "not_supported",
+  "detectedType": "polar area chart",
+  "message": "Not supported yet.",
+  "supported": [
+   "line",
+   "bar",
+   "area",
+   "donut",
+   "histogram",
+   "scatter"
+  ]
+ },
+ "note": "Stored run eval/results/2026-11-15T17-09-29-608Z-holdout/runs/holdout__holdout-rose_34852.jpg__1.json, unchanged. Its image is test-set/holdout/holdout-rose_34852.jpg (Statista 34852, YouGov; CC BY-ND), shown unmodified."
+}

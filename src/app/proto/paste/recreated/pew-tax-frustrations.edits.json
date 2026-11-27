@@ -1,0 +1,13 @@
+{
+ "edits": [
+  {
+   "axis": "x",
+   "field": "title",
+   "by": "hand, Adi's call, 2026-11-27",
+   "why": "The recreated chart's subtitle no longer has Pew's blank (\"bothers them __ about\", which stands for the answer scale in the legend): Adi had it removed (recreated/README.md). The reading quotes the subtitle, blank included, as the x axis's title, so the title takes the recreated chart's wording, to keep the reading true of the chart it's shown on. Nothing on the screen shows an axis title today: the chart's description (screen.ts, chartAlt) names its kind, title, series and time range.",
+   "original": "% who say each bothers them ___ about the federal tax system",
+   "now": "% who say each bothers them about the federal tax system",
+   "unchanged": "Everything else in the reading. The stored reading (samples/pew-tax-frustrations.reading.json), which Real samples uses, keeps the blank: the real chart has it."
+  }
+ ]
+}

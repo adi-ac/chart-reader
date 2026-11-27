@@ -73,7 +73,7 @@ main              the full width; holds the content column, then the action bar
       </MarkPairs>
     </div>
     <ActionBar aria-label="Reading actions">
-      <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+      <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
       <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
     </ActionBar>
   </main>
@@ -101,6 +101,6 @@ Never close a gap with a border or a fill. If two sections run together, the spa
 
 ## Other screens
 
-The questions page, before the reading, and the handoff into it are designed: [questions](questions.md) (2026-11-22 and 23). The paste screen, the reading stepper (the read's progress under the image, not the questions' Stepper) and the three named failure paths (not supported, can't read reliably, crop to a single chart) aren't designed yet. Don't infer them from this layout. Ask.
+The questions page, before the reading, and the handoff into it are designed: [questions](questions.md) (2026-11-22 and 23). The paste screen and the reading stepper (the read's progress under the image, not the questions' Stepper) aren't designed yet. The three failure paths have no layout of their own: each comes back to the paste screen's drop box as its rejection (`decisions/reading.md`, 2026-11-27). Don't infer them from this layout. Ask.
 
 The home page (`src/app/page.tsx`) is a placeholder: the headline and lede, centered in `max-w-headline`.

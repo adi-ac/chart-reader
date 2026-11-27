@@ -8,11 +8,12 @@
 // The Samples direction (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
 // illustration over a centered heading, "What does this chart say?", centered supporting text, a
 // drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets,
-// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Three
-// picker entries (Harness.tsx), one set of nine each: Samples, the drawn charts with invented data
-// (drawn/SPEC.md); Real samples, the real charts as their sources published them; and Recreated,
-// the same nine redrawn in one frame (recreated/README.md). Real samples and Recreated show the
-// four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
+// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Four
+// picker entries (Harness.tsx): Samples, the drawn charts with invented data (drawn/SPEC.md);
+// Real samples, the real charts as their sources published them; Recreated, the same nine
+// redrawn in one frame (recreated/README.md); and Failures, five charts that each take a failure
+// path (failures/README.md), which comes back to the drop box as its rejection (failure.ts). Real
+// samples and Recreated show the four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
 // After a choice the image takes the chart's place beside "Reading your chart", as the reading
 // lays it out. Statement and Slot, the other two directions, were removed on 2026-11-26 (git
 // history keeps them).
@@ -26,13 +27,13 @@ import NextImage from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { AlertIcon } from "@/components/ui/icons";
-import type { ChartReading } from "@/lib/reading/contract";
+import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
 import { heicToJpeg } from "./heic";
 import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
+import { failureMessage } from "./failure";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 
@@ -49,8 +50,9 @@ export type Sample = {
   // Recreated only (2026-11-26): the chart's printed text (draw.py), which the reading's marks
   // keep off: never on the header, and on other text only where nothing beside is clear.
   avoid?: MarkAvoid;
-  // What the read "returns": its stored reading.
-  reading: ChartReading;
+  // What the read "returns": its stored reading, or (the Failures set) a failure path's, which
+  // comes back to the drop box as a rejection (failure.ts).
+  reading: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
 };
@@ -59,6 +61,12 @@ export type Sample = {
 // (from the button): one spacing step for both, so they can't drift (Adi, 2026-11-26; the message
 // was mt-4). The message's margin is there only with a message, so the box's padding stays even.
 const DROP_GAP = "mt-6";
+
+// Every message in the drop box, a refused file's or a failed read's, is one treatment (Adi,
+// 2026-11-27): red text, no icon, text-failure (14px at 1.7), centered, DROP_GAP above,
+// role="alert". Only the width differs by kind: a file's is max-w-lede at every width; a read's is
+// max-w-lede on phones and max-w-failure (448px) from 640px. DropMessage draws both; nothing else
+// does.
 
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
@@ -72,13 +80,13 @@ export type Settings = {
   // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
-  sampleSet: "drawn" | "real" | "recreated";
+  sampleSet: "drawn" | "real" | "recreated" | "failures";
 };
 
 // What the harness hears about a paste, for the panel's note.
 export type PasteNote = { width: number; height: number; matched: string | null };
 
-type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: ChartReading };
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
 type Stage =
   | { kind: "empty" }
   // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
@@ -86,6 +94,7 @@ type Stage =
   | { kind: "questions"; chart: Chart };
 
 const HEADING = "paste-heading";
+const REJECTION = "drop-rejection";
 const PROGRESS = "read-progress";
 const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
 
@@ -144,7 +153,10 @@ export function Flow({
   const coarse = useMedia("(pointer: coarse)");
   const touch = settings.touch === "on" || coarse;
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
-  const [message, setMessage] = useState<string | null>(null);
+  const ready = stage.kind === "empty";
+  // The drop box's message: a refused file's, or a read that gave no reading (failure.ts).
+  const [message, setMessage] = useState<DropMessageProps | null>(null);
+  const refuse = (text: string) => setMessage({ text, kind: "file" });
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
   const urls = useRef<string[]>([]);
@@ -169,7 +181,7 @@ export function Flow({
           file = (await heicToJpeg(file)).file;
         } catch {
           setStage({ kind: "empty" });
-          setMessage(HEIC_FAILED);
+          refuse(HEIC_FAILED);
           return;
         }
       }
@@ -179,7 +191,7 @@ export function Flow({
       const tooBig = judgeSize(size);
       if (tooBig) {
         setStage({ kind: "empty" });
-        setMessage(tooBig);
+        refuse(tooBig);
         return;
       }
       const sample =
@@ -197,18 +209,26 @@ export function Flow({
       // The whole step fades out. Reduced motion: no fade.
       const out = reduced ? 0 : EXIT_MS;
       at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
-      at(settings.readMs + out, () => setStage({ kind: "questions", chart }));
+      // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
+      // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
+      const failed = failureMessage(chart.reading);
+      at(settings.readMs + out, () => {
+        if (failed) {
+          setStage({ kind: "empty" });
+          setMessage({ text: failed, kind: "read" });
+        } else setStage({ kind: "questions", chart });
+      });
     },
     [samples, settings.readMs, reduced, onPasted],
   );
 
   const take = useCallback(
     (v: Verdict, sampleId?: string) => {
-      if (stage.kind !== "empty") return;
+      if (!ready) return;
       if (v.ok) void start(v.file, sampleId);
-      else setMessage(v.message);
+      else refuse(v.message);
     },
-    [stage.kind, start],
+    [ready, start],
   );
   useEffect(() => {
     pasteRef.current = take;
@@ -236,12 +256,12 @@ export function Flow({
       if (!files(e)) return;
       e.preventDefault();
       depth++;
-      if (stage.kind === "empty") setDrag(judgeDrag(e.dataTransfer) as "image" | "not-image" | "unknown");
+      if (ready) setDrag(judgeDrag(e.dataTransfer) as "image" | "not-image" | "unknown");
     };
     const over = (e: DragEvent) => {
       if (!files(e)) return;
       e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = stage.kind === "empty" && judgeDrag(e.dataTransfer) !== "not-image" ? "copy" : "none";
+      if (e.dataTransfer) e.dataTransfer.dropEffect = ready && judgeDrag(e.dataTransfer) !== "not-image" ? "copy" : "none";
     };
     const leave = (e: DragEvent) => {
       if (!files(e)) return;
@@ -265,12 +285,20 @@ export function Flow({
       window.removeEventListener("dragleave", leave);
       window.removeEventListener("drop", drop);
     };
-  }, [stage.kind, take]);
+  }, [ready, take]);
 
   // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
-  // while the read runs.
+  // while the read runs. Back from a read with a rejection (a failure path, or a HEIC that
+  // couldn't be converted), the rejection takes focus and is scrolled to the middle of the
+  // viewport, so it's on screen and heard however far down the page the sample was.
   useEffect(() => {
-    if (stage.kind === "empty") document.getElementById(HEADING)?.focus({ preventScroll: true });
+    if (stage.kind === "empty") {
+      const rejection = message ? document.getElementById(REJECTION) : null;
+      if (rejection) {
+        rejection.focus({ preventScroll: true });
+        rejection.scrollIntoView({ block: "center" });
+      } else document.getElementById(HEADING)?.focus({ preventScroll: true });
+    }
     if (stage.kind === "reading" && stage.step === 0) {
       window.scrollTo({ top: 0 });
       document.getElementById(PROGRESS)?.focus({ preventScroll: true });
@@ -283,15 +311,18 @@ export function Flow({
   const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
-  const messageShown =
-    f === "rejected" ? PDF : message;
+  const messageShown: DropMessageProps | null = f === "rejected" ? { text: PDF, kind: "file" } : message;
 
   // The questions page, or straight to the reading when the read asks nothing (Questions does
-  // this itself), faded in.
-  if (shown.kind === "questions") return <Questions reading={shown.chart.reading} image={shown.chart.image} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+  // this itself), faded in. Only a reading gets here: a failure path is back on the paste screen.
+  if (shown.kind === "questions") {
+    const { reading: r, image: img } = shown.chart;
+    if (r.path === "read")
+      return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+  }
 
   const props: ScreenProps = {
-    stage: shown,
+    stage: shown.kind === "questions" ? { kind: "empty" } : shown,
     drag: dragShown,
     message: messageShown,
     touch,
@@ -306,7 +337,7 @@ export function Flow({
 type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
-  message: string | null;
+  message: DropMessageProps | null;
   touch: boolean;
   settings: Settings;
   samples: Sample[];
@@ -369,6 +400,35 @@ function UploadIcon() {
     >
       <path d="M8 10V2.75M4.75 6 8 2.75 11.25 6M2.75 9.75v2.5a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-2.5" />
     </svg>
+  );
+}
+
+type DropMessageProps = {
+  text: string;
+  // "file": a refused file (PDF, HEIC that couldn't be opened, another type, pasted text, too
+  // big), max-w-lede at every width. "read": a read that gave no reading (failure.ts), 448px
+  // (max-w-failure) from 640px (Adi, 2026-11-27).
+  kind: "file" | "read";
+};
+
+/** The drop box's one message. Both kinds are alike but for the width (above). Empty, it takes
+ *  no room, so the box's padding stays even. role="alert" is always there, so a message is heard
+ *  when it lands; back from a read it also takes focus (a focus-target: no ring). Red (error,
+ *  docs/decisions/color.md), text only, centered. */
+function DropMessage({ message }: { message: DropMessageProps | null }) {
+  return (
+    <div
+      id={REJECTION}
+      role="alert"
+      tabIndex={-1}
+      className={cx(
+        "focus-target flex w-full max-w-lede justify-center text-failure text-error",
+        message?.kind === "read" && "sm:max-w-failure",
+        message && DROP_GAP,
+      )}
+    >
+      {message ? <p className={cx("text-center", fadeIn)}>{message.text}</p> : null}
+    </div>
   );
 }
 
@@ -479,20 +539,8 @@ function Samples(p: ScreenProps) {
               if (file) p.onFile(file);
             }}
           />
-          {/* The rejection, under the button; empty, it takes no room, so the box's padding
-              stays even. role="alert" is always there, so a message is heard when it lands. Red
-              (error, Adi, 2026-11-26: the first error color, docs/decisions/color.md), text and
-              icon, centered in the box, the icon centered on the text's height. */}
-          <div role="alert" className={cx("flex w-full max-w-lede justify-center text-ui text-error", p.message && DROP_GAP)}>
-            {p.message ? (
-              <p className={cx("inline-flex items-center gap-2 text-center", fadeIn)}>
-                <span className="flex">
-                  <AlertIcon />
-                </span>
-                <span>{p.message}</span>
-              </p>
-            ) : null}
-          </div>
+          {/* The message, under the button (DropMessage). */}
+          <DropMessage message={p.message} />
         </div>
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
@@ -512,16 +560,17 @@ function Samples(p: ScreenProps) {
             </Overline>
             {/* The drawn set's charts have no sources, so only the real and recreated sets have the
                 logos. */}
-            {p.settings.sampleSet !== "drawn" ? (
+            {p.settings.sampleSet === "real" || p.settings.sampleSet === "recreated" ? (
               <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
               >
                 {SOURCES.map((id) => (
                   // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
+                  // OWID's box in logo-box: ink-muted in light, EIA's 0.754 in dark (2026-11-27).
                   <SourceLogo
                     key={id}
                     id={id}
-                    className={cx(id === "eia" && "text-logo-soft")}
+                    className={cx(id === "eia" && "text-logo-soft", id === "owid" && "text-logo-box")}
                   />
                 ))}
               </div>
@@ -537,7 +586,7 @@ function Samples(p: ScreenProps) {
                 <button
                   type="button"
                   onClick={() => p.onSample(s)}
-                  aria-label={`Sample chart: ${s.reading.chart.title || s.name}. ${s.credit}.`}
+                  aria-label={`Sample chart: ${("chart" in s.reading && s.reading.chart?.title) || s.name}. ${s.credit}.`}
                   className="flex w-full cursor-pointer rounded-chart"
                 >
                   {/* A Recreated chart has a dark version too: both are in the tile, and

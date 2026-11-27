@@ -2,7 +2,7 @@
 // Button: primary, secondary or text, in two sizes, always a full pill. Only primary has a
 // loading state. No className or style: the variants and sizes are the API.
 //
-//   <Button>Copy reading as image</Button>                 primary
+//   <Button>Download reading as image</Button>                 primary
 //   <Button variant="secondary">Starts at 60</Button>
 //   <Button variant="text">Skip</Button>
 //   <Button loading>Copying…</Button>                      primary only

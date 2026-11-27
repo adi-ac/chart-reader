@@ -1,21 +1,33 @@
 // PROTOTYPE (2026-11-26): a stored reading of a Real sample, on its recreated SVG. The text is the
 // stored reading's, unchanged (Adi's hand edits included); only the regions are new, measured off
 // the recreated SVG by draw.py (<name>.regions.json, in its 560 × 400 pixels). Where the redrawn
-// chart makes part of a stored reading untrue, <name>.edits.json records the edit (so far only
-// deleting a limit: "now": null) and recreate applies it. Delete with src/app/proto.
+// chart makes part of a stored reading untrue, <name>.edits.json records the edit, with the
+// original and why, and recreate applies it: deleting a limit ("limit", "now": null), or
+// rewording an axis's title ("axis", "field": "title", "original", "now"). Delete with
+// src/app/proto.
 import type { ChartReading, Region } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
 
 type Px = number[];
 export type Regions = { claims: Record<string, Px[]>; traps: Px[][]; text: { header: Px[]; other: Px[] } };
-export type Edits = { edits: { limit: string; now: null }[] };
+type LimitEdit = { limit: string; now: null };
+type AxisTitleEdit = { axis: string; field: "title"; original: string; now: string };
+export type Edits = { edits: (LimitEdit | AxisTitleEdit)[] };
 
-/** The stored reading with the recreated chart's edits applied: so far, deleted limits. */
+/** The stored reading with the recreated chart's edits applied: deleted limits, reworded axis titles. */
 export function applyEdits(stored: ChartReading, edits?: Edits): ChartReading {
   if (!edits) return stored;
-  const gone = new Set(edits.edits.filter((e) => e.now === null).map((e) => e.limit));
+  const gone = new Set(edits.edits.flatMap((e) => ("limit" in e ? [e.limit] : [])));
   for (const id of gone) if (!stored.limits.some((l) => l.id === id)) throw new Error(`No limit ${id} to delete`);
-  return { ...stored, limits: stored.limits.filter((l) => !gone.has(l.id)) };
+  let axes = stored.chart.axes;
+  for (const e of edits.edits) {
+    if (!("axis" in e)) continue;
+    const axis = axes.find((a) => a.id === e.axis);
+    // The original must match, so an edit can't silently apply to a reading that changed.
+    if (!axis || axis.title !== e.original) throw new Error(`Axis ${e.axis}'s title isn't "${e.original}"`);
+    axes = axes.map((a) => (a.id === e.axis ? { ...a, title: e.now } : a));
+  }
+  return { ...stored, chart: { ...stored.chart, axes }, limits: stored.limits.filter((l) => !gone.has(l.id)) };
 }
 
 const box = ([x, y, width, height]: Px): Region => ({ x: x / 560, y: y / 400, width: width / 560, height: height / 400 });

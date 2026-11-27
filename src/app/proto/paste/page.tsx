@@ -26,7 +26,17 @@
 import type { Metadata } from "next";
 import ferryImage from "@/app/components/sample-chart.svg";
 import { ferryReading } from "@/app/test-screen/ferry-reading";
-import type { ChartReading } from "@/lib/reading/contract";
+import type { ChartReading, Reading } from "@/lib/reading/contract";
+import multiChartImage from "../../../../test-set/multi-chart_0283.jpg";
+import polarAreaImage from "../../../../test-set/holdout/holdout-rose_34852.jpg";
+import blurryPhotoImage from "./failures/blurry-photo.jpg";
+import blurryPhotoRead from "./failures/blurry-photo.reading.json";
+import legendMissingImage from "./failures/legend-missing.svg";
+import legendMissingRead from "./failures/legend-missing.reading.json";
+import multiChartRead from "./failures/multi-chart.reading.json";
+import polarAreaRead from "./failures/polar-area.reading.json";
+import unreadablePhotoImage from "./failures/unreadable-photo.jpg";
+import unreadablePhotoRead from "./failures/unreadable-photo.reading.json";
 import cpiCategoriesRead from "../../../../samples/bls-cpi-categories.reading.json";
 import cpiCategoriesImage from "../../../../samples/bls-cpi-categories.png";
 import earningsRead from "../../../../samples/bls-earnings-cpi.reading.json";
@@ -151,8 +161,23 @@ const recreated: Sample[] = grid.map((s) => {
   return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading, avoid: read.avoid };
 });
 
+// Failures (2026-11-27, failures/README.md): one chart for each failure path, each of which comes
+// back to the drop box as its rejection (failure.ts). The two "can't read reliably" charts are stand-ins drawn here, with their
+// stored readings' text (the edited test charts they were read from may not be published); "can't
+// read it at all" is hand-written; the crop and not-supported answers are stored runs on the real
+// test charts, Statista's, shown unmodified with credit (CC BY-ND).
+const failed = (read: { reading: unknown }) => read.reading as Reading;
+const STAND_IN = "A stand-in chart drawn for ChartReader";
+const failures: Sample[] = [
+  { id: "fail-legend", name: "Legend missing", note: "can’t read reliably", image: legendMissingImage, reading: failed(legendMissingRead), credit: STAND_IN },
+  { id: "fail-blurry", name: "Blurry photo", note: "can’t read reliably", image: blurryPhotoImage, reading: failed(blurryPhotoRead), credit: STAND_IN },
+  { id: "fail-unreadable", name: "Can’t read at all", note: "hand-written", image: unreadablePhotoImage, reading: failed(unreadablePhotoRead), credit: STAND_IN },
+  { id: "fail-multi", name: "Four charts", note: "crop to one", image: multiChartImage, reading: failed(multiChartRead), credit: "Statista, CC BY-ND" },
+  { id: "fail-polar", name: "Polar area", note: "not supported", image: polarAreaImage, reading: failed(polarAreaRead), credit: "Statista and YouGov, CC BY-ND" },
+];
+
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };
 
 export default function Page() {
-  return <Harness ferry={ferry} sets={{ drawn, real: grid, recreated }} />;
+  return <Harness ferry={ferry} sets={{ drawn, real: grid, recreated, failures }} />;
 }
