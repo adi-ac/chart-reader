@@ -72,21 +72,14 @@
   --text-ui--letter-spacing: 0em;
   --text-ui--font-weight: 360;
 
-  /* CANDIDATES (2026-11-27), remove the ones Adi doesn't pick: ui at a taller line height, for
-     a failed read's message in the drop box only (/proto/paste's panel, "Failure line height").
-     ui's size, tracking and weight; 1.45 is 20.3px, 1.5 21px, 1.55 21.7px (ui's 1.4 is 19.6px). */
-  --text-ui-145: 0.875rem; /* CANDIDATE */
-  --text-ui-145--line-height: 1.45; /* CANDIDATE */
-  --text-ui-145--letter-spacing: 0em; /* CANDIDATE */
-  --text-ui-145--font-weight: 360; /* CANDIDATE */
-  --text-ui-150: 0.875rem; /* CANDIDATE */
-  --text-ui-150--line-height: 1.5; /* CANDIDATE */
-  --text-ui-150--letter-spacing: 0em; /* CANDIDATE */
-  --text-ui-150--font-weight: 360; /* CANDIDATE */
-  --text-ui-155: 0.875rem; /* CANDIDATE */
-  --text-ui-155--line-height: 1.55; /* CANDIDATE */
-  --text-ui-155--letter-spacing: 0em; /* CANDIDATE */
-  --text-ui-155--font-weight: 360; /* CANDIDATE */
+  /* failure: a failed read's message in the drop box (can't read reliably, crop to a single
+     chart, not supported; failure.ts). ui at a taller line height, 1.55 (21.7px; ui's 1.4 is
+     19.6px), so its two to four lines don't read cramped (Adi's pick from 1.4, 1.45, 1.5 and
+     1.55, 2026-11-27, docs/decisions/type.md). */
+  --text-failure: 0.875rem;
+  --text-failure--line-height: 1.55;
+  --text-failure--letter-spacing: 0em;
+  --text-failure--font-weight: 360;
 
   /* field-label: the label above an input. Added 2026-11-17 with the components. */
   --text-field-label: 0.875rem;
@@ -644,6 +637,7 @@
   --container-headline: 56.25rem; /* 900px */
   --container-lede: 38.75rem; /* 620px */
   --container-chart: 35rem; /* 560px */
+  --container-failure: 28rem; /* CANDIDATE (2026-11-27): 448px, a failed read's message from 640px; remove unless Adi picks it */
   --container-question: 38.625rem; /* 618px: the questions page's column from 1024px, stepper, chart and question
                                       (2026-11-22): 620 scrolled by 1px at 1280 × 800 */
 
