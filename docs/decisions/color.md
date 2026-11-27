@@ -991,3 +991,5 @@ All are decorative: the chart's own content carries it, like `nav-edge` on the p
 
 "Copy reading as image" (`decisions/reading.md`) makes the image in the page's theme (Adi's pick on `/proto/paste`, over Light-only, the prototype's default): its colors are the theme's own tokens, read off the page when Copy is pressed. On a dark page the image is dark: the dark page fill, ink and lines, the dark list markers, and the chart's dark version where there is one, with its chart marks on the dark fill and its faint edge in `line` (`dark-chart`), as on the screen. The status chips keep their dark-mode colors. A one-device-pixel edge in `line` frames the image in either theme, so it holds on a background close to its own.
 
+**Later the same day (Adi): always light.** The image is light whatever the page's theme, with the light chart, reversing the pick above. A downloaded file is attached or dropped into decks, documents and threads that are mostly light, and it outlives the theme it was made in. The dark tokens still draw it if that's ever wanted (`render.ts` takes a theme); `/proto/paste` always passes light.
+

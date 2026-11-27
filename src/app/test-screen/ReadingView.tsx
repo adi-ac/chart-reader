@@ -174,10 +174,10 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
         <ActionBar aria-label="Reading actions">
           {actions ?? (
             <>
-              {/* GAP: Copy reading as image is prototyped on /proto/paste only (gaps.md), so
+              {/* GAP: Download reading as image is prototyped on /proto/paste only (gaps.md), so
                   this does nothing yet. */}
               <Button variant="secondary" size="action" width="full-on-phone">
-                Copy reading as image
+                Download reading as image
               </Button>
               {/* GAP: the paste screen isn't designed, so this does nothing yet (gaps.md). */}
               <Button variant="text" size="action" width="full-on-phone">

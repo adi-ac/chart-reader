@@ -73,7 +73,7 @@ main              the full width; holds the content column, then the action bar
       </MarkPairs>
     </div>
     <ActionBar aria-label="Reading actions">
-      <Button variant="secondary" size="action" width="full-on-phone">Copy reading as image</Button>
+      <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
       <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
     </ActionBar>
   </main>

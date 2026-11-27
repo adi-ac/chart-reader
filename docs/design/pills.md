@@ -23,7 +23,7 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 
 **The page below it** starts `page-start` under the row: `main` takes `pt-page-start`, 24px under 1024px and 48px from 1024px. The overline lands 80px from the top on phones and tablets, and 104px from 1024px.
 
-**Actions don't go here.** "Copy reading as image" and "Read another chart" are in the `ActionBar` at the bottom of the reading ([actions](actions.md)).
+**Actions don't go here.** "Download reading as image" and "Read another chart" are in the `ActionBar` at the bottom of the reading ([actions](actions.md)).
 
 ```tsx
 // Correct
@@ -33,7 +33,7 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 <main className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-section">…</main>
 
 // Incorrect: actions in the header row, and a hand-made header
-<NavBar><Button>Copy reading as image</Button></NavBar>
+<NavBar><Button>Download reading as image</Button></NavBar>
 <header className="flex justify-between px-gutter">…</header>
 ```
 
@@ -61,6 +61,6 @@ It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` 
 </FloatingPill>
 
 // Incorrect: a pill to make one button stand out, and a container for content
-<FloatingPill><Button>Copy reading as image</Button></FloatingPill>
+<FloatingPill><Button>Download reading as image</Button></FloatingPill>
 <FloatingPill><StatusChip kind="confirmed" /></FloatingPill>
 ```
