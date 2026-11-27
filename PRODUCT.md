@@ -87,9 +87,12 @@ Missing units and time ranges are still never asked about. They're stated as a l
 
 **When the read can't be trusted:**
 
-- **More than three questions needed:** it doesn't ask seven. It says "I can't read this reliably" and names why (legend cropped off, labels unreadable, too many overlapping series to tell apart). What it could read stays visible. Everything that depends on the unreadable parts is marked unreadable, not guessed.
-- **Can't read it at all:** it says so on the image itself, explains what was missing, and offers to try again with a sharper or tighter crop.
+Each of these gives no reading. You're back on the paste screen, with one message in the drop box, in red under Choose file, as a refused file gets, and no image. A new chart clears it. Nothing it half-read is shown.
+
+- **More than three questions needed:** it doesn't ask seven and it doesn't guess. It says "ChartReader is unable to reliably read this chart.", then one sentence for why (legend cropped off, labels unreadable, too blurry, too many overlapping series to tell apart, too much unclear for a few questions), and asks for a clearer chart.
+- **Can't read it at all:** the same message, with the reason it couldn't read it.
 - **Dashboard or multi-chart slide:** one sentence asking you to crop to a single chart.
+- **A chart type it doesn't read:** it names the type it sees ("This looks like a polar area chart") and lists the six it reads.
 - **Phone photo of a screen:** fine if the axes and labels are legible. Otherwise it goes to "can't read reliably".
 
 ## Out of scope

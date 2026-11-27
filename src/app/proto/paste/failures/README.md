@@ -1,9 +1,9 @@
 # Failures
 
-One chart for each failure path, for `/proto/paste`'s fourth picker entry, **Failures** (key 4),
-to design the three failure screens (`../Failure.tsx`; `docs/design/gaps.md`, items 12 and 35).
-Each reads through the same loader as a sample, then shows its path's screen in the direction the
-panel picks. Delete this folder with `src/app/proto`.
+One chart for each failure path, for `/proto/paste`'s fourth picker entry, **Failures** (key 4).
+Each reads through the same loader as a sample, then comes back to the paste screen with the drop
+box's rejection: the path's fixed message (`../failure.ts`), in red under Choose file, and no image
+(Adi, 2026-11-27, `docs/decisions/reading.md`). Delete this folder with `src/app/proto`.
 
 | Tile | Path | Reading | Image |
 | --- | --- | --- | --- |

@@ -985,4 +985,4 @@ All are decorative: the chart's own content carries it, like `nav-edge` on the p
 - **Light: L 0.5, `oklch(0.5 0.182 25)`** (P3 `oklch(0.5 0.205 25)`). 6.41:1 (Lc 78.9) on the page, 5.55:1 (Lc 69.2) on the drop box's drag fill (`secondary`).
 - **Dark: L 0.8 through the remap, `oklch(0.8 0.102 25)`** (P3 `oklch(0.8 0.132 25)`). 9.59:1 (Lc 64.6) on the page, 8.10:1 (Lc 62.6) on the drag fill.
 - Text and icon are one color, so both clear body text (4.5:1, Lc 60) and the icon's 3:1 with room; `palette.test.ts` checks all four pairs in both modes.
-- **Where:** only the drop box's rejection so far. TextInput's errors stay `ink` with an icon and an `ink` edge until that's decided (DESIGN.md). Never on a chip, a mark or the chart.
+- **Where:** only the drop box's rejection so far: a refused file and, since 2026-11-27, a read that gives no reading (the three failure paths, Adi's call; `decisions/reading.md`, "failures come back to the drop box"). TextInput's errors stay `ink` with an icon and an `ink` edge until that's decided (DESIGN.md). Never on a chip, a mark or the chart.

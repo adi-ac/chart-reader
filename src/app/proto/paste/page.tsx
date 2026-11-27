@@ -161,8 +161,8 @@ const recreated: Sample[] = grid.map((s) => {
   return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading, avoid: read.avoid };
 });
 
-// Failures (2026-11-27, failures/README.md): one chart for each failure path, to design their
-// screens (Failure.tsx). The two "can't read reliably" charts are stand-ins drawn here, with their
+// Failures (2026-11-27, failures/README.md): one chart for each failure path, each of which comes
+// back to the drop box as its rejection (failure.ts). The two "can't read reliably" charts are stand-ins drawn here, with their
 // stored readings' text (the edited test charts they were read from may not be published); "can't
 // read it at all" is hand-written; the crop and not-supported answers are stored runs on the real
 // test charts, Statista's, shown unmodified with credit (CC BY-ND).
