@@ -68,17 +68,6 @@ const DROP_GAP = "mt-6";
 // max-w-lede on phones and max-w-failure (448px) from 640px. DropMessage draws both; nothing else
 // does.
 
-// The credit row's Our World in Data box, dark mode only: ink-muted (no class) or a candidate a
-// small step darker (palette.ts, logo-box-*, CANDIDATE). Light mode is ink-muted in all four.
-export const OWID_BOXES = ["0.784", "0.765", "0.745", "0.725"] as const;
-export type OwidBox = (typeof OWID_BOXES)[number];
-const OWID_BOX: Record<OwidBox, string | null> = {
-  "0.784": null,
-  "0.765": "text-logo-box-765",
-  "0.745": "text-logo-box-745",
-  "0.725": "text-logo-box-725",
-};
-
 // The Samples heading (Adi, 2026-11-23).
 const SAMPLES_HEADING = "What does this chart say?";
 
@@ -92,9 +81,6 @@ export type Settings = {
   // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
   // sources' logos.
   sampleSet: "drawn" | "real" | "recreated" | "failures";
-  // Our World in Data's box in the credit row, dark mode only (2026-11-27, Adi to pick): its
-  // dark lightness, ink-muted's 0.784 first, then three candidate tokens (OWID_BOX).
-  owidBox: OwidBox;
 };
 
 // What the harness hears about a paste, for the panel's note.
@@ -580,10 +566,11 @@ function Samples(p: ScreenProps) {
               >
                 {SOURCES.map((id) => (
                   // EIA in logo-soft: its solid strokes looked darker than OWID's box in ink-muted.
+                  // OWID's box in logo-box: ink-muted in light, EIA's 0.754 in dark (2026-11-27).
                   <SourceLogo
                     key={id}
                     id={id}
-                    className={cx(id === "eia" && "text-logo-soft", id === "owid" && OWID_BOX[p.settings.owidBox])}
+                    className={cx(id === "eia" && "text-logo-soft", id === "owid" && "text-logo-box")}
                   />
                 ))}
               </div>

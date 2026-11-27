@@ -993,3 +993,12 @@ All are decorative: the chart's own content carries it, like `nav-edge` on the p
 
 **Later the same day (Adi): always light.** The image is light whatever the page's theme, with the light chart, reversing the pick above. A downloaded file is attached or dropped into decks, documents and threads that are mostly light, and it outlives the theme it was made in. The dark tokens still draw it if that's ever wanted (`render.ts` takes a theme); `/proto/paste` always passes light.
 
+## 2026-11-27: Our World in Data's box a little less light in dark mode
+
+The credit row's Our World in Data logo: its box, the layer the lettering is knocked out of, drew in the row's gray, `ink-muted` (dark L 0.784), and read a little light beside the other three logos in dark mode. Adi picked dark L 0.754, EIA's dark value (`logo-soft`), from four steps on `/proto/paste`'s panel (0.784, 0.765, 0.745, 0.725; candidate tokens since deleted).
+
+- **A token of its own, `logo-box`:** L 0.52 in light, `ink-muted`'s, so light mode is unchanged, and 0.754 in dark. `logo-soft` has 0.754 in dark too, but 0.565 in light, so reusing it would have lightened the box in light mode.
+- **The lettering** (the page, knocked out) against the box: 8.50:1 in dark (was 9.44:1), 5.35:1 in light (unchanged).
+- **The bar** (`logo-shade`, dark L 0.70) stays darker than the box: 1.22:1 against it in dark (was 1.35:1), 1.35:1 in light. No change to the bar.
+- The row's other logos are unchanged: EIA in `logo-soft` (0.754 dark), BLS and Pew in `ink-muted` (0.784 dark).
+

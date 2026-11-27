@@ -154,9 +154,7 @@
   --color-ink: oklch(0.21 0 0); /* text */
   --color-logo-soft: oklch(0.565 0 0); /* the EIA logo in the credit row, a little softer than ink-muted */
   --color-logo-shade: oklch(0.45 0 0); /* the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted */
-  --color-logo-box-765: oklch(0.52 0 0); /* CANDIDATE: Our World in Data's box in the credit row, dark L 0.765 */
-  --color-logo-box-745: oklch(0.52 0 0); /* CANDIDATE: Our World in Data's box in the credit row, dark L 0.745 */
-  --color-logo-box-725: oklch(0.52 0 0); /* CANDIDATE: Our World in Data's box in the credit row, dark L 0.725 */
+  --color-logo-box: oklch(0.52 0 0); /* Our World in Data's box in the credit row: ink-muted in light, EIA's 0.754 in dark */
   --color-ink-muted: oklch(0.52 0 0); /* secondary text: the subheading and overline */
   --color-ink-subtle: oklch(0.62 0 0); /* large text and hints only, never body text */
   --color-line: oklch(0.9 0 0); /* hairline divider (decorative) */
@@ -234,9 +232,7 @@
     --color-ink: oklch(0.21 0 0);
     --color-logo-soft: oklch(0.565 0 0);
     --color-logo-shade: oklch(0.45 0 0);
-    --color-logo-box-765: oklch(0.52 0 0);
-    --color-logo-box-745: oklch(0.52 0 0);
-    --color-logo-box-725: oklch(0.52 0 0);
+    --color-logo-box: oklch(0.52 0 0);
     --color-ink-muted: oklch(0.52 0 0);
     --color-ink-subtle: oklch(0.62 0 0);
     --color-line: oklch(0.9 0 0);
@@ -309,9 +305,7 @@
     --color-ink: oklch(0.945 0 0);
     --color-logo-soft: oklch(0.754 0 0);
     --color-logo-shade: oklch(0.7 0 0);
-    --color-logo-box-765: oklch(0.765 0 0);
-    --color-logo-box-745: oklch(0.745 0 0);
-    --color-logo-box-725: oklch(0.725 0 0);
+    --color-logo-box: oklch(0.754 0 0);
     --color-ink-muted: oklch(0.784 0 0);
     --color-ink-subtle: oklch(0.69 0 0);
     --color-line: oklch(0.3 0 0);
@@ -376,9 +370,7 @@
       --color-ink: oklch(0.945 0 0);
       --color-logo-soft: oklch(0.754 0 0);
       --color-logo-shade: oklch(0.7 0 0);
-      --color-logo-box-765: oklch(0.765 0 0);
-      --color-logo-box-745: oklch(0.745 0 0);
-      --color-logo-box-725: oklch(0.725 0 0);
+      --color-logo-box: oklch(0.754 0 0);
       --color-ink-muted: oklch(0.784 0 0);
       --color-ink-subtle: oklch(0.69 0 0);
       --color-line: oklch(0.3 0 0);
