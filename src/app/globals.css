@@ -72,6 +72,22 @@
   --text-ui--letter-spacing: 0em;
   --text-ui--font-weight: 360;
 
+  /* CANDIDATES (2026-11-27), remove the ones Adi doesn't pick: ui at a taller line height, for
+     a failed read's message in the drop box only (/proto/paste's panel, "Failure line height").
+     ui's size, tracking and weight; 1.45 is 20.3px, 1.5 21px, 1.55 21.7px (ui's 1.4 is 19.6px). */
+  --text-ui-145: 0.875rem; /* CANDIDATE */
+  --text-ui-145--line-height: 1.45; /* CANDIDATE */
+  --text-ui-145--letter-spacing: 0em; /* CANDIDATE */
+  --text-ui-145--font-weight: 360; /* CANDIDATE */
+  --text-ui-150: 0.875rem; /* CANDIDATE */
+  --text-ui-150--line-height: 1.5; /* CANDIDATE */
+  --text-ui-150--letter-spacing: 0em; /* CANDIDATE */
+  --text-ui-150--font-weight: 360; /* CANDIDATE */
+  --text-ui-155: 0.875rem; /* CANDIDATE */
+  --text-ui-155--line-height: 1.55; /* CANDIDATE */
+  --text-ui-155--letter-spacing: 0em; /* CANDIDATE */
+  --text-ui-155--font-weight: 360; /* CANDIDATE */
+
   /* field-label: the label above an input. Added 2026-11-17 with the components. */
   --text-field-label: 0.875rem;
   --text-field-label--line-height: 1.4;
