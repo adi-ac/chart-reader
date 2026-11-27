@@ -247,7 +247,11 @@ where no spot beside their region is clear (`docs/decisions/reading.md`, 2026-11
 ## Kept so the stored readings stay true
 
 The readings are the stored ones, text unchanged, with only the regions measured again, except
-where `<name>.edits.json` records an edit (so far: BLS productivity's l4, deleted; below).
+where `<name>.edits.json` records an edit, with the original and why (so far: BLS productivity's
+l4, deleted; Pew tax's x axis title, reworded to the recreated subtitle's wording without the
+blank, 2026-11-27). Nothing on the screen shows an axis title yet (the chart's description names
+its kind, title, series and time range), so the Pew tax edit keeps the reading true rather than
+changing what anyone sees or hears.
 
 Every encoding a reading depends on is kept: the axis ranges and tick labels (BLS earnings'
 rounded -0.5% / -0.3% / 0.0% / 0.3% / 0.5% / 0.8% on gridlines 0.25 apart; the Pew watchdog's
@@ -290,7 +294,9 @@ them, though the source file has them:
   __ about the federal tax system", the blank standing for the answer scale in its legend; the
   Recreated chart reads "% who say each bothers them about the federal tax system". `draw.py`
   drops it when drawing; `pew-tax-frustrations.json` and the source CSV keep Pew's wording. The
-  stored reading still quotes it with the blank, as the x axis's title ("% who say each bothers
-  them ___ about the federal tax system", three underscores), and isn't edited.
+  stored reading quotes it with the blank, as the x axis's title ("% who say each bothers them ___
+  about the federal tax system", three underscores). The Recreated reading takes the new wording
+  through `pew-tax-frustrations.edits.json` (Adi's call, the same day; below); the stored reading,
+  which Real samples uses, keeps the blank.
 - **BLS earnings' October real earnings bar** is 0 in the data; it's drawn as a 1.2 px sliver at
   zero, as the source draws it (the reading says it "is a thin sliver").

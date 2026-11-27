@@ -203,6 +203,12 @@ export const tokens: Record<string, Spec> = {
   // (4.43:1 on the page), 0.754 in dark (8.50:1; the remap would give 0.748, so dark is set by hand).
   "logo-soft": { ramp: "neutral", L: 0.565, dark: { L: 0.754 }, note: "the EIA logo in the credit row, a little softer than ink-muted" },
   "logo-shade": { ramp: "neutral", L: 0.45, dark: { L: 0.7 }, note: "the darker part of a source logo in the credit row (Our World in Data's bar), a step under ink-muted" },
+  // CANDIDATES (2026-11-27), remove the ones Adi doesn't pick: Our World in Data's box in the
+  // credit row, a small step darker than ink-muted (dark L 0.784) in dark mode only; light keeps
+  // ink-muted's 0.52, so light mode doesn't change. On /proto/paste's panel, "OWID box, dark".
+  "logo-box-765": { ramp: "neutral", L: 0.52, dark: { L: 0.765 }, note: "CANDIDATE: Our World in Data's box in the credit row, dark L 0.765" },
+  "logo-box-745": { ramp: "neutral", L: 0.52, dark: { L: 0.745 }, note: "CANDIDATE: Our World in Data's box in the credit row, dark L 0.745" },
+  "logo-box-725": { ramp: "neutral", L: 0.52, dark: { L: 0.725 }, note: "CANDIDATE: Our World in Data's box in the credit row, dark L 0.725" },
   "ink-muted": { ramp: "neutral", L: 0.52, note: "secondary text: the subheading and overline" },
   // Body text has no room for a third gray: under the dark-mode curve anything lighter
   // than ink-muted falls under Lc 60 on the pill surface. So ink-subtle is for large text
@@ -452,6 +458,16 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["highlight", "page", "decorative"],
   // The credit row's Our World in Data logo: its bar against its box (2026-11-25).
   ["logo-shade", "ink-muted", "decorative"],
+  // CANDIDATES (2026-11-27): its box a step darker in dark mode. Reported: the knocked-out
+  // lettering (the page) against each box, and the bar against it. Current: the page and the bar
+  // against ink-muted.
+  ["page", "ink-muted", "decorative", ["dark"]],
+  ["page", "logo-box-765", "decorative", ["dark"]],
+  ["page", "logo-box-745", "decorative", ["dark"]],
+  ["page", "logo-box-725", "decorative", ["dark"]],
+  ["logo-shade", "logo-box-765", "decorative", ["dark"]],
+  ["logo-shade", "logo-box-745", "decorative", ["dark"]],
+  ["logo-shade", "logo-box-725", "decorative", ["dark"]],
   // The credit row's EIA logo, a graphic on the page (3:1).
   ["logo-soft", "page", "ui"],
   ["fill-hover", "page", "decorative"],
