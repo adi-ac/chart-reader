@@ -8,7 +8,25 @@ npm install
 npm run dev
 ```
 
-The app is a bare page for now. The work so far is the reading contract (`src/lib/reading/contract.ts`), the read (`src/lib/read/`) and the link-1 eval (`eval/`), described in `PRODUCT.md` under "Testing link 1".
+The app is at "/" (adi-chartreader.vercel.app): paste, drop or choose a chart, or try one of nine samples; answer any questions it asks; read what the chart shows and what it can't, and download the reading as an image. `CLAUDE.md` lists where the code lives.
+
+Samples always work. A pasted, dropped or chosen chart is read for real (`POST /api/read`) only when the server has:
+
+- `ANTHROPIC_API_KEY`: the live app's Anthropic key, server-side only;
+- a store for the limits, Upstash Redis: `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or the `UPSTASH_REDIS_REST_*` pair).
+
+Without them, `GET /api/read` says `{"enabled":false}` and a pasted chart gets "ChartReader can’t read charts right now." The limits are 5 reads per visitor a day and $25 of spend a month (`docs/decisions/reading.md`, "The read is real").
+
+Review pages, noindex and unlinked: `/proto/paste` (Adi's workbench: the same screens with sample sets and a control panel), `/test-screen`, `/test-questions` and `/components`.
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+The reading contract is `src/lib/reading/contract.ts`, the read `src/lib/read/`, and the link-1 eval `eval/`, described in `PRODUCT.md` under "Testing link 1".
 
 ## The link-1 eval
 

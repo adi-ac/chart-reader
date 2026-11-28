@@ -3,10 +3,12 @@ import { applyThemeScript } from "@/components/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
+// The app's address (Adi, 2026-11-28), so Open Graph and canonical URLs are absolute. A page's own
+// title reads "<page> · ChartReader"; "/" is just "ChartReader".
 export const metadata: Metadata = {
-  title: "ChartReader",
-  description:
-    "Reads charts you didn't make: checks the numbers with you, then explains what the chart shows and what it can't.",
+  metadataBase: new URL("https://adi-chartreader.vercel.app"),
+  title: { default: "ChartReader", template: "%s · ChartReader" },
+  description: "Reads charts you didn’t make: checks the numbers with you, then explains what the chart shows and what it can’t.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

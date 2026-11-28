@@ -42,6 +42,8 @@ A "Read chart" button in a chatbot would still skip the check, because chat is b
 
 ## The flow
 
+The app is at "/" (adi-chartreader.vercel.app, 2026-11-28): the paste screen, with nine sample charts to try, then these steps. "Read another chart" on the reading, or the ChartReader wordmark, goes back to the paste screen. Adi's workbench for the same screens is `/proto/paste`, unlinked and not indexed.
+
 Four steps. Two of them, the user just watches. Well under a minute.
 
 1. **Get the image in.** Paste (Cmd+V) or drop it on the first screen. No account, no upload dialog, no chart-type picker. The app detects the type.

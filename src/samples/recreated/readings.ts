@@ -1,27 +1,27 @@
-// PROTOTYPE (2026-11-26): the nine Real samples' stored readings on their recreated SVGs, in the
+// The nine Real samples' stored readings on their recreated SVGs, in the
 // grid's order (the ninth, OWID tobacco use, is hidden on tablets and phones). Plain data, so the
-// test can load it without the images. Delete with src/app/proto.
+// test can load it without the images.
 import type { ChartReading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
-import blsProductivityStored from "../../../../../samples/bls-productivity.reading.json";
+import blsProductivityStored from "../../../samples/bls-productivity.reading.json";
 import blsProductivityRegions from "./bls-productivity.regions.json";
 import blsProductivityEdits from "./bls-productivity.edits.json";
-import blsEarningsCpiStored from "../../../../../samples/bls-earnings-cpi.reading.json";
+import blsEarningsCpiStored from "../../../samples/bls-earnings-cpi.reading.json";
 import blsEarningsCpiRegions from "./bls-earnings-cpi.regions.json";
-import blsCpiCategoriesStored from "../../../../../samples/bls-cpi-categories.reading.json";
+import blsCpiCategoriesStored from "../../../samples/bls-cpi-categories.reading.json";
 import blsCpiCategoriesRegions from "./bls-cpi-categories.regions.json";
-import eiaElectricityLossesStored from "../../../../../samples/eia-electricity-losses.reading.json";
+import eiaElectricityLossesStored from "../../../samples/eia-electricity-losses.reading.json";
 import eiaElectricityLossesRegions from "./eia-electricity-losses.regions.json";
-import pewTaxFrustrationsStored from "../../../../../samples/pew-tax-frustrations.reading.json";
+import pewTaxFrustrationsStored from "../../../samples/pew-tax-frustrations.reading.json";
 import pewTaxFrustrationsRegions from "./pew-tax-frustrations.regions.json";
 import pewTaxFrustrationsEdits from "./pew-tax-frustrations.edits.json";
-import pewNewsWatchdogStored from "../../../../../samples/pew-news-watchdog.reading.json";
+import pewNewsWatchdogStored from "../../../samples/pew-news-watchdog.reading.json";
 import pewNewsWatchdogRegions from "./pew-news-watchdog.regions.json";
-import owidChinaIncomeStored from "../../../../../samples/owid-china-income.reading.json";
+import owidChinaIncomeStored from "../../../samples/owid-china-income.reading.json";
 import owidChinaIncomeRegions from "./owid-china-income.regions.json";
-import owidPovertyLinesStored from "../../../../../samples/owid-poverty-lines.reading.json";
+import owidPovertyLinesStored from "../../../samples/owid-poverty-lines.reading.json";
 import owidPovertyLinesRegions from "./owid-poverty-lines.regions.json";
-import owidTobaccoUseStored from "../../../../../samples/owid-tobacco-use.reading.json";
+import owidTobaccoUseStored from "../../../samples/owid-tobacco-use.reading.json";
 import owidTobaccoUseRegions from "./owid-tobacco-use.regions.json";
 import { type Edits, recreate, textAvoid } from "./recreate";
 

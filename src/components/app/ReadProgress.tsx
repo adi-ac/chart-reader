@@ -1,5 +1,5 @@
 "use client";
-// PROTOTYPE (2026-11-23): the read's progress, alone in the middle of the screen while the chart
+// The read's progress, alone in the middle of the screen while the chart
 // is read: the Loader (Loading Segments) with the step's words as its line. Adi's pick
 // (2026-11-26, docs/decisions/reading.md, "The read's progress"): the Loader, with the
 // progress line's text animation, so each step's words fade in as it starts (the Loader does
@@ -9,7 +9,7 @@
 //
 // The words sit in the Loader's role="status", so a screen reader hears each step as it starts;
 // "Step N of 3" is there for a screen reader that reads the page, outside the live region, as
-// before. Delete src/app/proto with the prototype.
+// before.
 import { Loader } from "@/components/ui";
 
 // What each step says. The read is two calls (structure, then details: readChart.ts), so the

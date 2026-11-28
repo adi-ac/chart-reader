@@ -1,6 +1,5 @@
-// PROTOTYPE (2026-11-27): "Download reading as image", drawn in the browser (decisions/reading.md,
+// "Download reading as image", drawn in the browser (decisions/reading.md,
 // "Copy reading as image"; gaps.md, item 38). Adi's picks: the Full reading card, always light.
-// Delete src/app/proto with the prototype.
 //
 // How: straight onto a canvas, not a DOM layout rasterized (html-to-image and the like). The
 // design system's values come in through the page itself: a hidden probe, set to the image's

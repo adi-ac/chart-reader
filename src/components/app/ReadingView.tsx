@@ -1,8 +1,8 @@
 // ReadingView: the reading screen from Harbor 3 (docs/design/layout.md), built only from the
 // design system's components, under the header row: the header and the chart, the notes and
-// the action bar. /test-screen renders it straight away; /test-questions fades into it after the
+// the action bar. The app ("/", Questions.tsx) and /test-questions fade into it after the
 // questions and the loader (2026-11-23, docs/decisions/reading.md, "The handoff"), on the same
-// page, so there's no blank page between the two.
+// page, so there's no blank page between the two; /test-screen renders it straight away.
 //
 // Search this file for GAP: something the system has no design for yet, left out or stood in
 // for (docs/design/gaps.md). The decisions it was built on are in docs/decisions/reading.md.
@@ -58,8 +58,8 @@ export type ReadingViewProps = {
   headerRef?: Ref<HTMLDivElement>;
   // "dark" when the chart image is a dark version (ChartFigure's imageTone, 2026-11-26).
   imageTone?: "light" | "dark";
-  // The action bar's buttons, Copy first. Left out, the bar shows the two unwired ones below;
-  // /proto/paste passes its wired Copy (2026-11-27).
+  // The action bar's buttons, Download first. The app (Questions.tsx) passes both wired; left out
+  // (/test-screen, /test-questions), the bar shows the two unwired ones below.
   actions?: ReactNode;
 };
 
@@ -174,12 +174,11 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
         <ActionBar aria-label="Reading actions">
           {actions ?? (
             <>
-              {/* GAP: Download reading as image is prototyped on /proto/paste only (gaps.md), so
-                  this does nothing yet. */}
+              {/* Unwired on the test pages; the app's is DownloadReading (Questions.tsx). */}
               <Button variant="secondary" size="action" width="full-on-phone">
                 Download reading as image
               </Button>
-              {/* GAP: the paste screen isn't designed, so this does nothing yet (gaps.md). */}
+              {/* Unwired on the test pages; the app's goes back to the paste screen. */}
               <Button variant="text" size="action" width="full-on-phone">
                 Read another chart
               </Button>

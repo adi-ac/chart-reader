@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { ferryReading } from "@/app/test-screen/ferry-reading";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answers, toReadingScreen } from "@/lib/reading/screen";
-import { RECREATED_READINGS } from "../recreated/readings";
+import { RECREATED_READINGS } from "@/samples/recreated/readings";
 import { HOLDS, confirmedAnswers, imageContent, keyLimits } from "./select";
 
 const image = { width: 560, height: 400 };

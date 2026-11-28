@@ -1,8 +1,8 @@
-// PROTOTYPE (2026-11-27): the paste screen's side of the real read (docs/decisions/reading.md, "The
+// The paste screen's side of the real read (docs/decisions/reading.md, "The
 // read is real"; src/app/api/read/route.ts). A pasted, dropped or chosen image is shrunk to what the
 // model reads at most and posted; the samples keep their stored readings and never call it. With
 // real reads off (no key or no store on the server), the paste screen reads as before.
-// Delete src/app/proto with the prototype.
+//
 import type { Reading } from "@/lib/reading/contract";
 import type { ReadResult } from "@/lib/read/live/handler";
 
