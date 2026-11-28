@@ -20,8 +20,7 @@ import {
 import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
-import type { ReadSchedule } from "@/lib/read/timing";
-import { type ReadingProgress, ReadingView } from "./ReadingView";
+import { ReadingView } from "./ReadingView";
 import { DownloadReading } from "./DownloadReading";
 import { renderReadingImage } from "@/lib/reading/image/render";
 import { imageContent } from "@/lib/reading/image/select";
@@ -33,8 +32,7 @@ const LOOPS = 2;
 const LOADER_MS = LOOPS * LOADER_LOOP_MS + LOADER_STAGGER_MS; // 3300: the last bar ends its second cycle
 const LOADER_WORDS = "Putting your reading together";
 
-// "early": a streamed read's reading, filling in, before its questions are written (stream, below).
-type Phase = "early" | "questions" | "leaving" | "loader" | "loader-leaving" | "reading";
+type Phase = "questions" | "leaving" | "loader" | "loader-leaving" | "reading";
 type Event = { kind: "answer" | "back" | "ready"; index: number };
 
 const subscribeReduced = (cb: () => void) => {
@@ -84,14 +82,8 @@ export function Questions({
   imageDark,
   avoid,
   onAnother,
-  stream,
 }: {
   reading: ChartReading;
-  // A prototype on /proto/paste only (2026-11-28, docs/decisions/reading.md, "Where a read's time
-  // goes"): call 2 played as if streamed, from the read's start. The reading opens as soon as call
-  // 1 is done and fills in as call 2 writes; a reading with questions turns into the questions page
-  // once they're written, and back into the reading, still filling in, after the last answer.
-  stream?: { startedAt: number; schedule: ReadSchedule };
   // "Read another chart": back to the paste screen (PasteFlow).
   onAnother?: () => void;
   image: StaticImageData;
@@ -108,28 +100,7 @@ export function Questions({
   const reduced = useReducedMotion();
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   // A reading that asks nothing goes straight to the reading (PRODUCT.md, The flow).
-  const [phase, setPhase] = useState<Phase>(questions.length === 0 ? "reading" : stream ? "early" : "questions");
-  // A streamed read's clock: ms since the read started, ticking until the reading is complete.
-  const [elapsed, setElapsed] = useState(() => (stream ? Date.now() - stream.startedAt : Infinity));
-  useEffect(() => {
-    if (!stream) return;
-    const tick = window.setInterval(() => {
-      const now = Date.now() - stream.startedAt;
-      setElapsed(now);
-      // The questions page opens once its questions are written.
-      if (now >= stream.schedule.questionsMs) setPhase((p) => (p === "early" ? "questions" : p));
-      if (now >= stream.schedule.doneMs) window.clearInterval(tick);
-    }, 200);
-    return () => window.clearInterval(tick);
-  }, [stream]);
-  const progress: ReadingProgress | undefined = stream
-    ? {
-        headline: elapsed >= stream.schedule.headlineMs,
-        claims: stream.schedule.claimsMs.filter((t) => t <= elapsed).length,
-        limits: stream.schedule.limitsMs.filter((t) => t <= elapsed).length,
-        done: elapsed >= stream.schedule.doneMs,
-      }
-    : undefined;
+  const [phase, setPhase] = useState<Phase>(questions.length === 0 ? "reading" : "questions");
   const [event, setEvent] = useState<Event | null>(null);
   const chartBox = useRef<HTMLDivElement>(null);
   const block = useRef<HTMLDivElement>(null);
@@ -186,7 +157,7 @@ export function Questions({
   // During the handoff focus moves with it, with no ring: the Loader, then the reading's header.
   useEffect(() => {
     if (phase === "loader") loaderRef.current?.focus({ preventScroll: true });
-    if (phase === "reading" || phase === "early") {
+    if (phase === "reading") {
       window.scrollTo({ top: 0 });
       readingRef.current?.focus({ preventScroll: true });
     }
@@ -229,7 +200,7 @@ export function Questions({
         </div>
       </main>
     );
-  } else if (phase === "reading" || phase === "early") {
+  } else if (phase === "reading") {
     // An answer other than the best guess would change the claims' values, which only a re-read
     // can do (gaps.md, "A different answer needs a re-read"). Until that's built, those
     // questions go to the reading as skipped: their notes stay on the best guess, unconfirmed,
@@ -258,7 +229,6 @@ export function Questions({
           reading={result.screen}
           headerRef={readingRef}
           imageTone={imageTone}
-          progress={progress}
           note={
             offGuess.length > 0 ? (
               // GAP: a different answer needs a re-read (gaps.md). Until then, this says so.
