@@ -142,7 +142,8 @@ export function toReadingScreen<I extends ChartImage>(
   });
 
   const placementNotes: string[] = [];
-  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings, avoid, placementNotes);
+  const claimAreas = claims.map((c) => c.evidence.map((e) => e.region));
+  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings, avoid, placementNotes, claimAreas);
 
   const screenClaims: ScreenClaim[] = claims.map((c, i) => {
     const id = claimIds[i];
@@ -419,8 +420,12 @@ export function placeMarks(
   warnings: string[],
   avoid?: MarkAvoid,
   placementNotes?: string[],
+  /** Every evidence region of each claim, in the order of the first anchors: a mark keeps off the
+   *  other claims' regions. Without it, the claims' anchors alone. */
+  claimAreas?: Region[][],
 ): (Point | null)[] {
-  if (avoid) return placeMarksAvoiding(anchors, image, labels, warnings, avoid, placementNotes ?? []);
+  if (avoid)
+    return placeMarksAvoiding(anchors, image, labels, warnings, avoid, placementNotes ?? [], claimAreas ?? anchors.map((a) => (a ? [a] : [])));
   const W = MARK_LAYOUT.chartWidth;
   const H = (W * image.height) / image.width;
   const r = MARK_LAYOUT.markSize / 2;
@@ -482,6 +487,7 @@ function placeMarksAvoiding(
   warnings: string[],
   avoid: MarkAvoid,
   placementNotes: string[],
+  claimAreas: Region[][],
 ): (Point | null)[] {
   const W = MARK_LAYOUT.chartWidth;
   const H = (W * image.height) / image.width;
@@ -506,21 +512,55 @@ function placeMarksAvoiding(
 
     const offRegion = (p: Px) => distanceToBox(p, box) >= r;
     const apart = (p: Px) => placed.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= MARK_LAYOUT.minApart - 1e-6);
-    const candidates = [preferred, above, below, ...spiral(preferred, Math.max(W, H))].filter((p) => inside(p) && clearOfHeader(p));
+    // The spiral's points thin out as it widens (15° apart), so a 4px grid round the region, out to
+    // a few radii, fills in the spots near it that the spiral steps over.
+    const grid: Px[] = [];
+    for (let gx = box.x - off - 4 * r; gx <= box.x + box.width + off + 4 * r; gx += 4)
+      for (let gy = box.y - off - 4 * r; gy <= box.y + box.height + off + 4 * r; gy += 4) grid.push({ x: gx, y: gy });
+    grid.sort((p, q) => distanceToBox(p, box) - distanceToBox(q, box));
+    const candidates = [preferred, above, below, ...spiral(preferred, Math.max(W, H)), ...grid].filter((p) => inside(p) && clearOfHeader(p));
+    // Another claim's region that doesn't overlap this one's: a mark never sits on it (2026-11-28).
+    // On stacked rows the gap between them is narrower than a mark, so "just below" one row was the
+    // next row's bar, and the marks read a row out. Limits' regions aren't kept clear: one is often
+    // a whole axis or the whole plot.
+    // Every region of every other claim counts (a claim about two rows covers both), unless it
+    // overlaps one of this note's own.
+    const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const own = [box, ...(claimAreas[i] ?? []).map(toBox)];
+    const foreign = claimAreas
+      .flatMap((areas, j) => (j === i ? [] : areas.map(toBox)))
+      .filter((b) => !own.some((o) => overlaps(b, o)));
+    const clearOfOthers = (p: Px) => foreign.every((b) => distanceToBox(p, b) >= r);
+    const clearOfText = (p: Px) => coverage(p, r, text) === 0;
+    // Nearer its own region than any other claim's, so it can't read as theirs. A region closer to
+    // its own than a mark is wide (two line ends a few pixels apart) can't be told apart by where a
+    // mark sits, so it isn't compared.
+    const rivals = foreign.filter((b) => boxGap(b, box) >= MARK_LAYOUT.markSize);
+    const mine = (p: Px) => rivals.every((b) => distanceToBox(p, box) < distanceToBox(p, b));
 
-    // Beside its region first: the mark's edge within one radius of it. Only when nothing there is
-    // off the region and 44px from the others does the reach widen, a radius at a time.
-    let spot: Px | undefined;
-    for (let reach = off + r; !spot && reach <= Math.max(W, H); reach += r) {
-      const ok = candidates.filter((p) => offRegion(p) && apart(p) && distanceToBox(p, box) <= reach);
-      if (ok.length === 0) continue;
-      spot = ok.find((p) => coverage(p, r, text) === 0);
-      if (!spot) {
-        spot = ok.reduce((best, p) => (coverage(p, r, text) < coverage(best, r, text) ? p : best), ok[0]);
-        placementNotes.push(`mark ${labels[i]}: covers ${Math.round(coverage(spot, r, text) * 100)}% of its area in printed text (no spot beside its region is clear)`);
+    // Within reach of its region (the mark's edge within one radius of it), widening a radius at a
+    // time only when nothing there will do. A spot must be off the header, 44px from the other marks
+    // and off the other claims' regions. Best: beside its region on clear ground; then on its own
+    // region on clear ground (2026-11-28: on what it describes rather than on printed text or the
+    // next row); then whichever covers the least printed text, beside before on. Twice over the
+    // reaches: first only spots nearer its own region than any other claim's, then any.
+    const pick = (ok: Px[], reach: number): Px => {
+      let found = ok.find((p) => offRegion(p) && clearOfText(p)) ?? ok.find(clearOfText);
+      if (!found) {
+        const pool = ok.some(offRegion) ? ok.filter(offRegion) : ok;
+        found = pool.reduce((best, p) => (coverage(p, r, text) < coverage(best, r, text) ? p : best), pool[0]);
+        placementNotes.push(`mark ${labels[i]}: covers ${Math.round(coverage(found, r, text) * 100)}% of its area in printed text (no spot beside or on its region is clear)`);
       }
-      if (reach > off + r) placementNotes.push(`mark ${labels[i]}: sits ${Math.round(distanceToBox(spot, box) - r)} pixels off its region (nothing nearer is clear of the header and far enough from the other marks)`);
-    }
+      if (!offRegion(found)) placementNotes.push(`mark ${labels[i]}: sits on its region (nothing beside it is clear of printed text and the other claims' regions)`);
+      if (reach > off + r) placementNotes.push(`mark ${labels[i]}: sits ${Math.round(distanceToBox(found, box) - r)} pixels off its region (nothing nearer is clear of the header, the other claims' regions and the other marks)`);
+      return found;
+    };
+    let spot: Px | undefined;
+    for (const own of [true, false])
+      for (let reach = off + r; !spot && reach <= Math.max(W, H); reach += r) {
+        const ok = candidates.filter((p) => apart(p) && clearOfOthers(p) && distanceToBox(p, box) <= reach && (!own || mine(p)));
+        if (ok.length > 0) spot = pick(ok, reach);
+      }
     if (!spot) {
       spot = candidates.find(apart);
       if (spot) warnings.push(`mark ${labels[i]}: no room beside its region; it sits on it`);
@@ -547,6 +587,11 @@ function* spiral(from: Px, max: number): Generator<Px> {
       yield { x: from.x + radius * Math.cos(a), y: from.y + radius * Math.sin(a) };
     }
   }
+}
+
+/** The gap between two boxes, 0 where they touch or overlap. */
+function boxGap(a: Box, b: Box): number {
+  return Math.hypot(Math.max(a.x - (b.x + b.width), 0, b.x - (a.x + a.width)), Math.max(a.y - (b.y + b.height), 0, b.y - (a.y + a.height)));
 }
 
 function distanceToBox(p: Px, b: Box): number {
