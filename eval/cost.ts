@@ -6,6 +6,7 @@ import type { WireStructure } from "../src/lib/reading/schema";
 import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
 import { detailsRequest, structureRequest, type ChartImage } from "../src/lib/read/readChart";
 import { judgeRequest } from "./judge";
+import { PRICE_PER_MTOK, costOf } from "../src/lib/read/price";
 import type { EvalChart } from "./keys";
 
 // The workspace has a hard $30/month spend cap. An eval that hits it mid-run
@@ -17,13 +18,9 @@ export const RUNS_PER_CHART = 3;
 /** Output tokens vary run to run; the projection pads the measured baseline by half. */
 export const OUTPUT_MARGIN = 1.5;
 
-/** Claude Opus 5.5 list prices, US dollars per million tokens. */
-export const PRICE_PER_MTOK = {
-  input: 4,
-  cacheWrite: 5,
-  cacheRead: 0.2,
-  output: 20,
-};
+// The prices live with the read (src/lib/read/price.ts), so the eval and the live read's
+// spending cap count dollars the same way.
+export { PRICE_PER_MTOK, costOf } from "../src/lib/read/price";
 
 export const BASELINE_FILE = path.resolve(process.cwd(), "eval/cost-baseline.json");
 
@@ -39,15 +36,6 @@ export interface CostBaseline {
   reading: Reading;
 }
 
-export function costOf(usage: TokenUsage): number {
-  return (
-    (usage.inputTokens * PRICE_PER_MTOK.input +
-      usage.cacheCreationInputTokens * PRICE_PER_MTOK.cacheWrite +
-      usage.cacheReadInputTokens * PRICE_PER_MTOK.cacheRead +
-      usage.outputTokens * PRICE_PER_MTOK.output) /
-    1_000_000
-  );
-}
 
 /**
  * Input cost of one read call across a chart's RUNS_PER_CHART runs. Everything

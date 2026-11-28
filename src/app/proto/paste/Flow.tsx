@@ -34,6 +34,7 @@ import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { failureMessage } from "./failure";
+import { type LiveRead, PRIVACY_NOTE, liveMessage, prepareForRead, readForReal, readsAreReal } from "./live";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 
@@ -84,7 +85,8 @@ export type Settings = {
 };
 
 // What the harness hears about a paste, for the panel's note.
-export type PasteNote = { width: number; height: number; matched: string | null };
+// live: the image was read for real by the API (live.ts), not by a stored reading.
+export type PasteNote = { width: number; height: number; matched: string | null; live?: boolean };
 
 type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
 type Stage =
@@ -97,6 +99,8 @@ const HEADING = "paste-heading";
 const REJECTION = "drop-rejection";
 const PROGRESS = "read-progress";
 const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
+// A real read takes minutes (live.ts): its Loader's words move on this often, then hold on the last.
+const LIVE_STEP_MS = 20_000;
 
 const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transition-none";
 const fadeIn = "animate-fade-in motion-reduce:animate-none";
@@ -160,6 +164,21 @@ export function Flow({
   const [drag, setDrag] = useState<"image" | "not-image" | "unknown" | null>(null);
   const timers = useRef<number[]>([]);
   const urls = useRef<string[]>([]);
+  // Whether the server reads for real (live.ts), asked once; a read in flight, to stop on leaving.
+  const real = useRef<Promise<boolean> | null>(null);
+  const inFlight = useRef<AbortController | null>(null);
+  // The same answer, for the privacy line under the drop box: shown only once the server says it
+  // reads for real.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    real.current = readsAreReal();
+    let on = true;
+    void real.current.then((yes) => on && setLive(yes));
+    return () => {
+      on = false;
+      inFlight.current?.abort();
+    };
+  }, []);
 
   useEffect(
     () => () => {
@@ -194,20 +213,66 @@ export function Flow({
         refuse(tooBig);
         return;
       }
-      const sample =
-        samples.find((s) => s.id === sampleId) ??
-        samples.find((s) => s.image.width === size.width && s.image.height === size.height) ??
-        null;
+      const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+      const out = reduced ? 0 : EXIT_MS;
+      // A sample tile (or the panel's sample buttons) always reads its stored reading.
+      const chosen = samples.find((s) => s.id === sampleId) ?? null;
+
+      // The real read (2026-11-27, live.ts): a pasted, dropped or chosen image, when the server
+      // reads for real. The Loader runs until the answer comes, its words moving on every
+      // LIVE_STEP_MS and holding on the last.
+      if (!chosen && (await (real.current ?? Promise.resolve(false)))) {
+        onPasted({ ...size, matched: null, live: true });
+        setMessage(null);
+        setStage({ kind: "reading", chart: null, step: 0, leaving: false });
+        const steps = STEPS.slice(1).map((_, i) =>
+          window.setTimeout(() => setStage((s) => (s.kind === "reading" ? { ...s, step: i + 1 } : s)), LIVE_STEP_MS * (i + 1)),
+        );
+        const controller = new AbortController();
+        inFlight.current = controller;
+        let result: LiveRead;
+        try {
+          result = await readForReal(await prepareForRead(file, size), controller.signal);
+        } catch (e) {
+          steps.forEach((t) => window.clearTimeout(t));
+          if ((e as Error).name === "AbortError") return; // the person left
+          result = { ok: false, code: "invalid" }; // the image couldn't be drawn to send
+        }
+        steps.forEach((t) => window.clearTimeout(t));
+        inFlight.current = null;
+        if (result.ok || result.code !== "off") {
+          // The Loader fades out, then the answer: the questions or the reading, a failure path's
+          // message, or why there's no reading (a limit, a time-out, an error), in the drop box.
+          setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s));
+          const answer = result;
+          at(out, () => {
+            if (!answer.ok) {
+              setStage({ kind: "empty" });
+              setMessage({ text: liveMessage(answer), kind: "file" });
+              return;
+            }
+            const failed = failureMessage(answer.reading);
+            if (failed) {
+              setStage({ kind: "empty" });
+              setMessage({ text: failed, kind: "read" });
+            } else setStage({ kind: "questions", chart: { image: { src, ...size }, reading: answer.reading } });
+          });
+          return;
+        }
+        // Real reads turned out to be off: read as before, and the privacy line goes.
+        real.current = Promise.resolve(false);
+        setLive(false);
+      }
+
+      const sample = chosen ?? samples.find((s) => s.image.width === size.width && s.image.height === size.height) ?? null;
       onPasted({ ...size, matched: sample?.id ?? null });
       const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, avoid: sample?.avoid, reading: (sample ?? samples[0]).reading };
       setMessage(null);
       setStage({ kind: "reading", chart, step: 0, leaving: false });
 
       const stepMs = settings.readMs / STEPS.length;
-      const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
       for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
       // The whole step fades out. Reduced motion: no fade.
-      const out = reduced ? 0 : EXIT_MS;
       at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
       // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
       // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
@@ -325,6 +390,7 @@ export function Flow({
     stage: shown.kind === "questions" ? { kind: "empty" } : shown,
     drag: dragShown,
     message: messageShown,
+    live,
     touch,
     settings,
     samples: grid,
@@ -338,6 +404,8 @@ type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
   message: DropMessageProps | null;
+  /** The server reads for real (GET /api/read): the privacy line shows under the drop box. */
+  live: boolean;
   touch: boolean;
   settings: Settings;
   samples: Sample[];
@@ -542,6 +610,11 @@ function Samples(p: ScreenProps) {
           {/* The message, under the button (DropMessage). */}
           <DropMessage message={p.message} />
         </div>
+
+        {/* Where a chart goes (Adi, 2026-11-28): only when the server reads for real, since
+            otherwise nothing leaves the browser. The formats line's caption style, 12px under the
+            box. */}
+        {p.live && <p className="mt-3 max-w-lede text-center text-caption text-pretty text-ink-muted">{PRIVACY_NOTE}</p>}
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
             right, centered on each other, at every width (on phones too since Adi, 2026-11-25:

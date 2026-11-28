@@ -31,8 +31,9 @@ export const ACCEPT = [
 // The read's limits are the Claude API's (platform.claude.com/docs/en/build-with-claude/vision,
 // read 2026-11-23): 10 MB per image base64-encoded on the Claude API, and 8000 × 8000 px. Base64
 // is 4/3 the file, so a file can be about 7.5 MB; 7 MB leaves room whichever megabyte the
-// docs mean. There's no read route yet (src/app has no API), so nothing else sets a limit; a
-// host's own request limit could be lower (gaps).
+// docs mean. The read route (src/app/api/read, 2026-11-27) checks the same limits again;
+// before it uploads, live.ts shrinks the image to the model's own most (2576 px on the long side,
+// 3.75 megapixels), which keeps it under Vercel's 4.5 MB request limit.
 export const MAX_BYTES = 7_000_000;
 export const MAX_SIDE = 8000;
 // GIF is still taken, just not listed (Adi, 2026-11-26). 7 MB is the converted JPEG's limit for a
