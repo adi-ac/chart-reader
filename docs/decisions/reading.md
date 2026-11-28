@@ -935,6 +935,11 @@ Adi's request: on a real read only (a pasted, dropped or chosen chart sent to `/
   - centered under the status, fading in once like the status words.
 - **Screen readers:** the countdown is `aria-hidden`, so a screen reader hears the status line's steps as before, not a number every second.
 - **The steps keep pace with it:** "Finding the axes", "Reading the values" and "Checking for traps" now move on every third of the estimate (about 22 s; it was 20 s) and hold on the last, so "Checking for traps" arrives at about 43 s, with about 22 s left.
+- **The size, for Adi to pick on `/proto/paste`** ("Countdown size", `?cdsize=caption` or `status`; Adi noticed the countdown is smaller than the status):
+  - "Caption", as built, `text-caption`: 13px (0.8125rem), line height 1.45, tracking 0.005em, weight 360;
+  - "Same as status", the status line's own role, `text-ui`: 14px (0.875rem), line height 1.4, tracking 0em, weight 360.
+
+  Either keeps `text-ink-muted` and `nums-tabular`, and works with any gap. "/" uses Caption until Adi picks.
 - **The gap, for Adi to pick on `/proto/paste`** ("Countdown gap", `?gap=`): 4, 6, 8, 12 or 16 px (`mt-1`, `mt-1.5`, `mt-2`, `mt-3`, `mt-4`). 4px comes first: it's the drop box's heading to its formats line, the screen's one existing line-and-secondary-line pair. "/" uses 4px until Adi picks.
 - **Previewing it without a paid read:** the workbench's Wait has three simulated real reads, "40 s", "65 s" and "90 s" (`?wait=40`, `65`, `90`): a read that ends early, on the estimate and late. A sample goes through the real read's loader and countdown for that long, then shows its stored reading. "Today" (a sample's own real-read time) also shows the countdown; "Quick" doesn't, as on "/".
 

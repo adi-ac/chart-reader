@@ -13,8 +13,9 @@
 //
 // A real read (2026-11-29, Adi) also counts down, on a second line under the status: "Estimated
 // time remaining: 65 seconds", once a second, then "Almost done" past the estimate (countdown.ts).
-// Caption size in ink-muted, tabular figures so it doesn't jitter, centered, gap above it from
-// the spacing tokens (the workbench's "Countdown gap"). It's aria-hidden: a screen reader hears
+// Caption size (or the status line's, the workbench's "Countdown size") in ink-muted, tabular
+// figures so it doesn't jitter, centered, gap above it from the spacing tokens (the workbench's
+// "Countdown gap"). It's aria-hidden: a screen reader hears
 // the status line's steps, as before, not a number every second.
 import { useEffect, useState } from "react";
 import { Loader } from "@/components/ui";
@@ -30,15 +31,23 @@ export const STEPS = ["Finding the axes", "Reading the values", "Checking for tr
 export const COUNTDOWN_GAPS = { "4": "mt-1", "6": "mt-1.5", "8": "mt-2", "12": "mt-3", "16": "mt-4" } as const;
 export type CountdownGap = keyof typeof COUNTDOWN_GAPS;
 
+// The countdown's type role (2026-11-29, the workbench's "Countdown size"): caption (13px, line
+// height 1.45, tracking 0.005em, weight 360), one step under the status line; or the status
+// line's own, ui (14px, 1.4, 0em, 360). Either keeps ink-muted and tabular figures.
+export const COUNTDOWN_SIZES = { caption: "text-caption", status: "text-ui" } as const;
+export type CountdownSize = keyof typeof COUNTDOWN_SIZES;
+
 export function ReadProgress({
   step,
   countdown,
   gap = "4",
+  size = "caption",
 }: {
   step: number;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
   countdown?: { startedAt: number; estimateMs: number };
   gap?: CountdownGap;
+  size?: CountdownSize;
 }) {
   const at = Math.min(step, STEPS.length - 1);
   const words = STEPS[at];
@@ -46,12 +55,12 @@ export function ReadProgress({
     <div className="flex flex-col items-center">
       <span className="sr-only">{`Step ${at + 1} of ${STEPS.length}.`}</span>
       <Loader>{words}</Loader>
-      {countdown ? <Countdown {...countdown} gap={gap} /> : null}
+      {countdown ? <Countdown {...countdown} gap={gap} size={size} /> : null}
     </div>
   );
 }
 
-function Countdown({ startedAt, estimateMs, gap }: { startedAt: number; estimateMs: number; gap: CountdownGap }) {
+function Countdown({ startedAt, estimateMs, gap, size }: { startedAt: number; estimateMs: number; gap: CountdownGap; size: CountdownSize }) {
   const [now, setNow] = useState(startedAt);
   useEffect(() => {
     // On each whole second from the start, so the number changes once a second, on time.
@@ -64,7 +73,7 @@ function Countdown({ startedAt, estimateMs, gap }: { startedAt: number; estimate
     return () => window.clearTimeout(timer);
   }, [startedAt]);
   return (
-    <p aria-hidden="true" className={cx(COUNTDOWN_GAPS[gap], "text-center text-caption text-ink-muted nums-tabular animate-fade-in motion-reduce:animate-none")}>
+    <p aria-hidden="true" className={cx(COUNTDOWN_GAPS[gap], COUNTDOWN_SIZES[size], "text-center text-ink-muted nums-tabular animate-fade-in motion-reduce:animate-none")}>
       {countdownWords(now - startedAt, estimateMs)}
     </p>
   );
