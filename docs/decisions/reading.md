@@ -869,3 +869,46 @@ Before switching, worth knowing:
 
 The live read stays on Opus 5.5 at high until Adi decides ([gaps](../design/gaps.md), item 46).
 
+## 2026-11-29: Opus 5.5 at medium isn't switched in; nothing shows until the reading is done
+
+**The check (Adi's bar):** before switching the live read to Opus 5.5 at medium, its shorter readings were compared, chart by chart, with today's config and the answer key's expected traps and limits. It was a free check, from the stored runs alone (`eval/results/2026-11-28T19-55-54-476Z-variant-opus-medium` against `2026-11-15T20-22-15-324Z`). The switch would stop if Opus medium left out a limit or caveat the key expects, or that today includes, on any trap chart, or dropped something a reader needs to avoid repeating a wrong number.
+
+Every trap is still stated in every run. But on three trap charts, Opus medium drops a limit the key expects and today includes:
+
+- **dual-axis-2 (dual axes), run 1:** drops "the growth rate goes negative at the end; values below the lowest printed tick (0.0) can't be read", which today states in all 3 runs. The same reading's claim gives about −0.1% in 2100, a number read from below the axis, now with no warning beside it.
+- **missing-axis-1 (missing axis):**
+  - "no country breakdown, EU-wide figures only" is in none of the 3 runs (today: all 3);
+  - "the household types overlap, so don't add the bars or treat them as separate groups" is missing from run 2 (today: all 3).
+- **log-scale-2 (log scale):** all 3 runs make a "clear" claim that the Central African Republic sits at about 20 years. None adds the caveat the key expects for that outlier (check the source before building on it); today adds it in 2 of 3 runs.
+
+Softer:
+
+- **truncated-axis-1 (truncated axis), runs 1 and 3:** drop the limit "closing prices only, no intraday movement", which today has in all 3 runs. Their headlines still say "closing share price".
+
+Minor drops, fine on their own:
+
+- **Repeated values:** fewer claims that restate a value (Opus medium has about 1.5 fewer claims a reading, mostly the second reading of a printed number).
+- **cropped-legend, run 2:** drops the "percentages of what?" limit, but its headline says it.
+- **stacked-1:** drops "the chart doesn't define 'all other studied drugs'" (today: all 3).
+- **blurry photo:** drops "renewables lead coal by under a point, so a small revision could flip it" (today: 2 of 3).
+- **missing-axis-2, run 1:** drops "shares of what" (today: 2 of 3).
+
+Every other expected limit is in every run:
+
+- truncated-axis-2: 2026 partial, flags not deaths, uneven timeline.
+- dual-axis-1: the fares gap, an index not dollars.
+- stacked-1: provisional, rolling.
+- stacked-2: overlapping penetration.
+- missing-axis-2: 84%, a meaningless slope.
+- log-scale-1: the 2010 source change, inflation-adjusted.
+
+**So the live read stays on Opus 5.5 at high.** The eval's official config stays the same. Medium could still be the faster read if its limits held. A prompt change that keeps the expected limits at lower effort, or a check that every trap chart's key limits are present, would have to come first, and either needs a new link-1 run ([gaps](../design/gaps.md), item 46).
+
+**No streaming (Adi):** nothing shows until the reading is fully done; the Loader stays until the whole page is ready, as today. The "Streamed" option is gone from `/proto/paste`'s Wait control, with its code:
+
+- the `progress` prop on `ReadingView`;
+- `stream` on `Questions`;
+- the streamed schedule in `timing.ts`, which now gives only a read's whole duration for "Today".
+
+"Quick" and "Today" stay. The streamed proposal above ("Where a read's time goes") is kept as a record of what was tried.
+

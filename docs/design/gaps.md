@@ -62,12 +62,15 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
 43. **Marks on pasted charts land far from their points (open, 2026-11-28).** On the first real read (BLS productivity's PNG, pasted), marks 3 and 4 sat far from what they point at. A pasted chart has only the read's regions: no `avoid` boxes (its header and printed text aren't known), and the regions are the model's, not measured, so placement can't keep marks off the chart's text or check them against it as it does for the Recreated charts. Not fixed; the options (measure the text from the image, ask the read for text boxes, or check regions against the image) are open.
 44. **No favicon or share image (open, 2026-11-28; Adi to decide).** "/" has its title, description and Open Graph text, but no image: the only icon was Next.js's default "N", now removed, and no ChartReader mark exists. The nearest asset is Adi's illustration (`src/components/app/art/illustration.svg`); a 1200 × 630 card from it, and a favicon, would be new design, so they wait for Adi.
 45. **A pasted or dropped SVG can't be read for real (open, 2026-11-28).** `prepareForRead` (`src/lib/paste/live.ts`) draws an SVG to a PNG with `createImageBitmap`, which Chromium refuses for SVG, so the reader sees "That image can’t be read." Choose file doesn't offer SVG, so only a paste or a drop reaches it. Drawing it through an `<img>` instead would fix it.
-46. **Real reads are slow (open, 2026-11-28; Adi to decide).** A median read is about 58 s: 50.5 s live for BLS productivity, about 74 s estimated for BLS earnings. Call 2 is about 74% of it, and its thinking alone is about 26 s, before any text (`decisions/reading.md`, "Where a read's time goes").
-    - **Faster reads, estimated and not run:** Opus 5.5 at medium effort, about 16–31% fewer output tokens ($4.88–5.49 a 39-run set); Sonnet 5.5 at high, about $3.65–4.25 a set, speed unmeasured. Either must pass the link-1 bar again.
-    - **Shorter-feeling reads:** stream call 2 and show the reading as it's written. Prototyped on `/proto/paste` ("Wait: Streamed"): the reading opens at about 12 s instead of 50, the headline lands at about 37 s, and it's complete at the same time as today. The questions page can't come much earlier, since questions follow call 2's thinking, and only 3% of eval reads asked any.
-    - **Measure next:** the live route now logs each call's ms, its time to first text and its tokens, so real reads will show the split in Vercel's logs.
-    - **Measured (2026-11-28): both passed the link-1 bar, 0 silent misses** (`decisions/reading.md`, "Opus 5.5 at medium and Sonnet 5.5 at high").
-      - **Opus 5.5 at medium:** a median read of 35 s (p90 42 s), against about 51–60 s today, at $0.106 a read against $0.132. Its readings are a little shorter (7 claims and 5 limits against 8.5 and 6), with 2 judge findings.
-      - **Sonnet 5.5 at high:** 33 s (p90 44 s) at $0.060 a read, but with more and worse misreads link 1 doesn't count: a stacked total treated as meaningful twice, a value past the axis, an outlier as fact, first-person text in 6 readings, and one retried read.
-      - **Recommended, not switched:** Opus 5.5 at medium, after checking what its shorter readings drop. Adi decides.
+46. **Real reads are slow (open, 2026-11-29).** A median read is about 51–60 s on Opus 5.5 at high (50.5 s live for BLS productivity). Call 2 is about three quarters of it (`decisions/reading.md`, "Where a read's time goes").
+    - **Streaming: closed (Adi, 2026-11-29).** Nothing shows until the reading is done; the Loader stays until the whole page is ready. The workbench's "Streamed" option and its code are gone.
+    - **Opus 5.5 at medium: not switched (2026-11-29).**
+      - **Speed:** in a full link-1 run it passed the bar (0 silent misses) at a median 35 s, p90 42 s.
+      - **Why not:** the free check of its shorter readings found it drops limits the key expects and today keeps, on three trap charts:
+        - the negative growth rate below the axis on dual-axis-2, while stating a value read from there;
+        - "no country breakdown" and the overlapping categories on missing-axis-1;
+        - the outlier caveat on log-scale-2.
+      - **To try it again:** a prompt change, or a check that keeps the expected limits at lower effort, then a new link-1 run (`decisions/reading.md`, 2026-11-29).
+    - **Sonnet 5.5 at high:** not pursued. Its misreads link 1 doesn't count were worse (`decisions/reading.md`, 2026-11-28).
+    - **The live route logs each call's ms, time to first text and tokens**, so real reads show the split in Vercel's logs.
 

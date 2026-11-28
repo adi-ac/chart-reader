@@ -27,7 +27,7 @@ import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
-import { type ReadSchedule, type ReadTokens, readSchedule } from "@/lib/read/timing";
+import { type ReadTokens, readDuration } from "@/lib/read/timing";
 import { heicToJpeg } from "@/lib/paste/heic";
 import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "@/lib/paste/intake";
 import { Illustration } from "./art/Illustration";
@@ -87,9 +87,9 @@ export type Settings = {
   touch: "auto" | "on";
   // How a stored reading is played (2026-11-28, docs/decisions/reading.md, "Where a read's time
   // goes"): "quick", over readMs; "today", at a real read's pace (timing.ts), the Loader's words
-  // moving on every 20 s as a real read's do; "streamed", the proposal: the Loader until call 1
-  // would be done, then the reading filling in as call 2 would write it (Questions, stream).
-  wait: "quick" | "today" | "streamed";
+  // moving on every 20 s as a real read's do. ("Streamed" was tried and dropped: Adi,
+  // 2026-11-29, nothing shows until the reading is done.)
+  wait: "quick" | "today";
 };
 export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
 
@@ -98,13 +98,11 @@ export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch:
 export type PasteNote = { width: number; height: number; matched: string | null; live?: boolean };
 
 type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
-// A streamed read's start and schedule (the workbench's "Wait: Streamed" only).
-type Stream = { startedAt: number; schedule: ReadSchedule };
 type Stage =
   | { kind: "empty" }
   // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
   | { kind: "reading"; chart: Chart | null; step: number; leaving: boolean }
-  | { kind: "questions"; chart: Chart; stream?: Stream };
+  | { kind: "questions"; chart: Chart };
 
 const HEADING = "paste-heading";
 const REJECTION = "drop-rejection";
@@ -302,12 +300,9 @@ export function PasteFlow({
       // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
       const failed = failureMessage(chart.reading);
       // How long the Loader stays: the panel's length, or a real read's (the workbench's Wait).
-      const startedAt = Date.now();
-      const schedule = readSchedule(chart.reading, sample.tokens);
-      const streamed = settings.wait === "streamed" && !failed && chart.reading.path === "read";
-      const loaderMs = settings.wait === "quick" ? settings.readMs : streamed ? schedule.call1Ms : schedule.doneMs;
-      // The Loader's words: spread over a quick read or call 1; every 20 s, holding on the last,
-      // as a real read's do, when the whole read is waited for.
+      const loaderMs = settings.wait === "quick" ? settings.readMs : readDuration(chart.reading, sample.tokens);
+      // The Loader's words: spread over a quick read; every 20 s, holding on the last, as a real
+      // read's do, when it takes a real read's time.
       const stepMs = settings.wait === "today" ? LIVE_STEP_MS : loaderMs / STEPS.length;
       for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
       // The whole step fades out. Reduced motion: no fade.
@@ -316,7 +311,7 @@ export function PasteFlow({
         if (failed) {
           setStage({ kind: "empty" });
           setMessage({ text: failed, kind: "read" });
-        } else setStage({ kind: "questions", chart, stream: streamed ? { startedAt, schedule } : undefined });
+        } else setStage({ kind: "questions", chart });
       });
     },
     [samples, standIn, settings.readMs, settings.wait, reduced, onPasted],
@@ -428,7 +423,7 @@ export function PasteFlow({
     const { reading: r, image: img } = shown.chart;
     if (r.path === "read")
       return (
-        <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} onAnother={another} stream={shown.stream} />
+        <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} onAnother={another} />
       );
   }
 
