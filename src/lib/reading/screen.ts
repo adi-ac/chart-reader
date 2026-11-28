@@ -143,7 +143,10 @@ export function toReadingScreen<I extends ChartImage>(
 
   const placementNotes: string[] = [];
   const claimAreas = claims.map((c) => c.evidence.map((e) => e.region));
-  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings, avoid, placementNotes, claimAreas);
+  // In a stacked bar chart a segment's neighbours are other segments, so a mark beside one reads as
+  // pointing at the next (2026-11-28, Pew tax): a claim about a bar segment prefers a spot inside it.
+  const insideRegion = claims.map((c) => chart.stacked && c.evidence[0]?.kind === "bar");
+  const placed = placeMarks([...claimAnchors, ...limitAnchors], image, [...claimIds, ...limitIds], warnings, avoid, placementNotes, claimAreas, insideRegion);
 
   const screenClaims: ScreenClaim[] = claims.map((c, i) => {
     const id = claimIds[i];
@@ -423,9 +426,11 @@ export function placeMarks(
   /** Every evidence region of each claim, in the order of the first anchors: a mark keeps off the
    *  other claims' regions. Without it, the claims' anchors alone. */
   claimAreas?: Region[][],
+  /** Per anchor: whether its mark prefers a spot inside its region (a stacked bar's segment). */
+  insideRegion?: boolean[],
 ): (Point | null)[] {
   if (avoid)
-    return placeMarksAvoiding(anchors, image, labels, warnings, avoid, placementNotes ?? [], claimAreas ?? anchors.map((a) => (a ? [a] : [])));
+    return placeMarksAvoiding(anchors, image, labels, warnings, avoid, placementNotes ?? [], claimAreas ?? anchors.map((a) => (a ? [a] : [])), insideRegion ?? []);
   const W = MARK_LAYOUT.chartWidth;
   const H = (W * image.height) / image.width;
   const r = MARK_LAYOUT.markSize / 2;
@@ -480,6 +485,23 @@ function coverage(p: Px, r: number, boxes: Box[]): number {
   return hit / inDisc;
 }
 
+// The most of any one printed item (a text box) a mark at p hides, as a share of that item, sampled
+// on a 6 × 6 grid over each box: a small number hidden whole counts as much as a long label would.
+function hidden(p: Px, r: number, boxes: Box[]): number {
+  let most = 0;
+  for (const b of boxes) {
+    if (distanceToBox(p, b) >= r) continue;
+    let hit = 0;
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 6; j++) {
+        const q = { x: b.x + (b.width * (i + 0.5)) / 6, y: b.y + (b.height * (j + 0.5)) / 6 };
+        if (Math.hypot(q.x - p.x, q.y - p.y) < r) hit++;
+      }
+    most = Math.max(most, hit / 36);
+  }
+  return most;
+}
+
 function placeMarksAvoiding(
   anchors: (Region | null)[],
   image: ChartImage,
@@ -488,6 +510,7 @@ function placeMarksAvoiding(
   avoid: MarkAvoid,
   placementNotes: string[],
   claimAreas: Region[][],
+  insideRegion: boolean[],
 ): (Point | null)[] {
   const W = MARK_LAYOUT.chartWidth;
   const H = (W * image.height) / image.width;
@@ -502,7 +525,20 @@ function placeMarksAvoiding(
   const clearOfHeader = (p: Px) => !header.some((b) => distanceToBox(p, b) < r);
   const placed: Px[] = [];
 
-  return anchors.map((region, i) => {
+  // A stacked bar's segment claims go first, narrowest first: a narrow segment has the fewest spots
+  // inside it, and a wider one's mark could take the room it needs. Everything else in order.
+  const area = (g: Region | null) => (g ? g.width * g.height : Infinity);
+  const order = anchors
+    .map((_, i) => i)
+    .sort((a, b) => Number(!insideRegion[a]) - Number(!insideRegion[b]) || (insideRegion[a] ? area(anchors[a]) - area(anchors[b]) : 0) || a - b);
+  const result: (Point | null)[] = anchors.map(() => null);
+  for (const i of order) {
+    const region = anchors[i];
+    result[i] = place(region, i);
+  }
+  return result;
+
+  function place(region: Region | null, i: number): Point | null {
     if (!region) return null;
     const box: Box = { x: region.x * W, y: region.y * H, width: region.width * W, height: region.height * H };
     const cx = clampX(box.x + box.width / 2);
@@ -556,6 +592,54 @@ function placeMarksAvoiding(
       return found;
     };
     let spot: Px | undefined;
+    // A stacked bar's segment: inside it, on clear ground, nearest its middle line; else inside it,
+    // covering the least printed text (a segment narrower than a mark and its printed value).
+    if (insideRegion[i]) {
+      const cx0 = box.x + box.width / 2;
+      const cy0 = box.y + box.height / 2;
+      const within = candidates
+        .filter((p) => distanceToBox(p, box) === 0 && apart(p) && clearOfOthers(p))
+        .sort((p, q) => Math.abs(p.y - cy0) - Math.abs(q.y - cy0) || Math.abs(p.x - cx0) - Math.abs(q.x - cx0));
+      if (within.length > 0) {
+        spot = within.find(clearOfText);
+        if (!spot) {
+          // Narrower than a mark and its printed value: inside it, or just touching its edge, hiding
+          // as little of any one printed item (its value, a row label) as it can.
+          // Never past a side another region continues beyond (the next segment, the next row):
+          // just past the 12's right edge is the 21.
+          const all = claimAreas.flat().map(toBox).filter((b) => b.x !== box.x || b.y !== box.y || b.width !== box.width || b.height !== box.height);
+          const across = (b: Box) => b.y < box.y + box.height && box.y < b.y + b.height;
+          const along = (b: Box) => b.x < box.x + box.width && box.x < b.x + b.width;
+          const blocked = {
+            right: all.some((b) => across(b) && b.x + b.width > box.x + box.width),
+            left: all.some((b) => across(b) && b.x < box.x),
+            down: all.some((b) => along(b) && b.y + b.height > box.y + box.height),
+            up: all.some((b) => along(b) && b.y < box.y),
+          };
+          const notPast = (p: Px) =>
+            (!blocked.right || p.x <= box.x + box.width) &&
+            (!blocked.left || p.x >= box.x) &&
+            (!blocked.down || p.y <= box.y + box.height) &&
+            (!blocked.up || p.y >= box.y);
+          const touching = candidates.filter((p) => {
+            const d = distanceToBox(p, box);
+            return d > 0 && d <= r && notPast(p) && apart(p) && clearOfOthers(p);
+          });
+          // Of the spots that hide about as little as the best (within 20 points), the one most in
+          // line with the segment's middle, so it reads as the segment's and not its neighbour's.
+          const pool = [...within, ...touching];
+          const least = Math.min(...pool.map((p) => hidden(p, r, text)));
+          const midX = box.x + box.width / 2;
+          const midY = box.y + box.height / 2;
+          spot = pool
+            .filter((p) => hidden(p, r, text) <= least + 0.2)
+            .reduce((best, p) => (Math.min(Math.abs(p.x - midX), Math.abs(p.y - midY)) < Math.min(Math.abs(best.x - midX), Math.abs(best.y - midY)) ? p : best));
+          placementNotes.push(
+            `mark ${labels[i]}: ${distanceToBox(spot, box) > 0 ? "touches its segment's edge" : "sits in its segment"}, hiding ${Math.round(hidden(spot, r, text) * 100)}% of a printed item (the segment is narrower than a mark and its printed value)`,
+          );
+        }
+      }
+    }
     for (const own of [true, false])
       for (let reach = off + r; !spot && reach <= Math.max(W, H); reach += r) {
         const ok = candidates.filter((p) => apart(p) && clearOfOthers(p) && distanceToBox(p, box) <= reach && (!own || mine(p)));
@@ -574,7 +658,7 @@ function placeMarksAvoiding(
     }
     placed.push(spot);
     return { x: round(spot.x / W), y: round(spot.y / H) };
-  });
+  }
 }
 
 function* spiral(from: Px, max: number): Generator<Px> {
