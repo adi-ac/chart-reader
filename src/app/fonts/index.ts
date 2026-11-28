@@ -23,6 +23,17 @@ export const chivoMono = localFont({
   variable: "--ff-chivo-mono",
 });
 
-export const fontVariables = [stackSansHeadline, stackSansText, chivoMono]
+// CANDIDATE (2026-11-28), remove unless Adi picks it: Valley Sans, to compare with Stack Sans on
+// /proto/paste's panel ("Typeface"). One variable face (wght 100–900, OFL-1.1, Fontsource
+// @fontsource-variable/valley-sans 5.3.1, latin subset) for both the headings and the body when
+// picked (globals.css, data-typeface). Not preloaded: only a page that picks it downloads it.
+export const valleySans = localFont({
+  src: "./valley-sans-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--ff-valley-sans",
+  preload: false,
+});
+
+export const fontVariables = [stackSansHeadline, stackSansText, chivoMono, valleySans]
   .map((font) => font.variable)
   .join(" ");
