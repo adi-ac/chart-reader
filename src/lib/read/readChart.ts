@@ -184,6 +184,21 @@ export interface ReadOptions {
   signal?: AbortSignal;
   /** Called with each call's usage as soon as it returns, so spend is counted even if a later call throws. */
   onUsage?: (usage: TokenUsage) => void;
+  /** Called as each call returns, with how long it took (the live route logs it). */
+  onCall?: (call: CallTiming) => void;
+}
+
+/** One call's timing and size: no image data and no reading text, only counts. */
+export interface CallTiming {
+  step: "call 1" | "call 2";
+  /** 2 for the retry that follows a contract violation. */
+  attempt: 1 | 2;
+  ms: number;
+  /** From the request to the first text delta, where thinking ends; null when the API in use doesn't report it. */
+  firstTextMs: number | null;
+  /** The length of the JSON the call wrote. */
+  textChars: number;
+  usage: TokenUsage;
 }
 
 /**
@@ -200,9 +215,9 @@ export async function readChart(
   image: ChartImage,
   options: ReadOptions = {},
 ): Promise<ReadOutcome> {
-  const first = await readOnce(api, image, options);
+  const first = await readOnce(api, image, options, 1);
   if (first.ok || first.failure.kind !== "contract_violation") return first;
-  const second = await readOnce(api, image, options);
+  const second = await readOnce(api, image, options, 2);
   return {
     ...second,
     meta: {
@@ -222,11 +237,20 @@ async function readOnce(
   api: MessagesApi,
   image: ChartImage,
   options: ReadOptions,
+  attempt: 1 | 2,
 ): Promise<ReadOutcome> {
-  const { signal, onUsage } = options;
+  const { signal, onUsage, onCall } = options;
+  const send = async (params: MessageCreateParamsBase, step: CallTiming["step"]) => {
+    const start = Date.now();
+    let firstTextMs: number | null = null;
+    const message = await api.send(params, { signal, onFirstText: (ms) => (firstTextMs = ms) });
+    const usage = toTokenUsage(message.usage);
+    onUsage?.(usage);
+    onCall?.({ step, attempt, ms: Date.now() - start, firstTextMs, textChars: responseText(message).length, usage });
+    return message;
+  };
 
-  const first = await api.send(structureRequest(image), { signal });
-  onUsage?.(toTokenUsage(first.usage));
+  const first = await send(structureRequest(image), "call 1");
   const structure = parseCall(first, WireStructureSchema, "call 1");
   if (!structure.ok) return { ok: false, failure: structure.failure, meta: metaFor(first, null) };
 
@@ -241,8 +265,7 @@ async function readOnce(
   let second: BetaMessage | null = null;
   let details: WireDetails | null = null;
   if (needsDetails(structure.value.path)) {
-    second = await api.send(detailsRequest(image, structure.value), { signal });
-    onUsage?.(toTokenUsage(second.usage));
+    second = await send(detailsRequest(image, structure.value), "call 2");
     const parsed = parseCall(second, WireDetailsSchema, "call 2");
     if (!parsed.ok) return { ok: false, failure: parsed.failure, meta: metaFor(first, second) };
     details = parsed.value;

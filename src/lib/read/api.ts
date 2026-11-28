@@ -18,7 +18,12 @@ export const FALLBACK_PARAMS = {
 export interface MessagesApi {
   send(
     params: MessageCreateParamsBase,
-    options?: { signal?: AbortSignal },
+    options?: {
+      signal?: AbortSignal;
+      /** Called once, with the ms from the request to the first text delta: where the call's
+       *  thinking ends and its JSON starts (2026-11-28, the live route's timing log). */
+      onFirstText?: (ms: number) => void;
+    },
   ): Promise<BetaMessage>;
   countTokens(params: MessageCountTokensParams): Promise<number>;
 }
@@ -26,8 +31,20 @@ export interface MessagesApi {
 export function messagesApi(client: Anthropic): MessagesApi {
   return {
     // Streamed so long thinking and large outputs don't hit HTTP timeouts.
-    send: (params, options) =>
-      client.beta.messages.stream(params, options).finalMessage(),
+    send: (params, options) => {
+      const stream = client.beta.messages.stream(params, { signal: options?.signal });
+      const onFirstText = options?.onFirstText;
+      if (onFirstText) {
+        const start = Date.now();
+        let seen = false;
+        stream.on("text", () => {
+          if (seen) return;
+          seen = true;
+          onFirstText(Date.now() - start);
+        });
+      }
+      return stream.finalMessage();
+    },
     countTokens: async (params) =>
       (await client.beta.messages.countTokens(params)).input_tokens,
   };

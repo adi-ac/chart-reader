@@ -10,7 +10,7 @@ import type { Reading } from "../../reading/contract";
 import { splitWire, toWire } from "../../reading/schema";
 import type { MessagesApi } from "../api";
 import { costOf } from "../price";
-import { type Live, handleRead } from "./handler";
+import { type Live, describeTiming, handleRead } from "./handler";
 import { MAX_BYTES, checkImage, dimensions } from "./image";
 import { DAILY_READS, DAY_MS, MONTHLY_CAP_USD, RESERVE_USD, monthSpend } from "./limits";
 import { memoryStore } from "./store";
@@ -175,4 +175,24 @@ test("a visitor is their address hashed with the secret, an IPv6 address by its 
   assert.notEqual(visitorId("203.0.113.7", "s"), visitorId("203.0.113.7", "t"));
   assert.match(visitorId("203.0.113.7", "s"), /^[0-9a-f]{64}$/);
   assert.ok(!visitorId("203.0.113.7", "s").includes("203"));
+});
+
+// Where a read's time goes (2026-11-28): one log line per read, with each call's ms, when its first
+// text came (where its thinking ended), its tokens and how much JSON it wrote. Counts only: never
+// the image or the reading's text.
+test("a read logs its timing: both calls' ms, tokens and text length, and no reading text", async () => {
+  const lines: string[] = [];
+  const r = await handleRead({ form: form(png(800, 600)), headers: headers(), live: live(fakeApi()), now: NOW, log: (s) => lines.push(s) });
+  assert.equal(r.status, 200);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^read: ok in \d+ ms \| call 1 #1 \d+ ms \(in 800, cache write 7000, cache read 0, out 2000; \d+ chars\) \| call 2 #1 \d+ ms \(in 800, cache write 7000, cache read 0, out 4000; \d+ chars\)$/);
+  assert.doesNotMatch(lines[0], new RegExp(ferryReading.headline.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+});
+
+test("describeTiming names the retry and when the first text came", () => {
+  const usage = { inputTokens: 42, outputTokens: 1196, cacheCreationInputTokens: 7390, cacheReadInputTokens: 0 };
+  assert.equal(
+    describeTiming(50512, [{ step: "call 1", attempt: 2, ms: 12034, firstTextMs: 9050, textChars: 1350, usage }]),
+    " in 50512 ms | call 1 #2 12034 ms (text from 9050 ms; in 42, cache write 7390, cache read 0, out 1196; 1350 chars)",
+  );
 });
