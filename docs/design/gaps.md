@@ -66,4 +66,8 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
     - **Faster reads, estimated and not run:** Opus 5.5 at medium effort, about 16–31% fewer output tokens ($4.88–5.49 a 39-run set); Sonnet 5.5 at high, about $3.65–4.25 a set, speed unmeasured. Either must pass the link-1 bar again.
     - **Shorter-feeling reads:** stream call 2 and show the reading as it's written. Prototyped on `/proto/paste` ("Wait: Streamed"): the reading opens at about 12 s instead of 50, the headline lands at about 37 s, and it's complete at the same time as today. The questions page can't come much earlier, since questions follow call 2's thinking, and only 3% of eval reads asked any.
     - **Measure next:** the live route now logs each call's ms, its time to first text and its tokens, so real reads will show the split in Vercel's logs.
+    - **Measured (2026-11-28): both passed the link-1 bar, 0 silent misses** (`decisions/reading.md`, "Opus 5.5 at medium and Sonnet 5.5 at high").
+      - **Opus 5.5 at medium:** a median read of 35 s (p90 42 s), against about 51–60 s today, at $0.106 a read against $0.132. Its readings are a little shorter (7 claims and 5 limits against 8.5 and 6), with 2 judge findings.
+      - **Sonnet 5.5 at high:** 33 s (p90 44 s) at $0.060 a read, but with more and worse misreads link 1 doesn't count: a stacked total treated as meaningful twice, a value past the axis, an outlier as fact, first-person text in 6 readings, and one retried read.
+      - **Recommended, not switched:** Opus 5.5 at medium, after checking what its shorter readings drop. Adi decides.
 
