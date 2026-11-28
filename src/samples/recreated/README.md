@@ -6,7 +6,7 @@ JSON beside its SVG, with an `exactness` note. `draw.py` draws all nine from tho
 writes the regions each stored reading points at (`<name>.regions.json`):
 
 ```
-python3 src/app/proto/paste/recreated/draw.py
+python3 src/samples/recreated/draw.py
 ```
 
 It writes a dark version of each beside it (`<name>.dark.svg`, below).

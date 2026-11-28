@@ -77,4 +77,4 @@ It's for two waits, both shown the same way, alone and centered in the window un
 
 After the last answer or Skip, on the same page (no route change, so no blank page): the questions fade out (210ms), the Loader runs two loops (3.3s), fades out (210ms), and the reading fades in (300ms, `animate-fade-in`). The fades are `ease-fade`. Focus goes to the Loader, then the reading's header; "Your reading is ready." is announced. Under reduced motion there are no fades, only the Loader. From the last tap to a readable reading: 4.02s (3.3s).
 
-The reading is `ReadingView` (`src/app/test-screen/ReadingView.tsx`), the same screen `/test-screen` shows. An answer other than the best guess needs a re-read that isn't built: until it is, that question goes to the reading as skipped and a line under the chart says so ([gaps](gaps.md)).
+The reading is `ReadingView` (`src/components/app/ReadingView.tsx`), the same screen `/test-screen` shows. An answer other than the best guess needs a re-read that isn't built: until it is, that question goes to the reading as skipped and a line under the chart says so ([gaps](gaps.md)).

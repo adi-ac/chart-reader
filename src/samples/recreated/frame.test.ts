@@ -24,7 +24,7 @@ const FITTED = ["bls-productivity", "bls-earnings-cpi", "bls-cpi-categories", "e
 const PLOT_GAP = 13;
 type Frame = { header: number; plot_top: number; plot_bottom: number; band_bottom: number };
 
-const dir = "src/app/proto/paste/recreated";
+const dir = "src/samples/recreated";
 const texts = (svg: string) =>
   [...svg.matchAll(/<text x="[^"]*" y="([^"]*)" font-size="([^"]*)"[^>]*>([^<]*)<\/text>/g)].map(([, y, size, s]) => ({
     y: Number(y),

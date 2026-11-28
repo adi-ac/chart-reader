@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { RECREATED_READINGS } from "./readings";
 
-const dir = "src/app/proto/paste/recreated";
+const dir = "src/samples/recreated";
 // The root svg's size, and the markup with every color value replaced by the same placeholder.
 // A fill attribute is dropped whole, not replaced: the dark version gives a logo element that
 // had none an explicit one (draw.py, LOGO_DEFAULT_FILL_DARK), which is color, not layout.

@@ -1,10 +1,10 @@
 "use client";
-// PROTOTYPE (2026-11-23): a copy of src/app/test-questions/QuestionsFlow.tsx for /proto/paste,
-// changed in three ways only: the header row is the page's (so it never remounts after the
-// paste), the image is whatever was pasted ({ src, width, height }, a blob URL), and the whole
-// page fades in from the reading step (300ms, ease-fade), as the reading does after the loader.
+// The questions page and the reading, after the paste screen (PasteFlow.tsx). Started as a copy
+// of src/app/test-questions/QuestionsFlow.tsx, changed in four ways: the header row is the
+// page's (so it never remounts after the paste); the image is whatever was pasted ({ src, width,
+// height }, a blob URL); the whole page fades in from the reading step (300ms, ease-fade), as the
+// reading does after the loader; and "Read another chart" goes back to the paste screen.
 // Everything else (focus, keys, the handoff into the reading) is QuestionsFlow's.
-// Delete src/app/proto with the prototype.
 import type { StaticImageData } from "next/image";
 import { type KeyboardEvent, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -20,10 +20,10 @@ import {
 import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
-import { ReadingView } from "@/app/test-screen/ReadingView";
-import { DownloadReading } from "./copy/DownloadReading";
-import { renderReadingImage } from "./copy/render";
-import { imageContent } from "./copy/select";
+import { ReadingView } from "./ReadingView";
+import { DownloadReading } from "./DownloadReading";
+import { renderReadingImage } from "@/lib/reading/image/render";
+import { imageContent } from "@/lib/reading/image/select";
 
 // The handoff's timing (2026-11-23).
 // The reading's fade in, 300ms, is the animate-fade-in token (globals.css); the exits match it.
@@ -81,8 +81,11 @@ export function Questions({
   image: lightImage,
   imageDark,
   avoid,
+  onAnother,
 }: {
   reading: ChartReading;
+  // "Read another chart": back to the paste screen (PasteFlow).
+  onAnother?: () => void;
   image: StaticImageData;
   // The chart's printed text, where it's known (Recreated): the reading's marks keep off it.
   avoid?: MarkAvoid;
@@ -237,8 +240,8 @@ export function Questions({
           actions={
             <>
               <DownloadReading render={renderImage} fileName="ChartReader reading.png" />
-              {/* GAP: Read another chart is still unwired here (gaps.md, item 14). */}
-              <Button variant="text" size="action" width="full-on-phone">
+              {/* Back to the paste screen, empty (2026-11-28; gaps.md, item 14). */}
+              <Button variant="text" size="action" width="full-on-phone" onClick={onAnother}>
                 Read another chart
               </Button>
             </>

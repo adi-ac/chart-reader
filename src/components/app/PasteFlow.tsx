@@ -1,27 +1,25 @@
 "use client";
-// PROTOTYPE (2026-11-23): /proto/paste, the paste screen and the reading step (PRODUCT.md, The
-// flow, steps 1 and 2), leading into the questions page
-// (Questions.tsx, a copy of /test-questions' flow) or straight to the reading when the read
-// asks nothing. No model call: a paste is "read" by a stored reading (page.tsx). Delete
-// src/app/proto with the prototype.
+// The paste screen and the reading step (PRODUCT.md, The flow, steps 1 and 2), leading into the
+// questions page (Questions.tsx) or straight to the reading when the read asks nothing. The app at
+// "/" (src/app/page.tsx) renders it with the Recreated samples; /proto/paste, Adi's workbench,
+// renders it inside its harness (sample sets, picker, panel) through the same props.
 //
-// The Samples direction (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
+// The Samples layout (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
 // illustration over a centered heading, "What does this chart say?", centered supporting text, a
-// drop box with Choose file, "Try a sample", and nine charts in a 3 × 3 grid (2 × 4 on tablets,
-// where the ninth is hidden; one column of all nine on phones; page.tsx has the order). Four
-// picker entries (Harness.tsx): Samples, the drawn charts with invented data (drawn/SPEC.md);
-// Real samples, the real charts as their sources published them; Recreated, the same nine
-// redrawn in one frame (recreated/README.md); and Failures, five charts that each take a failure
-// path (failures/README.md), which comes back to the drop box as its rejection (failure.ts). Real
-// samples and Recreated show the four sources' logos (EIA, BLS, Pew Research Center, Our World in Data) beside "Try a sample".
-// After a choice the image takes the chart's place beside "Reading your chart", as the reading
-// lays it out. Statement and Slot, the other two directions, were removed on 2026-11-26 (git
-// history keeps them).
+// drop box with Choose file, the privacy line when real reads are on, "Try a sample" with the
+// sources' logos, and nine charts in a 3 × 3 grid (2 × 4 on tablets, where the ninth is hidden;
+// one column of all nine on phones). After a choice, the read's Loader; then the questions page or
+// the reading, or a failure path's message back in the drop box (failure.ts).
+//
+// A pasted, dropped or chosen chart is read for real when the server says it can (live.ts). A
+// sample tile always reads its stored reading. With real reads off, the app says it can't read
+// charts right now; the workbench instead reads a stand-in (a stored reading the same size, else
+// its ferry).
 //
 // Paste works from anywhere on the page (a document listener), except inside a text field.
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
 // screen reader reads the invitation; during the read, the progress (a status); then the
-// questions page takes it, as on /test-questions.
+// questions page takes it.
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -29,21 +27,24 @@ import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
-import { heicToJpeg } from "./heic";
-import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "./intake";
+import { heicToJpeg } from "@/lib/paste/heic";
+import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "@/lib/paste/intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
-import { failureMessage } from "./failure";
-import { type LiveRead, PRIVACY_NOTE, liveMessage, prepareForRead, readForReal, readsAreReal } from "./live";
+import { failureMessage } from "@/lib/paste/failure";
+import { type LiveRead, PRIVACY_NOTE, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
+import "./choose-height.css";
+import "./logo-row.css";
+import "./theme-image.css";
 
 
 export type Sample = {
   id: string;
   name: string;
-  // What the panel says beside the name.
-  note: string;
+  // What the workbench's panel says beside the name.
+  note?: string;
   image: StaticImageData;
   // Recreated only (2026-11-26): the chart's dark version, the same size and layout, shown in
   // place of image in dark mode (recreated/README.md, "Dark versions").
@@ -74,17 +75,16 @@ const SAMPLES_HEADING = "What does this chart say?";
 
 export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
 
+// The workbench's panel (/proto/paste); the app uses the defaults.
 export type Settings = {
+  // How long a sample's read takes, its Loader's words spread over it.
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
-  // Which nine the Samples grid shows (the picker, 2026-11-25): Samples has the drawn charts with
-  // invented data (drawn/SPEC.md), Real samples the real charts. Only the real set has the
-  // sources' logos.
-  sampleSet: "drawn" | "real" | "recreated" | "failures";
 };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto" };
 
-// What the harness hears about a paste, for the panel's note.
+// What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
 export type PasteNote = { width: number; height: number; matched: string | null; live?: boolean };
 
@@ -138,20 +138,29 @@ export async function sampleFile(s: Sample) {
 
 // ---- The flow ----
 
-export function Flow({
+const noPaste = () => {};
+
+export function PasteFlow({
   samples,
-  grid,
-  settings,
+  logos = true,
+  standIn,
+  settings = DEFAULT_SETTINGS,
   pasteRef,
-  onPasted,
+  onPasted = noPaste,
 }: {
+  // The grid's nine, in order.
   samples: Sample[];
-  // The grid, in order: drawn (Samples), real (Real samples) or recreated (Recreated).
-  grid: Sample[];
-  settings: Settings;
-  // The harness's sample buttons paste through this, the same path a real paste takes.
-  pasteRef: { current: ((v: Verdict, sampleId?: string) => void) | null };
-  onPasted: (n: PasteNote) => void;
+  // The sources' logos beside "Try a sample" (the samples have sources: not the workbench's drawn
+  // or failure sets).
+  logos?: boolean;
+  // The workbench only: with real reads off, a pasted chart is read as the sample the same size,
+  // else as this. Without it (the app), a pasted chart with real reads off gets the "can't read
+  // charts right now" message.
+  standIn?: Sample;
+  settings?: Settings;
+  // The workbench's sample buttons paste through this, the same path a real paste takes.
+  pasteRef?: { current: ((v: Verdict, sampleId?: string) => void) | null };
+  onPasted?: (n: PasteNote) => void;
 }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const coarse = useMedia("(pointer: coarse)");
@@ -259,14 +268,22 @@ export function Flow({
           });
           return;
         }
-        // Real reads turned out to be off: read as before, and the privacy line goes.
+        // Real reads turned out to be off, and the privacy line goes.
         real.current = Promise.resolve(false);
         setLive(false);
       }
 
-      const sample = chosen ?? samples.find((s) => s.image.width === size.width && s.image.height === size.height) ?? null;
-      onPasted({ ...size, matched: sample?.id ?? null });
-      const chart: Chart = { image: { src, ...size }, imageDark: sample?.imageDark, avoid: sample?.avoid, reading: (sample ?? samples[0]).reading };
+      // Real reads off: the app can't read a pasted chart and says so; the workbench reads a
+      // stand-in, the sample the same size, else its ferry.
+      const all = standIn ? [standIn, ...samples] : samples;
+      const sample = chosen ?? (standIn ? (all.find((s) => s.image.width === size.width && s.image.height === size.height) ?? standIn) : null);
+      onPasted({ ...size, matched: sample && sample !== standIn ? sample.id : null });
+      if (!sample) {
+        setStage({ kind: "empty" });
+        setMessage({ text: liveMessage({ ok: false, code: "off" }), kind: "file" });
+        return;
+      }
+      const chart: Chart = { image: { src, ...size }, imageDark: sample.imageDark, avoid: sample.avoid, reading: sample.reading };
       setMessage(null);
       setStage({ kind: "reading", chart, step: 0, leaving: false });
 
@@ -284,7 +301,7 @@ export function Flow({
         } else setStage({ kind: "questions", chart });
       });
     },
-    [samples, settings.readMs, reduced, onPasted],
+    [samples, standIn, settings.readMs, reduced, onPasted],
   );
 
   const take = useCallback(
@@ -296,7 +313,7 @@ export function Flow({
     [ready, start],
   );
   useEffect(() => {
-    pasteRef.current = take;
+    if (pasteRef) pasteRef.current = take;
   }, [pasteRef, take]);
 
   // Paste from anywhere on the page, except a text field.
@@ -371,9 +388,18 @@ export function Flow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage.kind]);
 
-  // The panel can hold the screen in one state, for review and screenshots.
+  // "Read another chart" on the reading: back to the paste screen, empty, at the top, its heading
+  // focused (the effect above). It replaces the workbench's "Start over" for a reader.
+  const another = useCallback(() => {
+    setMessage(null);
+    setStage({ kind: "empty" });
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  // The workbench's panel can hold the screen in one state, for review and screenshots.
   const f = settings.freeze;
-  const frozenChart: Chart = { image: samples[0].image, imageDark: samples[0].imageDark, avoid: samples[0].avoid, reading: samples[0].reading };
+  const held = standIn ?? samples[0];
+  const frozenChart: Chart = { image: held.image, imageDark: held.imageDark, avoid: held.avoid, reading: held.reading };
   const shown: Stage = f === "reading" ? { kind: "reading", chart: frozenChart, step: 1, leaving: false } : stage;
   const dragShown = f === "drag" ? "image" : f === "drag-reject" ? "not-image" : shown.kind === "empty" ? drag : null;
   const messageShown: DropMessageProps | null = f === "rejected" ? { text: PDF, kind: "file" } : message;
@@ -383,7 +409,7 @@ export function Flow({
   if (shown.kind === "questions") {
     const { reading: r, image: img } = shown.chart;
     if (r.path === "read")
-      return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} />;
+      return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} onAnother={another} />;
   }
 
   const props: ScreenProps = {
@@ -392,8 +418,8 @@ export function Flow({
     message: messageShown,
     live,
     touch,
-    settings,
-    samples: grid,
+    logos,
+    samples,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
   };
@@ -407,7 +433,7 @@ type ScreenProps = {
   /** The server reads for real (GET /api/read): the privacy line shows under the drop box. */
   live: boolean;
   touch: boolean;
-  settings: Settings;
+  logos: boolean;
   samples: Sample[];
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
@@ -631,9 +657,8 @@ function Samples(p: ScreenProps) {
             <Overline as="h2" id="samples-heading">
               Try a sample
             </Overline>
-            {/* The drawn set's charts have no sources, so only the real and recreated sets have the
-                logos. */}
-            {p.settings.sampleSet === "real" || p.settings.sampleSet === "recreated" ? (
+            {/* The workbench's drawn and failure sets have no sources, so no logos. */}
+            {p.logos ? (
               <div role="img" aria-label={SOURCES_NAME} className="flex items-center gap-3.5 text-ink-muted"
                 data-logo-row
               >
@@ -677,7 +702,7 @@ function Samples(p: ScreenProps) {
                         className={cx(
                           "chart-edge block h-auto w-full rounded-chart object-contain",
                           // The dark version is a dark chart: its edge is line (dark-chart, 2026-11-26).
-                          s.imageDark && (dark ? "proto-dark-image dark-chart" : "proto-light-image"),
+                          s.imageDark && (dark ? "theme-dark-image dark-chart" : "theme-light-image"),
                         )}
                       />
                     ) : null,

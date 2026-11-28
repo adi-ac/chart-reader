@@ -1,10 +1,9 @@
-// PROTOTYPE (2026-11-26): a stored reading of a Real sample, on its recreated SVG. The text is the
+// A stored reading of a Real sample, on its recreated SVG. The text is the
 // stored reading's, unchanged (Adi's hand edits included); only the regions are new, measured off
 // the recreated SVG by draw.py (<name>.regions.json, in its 560 × 400 pixels). Where the redrawn
 // chart makes part of a stored reading untrue, <name>.edits.json records the edit, with the
 // original and why, and recreate applies it: deleting a limit ("limit", "now": null), or
-// rewording an axis's title ("axis", "field": "title", "original", "now"). Delete with
-// src/app/proto.
+// rewording an axis's title ("axis", "field": "title", "original", "now").
 import type { ChartReading, Region } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
 

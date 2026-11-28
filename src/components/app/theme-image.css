@@ -1,27 +1,27 @@
 /*
- * PROTOTYPE (2026-11-26): a Recreated chart's two versions in a sample tile (Flow.tsx). Both are
+ * A Recreated chart's two versions in a sample tile (PasteFlow.tsx, 2026-11-26). Both are
  * rendered; this shows the light one in light mode and the dark one in dark mode, following the
  * theme the way globals.css does (data-theme on <html>, else the system's setting), so a theme
  * switch swaps the chart at once. Unlayered, so it wins over the tiles' `block`.
  */
-.proto-dark-image {
+.theme-dark-image {
   display: none;
 }
 
-:root[data-theme="dark"] .proto-light-image {
+:root[data-theme="dark"] .theme-light-image {
   display: none;
 }
 
-:root[data-theme="dark"] .proto-dark-image {
+:root[data-theme="dark"] .theme-dark-image {
   display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .proto-light-image {
+  :root:not([data-theme="light"]) .theme-light-image {
     display: none;
   }
 
-  :root:not([data-theme="light"]) .proto-dark-image {
+  :root:not([data-theme="light"]) .theme-dark-image {
     display: block;
   }
 }

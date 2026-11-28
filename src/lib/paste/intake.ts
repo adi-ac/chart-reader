@@ -1,10 +1,9 @@
-// PROTOTYPE (2026-11-23): what /proto/paste accepts, and what it says when it can't.
+// What the paste screen accepts, and what it says when it can't.
 // The read (src/lib/read/readChart.ts) takes JPEG, PNG, WebP and GIF only. SVG is let through
-// here because the ferry sample is one; a real build would rasterize it first. HEIC and HEIF (an
+// here (the workbench's ferry is one) and drawn to a PNG before a real read (live.ts). HEIC and HEIF (an
 // iPhone's photos) are accepted since 2026-11-26 (Adi) and made into a JPEG in the browser
 // before the read (heic.ts). TIFF and BMP are images the read can't take. A refusal is in the
-// error red, words after AlertIcon (DESIGN.md, 2026-11-26). Delete src/app/proto with the
-// prototype.
+// error red, words after AlertIcon (DESIGN.md, 2026-11-26).
 
 export const READABLE = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];
 

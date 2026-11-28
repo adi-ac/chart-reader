@@ -1,6 +1,9 @@
-// PROTOTYPE (2026-11-23): /proto/paste, the paste screen and the reading step, three directions
-// (Flow.tsx) behind the picker (Harness.tsx). Not linked, and noindex. No model call: a choice is
-// "read" by a stored reading. Delete src/app/proto with the prototype.
+// /proto/paste: Adi's workbench (since 2026-11-28; the prototype from 2026-11-23). The app's own
+// paste screen (src/components/app/PasteFlow.tsx, what "/" shows) inside a harness (Harness.tsx):
+// a picker of sample sets (Samples, Real samples, Recreated, Failures) and a panel (the read's
+// length, a state to hold the screen in, a touch preview, samples to paste). Not linked, and
+// noindex. Samples read their stored readings; a pasted chart is read for real when the server
+// can, else as the stored reading the same size, or the ferry.
 //
 // The Samples grid (Adi, 2026-11-25): nine charts from the U.S. Bureau of Labor Statistics, the
 // U.S. Energy Information Administration, Pew Research Center and Our World in Data, in Adi's
@@ -73,26 +76,8 @@ import reservoirLevelImage from "./drawn/reservoir-level.svg";
 import { reservoirLevelReading } from "./drawn/reservoir-level-reading";
 import temperatureIceCreamImage from "./drawn/temperature-ice-cream.svg";
 import { temperatureIceCreamReading } from "./drawn/temperature-ice-cream-reading";
-import productivityRecreated from "./recreated/bls-productivity.svg";
-import earningsRecreated from "./recreated/bls-earnings-cpi.svg";
-import cpiRecreated from "./recreated/bls-cpi-categories.svg";
-import lossesRecreated from "./recreated/eia-electricity-losses.svg";
-import taxRecreated from "./recreated/pew-tax-frustrations.svg";
-import watchdogRecreated from "./recreated/pew-news-watchdog.svg";
-import chinaRecreated from "./recreated/owid-china-income.svg";
-import povertyRecreated from "./recreated/owid-poverty-lines.svg";
-import tobaccoRecreated from "./recreated/owid-tobacco-use.svg";
-import productivityDark from "./recreated/bls-productivity.dark.svg";
-import earningsDark from "./recreated/bls-earnings-cpi.dark.svg";
-import cpiDark from "./recreated/bls-cpi-categories.dark.svg";
-import lossesDark from "./recreated/eia-electricity-losses.dark.svg";
-import taxDark from "./recreated/pew-tax-frustrations.dark.svg";
-import watchdogDark from "./recreated/pew-news-watchdog.dark.svg";
-import chinaDark from "./recreated/owid-china-income.dark.svg";
-import povertyDark from "./recreated/owid-poverty-lines.dark.svg";
-import tobaccoDark from "./recreated/owid-tobacco-use.dark.svg";
-import { RECREATED_READINGS } from "./recreated/readings";
-import type { Sample } from "./Flow";
+import { CREDITS, RECREATED_SAMPLES } from "@/samples";
+import type { Sample } from "@/components/app/PasteFlow";
 import { Harness } from "./Harness";
 
 export const metadata: Metadata = {
@@ -104,10 +89,7 @@ export const metadata: Metadata = {
 const stored = (read: { reading: unknown }) => read.reading as ChartReading;
 
 // Each chart's source and licence, for its accessible name (samples/README.md).
-const OWID = "Our World in Data, CC BY";
-const PEW = "Pew Research Center";
-const EIA = "U.S. Energy Information Administration, public domain";
-const BLS = "U.S. Bureau of Labor Statistics, public domain";
+const { OWID, PEW, EIA, BLS } = CREDITS;
 
 const grid: Sample[] = [
   { id: "productivity", name: "Productivity", note: "bars and lines, edited", image: productivityImage, reading: stored(productivityRead), credit: BLS },
@@ -137,29 +119,8 @@ const drawn: Sample[] = [
   { id: "reservoir-level", name: "Reservoir", note: "axis start, gap", image: reservoirLevelImage, reading: reservoirLevelReading, credit: SAMPLE_DATA },
 ];
 
-// Recreated (2026-11-26): the same nine, in the same order, redrawn as 560 × 400 SVGs in one frame
-// from each chart's own data (recreated/README.md), each with its stored reading's text and its
-// regions measured again on the redrawn chart (recreated/readings.ts). Each tile is named for the
-// real chart it redraws, with its source's credit. Each has a dark version (2026-11-26), shown in
-// dark mode in the grid and on the questions and reading screens (recreated/README.md).
-const recreatedFiles = {
-  productivity: { image: productivityRecreated, imageDark: productivityDark, file: "bls-productivity" },
-  earnings: { image: earningsRecreated, imageDark: earningsDark, file: "bls-earnings-cpi" },
-  cpi: { image: cpiRecreated, imageDark: cpiDark, file: "bls-cpi-categories" },
-  losses: { image: lossesRecreated, imageDark: lossesDark, file: "eia-electricity-losses" },
-  tax: { image: taxRecreated, imageDark: taxDark, file: "pew-tax-frustrations" },
-  watchdog: { image: watchdogRecreated, imageDark: watchdogDark, file: "pew-news-watchdog" },
-  china: { image: chinaRecreated, imageDark: chinaDark, file: "owid-china-income" },
-  poverty: { image: povertyRecreated, imageDark: povertyDark, file: "owid-poverty-lines" },
-  tobacco: { image: tobaccoRecreated, imageDark: tobaccoDark, file: "owid-tobacco-use" },
-};
-const recreated: Sample[] = grid.map((s) => {
-  const { image, imageDark, file } = recreatedFiles[s.id as keyof typeof recreatedFiles];
-  const read = RECREATED_READINGS.find((r) => r.id === file);
-  if (!read) throw new Error(`No recreated reading for ${file}`);
-  // avoid: the chart's own text, which its marks keep off (screen.ts, placeMarks).
-  return { ...s, id: `recreated-${s.id}`, note: `${s.note}, redrawn`, image, imageDark, reading: read.reading, avoid: read.avoid };
-});
+// Recreated (2026-11-26): the same nine redrawn in one frame, the app's samples (src/samples).
+const recreated = RECREATED_SAMPLES;
 
 // Failures (2026-11-27, failures/README.md): one chart for each failure path, each of which comes
 // back to the drop box as its rejection (failure.ts). The two "can't read reliably" charts are stand-ins drawn here, with their
