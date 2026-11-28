@@ -768,24 +768,18 @@ def pew_watchdog():
     REP, DEM, ALL, BAND = "#bf3b27", "#456a83", "#818181", "#f1efe8"
     px0, px1 = L + 24, R - 22
     py0, py1 = PLOT_TOP + 6, c.foot_top - 26
-    X0, X1 = 1985.4, 2032.5
+    X0, X1 = 1985.4, 2027.0
     xv = lambda y: px0 + (y - X0) / (X1 - X0) * (px1 - px0)
     yv = lambda v: py1 - v / 100 * (py1 - py0)
-    # Each president's name is centered in its band, then nudged right where it would run into the
-    # name before it: with the x scale running to 2032.5 (room right of the 2026 line ends for the
-    # reading's marks), H.W. Bush's four years are narrower than its name.
-    # Bands first, then names, so a name that runs past its band isn't painted over by the next.
+    # Bands first, then names: "H.W. Bush" runs 0.8 units past its band, and Clinton's band, drawn
+    # after it, covered the last stroke of its "h".
     for i, (name, a, b) in enumerate(d["presidents"]):
         x0, x1 = xv(max(a, X0)), xv(min(b, X1))
         if i % 2 == 0:
             c.add(f'<rect x="{f(x0)}" y="{f(py0)}" width="{f(x1 - x0)}" height="{f(py1 - py0)}" fill="{BAND}"/>')
-    prev_right = -1e9
     for i, (name, a, b) in enumerate(d["presidents"]):
         x0, x1 = xv(max(a, X0)), xv(min(b, X1))
-        half = tw(name, SMALL) / 2
-        cx = max((x0 + x1) / 2, prev_right + 4 + half)
-        prev_right = cx + half
-        c.text(cx, py1 - 8, name, SMALL, INK, anchor="middle")
+        c.text((x0 + x1) / 2, py1 - 8, name, SMALL, INK, anchor="middle")
         c.region(name + str(a), x0, py0, x1 - x0, py1 - py0)
     hgrid(c, px0, px1, [yv(v) for v in (25, 50, 75, 100)], "#cfcdc8", "3 3")
     ylabels(c, px0 - 5, ["25", "50", "75", "100"], [yv(v) for v in (25, 50, 75, 100)])

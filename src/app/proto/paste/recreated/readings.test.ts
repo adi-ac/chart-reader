@@ -1,10 +1,11 @@
 // The nine Real samples' stored readings on their recreated SVGs: each honours the contract,
 // keeps its stored text exactly apart from the edits recorded in <name>.edits.json, and maps to
-// the screen with no warnings (marks 44px apart at 320px, each beside its region).
+// the screen with no warnings (marks 44px apart at 320px, 28px inside a tight cluster, each beside
+// its region).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { MARK_LAYOUT, chartAlt, limitAnchor, toReadingScreen } from "@/lib/reading/screen";
+import { MARK_LAYOUT, type ReadingScreen, chartAlt, limitAnchor, toReadingScreen } from "@/lib/reading/screen";
 import { validateReading } from "@/lib/reading/validate";
 import { applyEdits } from "./recreate";
 import { RECREATED_READINGS } from "./readings";
@@ -27,6 +28,30 @@ const limitRegion = (reading: (typeof RECREATED_READINGS)[number]["reading"], so
   limitAnchor(reading.limits.find((l) => l.id === sourceId)!, reading.chart, reading.questions);
 const gapTo = (p: { x: number; y: number }, b: { x: number; y: number; width: number; height: number }) =>
   Math.hypot(Math.max(b.x * W - p.x * W, 0, p.x * W - (b.x + b.width) * W), Math.max(b.y * H - p.y * H, 0, p.y * H - (b.y + b.height) * H));
+
+type Note = { id: string; mark: { x: number; y: number }; region: Box; regions: Box[]; claim: boolean };
+// Every mark with what it points at: a claim's first evidence region (and all of them), a limit's
+// trap or spotlight.
+const marksAndRegions = (reading: (typeof RECREATED_READINGS)[number]["reading"], screen: Pick<ReadingScreen, "claims" | "limits">): Note[] => {
+  const evidence = (sourceId: string) => reading.claims.find((c) => c.id === sourceId)?.evidence.map((e) => e.region) ?? [];
+  return [
+    ...screen.claims.map((c) => ({ id: c.id, mark: c.mark, region: evidence(c.sourceId)[0] ?? null, regions: evidence(c.sourceId), claim: true })),
+    ...screen.limits.map((l) => {
+      const region = l.mark ? limitRegion(reading, l.sourceId) : null;
+      return { id: l.id, mark: l.mark, region, regions: region ? [region] : [], claim: false };
+    }),
+  ].filter((n): n is Note => !!n.mark && !!n.region);
+};
+const overlapping = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const boxGap = (a: Box, b: Box) =>
+  Math.hypot(Math.max(a.x * W - (b.x + b.width) * W, 0, b.x * W - (a.x + a.width) * W), Math.max(a.y * H - (b.y + b.height) * H, 0, b.y * H - (a.y + a.height) * H));
+// Beside one of its own regions and nearer it than any other claim's region (every one, however
+// close): what a mark of a tight cluster is held to.
+const seatedStrictly = (n: Note, notes: Note[]) => {
+  const own = Math.min(...n.regions.map((g) => gapTo(n.mark, g)));
+  const others = notes.filter((o) => o.claim && o !== n).flatMap((o) => o.regions).filter((g) => !n.regions.some((h) => overlapping(g, h)));
+  return { own, beside: own <= BESIDE, nearest: others.find((g) => gapTo(n.mark, g) <= own) };
+};
 
 for (const { id, reading, avoid } of RECREATED_READINGS) {
   test(`${id}: honours the contract`, () => {
@@ -56,30 +81,47 @@ for (const { id, reading, avoid } of RECREATED_READINGS) {
     const r = toReadingScreen(reading, { image, avoid });
     assert.ok(r.ok);
     if (!r.ok) return;
-    const claimRegion = (sourceId: string) => reading.claims.find((c) => c.id === sourceId)?.evidence[0]?.region ?? null;
-    const claims = r.screen.claims.map((c) => ({ id: c.id, mark: c.mark, region: claimRegion(c.sourceId), claim: true }));
-    const notes = [
-      ...claims,
-      ...r.screen.limits.map((l) => ({ id: l.id, mark: l.mark, region: l.mark ? limitRegion(reading, l.sourceId) : null, claim: false })),
-    ].filter((n): n is { id: string; mark: { x: number; y: number }; region: Box; claim: boolean } => !!n.mark && !!n.region);
-    const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const notes = marksAndRegions(reading, r.screen);
     for (const n of notes) {
-      const others = notes.filter((o) => o.claim && o !== n && !overlaps(o.region, n.region));
+      const others = notes.filter((o) => o.claim && o !== n && !overlapping(o.region, n.region));
       for (const o of others) assert.ok(gapTo(n.mark, o.region) > 0, `${id}: mark ${n.id} sits on mark ${o.id}'s region`);
-      const own = gapTo(n.mark, n.region);
+      // Beside any of its own regions: a claim about two line ends may sit by either.
+      const own = Math.min(...n.regions.map((g) => gapTo(n.mark, g)));
       if (own <= BESIDE) continue;
       assert.ok(
         r.placementNotes.some((note) => note.startsWith(`mark ${n.id}: sits `) && note.includes("off its region")),
         `${id}: mark ${n.id} is ${own.toFixed(1)}px from its region, with no placement note saying why`,
       );
-      // Regions closer together than a mark is wide (the Pew watchdog's line ends, 10px apart)
-      // can't be told apart by where a mark sits, so only farther ones are compared.
-      const boxGap = (a: Box, b: Box) =>
-        Math.hypot(Math.max(a.x * W - (b.x + b.width) * W, 0, b.x * W - (a.x + a.width) * W), Math.max(a.y * H - (b.y + b.height) * H, 0, b.y * H - (a.y + a.height) * H));
+      // Regions closer together than a mark is wide can't be told apart by where a mark sits, so
+      // only farther ones are compared (a tight cluster's marks are held to more, below).
       for (const o of others)
         if (boxGap(n.region, o.region) >= MARK_LAYOUT.markSize)
           assert.ok(own < gapTo(n.mark, o.region), `${id}: mark ${n.id} is nearer mark ${o.id}'s region than its own`);
     }
+  });
+
+  // Marks closer than 44px (2026-11-28, Adi: option (b) for gaps item 42) only in a tight cluster:
+  // claims whose regions are within a mark's width of each other, at least clusterApart (28px)
+  // apart, each beside its own region and nearer it than any other claim's.
+  test(`${id}: marks closer than ${MARK_LAYOUT.minApart}px are a tight cluster, each beside its own region`, () => {
+    const r = toReadingScreen(reading, { image, avoid });
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    const notes = marksAndRegions(reading, r.screen);
+    for (const a of notes)
+      for (const b of notes) {
+        if (a.id >= b.id) continue;
+        const apart = Math.hypot((a.mark.x - b.mark.x) * W, (a.mark.y - b.mark.y) * H);
+        if (apart >= MARK_LAYOUT.minApart - 0.5) continue;
+        assert.ok(a.claim && b.claim, `${id}: marks ${a.id} and ${b.id} are ${apart.toFixed(1)}px apart and not both claims`);
+        assert.ok(boxGap(a.region, b.region) < MARK_LAYOUT.markSize, `${id}: marks ${a.id} and ${b.id} are ${apart.toFixed(1)}px apart, but their regions aren't within a mark's width`);
+        assert.ok(apart >= MARK_LAYOUT.clusterApart - 0.5, `${id}: marks ${a.id} and ${b.id} are ${apart.toFixed(1)}px apart`);
+        for (const n of [a, b]) {
+          const s = seatedStrictly(n, notes);
+          assert.ok(s.beside, `${id}: mark ${n.id}, in a tight cluster, is ${s.own.toFixed(1)}px from its region`);
+          assert.ok(!s.nearest, `${id}: mark ${n.id}, in a tight cluster, is as near another claim's region as its own`);
+        }
+      }
   });
 
   // The header (title, subtitle, logo, legend) is never under a mark (2026-11-26).
@@ -103,6 +145,22 @@ test("pew-tax-frustrations: the x axis title has the recreated subtitle's wordin
   assert.doesNotMatch(chartAlt(reading.chart), /_/);
   const stored = JSON.parse(readFileSync("samples/pew-tax-frustrations.reading.json", "utf8")).reading;
   assert.equal(stored.chart.axes.find((a: { id: string }) => a.id === "x").title, "% who say each bothers them ___ about the federal tax system");
+});
+
+// Gaps item 42 (closed 2026-11-28): the watchdog's 2026 line ends take four marks, seated as a tight
+// cluster; every mark on it sits beside its own point, and none is as near another claim's.
+test("pew-news-watchdog: every mark beside its own point, none nearer another claim's", () => {
+  const { reading, avoid } = RECREATED_READINGS.find((r) => r.id === "pew-news-watchdog")!;
+  const r = toReadingScreen(reading, { image, avoid });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const notes = marksAndRegions(reading, r.screen).filter((n) => n.claim);
+  assert.equal(notes.length, reading.claims.length);
+  for (const n of notes) {
+    const s = seatedStrictly(n, notes);
+    assert.ok(s.beside, `mark ${n.id} is ${s.own.toFixed(1)}px from its point`);
+    assert.ok(!s.nearest, `mark ${n.id} is as near another claim's point as its own`);
+  }
 });
 
 test("an axis-title edit refuses a reading whose title isn't the original", () => {
