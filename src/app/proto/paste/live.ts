@@ -61,8 +61,8 @@ export async function readForReal(image: Blob, signal: AbortSignal): Promise<Liv
   }
 }
 
-// The drop box's messages when a real read can't give a reading (proposed 2026-11-27; Adi edits
-// the words). Each shows in the drop box as a file message (DropMessage, kind "file").
+// The drop box's messages when a real read can't give a reading (proposed 2026-11-27; Adi's wording
+// 2026-11-28). Each shows in the drop box as a file message (DropMessage, kind "file").
 const time = (at: number) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(at);
 const nextMonth = (now: number) => {
   const d = new Date(now);
@@ -74,13 +74,13 @@ export function liveMessage(r: Exclude<LiveRead, { ok: true }>, now = Date.now()
     case "daily_limit":
       return `You’ve used today’s 5 chart reads. You can read another after ${time(r.retryAt ?? now)}, or try a sample below.`;
     case "monthly_cap":
-      return `ChartReader has used this month’s reading budget, so new charts can’t be read until ${nextMonth(now)}. You can still try a sample below.`;
+      return `ChartReader has reached this month’s reading limit, so new charts can’t be read until ${nextMonth(now)}. You can still try a sample below.`;
     case "timeout":
-      return "Reading this chart took too long, so ChartReader stopped. Please try again, or upload a smaller or simpler chart.";
+      return "Reading this chart took too long. Please try again, or upload a simpler chart.";
     case "read_failed":
       return "ChartReader couldn’t finish reading this chart. Please try again, or upload a clearer chart.";
     case "invalid":
-      return "That image can’t be read. Upload a PNG, JPEG, WebP or HEIC screenshot or photo of a chart.";
+      return "That image can’t be read. Upload a PNG, JPEG, WebP, or HEIC screenshot or photo of a chart.";
     case "unavailable":
     case "off":
     default:
@@ -88,5 +88,6 @@ export function liveMessage(r: Exclude<LiveRead, { ok: true }>, now = Date.now()
   }
 }
 
-// Proposed, not shown yet (Adi to place and word): the paste screen's privacy line.
-export const PRIVACY_NOTE = "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t keep them.";
+// The paste screen's privacy line (Adi, 2026-11-28): a caption under the drop box, shown only when
+// the server reads for real (Flow.tsx).
+export const PRIVACY_NOTE = "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t store them.";
