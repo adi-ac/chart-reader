@@ -36,7 +36,7 @@ import { failureMessage } from "@/lib/paste/failure";
 import { type LiveRead, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
 import { Questions } from "./Questions";
 import { READ_ESTIMATE_MS } from "@/lib/paste/countdown";
-import { type CountdownGap, ReadProgress, STEPS } from "./ReadProgress";
+import { type CountdownGap, type CountdownSize, ReadProgress, STEPS } from "./ReadProgress";
 import "./choose-height.css";
 import "./logo-row.css";
 import "./theme-image.css";
@@ -95,8 +95,10 @@ export type Settings = {
   wait: "quick" | "today" | "40" | "65" | "90";
   // The gap between the read's status line and its countdown (ReadProgress), in px.
   countdownGap: CountdownGap;
+  // The countdown's type role: caption (today) or the status line's own (ReadProgress).
+  countdownSize: CountdownSize;
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", countdownGap: "4" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", countdownGap: "4", countdownSize: "caption" };
 
 // What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
@@ -434,6 +436,7 @@ export function PasteFlow({
     touch,
     logos,
     countdownGap: settings.countdownGap,
+    countdownSize: settings.countdownSize,
     samples,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
@@ -448,6 +451,7 @@ type ScreenProps = {
   touch: boolean;
   logos: boolean;
   countdownGap: CountdownGap;
+  countdownSize: CountdownSize;
   samples: Sample[];
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
@@ -456,10 +460,10 @@ type ScreenProps = {
 // ---- Shared parts ----
 
 /** The read's progress, focused while it runs (a focus-target: no ring). */
-function Progress({ stage, gap }: { stage: Extract<Stage, { kind: "reading" }>; gap: CountdownGap }) {
+function Progress({ stage, gap, size }: { stage: Extract<Stage, { kind: "reading" }>; gap: CountdownGap; size: CountdownSize }) {
   return (
     <div id={PROGRESS} tabIndex={-1} className="focus-target">
-      <ReadProgress step={stage.step} countdown={stage.countdown} gap={gap} />
+      <ReadProgress step={stage.step} countdown={stage.countdown} gap={gap} size={size} />
     </div>
   );
 }
@@ -560,7 +564,7 @@ function Samples(p: ScreenProps) {
         )}
       >
         <div className={fadeIn}>
-          <Progress stage={reading} gap={p.countdownGap} />
+          <Progress stage={reading} gap={p.countdownGap} size={p.countdownSize} />
         </div>
       </main>
     );
