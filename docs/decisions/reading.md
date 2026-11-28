@@ -717,7 +717,7 @@ Adi's decisions: real reads are open to anyone, **5 per visitor per day** and a 
   - API or store down, or no answer: "ChartReader can’t read charts right now. Please try again in a few minutes."
   - the server refused the image: "That image can’t be read. Upload a PNG, JPEG, WebP, or HEIC screenshot or photo of a chart."
   - The daily limit, "no usable reading" and "API or store down" lines are unchanged. `src/lib/paste/live.test.ts` holds every line to its words.
-- **Privacy, on the page (Adi, 2026-11-28):** "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t store them." (`live.ts`, `PRIVACY_NOTE`). A caption centered directly under the drop box, above "Try a sample": the formats line's style (`text-caption`, `text-ink-muted`), `mt-3` (12px) under the box, `max-w-lede`, two lines at 390px and one at 1440. Shown only when `GET /api/read` says real reads are on (and hidden again if a read finds them off), since otherwise nothing leaves the browser.
+- **Privacy, on the page (Adi, 2026-11-28):** "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t store them." (`live.ts`, `PRIVACY_NOTE`). A caption centered directly under the drop box, above "Try a sample": the formats line's style (`text-caption`, `text-ink-muted`), `mt-3` (12px) under the box, `max-w-lede`, two lines at 390px and one at 1440. Shown only when `GET /api/read` says real reads are on (and hidden again if a read finds them off), since otherwise nothing leaves the browser. **Removed the same day (Adi, below):** the paste screen carries no privacy line.
 - **Tested without spending:** `src/lib/read/live/handler.test.ts` runs the server side against a fake Messages API and an in-memory store; the paste screen was checked in Chromium with `/api/read` mocked.
 - **Live on the preview (2026-11-28):** Adi connected the Upstash store (`triage-desk-limits`, shared with another app; every key here starts `cr:read:`, so they don't meet) and added `ANTHROPIC_API_KEY` from a new Anthropic workspace, "ChartReader live", with its own $30 hard limit, so the eval and the live app no longer share a spend limit. `GET /api/read` answers `{"enabled":true}`; the first read is above (Duration). Two quality notes from it are in gaps.md (items 34 and 43).
 
@@ -725,7 +725,7 @@ Adi's decisions: real reads are open to anyone, **5 per visitor per day** and a 
 
 Adi's call: "/" becomes ChartReader itself (adi-chartreader.vercel.app), as decided on `/proto/paste`, with nothing new and none of the review tools.
 
-- **What "/" is:** the paste screen with the Recreated samples (no set picker), real reads for a pasted, dropped or chosen chart, the questions page, the reading with Download reading as image, the failure and limit messages, the privacy line, and the header's theme switch (System, Light, Dark; `?theme=` still works, since the switch uses it).
+- **What "/" is:** the paste screen with the Recreated samples (no set picker), real reads for a pasted, dropped or chosen chart, the questions page, the reading with Download reading as image, the failure and limit messages, the privacy line (removed later that day, below), and the header's theme switch (System, Light, Dark; `?theme=` still works, since the switch uses it).
 - **Not on "/":** the sample-set picker, the panel and its "Paste · Start over" bar, and every URL parameter that changed the design (`?v`, `?show`, `?read`, `?touch`). They stay on `/proto/paste`.
 - **What replaces "Start over":** "Read another chart" on the reading, wired at last (gaps item 14): back to the paste screen, empty, scrolled to the top, its heading focused. The ChartReader wordmark in the header links to "/", which starts over from anywhere, the questions page included. A failure or limit already comes back to the drop box on its own.
 - **Real reads off (no key or no store):** a pasted chart gets the existing "ChartReader can’t read charts right now. Please try again in a few minutes." instead of a stand-in reading. The workbench keeps its stand-in (the stored reading the same size, else the ferry), which was only ever a prototype's stand-in: on "/" it would show a reading of a different chart.
@@ -911,4 +911,10 @@ Every other expected limit is in every run:
 - the streamed schedule in `timing.ts`, which now gives only a read's whole duration for "Today".
 
 "Quick" and "Today" stay. The streamed proposal above ("Where a read's time goes") is kept as a record of what was tried.
+
+## 2026-11-28: no privacy line on the paste screen
+
+Adi's call: the line under the drop box, "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t store them.", is removed from "/" and the workbench, with its code (`PRIVACY_NOTE` in `live.ts`, the `live` state in `PasteFlow.tsx` that showed it once `GET /api/read` said real reads were on) and its test. His portfolio will carry a note that apps like Triage Desk and ChartReader use Claude for their analyses.
+
+`GET /api/read` stays: the paste screen still asks it whether to read a pasted chart for real (`readsAreReal`). Nothing else changes about what's read or kept: the image goes to Anthropic to be read, and ChartReader doesn't store it (PRODUCT.md).
 
