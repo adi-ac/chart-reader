@@ -1,5 +1,5 @@
 "use client";
-// PROTOTYPE (2026-11-27): the reading's "Download reading as image" button (decisions/reading.md,
+// The reading's "Download reading as image" button (decisions/reading.md,
 // "Copy reading as image", later the same day). It renders the image (render.ts) and saves it as
 // a PNG. The feedback is the system's own, so the button's label never changes:
 // - where the browser has showSaveFilePicker (Chrome and Edge on desktop), its native Save
@@ -7,11 +7,10 @@
 // - everywhere else, a plain download (<a download>): most browsers save it to Downloads and
 //   show their own download indicator; iPhone Safari shows it to preview or share.
 // A press while the image renders is ignored. A visually hidden status tells a screen reader the
-// result, which neither path says once the file is written. Delete src/app/proto with the
-// prototype.
+// result, which neither path says once the file is written.
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import type { Rendered } from "./render";
+import type { Rendered } from "@/lib/reading/image/render";
 
 const SAVED = "Reading saved as an image.";
 const FAILED = "The image couldn’t be saved. Try again.";

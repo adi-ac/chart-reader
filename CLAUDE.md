@@ -1,6 +1,14 @@
 # ChartReader
 
-ChartReader is a web app that reads charts you didn't make. It checks the numbers with you, then explains what the chart shows and what it can't. The app is not scaffolded yet.
+ChartReader is a web app that reads charts you didn't make. It checks the numbers with you, then explains what the chart shows and what it can't. It runs at "/" (`src/app/page.tsx`, deployed at adi-chartreader.vercel.app).
+
+## Code
+
+- `src/app/page.tsx` is the app: the paste screen with the Recreated samples, the questions page, the reading. `src/app/api/read/route.ts` is the real read.
+- `src/components/app/` holds the app's screens (`PasteFlow`, `Questions`, `ReadingView`, `ReadProgress`, `DownloadReading`, the illustration and source logos). `src/components/ui/` is the design system they're built from.
+- `src/lib/paste/` is what the paste screen takes and says (intake, HEIC, failure paths, the real read's client side and messages); `src/lib/read/` the read and its server side; `src/lib/reading/` the contract and the screen mapping, with `image/` for Download reading as image.
+- `src/samples/` is the app's nine samples (Recreated charts, their readings and `draw.py`).
+- `/proto/paste` is Adi's workbench: the same `PasteFlow` with its sample sets, picker and panel. `/test-screen`, `/test-questions` and `/components` are review pages. All four are noindex and unlinked; the app never imports from `src/app/proto` or the test pages.
 
 ## Product
 

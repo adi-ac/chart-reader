@@ -19,7 +19,7 @@ import { NavBar } from "@/components/ui";
 import { toReadingScreen } from "@/lib/reading/screen";
 import chart from "@/app/components/sample-chart.svg";
 import { ferryAnswers, ferryReading } from "./ferry-reading";
-import { ReadingView } from "./ReadingView";
+import { ReadingView } from "@/components/app/ReadingView";
 
 export const metadata: Metadata = {
   title: "Test screen",
