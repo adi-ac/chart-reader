@@ -1,11 +1,12 @@
 import { APIError, APIUserAbortError } from "@anthropic-ai/sdk";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { MessagesApi } from "../src/lib/read/api";
-import { readChart, type ChartImage } from "../src/lib/read/readChart";
+import { MODEL, type MessagesApi } from "../src/lib/read/api";
+import { type CallTiming, type ChartImage, type ReadConfig, readChart } from "../src/lib/read/readChart";
 import {
   BUDGET_USD,
   RUNS_PER_CHART,
+  dollars,
   SpendTracker,
   projectCost,
   type CostBaseline,
@@ -23,6 +24,8 @@ export interface RunRecord {
   outcome: RunOutcome;
   score: RunScore;
   judge: JudgeOutcome | null;
+  /** The read's wall time and each call's (2026-11-28): ms, ms to first text, tokens. Older runs have none. */
+  timing?: { ms: number; calls: CallTiming[] };
 }
 
 export class RefusedToStart extends Error {}
@@ -41,6 +44,10 @@ export interface EvalOptions {
   follows?: string;
   /** Holdout runs: retired holdout charts that were skipped, with why. */
   skipped?: { file: string; reason: string }[];
+  /** A comparison run (2026-11-28): another model or effort for the read. Never an official result. */
+  variant?: ReadConfig & { label: string };
+  /** The spend limit: BUDGET_USD, or what's left of one budget shared with another comparison run. */
+  limitUsd?: number;
 }
 
 export interface EvalResult {
@@ -76,7 +83,9 @@ export function describeError(err: unknown): string {
 }
 
 export async function runEval(options: EvalOptions): Promise<EvalResult> {
-  const { api, charts, loadImage, baseline, outDir, concurrency = 3, suite = "link1", follows, skipped } = options;
+  const { api, charts, loadImage, baseline, outDir, concurrency = 3, suite = "link1", follows, skipped, variant, limitUsd = BUDGET_USD } = options;
+  const config: ReadConfig = variant ? { model: variant.model, effort: variant.effort } : {};
+  const readModel = config.model ?? MODEL;
   const log = options.log ?? (() => {});
 
   if (!baseline) {
@@ -85,15 +94,15 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     );
   }
   const withImages = charts.map((chart) => ({ chart, image: loadImage(chart.file) }));
-  const projection = await projectCost(api, withImages, baseline);
+  const projection = await projectCost(api, withImages, baseline, config, limitUsd);
   if (!projection.withinBudget) {
     throw new RefusedToStart(
-      `Projected cost $${projection.totalUsd.toFixed(2)} is over the $${BUDGET_USD} budget. Not starting.`,
+      `Projected cost $${projection.totalUsd.toFixed(2)} is over the $${dollars(limitUsd)} budget. Not starting.`,
     );
   }
-  log(`Projected cost $${projection.totalUsd.toFixed(2)} (budget $${BUDGET_USD}). Starting ${projection.runs} runs.`);
+  log(`Projected cost $${projection.totalUsd.toFixed(2)} (budget $${dollars(limitUsd)}). Starting ${projection.runs} runs.`);
 
-  const tracker = new SpendTracker();
+  const tracker = new SpendTracker(limitUsd);
   const controller = new AbortController();
   let abortReason: string | null = null;
   const abort = (reason: string) => {
@@ -111,9 +120,15 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     if (controller.signal.aborted) return;
     const signal = controller.signal;
     let outcome: RunOutcome;
+    const calls: CallTiming[] = [];
     try {
       // Spend is counted per call, so a failure in call 2 still counts call 1.
-      outcome = await readChart(api, image, { signal, onUsage: (usage) => tracker.add(usage) });
+      outcome = await readChart(api, image, {
+        signal,
+        config,
+        onUsage: (usage) => tracker.add(usage, readModel),
+        onCall: (c) => calls.push(c),
+      });
     } catch (err) {
       if (signal.aborted) return;
       const infra = infrastructureFailure(err);
@@ -142,14 +157,15 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
       }
     }
 
-    const record: RunRecord = { file: chart.file, group: chart.group, run, outcome, score, judge };
+    const timing = { ms: calls.reduce((sum, c) => sum + c.ms, 0), calls };
+    const record: RunRecord = { file: chart.file, group: chart.group, run, outcome, score, judge, timing };
     records.push(record);
     const name = `${chart.file.replace(/[/\\]/g, "__")}__${run}.json`;
     writeFileSync(path.join(runsDir, name), `${JSON.stringify(record, null, 2)}\n`);
     log(`${score.pass ? "pass" : "FAIL"}  ${chart.file} #${run}  ($${tracker.spentUsd.toFixed(2)} spent)`);
 
     if (tracker.overLimit) {
-      abort(`actual spend $${tracker.spentUsd.toFixed(2)} passed the $${BUDGET_USD} budget`);
+      abort(`actual spend $${tracker.spentUsd.toFixed(2)} passed the $${dollars(limitUsd)} budget`);
     }
   };
 
@@ -178,6 +194,8 @@ export async function runEval(options: EvalOptions): Promise<EvalResult> {
     suite,
     follows,
     skipped,
+    variant,
+    limitUsd,
   });
   writeFileSync(path.join(outDir, "report.json"), `${JSON.stringify(report.json, null, 2)}\n`);
   const reportPath = path.join(outDir, "report.md");
