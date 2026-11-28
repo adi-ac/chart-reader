@@ -6,7 +6,7 @@
 //
 // The Samples layout (Adi's pick, 2026-11-23, laid out after a reference he likes): Adi's
 // illustration over a centered heading, "What does this chart say?", centered supporting text, a
-// drop box with Choose file, the privacy line when real reads are on, "Try a sample" with the
+// drop box with Choose file, "Try a sample" with the
 // sources' logos, and nine charts in a 3 × 3 grid (2 × 4 on tablets, where the ninth is hidden;
 // one column of all nine on phones). After a choice, the read's Loader; then the questions page or
 // the reading, or a failure path's message back in the drop box (failure.ts).
@@ -33,7 +33,7 @@ import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { failureMessage } from "@/lib/paste/failure";
-import { type LiveRead, PRIVACY_NOTE, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
+import { type LiveRead, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 import "./choose-height.css";
@@ -185,17 +185,9 @@ export function PasteFlow({
   // Whether the server reads for real (live.ts), asked once; a read in flight, to stop on leaving.
   const real = useRef<Promise<boolean> | null>(null);
   const inFlight = useRef<AbortController | null>(null);
-  // The same answer, for the privacy line under the drop box: shown only once the server says it
-  // reads for real.
-  const [live, setLive] = useState(false);
   useEffect(() => {
     real.current = readsAreReal();
-    let on = true;
-    void real.current.then((yes) => on && setLive(yes));
-    return () => {
-      on = false;
-      inFlight.current?.abort();
-    };
+    return () => inFlight.current?.abort();
   }, []);
 
   useEffect(
@@ -277,9 +269,8 @@ export function PasteFlow({
           });
           return;
         }
-        // Real reads turned out to be off, and the privacy line goes.
+        // Real reads turned out to be off.
         real.current = Promise.resolve(false);
-        setLive(false);
       }
 
       // Real reads off: the app can't read a pasted chart and says so; the workbench reads a
@@ -431,7 +422,6 @@ export function PasteFlow({
     stage: shown.kind === "questions" ? { kind: "empty" } : shown,
     drag: dragShown,
     message: messageShown,
-    live,
     touch,
     logos,
     samples,
@@ -445,8 +435,6 @@ type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
   message: DropMessageProps | null;
-  /** The server reads for real (GET /api/read): the privacy line shows under the drop box. */
-  live: boolean;
   touch: boolean;
   logos: boolean;
   samples: Sample[];
@@ -651,11 +639,6 @@ function Samples(p: ScreenProps) {
           {/* The message, under the button (DropMessage). */}
           <DropMessage message={p.message} />
         </div>
-
-        {/* Where a chart goes (Adi, 2026-11-28): only when the server reads for real, since
-            otherwise nothing leaves the browser. The formats line's caption style, 12px under the
-            box. */}
-        {p.live && <p className="mt-3 max-w-lede text-center text-caption text-pretty text-ink-muted">{PRIVACY_NOTE}</p>}
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
             right, centered on each other, at every width (on phones too since Adi, 2026-11-25:

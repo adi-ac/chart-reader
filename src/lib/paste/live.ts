@@ -87,7 +87,3 @@ export function liveMessage(r: Exclude<LiveRead, { ok: true }>, now = Date.now()
       return "ChartReader can’t read charts right now. Please try again in a few minutes.";
   }
 }
-
-// The paste screen's privacy line (Adi, 2026-11-28): a caption under the drop box, shown only when
-// the server reads for real (Flow.tsx).
-export const PRIVACY_NOTE = "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t store them.";

@@ -1,8 +1,8 @@
-// The drop box's messages when a real read gives no reading, and the privacy line: Adi's wording
+// The drop box's messages when a real read gives no reading: Adi's wording
 // (2026-11-28), exactly, with curly apostrophes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PRIVACY_NOTE, liveMessage } from "./live";
+import { liveMessage } from "./live";
 
 const now = new Date(2026, 10, 28, 15, 0).getTime();
 const december1 = new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric" }).format(new Date(2026, 11, 1));
@@ -37,12 +37,7 @@ test("API or store down, or off: unchanged", () => {
     assert.equal(liveMessage({ ok: false, code }, now), "ChartReader can’t read charts right now. Please try again in a few minutes.");
 });
 
-test("the privacy line", () => {
-  assert.equal(PRIVACY_NOTE, "Charts you add are sent to Anthropic’s Claude to be read. ChartReader doesn’t store them.");
-});
-
 test("every message uses curly apostrophes", () => {
   for (const code of ["daily_limit", "monthly_cap", "timeout", "read_failed", "invalid", "unavailable"] as const)
     assert.doesNotMatch(liveMessage({ ok: false, code, retryAt: now }, now), /'/);
-  assert.doesNotMatch(PRIVACY_NOTE, /'/);
 });
