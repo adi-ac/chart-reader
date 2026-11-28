@@ -73,4 +73,7 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
       - **To try it again:** a prompt change, or a check that keeps the expected limits at lower effort, then a new link-1 run (`decisions/reading.md`, 2026-11-29).
     - **Sonnet 5.5 at high:** not pursued. Its misreads link 1 doesn't count were worse (`decisions/reading.md`, 2026-11-28).
     - **The live route logs each call's ms, time to first text and tokens**, so real reads show the split in Vercel's logs.
+    - **Decided (Adi, 2026-11-29): a countdown under the read's status.**
+      - "Estimated time remaining", from 65 s, in the status line's type role, 4px under it; "Almost done", then "Taking longer than usual" past the estimate.
+      - Open: the 65 s is from the eval runs. Set it from real reads' times once they're in Vercel's logs (`src/lib/paste/countdown.ts`).
 

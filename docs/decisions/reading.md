@@ -918,3 +918,38 @@ Adi's call: the line under the drop box, "Charts you add are sent to Anthropicâ€
 
 `GET /api/read` stays: the paste screen still asks it whether to read a pasted chart for real (`readsAreReal`). Nothing else changes about what's read or kept: the image goes to Anthropic to be read, and ChartReader doesn't store it (PRODUCT.md).
 
+## 2026-11-29: the real read's countdown (built; the gap and the overrun wording for Adi to confirm)
+
+Adi's request: on a real read only (a pasted, dropped or chosen chart sent to `/api/read`, never a sample), a second line under the read's status: "Estimated time remaining: 65 seconds", counting down once a second.
+
+- **The starting value, 65 s** (`READ_ESTIMATE_MS`, `src/lib/paste/countdown.ts`). The live route's timing log hadn't reached Vercel's logs from here (vercel.com isn't reachable from this environment), so it comes from the stored eval runs of today's config, Opus 5.5 at high (144 reads with both calls):
+  - at the output speed the one live read implies (93 tokens a second): median 59 s, p75 66 s, p90 73 s, and 28% of reads run past 65 s;
+  - at the speed the eval measured (111 tokens a second, consistent with the 50.5 s live read): median 50 s, p90 62 s, and 8% run past.
+
+  65 s is above the median either way, so most reads end before it runs out, which reads as good news, and few overrun. Once real reads' times are in Vercel's logs, it should be set from them.
+- **Past the estimate** (proposed): it never shows 0 or a negative number. After "1 second" it says "Almost done"; 30 s past the estimate, beyond the eval's p90 at either speed, it says "Taking longer than usual". It holds there until the read ends or times out at 280 s.
+- **The look:**
+  - "1 second", singular;
+  - `text-caption` in `text-ink-muted`, the status line's color, one size smaller;
+  - `nums-tabular` so the figures don't jitter;
+  - centered under the status, fading in once like the status words.
+- **Screen readers:** the countdown is `aria-hidden`, so a screen reader hears the status line's steps as before, not a number every second.
+- **The steps keep pace with it:** "Finding the axes", "Reading the values" and "Checking for traps" now move on every third of the estimate (about 22 s; it was 20 s) and hold on the last, so "Checking for traps" arrives at about 43 s, with about 22 s left.
+- **The size, for Adi to pick on `/proto/paste`** ("Countdown size", `?cdsize=caption` or `status`; Adi noticed the countdown is smaller than the status):
+  - "Caption", as built, `text-caption`: 13px (0.8125rem), line height 1.45, tracking 0.005em, weight 360;
+  - "Same as status", the status line's own role, `text-ui`: 14px (0.875rem), line height 1.4, tracking 0em, weight 360.
+
+  Either keeps `text-ink-muted` and `nums-tabular`, and works with any gap. "/" uses Caption until Adi picks.
+- **The gap, for Adi to pick on `/proto/paste`** ("Countdown gap", `?gap=`): 4, 6, 8, 12 or 16 px (`mt-1`, `mt-1.5`, `mt-2`, `mt-3`, `mt-4`). 4px comes first: it's the drop box's heading to its formats line, the screen's one existing line-and-secondary-line pair. "/" uses 4px until Adi picks.
+- **Previewing it without a paid read:** the workbench's Wait has three simulated real reads, "40 s", "65 s" and "90 s" (`?wait=40`, `65`, `90`): a read that ends early, on the estimate and late. A sample goes through the real read's loader and countdown for that long, then shows its stored reading. "Today" (a sample's own real-read time) also shows the countdown; "Quick" doesn't, as on "/".
+
+## 2026-11-29: the countdown, decided (Adi)
+
+Adi's picks for the real read's countdown (above, "the real read's countdown"):
+
+- **Size:** the status line's own type role, `text-ui`: 14px, line height 1.4, tracking 0em, weight 360. It keeps `text-ink-muted` and `nums-tabular`. Caption (13px) wasn't taken: next to the status line it read as smaller, not as a second line of the same message.
+- **Gap:** 4px under the status line (`mt-1`), the drop box's heading-to-formats gap. 6, 8, 12 and 16px weren't taken.
+- **Overrun:** as proposed. After "1 second" it says "Almost done", then "Taking longer than usual" 30 s past the estimate. It never shows 0 or a negative number.
+
+Built into `ReadProgress.tsx`. "/" and the workbench show the same thing. The workbench's "Countdown size" and "Countdown gap" rows are gone; its Wait previews stay: Quick, Today, 40 s, 65 s and 90 s.
+
