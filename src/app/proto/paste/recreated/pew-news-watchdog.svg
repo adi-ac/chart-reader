@@ -6,15 +6,15 @@
 <text x="20" y="66" font-size="12" fill="#57606a">% of U.S. adults who say criticism from news organizations keeps political leaders from doing</text>
 <text x="20" y="81" font-size="12" fill="#57606a">things that shouldn’t be done</text>
 <rect x="44" y="98" width="41.02" height="209" fill="#f1efe8"/>
+<rect x="130.6" y="98" width="91.15" height="209" fill="#f1efe8"/>
+<rect x="312.9" y="98" width="91.15" height="209" fill="#f1efe8"/>
+<rect x="449.63" y="98" width="45.58" height="209" fill="#f1efe8"/>
 <text x="64.51" y="299" font-size="10" fill="#1f2328" text-anchor="middle">Reagan</text>
 <text x="107.81" y="299" font-size="10" fill="#1f2328" text-anchor="middle">H.W. Bush</text>
-<rect x="130.6" y="98" width="91.15" height="209" fill="#f1efe8"/>
 <text x="176.17" y="299" font-size="10" fill="#1f2328" text-anchor="middle">Clinton</text>
 <text x="267.33" y="299" font-size="10" fill="#1f2328" text-anchor="middle">W. Bush</text>
-<rect x="312.9" y="98" width="91.15" height="209" fill="#f1efe8"/>
 <text x="358.48" y="299" font-size="10" fill="#1f2328" text-anchor="middle">Obama</text>
 <text x="426.85" y="299" font-size="10" fill="#1f2328" text-anchor="middle">Trump</text>
-<rect x="449.63" y="98" width="45.58" height="209" fill="#f1efe8"/>
 <text x="472.42" y="299" font-size="10" fill="#1f2328" text-anchor="middle">Biden</text>
 <text x="506.61" y="299" font-size="10" fill="#1f2328" text-anchor="middle">Trump</text>
 <g stroke="#cfcdc8" stroke-width="1" stroke-dasharray="3 3"><line x1="44" y1="254.75" x2="518" y2="254.75"/><line x1="44" y1="202.5" x2="518" y2="202.5"/><line x1="44" y1="150.25" x2="518" y2="150.25"/><line x1="44" y1="98" x2="518" y2="98"/></g>

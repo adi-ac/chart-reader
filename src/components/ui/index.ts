@@ -7,6 +7,7 @@ export {
   ChartMark,
   type ChartFigureLayout,
   type ChartFigureProps,
+  type ChartImageSource,
   type ChartMarkProps,
   type ChartRange,
 } from "./ChartFigure";

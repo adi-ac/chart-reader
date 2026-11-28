@@ -37,8 +37,12 @@ export function useInChartFigure(part: string) {
 // keep their places at any width.
 export type ChartFigureLayout = "stacked" | "side";
 
+// The chart: a static import (StaticImageData has these fields) or a runtime image, such as a
+// pasted chart's blob URL with the size it was measured at (2026-11-27, gaps.md item 11).
+export type ChartImageSource = Pick<StaticImageData, "src" | "width" | "height">;
+
 export type ChartFigureProps = {
-  image: StaticImageData;
+  image: ChartImageSource;
   alt: string;
   // "dark" when the image is a dark chart (a chart's dark version, shown in dark mode): its marks
   // at rest take the dark fill, light numeral and light edge instead of white, and its own edge
@@ -73,6 +77,8 @@ export function ChartFigure({ image, alt, caption, layout = "stacked", imageTone
           src={image}
           alt={alt}
           sizes={sizes[layout]}
+          // A runtime image (a blob or data URL) has no file for next/image to resize.
+          unoptimized={/^(blob|data):/.test(image.src)}
           className="chart-edge block h-auto w-full rounded-chart"
           priority
         />
