@@ -1,0 +1,425 @@
+{
+  "file": "truncated-axis-1_0269.jpg",
+  "group": "link1",
+  "run": 3,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Nvidia Sheds $1.8 Trillion in Market Cap in Turbulent Fall",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "Oct 1",
+              "Oct 6",
+              "Oct 29",
+              "Nov 2",
+              "Nov 5",
+              "Nov 8",
+              "Nov 11",
+              "Nov 12"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Share price (closing)",
+            "unit": "USD",
+            "scale": "linear",
+            "shown": true,
+            "min": 160,
+            "max": 240,
+            "ticks": [
+              "$160",
+              "$170",
+              "$180",
+              "$190",
+              "$200",
+              "$210",
+              "$220",
+              "$230",
+              "$240"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Nvidia share price (closing)",
+            "color": "green",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "October 1 to November 12, 2026",
+        "traps": [
+          {
+            "type": "truncated_axis",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "nonzero_start",
+            "axisStart": 160,
+            "detail": "The price axis starts at $160, not $0. The fall looks steeper than it is: from the $239.24 high to $166.19 is about a 31% drop, not the near-total drop the drawing suggests.",
+            "evidence": [
+              {
+                "x": 0.02,
+                "y": 0.31,
+                "width": 0.09,
+                "height": 0.48
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Nvidia's closing share price fell from a high of $239.24 on October 6 to $166.19 on November 12, 2026, a drop of about 31%.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The highest close shown is $239.24, on October 6. The chart's label says this was an all-time high, with market cap at $5.78 trillion.",
+          "basis": "read",
+          "value": {
+            "number": 239.24,
+            "unit": "USD"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.17,
+                "y": 0.315,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Oct 6 high"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.117,
+                "y": 0.417,
+                "width": 0.205,
+                "height": 0.123
+              },
+              "label": "$239.24 label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The last close shown is $166.19, on November 12. The label ties it to Nvidia announcing Huang's resignation as president and CEO.",
+          "basis": "read",
+          "value": {
+            "number": 166.19,
+            "unit": "USD"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.924,
+                "y": 0.734,
+                "width": 0.028,
+                "height": 0.028
+              },
+              "label": "Nov 12 close"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.748,
+                "y": 0.417,
+                "width": 0.222,
+                "height": 0.1
+              },
+              "label": "$166.19 label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "From the $239.24 high to the $166.19 close, the share price fell about 30.5%, or $73.05 per share.",
+          "basis": "calculated",
+          "value": {
+            "number": 30.5,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.117,
+                "y": 0.417,
+                "width": 0.205,
+                "height": 0.123
+              },
+              "label": "$239.24"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.748,
+                "y": 0.417,
+                "width": 0.222,
+                "height": 0.1
+              },
+              "label": "$166.19"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The steepest stretch runs from $213.66 on October 29 to $181.60 on November 5, a fall of about 15% in a week.",
+          "basis": "calculated",
+          "value": {
+            "number": 15,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.216,
+                "y": 0.565,
+                "width": 0.446,
+                "height": 0.08
+              },
+              "label": "$213.66 on Oct 29"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.5,
+                "y": 0.684,
+                "width": 0.306,
+                "height": 0.058
+              },
+              "label": "$181.60 on Nov 5"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.63,
+                "y": 0.46,
+                "width": 0.155,
+                "height": 0.21
+              },
+              "label": "Oct 29 to Nov 5"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Other printed closes: $186.64 on November 8 and $173.73 on November 11.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.529,
+                "y": 0.35,
+                "width": 0.336,
+                "height": 0.056
+              },
+              "label": "$186.64 on Nov 8"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.373,
+                "y": 0.284,
+                "width": 0.597,
+                "height": 0.056
+              },
+              "label": "$173.73 on Nov 11"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The title says Nvidia shed $1.8 trillion in market cap. That figure is printed, not plotted; it fits a roughly 31% fall from $5.78 trillion.",
+          "basis": "read",
+          "value": {
+            "number": 1.8,
+            "unit": "trillion USD"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.065,
+                "y": 0.06,
+                "width": 0.8,
+                "height": 0.12
+              },
+              "label": "Title"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The price axis starts at $160, not $0. The drawing makes the fall look far bigger than it is. The real drop is about 31%.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The chart lines up news events with price moves. It can't show that any event caused a move; the AI stock sell-off on November 5 hit other stocks too.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Only share price is plotted. Market cap figures ($5.78 trillion, $1.8 trillion shed) come from printed text, not from the line.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Only some dates are labelled on the time axis. Values on unlabelled days are estimates from the line, so repeat only the printed values.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 820,
+        "outputTokens": 2872,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 14867
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 673,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7580
+        },
+        "details": {
+          "inputTokens": 778,
+          "outputTokens": 2199,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7287
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "truncated_axis",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "verdict": "stated_correctly",
+          "quote": "The price axis starts at $160, not $0. The drawing makes the fall look far bigger than it is. The real drop is about 31%.",
+          "why": "The reading names the right axis and the right $160 start, and it notes that the fall looks exaggerated."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 4907,
+      "outputTokens": 435,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 25184,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 6321,
+        "firstTextMs": 2652,
+        "textChars": 1068,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 673,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7580
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 18863,
+        "firstTextMs": 6290,
+        "textChars": 3760,
+        "usage": {
+          "inputTokens": 778,
+          "outputTokens": 2199,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7287
+        }
+      }
+    ]
+  }
+}

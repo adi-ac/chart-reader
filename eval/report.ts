@@ -31,6 +31,10 @@ interface ReportInput {
   skipped?: { file: string; reason: string }[];
   /** Set when stored runs are scored again offline. The report then says it isn't a new result. */
   rescore?: { of: string; officialVerdict: string; note: string };
+  /** A comparison run (2026-11-28): the read on another model or effort. Never an official result. */
+  variant?: { label: string; model?: string; effort?: string };
+  /** The run's spend limit, when it isn't BUDGET_USD. */
+  limitUsd?: number;
 }
 
 const TITLE: Record<Suite, string> = { link1: "Link 1", holdout: "Holdout", dev: "Development check" };
@@ -52,7 +56,7 @@ function scoredRecords({ records, suite = "link1" }: ReportInput): RunRecord[] {
 }
 
 function summarize(input: ReportInput) {
-  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore } = input;
+  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore, variant, limitUsd = BUDGET_USD } = input;
   const sorted = [...records].sort(byFileAndRun);
   const scored = scoredRecords(input);
   const notSupported = sorted.filter((r) => r.group === "not_supported");
@@ -142,7 +146,8 @@ function summarize(input: ReportInput) {
     retriedRuns,
     judgeDisagreements: disagreements,
     defectsAssertedWithoutAsking,
-    cost: { projectedUsd: projection.totalUsd, spentUsd, budgetUsd: BUDGET_USD },
+    cost: { projectedUsd: projection.totalUsd, spentUsd, budgetUsd: limitUsd },
+    variant: variant ?? null,
   };
 }
 
@@ -186,7 +191,16 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
       ? `Pass bar: zero silent misses across all ${s.expectedRuns} runs. ${s.passedRuns} of ${s.runs} runs passed, with ${s.silentMisses.length} silent misses.`
       : `Pass bar: every run takes the right path with a valid reading and no contradicted traps. ${s.passedRuns} of ${s.runs} runs passed.`;
 
-  if (j.rescore) {
+  if (j.variant && j.status !== "INCOMPLETE") {
+    lines.push(
+      `# ${title} comparison run, not an official result: ${s.verdict}`,
+      "",
+      `The read on ${j.variant.model ?? "the read's model"} at ${j.variant.effort ?? "its"} effort ("${j.variant.label}"), with the same prompt, contract, answer key and judge as an official run (2026-11-28, docs/decisions/reading.md). It says how this setup does against the bar; it isn't the link-1 result.`,
+      "",
+      passBar,
+      "",
+    );
+  } else if (j.rescore) {
     lines.push(
       `# ${title} RE-SCORE, not a new result: ${s.verdict}`,
       "",

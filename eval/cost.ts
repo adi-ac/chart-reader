@@ -4,9 +4,10 @@ import type { MessageCreateParamsBase } from "@anthropic-ai/sdk/resources/beta/m
 import type { Reading } from "../src/lib/reading/contract";
 import type { WireStructure } from "../src/lib/reading/schema";
 import type { MessagesApi, TokenUsage } from "../src/lib/read/api";
-import { detailsRequest, structureRequest, type ChartImage } from "../src/lib/read/readChart";
+import { detailsRequest, structureRequest, type ChartImage, type ReadConfig } from "../src/lib/read/readChart";
 import { judgeRequest } from "./judge";
-import { PRICE_PER_MTOK, costOf } from "../src/lib/read/price";
+import { MODEL } from "../src/lib/read/api";
+import { PRICE_PER_MTOK, costOf, priceOf } from "../src/lib/read/price";
 import type { EvalChart } from "./keys";
 
 // The workspace has a hard $30/month spend cap. An eval that hits it mid-run
@@ -14,6 +15,9 @@ import type { EvalChart } from "./keys";
 // before it starts, and stops if actual spend passes it.
 
 export const BUDGET_USD = 12;
+
+/** A budget as the logs show it: $12, or $7.53 for what's left of one. */
+export const dollars = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 export const RUNS_PER_CHART = 3;
 /** Output tokens vary run to run; the projection pads the measured baseline by half. */
 export const OUTPUT_MARGIN = 1.5;
@@ -43,13 +47,17 @@ export interface CostBaseline {
  * image) is the prefix: run 1 writes it to the cache and the later runs, made
  * back to back, read it. The tail after the breakpoint is never cached.
  */
-export function cachedCallInputUsd(countedTokens: number, tailTokens: number): number {
+export function cachedCallInputUsd(
+  countedTokens: number,
+  tailTokens: number,
+  price: ReturnType<typeof priceOf> = PRICE_PER_MTOK,
+): number {
   const tail = Math.min(tailTokens, countedTokens);
   const prefix = countedTokens - tail;
   const perMtok =
-    prefix * PRICE_PER_MTOK.cacheWrite +
-    prefix * PRICE_PER_MTOK.cacheRead * (RUNS_PER_CHART - 1) +
-    tail * PRICE_PER_MTOK.input * RUNS_PER_CHART;
+    prefix * price.cacheWrite +
+    prefix * price.cacheRead * (RUNS_PER_CHART - 1) +
+    tail * price.input * RUNS_PER_CHART;
   return perMtok / 1_000_000;
 }
 
@@ -103,30 +111,37 @@ export async function projectCost(
   api: MessagesApi,
   charts: { chart: EvalChart; image: ChartImage }[],
   baseline: CostBaseline,
+  // A comparison run's model and effort for the read (2026-11-28); the judge stays on MODEL. The
+  // read is priced on its own model with the baseline's token counts (Opus 5.5 at high), which
+  // overstates a lower effort.
+  config: ReadConfig = {},
+  limitUsd: number = BUDGET_USD,
 ): Promise<Projection> {
   const tail = {
     structure: baseline.read.structure.inputTokens,
     details: baseline.read.details.inputTokens,
   };
+  const readPrice = priceOf(config.model ?? MODEL);
+  const judgePrice = priceOf(MODEL);
   const output = (u: TokenUsage) => Math.ceil(u.outputTokens * OUTPUT_MARGIN);
   const outputUsdPerRun =
-    ((output(baseline.read.structure) + output(baseline.read.details) + output(baseline.judge)) *
-      PRICE_PER_MTOK.output) /
+    ((output(baseline.read.structure) + output(baseline.read.details)) * readPrice.output +
+      output(baseline.judge) * judgePrice.output) /
     1_000_000;
 
   const projected: ChartProjection[] = [];
   for (const { chart, image } of charts) {
-    const structureInputTokens = await api.countTokens(countParams(structureRequest(image)));
+    const structureInputTokens = await api.countTokens(countParams(structureRequest(image, config)));
     const detailsInputTokens = await api.countTokens(
-      countParams(detailsRequest(image, baseline.structure)),
+      countParams(detailsRequest(image, baseline.structure, config)),
     );
     const judgeInputTokens = await api.countTokens(
       countParams(judgeRequest(chart.key, baseline.reading)),
     );
     const inputUsd =
-      cachedCallInputUsd(structureInputTokens, tail.structure) +
-      cachedCallInputUsd(detailsInputTokens, tail.details) +
-      (judgeInputTokens * PRICE_PER_MTOK.input * RUNS_PER_CHART) / 1_000_000;
+      cachedCallInputUsd(structureInputTokens, tail.structure, readPrice) +
+      cachedCallInputUsd(detailsInputTokens, tail.details, readPrice) +
+      (judgeInputTokens * judgePrice.input * RUNS_PER_CHART) / 1_000_000;
     projected.push({
       file: chart.file,
       structureInputTokens,
@@ -142,7 +157,7 @@ export async function projectCost(
     runs: charts.length * RUNS_PER_CHART,
     uncachedTail: tail,
     totalUsd,
-    withinBudget: totalUsd <= BUDGET_USD,
+    withinBudget: totalUsd <= limitUsd,
   };
 }
 
@@ -151,8 +166,9 @@ export class SpendTracker {
   spentUsd = 0;
   constructor(readonly limitUsd = BUDGET_USD) {}
 
-  add(usage: TokenUsage | null): void {
-    if (usage) this.spentUsd += costOf(usage);
+  /** One call's usage, priced on its model (the read's or the judge's; MODEL when left out). */
+  add(usage: TokenUsage | null, model: string = MODEL): void {
+    if (usage) this.spentUsd += costOf(usage, model);
   }
 
   get overLimit(): boolean {

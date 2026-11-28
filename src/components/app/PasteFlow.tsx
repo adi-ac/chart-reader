@@ -27,6 +27,7 @@ import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
+import { type ReadTokens, readDuration } from "@/lib/read/timing";
 import { heicToJpeg } from "@/lib/paste/heic";
 import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "@/lib/paste/intake";
 import { Illustration } from "./art/Illustration";
@@ -57,6 +58,9 @@ export type Sample = {
   reading: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
+  // The workbench's "Wait" (2026-11-28): the output tokens of the read that made this reading, per
+  // call, so it can be played at a real read's pace (timing.ts). Left out, the eval's medians.
+  tokens?: ReadTokens;
 };
 
 // The drop box's gap above Choose file (from the formats line) and above a rejection's message
@@ -77,12 +81,17 @@ export type Freeze = "live" | "drag" | "drag-reject" | "rejected" | "reading";
 
 // The workbench's panel (/proto/paste); the app uses the defaults.
 export type Settings = {
-  // How long a sample's read takes, its Loader's words spread over it.
+  // How long a sample's read takes, its Loader's words spread over it, when wait is "quick".
   readMs: number;
   freeze: Freeze;
   touch: "auto" | "on";
+  // How a stored reading is played (2026-11-28, docs/decisions/reading.md, "Where a read's time
+  // goes"): "quick", over readMs; "today", at a real read's pace (timing.ts), the Loader's words
+  // moving on every 20 s as a real read's do. ("Streamed" was tried and dropped: Adi,
+  // 2026-11-29, nothing shows until the reading is done.)
+  wait: "quick" | "today";
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
 
 // What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
@@ -287,21 +296,25 @@ export function PasteFlow({
       setMessage(null);
       setStage({ kind: "reading", chart, step: 0, leaving: false });
 
-      const stepMs = settings.readMs / STEPS.length;
-      for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
-      // The whole step fades out. Reduced motion: no fade.
-      at(settings.readMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
       // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
       // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
       const failed = failureMessage(chart.reading);
-      at(settings.readMs + out, () => {
+      // How long the Loader stays: the panel's length, or a real read's (the workbench's Wait).
+      const loaderMs = settings.wait === "quick" ? settings.readMs : readDuration(chart.reading, sample.tokens);
+      // The Loader's words: spread over a quick read; every 20 s, holding on the last, as a real
+      // read's do, when it takes a real read's time.
+      const stepMs = settings.wait === "today" ? LIVE_STEP_MS : loaderMs / STEPS.length;
+      for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
+      // The whole step fades out. Reduced motion: no fade.
+      at(loaderMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
+      at(loaderMs + out, () => {
         if (failed) {
           setStage({ kind: "empty" });
           setMessage({ text: failed, kind: "read" });
         } else setStage({ kind: "questions", chart });
       });
     },
-    [samples, standIn, settings.readMs, reduced, onPasted],
+    [samples, standIn, settings.readMs, settings.wait, reduced, onPasted],
   );
 
   const take = useCallback(
@@ -409,7 +422,9 @@ export function PasteFlow({
   if (shown.kind === "questions") {
     const { reading: r, image: img } = shown.chart;
     if (r.path === "read")
-      return <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} onAnother={another} />;
+      return (
+        <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} onAnother={another} />
+      );
   }
 
   const props: ScreenProps = {
