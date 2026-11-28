@@ -19,10 +19,8 @@
 }
 
 @theme inline {
-  /* Through --typeface-heading and --typeface-body (set on :root, below), so a typeface can be
-     swapped on the root without touching a utility. */
-  --font-heading: var(--typeface-heading), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--typeface-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--ff-stack-sans-headline), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--ff-stack-sans-text), ui-sans-serif, system-ui, sans-serif;
   --font-overline: var(--ff-chivo-mono), ui-monospace, monospace;
 
   /* Preflight's defaults: the page and any stray code/kbd/pre use the body face. */
@@ -768,19 +766,6 @@
 
   html {
     font-synthesis: none;
-  }
-
-  /* The faces behind --font-heading and --font-body: Stack Sans Headline and Stack Sans Text. */
-  :root {
-    --typeface-heading: var(--ff-stack-sans-headline);
-    --typeface-body: var(--ff-stack-sans-text);
-  }
-
-  /* CANDIDATE (2026-11-28), remove unless Adi picks it: Valley Sans for both, on /proto/paste's
-     panel ("Typeface"), which sets data-typeface on the root. Overlines stay Chivo Mono. */
-  :root[data-typeface="valley-sans"] {
-    --typeface-heading: var(--ff-valley-sans);
-    --typeface-body: var(--ff-valley-sans);
   }
 
   body {
