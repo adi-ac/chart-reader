@@ -523,20 +523,40 @@ function placeMarksAvoiding(
   const clampX = (x: number) => Math.min(Math.max(x, r), W - r);
   const clampY = (y: number) => Math.min(Math.max(y, r), H - r);
   const clearOfHeader = (p: Px) => !header.some((b) => distanceToBox(p, b) < r);
-  const placed: Px[] = [];
+  // One attempt's state: the marks placed so far, its notes and warnings, and the marks that found
+  // no spot nearer their own region than another claim's (strays).
+  let placed: Px[] = [];
+  let notes: string[] = [];
+  let warns: string[] = [];
+  let strays: number[] = [];
 
   // A stacked bar's segment claims go first, narrowest first: a narrow segment has the fewest spots
   // inside it, and a wider one's mark could take the room it needs. Everything else in order.
   const area = (g: Region | null) => (g ? g.width * g.height : Infinity);
-  const order = anchors
+  let order = anchors
     .map((_, i) => i)
     .sort((a, b) => Number(!insideRegion[a]) - Number(!insideRegion[b]) || (insideRegion[a] ? area(anchors[a]) - area(anchors[b]) : 0) || a - b);
-  const result: (Point | null)[] = anchors.map(() => null);
-  for (const i of order) {
-    const region = anchors[i];
-    result[i] = place(region, i);
+  // Marks are placed one at a time, so an early one can take the room a crowded later one needs
+  // (the Pew watchdog's line ends, 2026-11-28). When a mark strays, it's placed earlier and the
+  // whole placement made again; the attempt with the fewest strays is kept. Without strays, the
+  // first attempt stands and nothing changes.
+  let best: { result: (Point | null)[]; notes: string[]; warns: string[]; strays: number[] } | null = null;
+  for (let attempt = 0; attempt <= 2 * anchors.length; attempt++) {
+    placed = [];
+    notes = [];
+    warns = [];
+    strays = [];
+    const result: (Point | null)[] = anchors.map(() => null);
+    for (const i of order) result[i] = place(anchors[i], i);
+    if (!best || strays.length < best.strays.length) best = { result, notes, warns, strays };
+    if (strays.length === 0) break;
+    const first = order.find((i) => strays.includes(i))!;
+    if (order[0] === first) break;
+    order = [first, ...order.filter((i) => i !== first)];
   }
-  return result;
+  placementNotes.push(...best!.notes);
+  warnings.push(...best!.warns);
+  return best!.result;
 
   function place(region: Region | null, i: number): Point | null {
     if (!region) return null;
@@ -585,10 +605,10 @@ function placeMarksAvoiding(
       if (!found) {
         const pool = ok.some(offRegion) ? ok.filter(offRegion) : ok;
         found = pool.reduce((best, p) => (coverage(p, r, text) < coverage(best, r, text) ? p : best), pool[0]);
-        placementNotes.push(`mark ${labels[i]}: covers ${Math.round(coverage(found, r, text) * 100)}% of its area in printed text (no spot beside or on its region is clear)`);
+        notes.push(`mark ${labels[i]}: covers ${Math.round(coverage(found, r, text) * 100)}% of its area in printed text (no spot beside or on its region is clear)`);
       }
-      if (!offRegion(found)) placementNotes.push(`mark ${labels[i]}: sits on its region (nothing beside it is clear of printed text and the other claims' regions)`);
-      if (reach > off + r) placementNotes.push(`mark ${labels[i]}: sits ${Math.round(distanceToBox(found, box) - r)} pixels off its region (nothing nearer is clear of the header, the other claims' regions and the other marks)`);
+      if (!offRegion(found)) notes.push(`mark ${labels[i]}: sits on its region (nothing beside it is clear of printed text and the other claims' regions)`);
+      if (reach > off + r) notes.push(`mark ${labels[i]}: sits ${Math.round(distanceToBox(found, box) - r)} pixels off its region (nothing nearer is clear of the header, the other claims' regions and the other marks)`);
       return found;
     };
     let spot: Px | undefined;
@@ -634,7 +654,7 @@ function placeMarksAvoiding(
           spot = pool
             .filter((p) => hidden(p, r, text) <= least + 0.2)
             .reduce((best, p) => (Math.min(Math.abs(p.x - midX), Math.abs(p.y - midY)) < Math.min(Math.abs(best.x - midX), Math.abs(best.y - midY)) ? p : best));
-          placementNotes.push(
+          notes.push(
             `mark ${labels[i]}: ${distanceToBox(spot, box) > 0 ? "touches its segment's edge" : "sits in its segment"}, hiding ${Math.round(hidden(spot, r, text) * 100)}% of a printed item (the segment is narrower than a mark and its printed value)`,
           );
         }
@@ -643,16 +663,20 @@ function placeMarksAvoiding(
     for (const own of [true, false])
       for (let reach = off + r; !spot && reach <= Math.max(W, H); reach += r) {
         const ok = candidates.filter((p) => apart(p) && clearOfOthers(p) && distanceToBox(p, box) <= reach && (!own || mine(p)));
-        if (ok.length > 0) spot = pick(ok, reach);
+        if (ok.length > 0) {
+          spot = pick(ok, reach);
+          if (!own) strays.push(i);
+        }
       }
     if (!spot) {
+      strays.push(i);
       spot = candidates.find(apart);
-      if (spot) warnings.push(`mark ${labels[i]}: no room beside its region; it sits on it`);
+      if (spot) warns.push(`mark ${labels[i]}: no room beside its region; it sits on it`);
     }
     if (!spot) {
       const pool = candidates.length > 0 ? candidates : [preferred];
       spot = pool.reduce((best, p) => (nearest(p, placed) > nearest(best, placed) ? p : best), pool[0]);
-      warnings.push(
+      warns.push(
         `mark ${labels[i]}: no spot ${MARK_LAYOUT.minApart} pixels from the others in a 320-pixel window; ${nearest(spot, placed).toFixed(0)} pixels from the nearest`,
       );
     }
