@@ -73,6 +73,14 @@ Four bars rising in turn, with a line of words under them, while the reading is 
 
 It's for two waits, both shown the same way, alone and centered in the window under the header row: while the chart is read, with the step's words ("Finding the axes", "Reading the values", "Checking for traps"), and in the handoff into the reading. A wait anywhere else needs a decision first ([gaps](gaps.md), "No loading state off primary").
 
+**A real read's countdown** (Adi, 2026-11-29): while a pasted, dropped or chosen chart is read for real, never a sample, a second line sits under the step's words.
+- **What it says:** "Estimated time remaining: 65 seconds", counting down once a second ("1 second" singular). Then "Almost done", and "Taking longer than usual" 30 s past the estimate. Never 0 or a negative number.
+- **How it looks:** the same type role as the step's words, `text-ui` in `text-ink-muted`, with `nums-tabular`, centered, 4px under them (`mt-1`).
+- **Pacing:** the steps move on every third of the estimate, so they keep pace with it.
+- **Screen readers:** it's `aria-hidden`, so a screen reader hears the steps, not a number every second.
+
+`ReadProgress.tsx` and `src/lib/paste/countdown.ts` hold it; `docs/decisions/reading.md` has the why.
+
 ## The handoff into the reading
 
 After the last answer or Skip, on the same page (no route change, so no blank page): the questions fade out (210ms), the Loader runs two loops (3.3s), fades out (210ms), and the reading fades in (300ms, `animate-fade-in`). The fades are `ease-fade`. Focus goes to the Loader, then the reading's header; "Your reading is ready." is announced. Under reduced motion there are no fades, only the Loader. From the last tap to a readable reading: 4.02s (3.3s).

@@ -943,3 +943,13 @@ Adi's request: on a real read only (a pasted, dropped or chosen chart sent to `/
 - **The gap, for Adi to pick on `/proto/paste`** ("Countdown gap", `?gap=`): 4, 6, 8, 12 or 16 px (`mt-1`, `mt-1.5`, `mt-2`, `mt-3`, `mt-4`). 4px comes first: it's the drop box's heading to its formats line, the screen's one existing line-and-secondary-line pair. "/" uses 4px until Adi picks.
 - **Previewing it without a paid read:** the workbench's Wait has three simulated real reads, "40 s", "65 s" and "90 s" (`?wait=40`, `65`, `90`): a read that ends early, on the estimate and late. A sample goes through the real read's loader and countdown for that long, then shows its stored reading. "Today" (a sample's own real-read time) also shows the countdown; "Quick" doesn't, as on "/".
 
+## 2026-11-29: the countdown, decided (Adi)
+
+Adi's picks for the real read's countdown (above, "the real read's countdown"):
+
+- **Size:** the status line's own type role, `text-ui`: 14px, line height 1.4, tracking 0em, weight 360. It keeps `text-ink-muted` and `nums-tabular`. Caption (13px) wasn't taken: next to the status line it read as smaller, not as a second line of the same message.
+- **Gap:** 4px under the status line (`mt-1`), the drop box's heading-to-formats gap. 6, 8, 12 and 16px weren't taken.
+- **Overrun:** as proposed. After "1 second" it says "Almost done", then "Taking longer than usual" 30 s past the estimate. It never shows 0 or a negative number.
+
+Built into `ReadProgress.tsx`. "/" and the workbench show the same thing. The workbench's "Countdown size" and "Countdown gap" rows are gone; its Wait previews stay: Quick, Today, 40 s, 65 s and 90 s.
+

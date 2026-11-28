@@ -11,7 +11,7 @@
 // this should be set from them.
 //
 // Past the estimate it never shows 0 or a negative number: "Almost done", then, 30 s past (beyond
-// the eval's p90 at either speed), "Taking longer than usual". Proposed; Adi to confirm.
+// the eval's p90 at either speed), "Taking longer than usual" (Adi, 2026-11-29).
 export const READ_ESTIMATE_MS = 65_000;
 export const OVERRUN_LONG_MS = 30_000;
 

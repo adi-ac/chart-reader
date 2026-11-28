@@ -68,7 +68,7 @@ Does it do something on this page?                   → Button
 | [pills](docs/design/pills.md) | NavBar (the header row), FloatingPill |
 | [text](docs/design/text.md) | ReadingHeader, Overline, SectionHeader, TableNumber |
 | [reading](docs/design/reading.md) | ChartFigure, ChartMark, Mark, MarkPairs, pastelFor, NoteColumns, the NoteList parts |
-| [questions](docs/design/questions.md) | the questions page: Stepper, ChartSpotlight, Loader (the read's progress and the handoff), the handoff into the reading |
+| [questions](docs/design/questions.md) | the questions page: Stepper, ChartSpotlight, Loader (the read's progress, a real read's countdown, and the handoff), the handoff into the reading |
 | [labels](docs/design/labels.md) | StatusChip, Tag |
 | [forms](docs/design/forms.md) | TextInput |
 | [accessibility](docs/design/accessibility.md) | focus, hit areas, toggles, motion, input floor |
