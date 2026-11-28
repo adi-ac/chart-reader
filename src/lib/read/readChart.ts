@@ -93,17 +93,23 @@ const DETAILS_TASK = "Step 2 of 2. Step 1 returned this for the same image:";
  * Both calls start with the same system prompt and image, and the image block
  * carries the cache breakpoint, so call 2 can read call 1's cache entry.
  */
+/** Which model and effort read: the live read's (MODEL, high) unless the eval's comparison runs
+ *  say otherwise (2026-11-28, `npm run eval -- --model … --effort …`). */
+export type ReadConfig = { model?: string; effort?: "low" | "medium" | "high" | "xhigh" | "max" };
+export const READ_EFFORT = "high";
+
 function request(
   image: ChartImage,
   task: string,
   format: typeof STRUCTURE_FORMAT,
   maxTokens: number,
+  config: ReadConfig = {},
 ): MessageCreateParamsBase {
   return {
-    model: MODEL,
+    model: config.model ?? MODEL,
     max_tokens: maxTokens,
     system: READ_SYSTEM_PROMPT,
-    output_config: { effort: "high", format },
+    output_config: { effort: config.effort ?? READ_EFFORT, format },
     messages: [
       {
         role: "user",
@@ -125,13 +131,13 @@ function request(
   };
 }
 
-export function structureRequest(image: ChartImage): MessageCreateParamsBase {
-  return request(image, STRUCTURE_TASK, STRUCTURE_FORMAT, 32000);
+export function structureRequest(image: ChartImage, config?: ReadConfig): MessageCreateParamsBase {
+  return request(image, STRUCTURE_TASK, STRUCTURE_FORMAT, 32000, config);
 }
 
-export function detailsRequest(image: ChartImage, structure: WireStructure): MessageCreateParamsBase {
+export function detailsRequest(image: ChartImage, structure: WireStructure, config?: ReadConfig): MessageCreateParamsBase {
   const task = `${DETAILS_TASK}\n<step_1>\n${JSON.stringify(structure, null, 2)}\n</step_1>\nReturn the headline, questions, claims and limits for this reading.`;
-  return request(image, task, DETAILS_FORMAT, 32000);
+  return request(image, task, DETAILS_FORMAT, 32000, config);
 }
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; failure: ReadFailure };
@@ -186,6 +192,8 @@ export interface ReadOptions {
   onUsage?: (usage: TokenUsage) => void;
   /** Called as each call returns, with how long it took (the live route logs it). */
   onCall?: (call: CallTiming) => void;
+  /** The model and effort; the live read's when left out. */
+  config?: ReadConfig;
 }
 
 /** One call's timing and size: no image data and no reading text, only counts. */
@@ -239,7 +247,7 @@ async function readOnce(
   options: ReadOptions,
   attempt: 1 | 2,
 ): Promise<ReadOutcome> {
-  const { signal, onUsage, onCall } = options;
+  const { signal, onUsage, onCall, config } = options;
   const send = async (params: MessageCreateParamsBase, step: CallTiming["step"]) => {
     const start = Date.now();
     let firstTextMs: number | null = null;
@@ -250,7 +258,7 @@ async function readOnce(
     return message;
   };
 
-  const first = await send(structureRequest(image), "call 1");
+  const first = await send(structureRequest(image, config), "call 1");
   const structure = parseCall(first, WireStructureSchema, "call 1");
   if (!structure.ok) return { ok: false, failure: structure.failure, meta: metaFor(first, null) };
 
@@ -265,7 +273,7 @@ async function readOnce(
   let second: BetaMessage | null = null;
   let details: WireDetails | null = null;
   if (needsDetails(structure.value.path)) {
-    second = await send(detailsRequest(image, structure.value), "call 2");
+    second = await send(detailsRequest(image, structure.value, config), "call 2");
     const parsed = parseCall(second, WireDetailsSchema, "call 2");
     if (!parsed.ok) return { ok: false, failure: parsed.failure, meta: metaFor(first, second) };
     details = parsed.value;

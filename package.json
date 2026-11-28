@@ -14,7 +14,7 @@
     "test:lint": "node --import tsx --test scripts/design-lint.test.ts",
     "test:ui": "node --import tsx --test src/components/ui/pairState.test.ts src/components/ui/headline.test.ts src/components/ui/pastel.test.ts",
     "color:tokens": "tsx scripts/color-tokens.ts",
-    "test:eval": "node --import tsx --test eval/score.test.ts eval/runner.test.ts eval/wire.test.ts eval/holdout.test.ts eval/dev.test.ts",
+    "test:eval": "node --import tsx --test eval/score.test.ts eval/runner.test.ts eval/wire.test.ts eval/holdout.test.ts eval/dev.test.ts eval/variant.test.ts",
     "eval": "tsx eval/run.ts",
     "eval:baseline": "tsx eval/baseline.ts",
     "eval:rescore": "tsx eval/rescore.ts",
