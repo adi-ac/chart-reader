@@ -1,4 +1,4 @@
-// PROTOTYPE (2026-11-25): the four sources' logos for the credit row on /proto/paste, generated
+// The four sources' logos for the paste screen's credit row (PasteFlow.tsx), generated
 // from Adi's files beside this one (owid-logo.svg, pew-logo.svg, eia-logo.svg, bls-logo.svg).
 // Only the geometry is kept: paths, the BLS polygon and group transform, the EIA circle, and the
 // fill-rule and clip-rule that shape them. Every fill attribute and inline style is stripped,
@@ -13,7 +13,7 @@
 // light, 1.22:1 in dark since the box went to 0.754), so
 // it doesn't vanish into it (Adi, 2026-11-25). All four are trademarks: check each brand's
 // guidelines before this ships (samples/README.md). Decorative here: the row carries one accessible name for all four.
-// Delete with src/app/proto.
+//
 import { createElement } from "react";
 import { cx } from "@/components/ui/cx";
 

@@ -1,4 +1,4 @@
-// What /proto/paste takes (intake.ts): HEIC and HEIF are accepted for conversion (heic.ts) since
+// What the paste screen takes (intake.ts): HEIC and HEIF are accepted for conversion (heic.ts) since
 // 2026-11-26, by type or, where the system gives none, by name; a PDF is still refused; the
 // picker offers both MIME types and extensions; the formats line is Adi's wording.
 import assert from "node:assert/strict";

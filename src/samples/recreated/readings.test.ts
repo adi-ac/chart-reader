@@ -60,7 +60,7 @@ for (const { id, reading, avoid } of RECREATED_READINGS) {
 
   test(`${id}: keeps the stored reading's text exactly, apart from its recorded edits`, () => {
     const stored = JSON.parse(readFileSync(`samples/${id}.reading.json`, "utf8")).reading;
-    const file = `src/app/proto/paste/recreated/${id}.edits.json`;
+    const file = `src/samples/recreated/${id}.edits.json`;
     const edits = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
     assert.equal(words(reading), words(applyEdits(stored, edits)));
   });

@@ -1,8 +1,8 @@
-# PROTOTYPE (2026-11-26): draws the nine Real samples again as 560 x 400 SVGs in one frame, from
+# Draws the nine Real samples again as 560 x 400 SVGs in one frame, from
 # the data beside each (<name>.json), and writes the regions each stored reading points at
 # (<name>.regions.json, in SVG pixels). README.md says where each value came from.
 #
-#   python3 src/app/proto/paste/recreated/draw.py
+#   python3 src/samples/recreated/draw.py
 #
 # Needs Pillow (text widths, from Liberation Sans, metric-compatible with Arial). Delete with
 # src/app/proto.
@@ -10,7 +10,7 @@ import json, math, os, re
 from PIL import ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ART = os.path.join(HERE, "..", "art")
+ART = os.path.join(HERE, "..", "..", "components", "app", "art")
 FONTS = "/usr/share/fonts/truetype/liberation/LiberationSans-%s.ttf"
 _fonts = {}
 

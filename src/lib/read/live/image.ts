@@ -1,5 +1,5 @@
 // The live read's image check, on the server (docs/decisions/reading.md, "The read is real"). The
-// paste screen checks the same things first (src/app/proto/paste/intake.ts), but a request can
+// paste screen checks the same things first (src/lib/paste/intake.ts), but a request can
 // come from anywhere, so the server checks the bytes themselves: the type from the file's own
 // signature (not its name or the Content-Type it claims), its size, and its dimensions from its
 // header, without decoding it.

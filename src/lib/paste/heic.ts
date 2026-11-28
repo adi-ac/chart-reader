@@ -1,4 +1,4 @@
-// PROTOTYPE (2026-11-26): a HEIC or HEIF photo (an iPhone's default) made into a JPEG the read
+// A HEIC or HEIF photo (an iPhone's default) made into a JPEG the read
 // can take (Adi). The read takes JPEG, PNG, WebP and GIF only (intake.ts), so the conversion runs
 // in the browser, under the reading loader, before the image is read.
 //
@@ -9,7 +9,6 @@
 //    (scaled down to fit, never up), then quality 0.92; over 7 MB, quality steps down (0.85,
 //    0.75, 0.65); still over, the image shrinks by a fifth at a time until it fits.
 //
-// Delete src/app/proto with the prototype.
 import { MAX_BYTES, MAX_SIDE } from "./intake";
 
 type Drawable = { source: CanvasImageSource; width: number; height: number; close?: () => void };

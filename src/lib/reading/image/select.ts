@@ -1,7 +1,7 @@
-// PROTOTYPE (2026-11-27): what "Download reading as image" puts in the image (PRODUCT.md,
+// What "Download reading as image" puts in the image (PRODUCT.md,
 // Distribution: the chart with its numbered marks, the headline, the confirmed answers, the key
 // limits and a small credit). Pure, so the choice is tested (select.test.ts); render.ts draws it.
-// Delete src/app/proto with the prototype.
+//
 import type { Limit, Reading } from "@/lib/reading/contract";
 import type { ReadingScreen, ScreenClaim, ScreenLimit } from "@/lib/reading/screen";
 

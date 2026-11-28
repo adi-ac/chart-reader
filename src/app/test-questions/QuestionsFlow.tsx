@@ -52,7 +52,7 @@ import {
 import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
-import { ReadingView } from "../test-screen/ReadingView";
+import { ReadingView } from "@/components/app/ReadingView";
 
 // The handoff's timing (2026-11-23).
 // The reading's fade in, 300ms, is the animate-fade-in token (globals.css); the exits match it.
