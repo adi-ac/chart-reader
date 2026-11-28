@@ -10,7 +10,7 @@
 import type { Reading } from "../../reading/contract";
 import type { MessagesApi } from "../api";
 import { costOf } from "../price";
-import { readChart } from "../readChart";
+import { type CallTiming, readChart } from "../readChart";
 import { checkImage, type ImageCheck } from "./image";
 import { returnSlot, reserveSpend, settleSpend, takeSlot } from "./limits";
 import type { Store } from "./store";
@@ -89,8 +89,12 @@ export async function handleRead({
     return json(503, { ok: false, code: "unavailable" });
   }
 
-  // What the read has cost so far, from each call's usage as it returns.
+  // What the read has cost so far, from each call's usage as it returns, and each call's timing,
+  // for the log line (2026-11-28: where a read's time goes, in Vercel's logs).
   let spent = 0;
+  const calls: CallTiming[] = [];
+  const started = Date.now();
+  const timing = () => describeTiming(Date.now() - started, calls);
   // Its own timer, not AbortSignal.timeout, whose timer doesn't keep the process alive.
   const timer = new AbortController();
   const timeout = timer.signal;
@@ -99,19 +103,24 @@ export async function handleRead({
     const outcome = await readChart(
       live.api,
       { data: Buffer.from(bytes), mediaType: image.mediaType },
-      { signal: signal ? AbortSignal.any([signal, timeout]) : timeout, onUsage: (u) => (spent += costOf(u)) },
+      {
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        onUsage: (u) => (spent += costOf(u)),
+        onCall: (c) => calls.push(c),
+      },
     );
     await settleSpend(live.store, reservation, spent);
     if (!outcome.ok) {
-      log(`read: no reading (${outcome.failure.kind})`);
+      log(`read: no reading (${outcome.failure.kind})${timing()}`);
       return json(200, { ok: false, code: "read_failed" });
     }
+    log(`read: ok${timing()}`);
     return json(200, { ok: true, reading: outcome.reading });
   } catch (e) {
     // A call that was cut off or failed may still have been billed for what it wrote, which its
     // usage never reported: keep at least the reservation.
     const err = e as Error & { status?: number };
-    log(`read: ${timeout.aborted ? "timed out" : signal?.aborted ? "left" : `API error (${err.name}${err.status ? ` ${err.status}` : ""})`}`);
+    log(`read: ${timeout.aborted ? "timed out" : signal?.aborted ? "left" : `API error (${err.name}${err.status ? ` ${err.status}` : ""})`}${calls.length > 0 ? timing() : ""}`);
     try {
       await settleSpend(live.store, reservation, Math.max(spent, reservation.reserved / 1_000_000));
       await returnSlot(live.store, visitor, slot.member);
@@ -122,6 +131,19 @@ export async function handleRead({
   } finally {
     clearTimeout(clock);
   }
+}
+
+/**
+ * The read's timing for the log: the whole read, then each call that returned, with its attempt
+ * (#2 is the retry after a contract violation), its ms, when its first text arrived (where its
+ * thinking ended), its tokens and the length of the JSON it wrote. Counts only: never image data
+ * or reading text.
+ *   " in 50512 ms | call 1 #1 12034 ms (text from 9050 ms; in 42, cache write 7390, cache read 0, out 1196; 1350 chars) | call 2 #1 …"
+ */
+export function describeTiming(totalMs: number, calls: readonly CallTiming[]): string {
+  const call = (c: CallTiming) =>
+    `${c.step} #${c.attempt} ${c.ms} ms (${c.firstTextMs === null ? "" : `text from ${c.firstTextMs} ms; `}in ${c.usage.inputTokens}, cache write ${c.usage.cacheCreationInputTokens}, cache read ${c.usage.cacheReadInputTokens}, out ${c.usage.outputTokens}; ${c.textChars} chars)`;
+  return ` in ${totalMs} ms${calls.map((c) => ` | ${call(c)}`).join("")}`;
 }
 
 /** Whether real reads are on, for the paste screen to ask before it uploads. */

@@ -734,3 +734,181 @@ Adi's call: "/" becomes ChartReader itself (adi-chartreader.vercel.app), as deci
 - **Metadata for "/":** the title "ChartReader", the description, a canonical URL and Open Graph and Twitter text, with `metadataBase` set to the new address. No image: there's no ChartReader mark or share image to use, and the only favicon was Next.js's default "N", removed. Both wait for Adi (gaps item 44).
 - **Checked:** lint, typecheck, every test and the build; "/" end to end at 390 and 1440, light and dark, in a production build: a sample tile to its reading, Download (a 467 KB PNG), Read another chart, a chosen chart read through a mocked `/api/read` with its two questions, a daily-limit message, and real reads off. `/proto/paste` still switches sets, reads, comes back with a failure path and starts over.
 
+## 2026-11-28: where a read's time goes
+
+Adi finds real reads too slow: 50.5 s for BLS productivity and under 90 s for BLS earnings on adi-chartreader.vercel.app. Nothing was spent measuring it.
+
+**From the stored eval runs** (`eval/results/2026-11-15T*`: the 4 official sets, 156 test runs, 144 of them with both calls). No timings were stored, only each call's tokens. Output tokens include the thinking, which isn't reported apart, so the text is estimated from the stored reading's JSON at 3.5 characters a token; the rest is thinking.
+
+| Per read | Call 1 (path, chart, traps) | Call 2 (headline, questions, claims, limits) |
+| --- | --- | --- |
+| Uncached input | 42 | median 960 (p10 708, p90 1,325) |
+| Cached input (written or read) | about 6,400–10,300 | about 6,100–10,000 |
+| Output, all | median 1,196 (p10 860, p90 1,732, max 3,014) | median 3,838 (p10 3,052, p90 4,887, max 6,484) |
+| Of which text (est.) | median 381 | median 1,500 |
+| Of which thinking (est.) | median 825 | median 2,382 |
+
+- **Retries:** 0 of 156 official test runs, 0 of 48 not-supported runs, 1 of 27 holdout and dev runs.
+- **Questions:** only 5 of 144 reads with call 2 asked any (3%), one question each.
+- **Thinking:** about 64% of all output.
+- **Output speed:** BLS productivity's stored read used 881 and 3,443 output tokens, and it took 50.5 s live. That's about 93 output tokens a second with about 2 s to each call's first token. At that rate BLS earnings (1,412 and 5,124 tokens) comes to about 74 s, consistent with "under 90 s".
+- **The split, for a median read (about 58 s):**
+  - call 1: about 15 s, 26% of the read. That's about 9 s thinking and about 4 s writing its JSON.
+  - call 2: about 43 s, 74% of the read:
+    - about 26 s thinking, during which nothing new can be shown;
+    - under 1 s writing the headline and any questions (about 4% of its text);
+    - about 15 s writing the claims and limits.
+- **Spread:** the p10–p90 read is about 49–73 s; the longest stored read (8,273 output tokens) would take about 93 s.
+- **In the logs from now on:** `/api/read` logs one line per read. It gives the total ms, then for each call its attempt, ms, the ms to its first text (where its thinking ended), its tokens (input, cache write, cache read, output) and the length of the JSON it wrote. It never logs image data or reading text (`describeTiming`, `handler.ts`; `onCall`, `readChart.ts`; `onFirstText`, `api.ts`).
+
+**What re-running the 39-run test set would cost, estimated and not run.** These come from the same stored usage at list prices (Opus 5.5: $4 input, $5 cache write, $0.20 cache read, $20 output per million tokens; Sonnet 5.5: half of each). Each includes the judge, which stays on Opus 5.5 at medium (about $1.20 a set).
+
+| Setup | Estimate | Assumption |
+| --- | --- | --- |
+| Today: Opus 5.5, high | about $6.09 (reads $4.89) | The stored usage. The last official set spent $6.68 for its 51 runs. |
+| (a) Opus 5.5, medium | $4.88–5.49 | Thinking 50–75% of high's, text the same. That's 16–31% fewer output tokens, so a median read of about 42–49 s instead of 58. |
+| (b) Sonnet 5.5, high | $3.65–4.25 | Half the price. Thinking 100–150% of Opus's. Sonnet's speed isn't measured here. |
+| (c) Sonnet call 1, Opus call 2 | $5.36–6.32 | Not worth running: call 1 is only a quarter of the output, and caches are per model, so call 2 would write the image's cache instead of reading call 1's. |
+
+The full `npm run eval` also runs the 12 not-supported charts (call 1 only, about 175 output tokens each). Every setup needs the quality bar re-checked before it could ship: zero silent misses.
+
+**Making the wait feel shorter without changing the read: a prototype for Adi.**
+
+- **What call 2 writes, in order:** its JSON comes in `WireDetailsSchema`'s order: headline, questions, claims, limits. Call 2 already streams (`messages.stream`), but only its final message is used. Its structured output arrives as text deltas of the JSON, so a partial reading can be parsed as it comes with a tolerant parser. The SDK vendors one (`partialParse`, in `@anthropic-ai/sdk/_vendor/partial-json-parser`), but it's internal, so a small one of our own would be safer.
+- **What could be shown early:**
+  - when call 1 is done (about 12–15 s): the chart's type and time range (the reading's overline), axes, series and traps;
+  - after call 2's thinking (about 37 s for BLS productivity): the headline;
+  - then each claim, then each limit, a second or two apart.
+
+  Questions come right after the headline, but only 3% of reads ask any, and thinking comes first, so the questions page can open only about 2 s before today's full reading.
+- **Proposal, "Streamed":**
+  1. The Loader until call 1 is done.
+  2. Then the reading screen opens: the chart, the overline, and the Loader ("Writing the reading") where the headline will be. Each list says "0 so far" with "Still writing" under it.
+  3. The headline lands when written, then each claim with its mark, then each limit. The action bar waits for the end.
+  4. A reading with questions turns into the questions page as soon as they're written, then back into the reading after the last answer, still filling in.
+- **Prototyped on `/proto/paste`:** a panel row, "Wait": Quick (as before), Today and Streamed. It plays each sample's stored reading on a schedule made from the output tokens of the read that produced it (`src/lib/read/timing.ts`), at 93 tokens a second with 2 s to each call's first token. A sample with no stored usage (the drawn set) takes the eval's medians. `?wait=today` and `?wait=streamed` set it.
+  - BLS productivity, Today: the Loader for 50.9 s, then the whole reading.
+  - BLS productivity, Streamed: the reading opens at 11.8 s, the headline lands at 36.8 s, claims arrive from 38.4 to 48.3 s, and it's done at 50.6 s.
+  - "/" is unchanged: `ReadingView`'s `progress`, `Questions`' `stream` and `PasteFlow`'s `wait` are only set by the workbench.
+- **What it can't do:** the full reading takes as long as today. Streaming moves the first thing to see from about 50 s to about 12 s, and the headline to about 37 s, but call 2's thinking (about 26 s) is still a wait with nothing new.
+- **Wiring it for real would need:**
+  - the route to stream (Server-Sent Events or a streamed response) instead of one JSON answer;
+  - a tolerant parse on each delta;
+  - marks placed as claims arrive, which `placeMarks` today does over all of them at once, so earlier marks could move when the full set is known;
+  - a plan for the rare read that breaks the contract and is made again (1 in 231 stored runs): its streamed reading would be replaced.
+
+  Adi decides after trying it ([gaps](../design/gaps.md), item 46).
+
+## 2026-11-28: Opus 5.5 at medium and Sonnet 5.5 at high, against the link-1 set
+
+Adi approved two comparison runs of the full link-1 set, made exactly as an official run is: the same prompt, contract, answer key and judge (Opus 5.5 at medium), all 39 link-1 runs plus the 12 not-supported. Each was paid from the eval's own key and workspace, not the live one.
+
+- **(a)** Opus 5.5 at medium effort: `eval/results/2026-11-28T19-55-54-476Z-variant-opus-medium`.
+- **(b)** Sonnet 5.5 at high effort: `eval/results/2026-11-28T20-04-59-880Z-variant-sonnet-high`.
+
+**How they run:** `npm run eval -- --model … --effort … --label … --limit …`. A comparison run's report says it isn't an official result, and the holdout never follows one. Each run record now stores the read's wall time and each call's ms, ms to first text and tokens.
+
+**The cost:** $5.58 and $3.78, $9.36 for both, within the $17 Adi allowed. Neither came near its limit.
+
+**Today's config** is the last official run (`2026-11-15T20-22-15-324Z`, Opus 5.5 at high). It has no stored times, so they're estimated from its tokens at 2 s to each call's first token plus its output. Two output speeds give two estimates:
+
+- 93 tokens a second, from the one live read: a median of 59.6 s.
+- 111 tokens a second, what run (a) measured on the same model: a median of 50.6 s. That one is consistent with the 50.5 s live read of BLS productivity.
+
+| | Today: Opus 5.5, high | (a) Opus 5.5, medium | (b) Sonnet 5.5, high |
+| --- | --- | --- | --- |
+| Link 1 (silent misses; the bar is 0) | FAIL on another count, 38/39: the blurry photo once didn't name blur as its reason. 0 silent misses | PASS, 39/39, 0 silent misses | PASS, 39/39, 0 silent misses |
+| Contradicted traps | 0 | 0 | 0 |
+| Cropped legend (cant_read_reliably) | 3/3 right | 3/3 right | 3/3 right |
+| Blurry photo (read or cant_read_reliably) | right: cant_read once, read twice | right: read three times | right: read three times |
+| Multi-chart (crop_to_single_chart) | 3/3 right | 3/3 right | 3/3 right |
+| Not supported | 12/12 | 12/12 | 12/12 |
+| Questions asked (over-asks) | 4 (0): blurry twice, each log-scale chart once | 3 (0): blurry ×3 | 3 (0): blurry ×3 |
+| Read time, median | 50.6–59.6 s (est.) | 35.3 s | 33.4 s |
+| Read time, p90 | 67.4–79.7 s (est.) | 41.6 s | 43.7 s |
+| Read time, max | 78.5–93.0 s (est.) | 54.0 s | 79.4 s (a retried read) |
+| Call 1, median (first text) | 12.9–15.0 s (9.4–10.8) | 9.4 s (5.3) | 9.7 s (7.0) |
+| Call 2, median (first text) | 38.4–45.5 s (25.1–29.5) | 25.0 s (11.5) | 23.6 s (12.8) |
+| Until the headline could show, if call 2 were streamed | about 38–45 s (est.) | 21.2 s | 23.3 s |
+| Output tokens, median (call 1, call 2) | 1,205, 4,042 | 930, 2,882 | 1,262, 3,458 |
+| Output speed (measured) | not measured | 111 tokens a second | 139 tokens a second |
+| Retried reads | 0 | 0 | 1 (a trap region outside the image) |
+| Cost per link-1 read (judge apart) | $0.132 | $0.106 | $0.060 |
+| Whole run, 51 reads and the judge | $6.68 | $5.58 | $3.78 |
+| Claims and limits per reading, median | 8.5 and 6 | 7 and 5 | 7 and 5 |
+| Judge: contradicts the key | 6, all in one run (blurry #1) | 2 | 6, over 4 charts |
+| Judge: defect asserted without asking | 6, all blurry #1 | 0 | 2 |
+| First person ("I can't tell…") | 0 runs | 0 runs | 6 runs |
+
+**What got worse that link 1 doesn't count:**
+
+- **(a) Opus medium, two issues:**
+  - dual-axis-2 #1 puts the growth rate at about −0.1% in 2100 while calling the right axis 0 to 3%. The prompt does say an axis's min is its lowest printed tick, so the claim, not the range, is the slip.
+  - log-scale-2 #2's claim "extra dollars buy fewer extra years" reads income as the cause of longer lives.
+- **(a) Opus medium's readings are shorter:** about 1.5 fewer claims and 1 fewer limit a reading.
+- **(a) Opus medium's headlines:** read side by side with today's, they state the same values and caveats. None has a wrong year or a stretched range like gaps 32–34; two add "the data year isn't printed".
+- **(b) Sonnet, more and worse:**
+  - stacked-2 #2 and #3 treat the top of a stacked chart (about 71%) as the six companies' combined share, where penetration overlaps and the total means nothing. That's the stacked trap's own territory, though the trap was still stated.
+  - dual-axis-2 #1 puts a value (−0.5%) below the axis's floor.
+  - log-scale-2 #1 states an outlier (the Central African Republic at about 20 years) as a clear fact.
+  - dual-axis-1 #3 calls the latest values "early 2026" on a chart that runs to mid-2026.
+  - two readings assert a defect in the chart without asking.
+  - six readings speak in the first person, including "I kept the axes and the printed end values, but left every series name blank."
+  - one read broke the contract (a trap region outside the image) and was made again.
+  - In its favour, Sonnet's solar headline ($130 to $0.12 a watt, about 1,000-fold) matches the key more closely than today's "more than 100-fold".
+
+**Recommendation, not acted on:** Opus 5.5 at medium. It passes the bar on the same charts and takes the same paths. It is about 30–40% faster: 35 s median and 42 s p90, against 51–60 s and 67–80 s. It is about 20% cheaper, and its headlines are as good. Its two slips are of a kind today's config also makes, on charts where today's didn't.
+
+Sonnet 5.5 at high is cheaper still (about $0.06 a read) but barely faster than Opus medium (median 33 s against 35 s, a worse p90 and max). Its errors run against the product's promise: a stacked total treated as meaningful, a value past the axis, an outlier as fact, a retry, and a voice that narrates its own process. Its speed doesn't pay for that.
+
+Before switching, worth knowing:
+
+1. **Medium's shorter readings:** check which claims and limits it drops, chart by chart, against the key's other_limits.
+2. **One set each:** 39 runs per config can't separate small differences, so the 2 and 6 judge findings are a signal, not a rate.
+3. **Today's times are estimates:** a timed run of today's config, about $6.70, would make the comparison like for like.
+
+The live read stays on Opus 5.5 at high until Adi decides ([gaps](../design/gaps.md), item 46).
+
+## 2026-11-29: Opus 5.5 at medium isn't switched in; nothing shows until the reading is done
+
+**The check (Adi's bar):** before switching the live read to Opus 5.5 at medium, its shorter readings were compared, chart by chart, with today's config and the answer key's expected traps and limits. It was a free check, from the stored runs alone (`eval/results/2026-11-28T19-55-54-476Z-variant-opus-medium` against `2026-11-15T20-22-15-324Z`). The switch would stop if Opus medium left out a limit or caveat the key expects, or that today includes, on any trap chart, or dropped something a reader needs to avoid repeating a wrong number.
+
+Every trap is still stated in every run. But on three trap charts, Opus medium drops a limit the key expects and today includes:
+
+- **dual-axis-2 (dual axes), run 1:** drops "the growth rate goes negative at the end; values below the lowest printed tick (0.0) can't be read", which today states in all 3 runs. The same reading's claim gives about −0.1% in 2100, a number read from below the axis, now with no warning beside it.
+- **missing-axis-1 (missing axis):**
+  - "no country breakdown, EU-wide figures only" is in none of the 3 runs (today: all 3);
+  - "the household types overlap, so don't add the bars or treat them as separate groups" is missing from run 2 (today: all 3).
+- **log-scale-2 (log scale):** all 3 runs make a "clear" claim that the Central African Republic sits at about 20 years. None adds the caveat the key expects for that outlier (check the source before building on it); today adds it in 2 of 3 runs.
+
+Softer:
+
+- **truncated-axis-1 (truncated axis), runs 1 and 3:** drop the limit "closing prices only, no intraday movement", which today has in all 3 runs. Their headlines still say "closing share price".
+
+Minor drops, fine on their own:
+
+- **Repeated values:** fewer claims that restate a value (Opus medium has about 1.5 fewer claims a reading, mostly the second reading of a printed number).
+- **cropped-legend, run 2:** drops the "percentages of what?" limit, but its headline says it.
+- **stacked-1:** drops "the chart doesn't define 'all other studied drugs'" (today: all 3).
+- **blurry photo:** drops "renewables lead coal by under a point, so a small revision could flip it" (today: 2 of 3).
+- **missing-axis-2, run 1:** drops "shares of what" (today: 2 of 3).
+
+Every other expected limit is in every run:
+
+- truncated-axis-2: 2026 partial, flags not deaths, uneven timeline.
+- dual-axis-1: the fares gap, an index not dollars.
+- stacked-1: provisional, rolling.
+- stacked-2: overlapping penetration.
+- missing-axis-2: 84%, a meaningless slope.
+- log-scale-1: the 2010 source change, inflation-adjusted.
+
+**So the live read stays on Opus 5.5 at high.** The eval's official config stays the same. Medium could still be the faster read if its limits held. A prompt change that keeps the expected limits at lower effort, or a check that every trap chart's key limits are present, would have to come first, and either needs a new link-1 run ([gaps](../design/gaps.md), item 46).
+
+**No streaming (Adi):** nothing shows until the reading is fully done; the Loader stays until the whole page is ready, as today. The "Streamed" option is gone from `/proto/paste`'s Wait control, with its code:
+
+- the `progress` prop on `ReadingView`;
+- `stream` on `Questions`;
+- the streamed schedule in `timing.ts`, which now gives only a read's whole duration for "Today".
+
+"Quick" and "Today" stay. The streamed proposal above ("Where a read's time goes") is kept as a record of what was tried.
+

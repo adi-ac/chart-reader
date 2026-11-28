@@ -29,6 +29,7 @@
 import type { Metadata } from "next";
 import ferryImage from "@/app/components/sample-chart.svg";
 import { ferryReading } from "@/app/test-screen/ferry-reading";
+import type { ReadTokens } from "@/lib/read/timing";
 import type { ChartReading, Reading } from "@/lib/reading/contract";
 import multiChartImage from "../../../../test-set/multi-chart_0283.jpg";
 import polarAreaImage from "../../../../test-set/holdout/holdout-rose_34852.jpg";
@@ -87,21 +88,28 @@ export const metadata: Metadata = {
 
 // `npm run read` prints the read's outcome: { ok, reading, meta }, plus "edits" where corrected.
 const stored = (read: { reading: unknown }) => read.reading as ChartReading;
+// Each stored read's output tokens per call, so the panel's Wait can play it at a real read's pace
+// (src/lib/read/timing.ts). A read with no stored usage takes the eval's medians.
+type Meta = { meta?: { calls?: { structure?: { outputTokens: number } | null; details?: { outputTokens: number } | null } } };
+const tokens = (read: unknown): ReadTokens | undefined => {
+  const calls = (read as Meta).meta?.calls;
+  return calls?.structure ? { call1: calls.structure.outputTokens, call2: calls.details?.outputTokens ?? null } : undefined;
+};
 
 // Each chart's source and licence, for its accessible name (samples/README.md).
 const { OWID, PEW, EIA, BLS } = CREDITS;
 
 const grid: Sample[] = [
-  { id: "productivity", name: "Productivity", note: "bars and lines, edited", image: productivityImage, reading: stored(productivityRead), credit: BLS },
-  { id: "earnings", name: "Earnings and CPI", note: "uneven labels", image: earningsImage, reading: stored(earningsRead), credit: BLS },
-  { id: "cpi", name: "CPI categories", note: "bars", image: cpiCategoriesImage, reading: stored(cpiCategoriesRead), credit: BLS },
-  { id: "losses", name: "Electricity losses", note: "dual axes", image: lossesImage, reading: stored(lossesRead), credit: EIA },
-  { id: "tax", name: "Tax frustrations", note: "stacked bars", image: taxImage, reading: stored(taxRead), credit: PEW },
-  { id: "watchdog", name: "News as watchdog", note: "lines, edited", image: watchdogImage, reading: stored(watchdogRead), credit: PEW },
-  { id: "china", name: "China income", note: "bars", image: chinaImage, reading: stored(chinaRead), credit: OWID },
-  { id: "poverty", name: "Poverty lines", note: "log x-axis", image: povertyImage, reading: stored(povertyRead), credit: OWID },
+  { id: "productivity", name: "Productivity", note: "bars and lines, edited", image: productivityImage, reading: stored(productivityRead), tokens: tokens(productivityRead), credit: BLS },
+  { id: "earnings", name: "Earnings and CPI", note: "uneven labels", image: earningsImage, reading: stored(earningsRead), tokens: tokens(earningsRead), credit: BLS },
+  { id: "cpi", name: "CPI categories", note: "bars", image: cpiCategoriesImage, reading: stored(cpiCategoriesRead), tokens: tokens(cpiCategoriesRead), credit: BLS },
+  { id: "losses", name: "Electricity losses", note: "dual axes", image: lossesImage, reading: stored(lossesRead), tokens: tokens(lossesRead), credit: EIA },
+  { id: "tax", name: "Tax frustrations", note: "stacked bars", image: taxImage, reading: stored(taxRead), tokens: tokens(taxRead), credit: PEW },
+  { id: "watchdog", name: "News as watchdog", note: "lines, edited", image: watchdogImage, reading: stored(watchdogRead), tokens: tokens(watchdogRead), credit: PEW },
+  { id: "china", name: "China income", note: "bars", image: chinaImage, reading: stored(chinaRead), tokens: tokens(chinaRead), credit: OWID },
+  { id: "poverty", name: "Poverty lines", note: "log x-axis", image: povertyImage, reading: stored(povertyRead), tokens: tokens(povertyRead), credit: OWID },
   // Last: hidden on tablets (640 to 1023px).
-  { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), credit: OWID },
+  { id: "tobacco", name: "Tobacco use", note: "scatter, y edited", image: tobaccoImage, reading: stored(tobaccoRead), tokens: tokens(tobaccoRead), credit: OWID },
 ];
 
 // The drawn set, in SPEC.md's order. Their accessible names say the data is invented.
@@ -120,7 +128,8 @@ const drawn: Sample[] = [
 ];
 
 // Recreated (2026-11-26): the same nine redrawn in one frame, the app's samples (src/samples).
-const recreated = RECREATED_SAMPLES;
+// Each takes the tokens of the stored read its reading came from (the real set's, by id).
+const recreated = RECREATED_SAMPLES.map((s) => ({ ...s, tokens: grid.find((g) => `recreated-${g.id}` === s.id)?.tokens }));
 
 // Failures (2026-11-27, failures/README.md): one chart for each failure path, each of which comes
 // back to the drop box as its rejection (failure.ts). The two "can't read reliably" charts are stand-ins drawn here, with their
@@ -130,11 +139,11 @@ const recreated = RECREATED_SAMPLES;
 const failed = (read: { reading: unknown }) => read.reading as Reading;
 const STAND_IN = "A stand-in chart drawn for ChartReader";
 const failures: Sample[] = [
-  { id: "fail-legend", name: "Legend missing", note: "can’t read reliably", image: legendMissingImage, reading: failed(legendMissingRead), credit: STAND_IN },
-  { id: "fail-blurry", name: "Blurry photo", note: "can’t read reliably", image: blurryPhotoImage, reading: failed(blurryPhotoRead), credit: STAND_IN },
-  { id: "fail-unreadable", name: "Can’t read at all", note: "hand-written", image: unreadablePhotoImage, reading: failed(unreadablePhotoRead), credit: STAND_IN },
-  { id: "fail-multi", name: "Four charts", note: "crop to one", image: multiChartImage, reading: failed(multiChartRead), credit: "Statista, CC BY-ND" },
-  { id: "fail-polar", name: "Polar area", note: "not supported", image: polarAreaImage, reading: failed(polarAreaRead), credit: "Statista and YouGov, CC BY-ND" },
+  { id: "fail-legend", name: "Legend missing", note: "can’t read reliably", image: legendMissingImage, reading: failed(legendMissingRead), tokens: tokens(legendMissingRead), credit: STAND_IN },
+  { id: "fail-blurry", name: "Blurry photo", note: "can’t read reliably", image: blurryPhotoImage, reading: failed(blurryPhotoRead), tokens: tokens(blurryPhotoRead), credit: STAND_IN },
+  { id: "fail-unreadable", name: "Can’t read at all", note: "hand-written", image: unreadablePhotoImage, reading: failed(unreadablePhotoRead), tokens: tokens(unreadablePhotoRead), credit: STAND_IN },
+  { id: "fail-multi", name: "Four charts", note: "crop to one", image: multiChartImage, reading: failed(multiChartRead), tokens: tokens(multiChartRead), credit: "Statista, CC BY-ND" },
+  { id: "fail-polar", name: "Polar area", note: "not supported", image: polarAreaImage, reading: failed(polarAreaRead), tokens: tokens(polarAreaRead), credit: "Statista and YouGov, CC BY-ND" },
 ];
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };

@@ -1,0 +1,459 @@
+{
+  "file": "blurry-photo_0330_simulated.jpg",
+  "group": "link1",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Renewables Overtake Coal in Global Electricity Mix",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": 2000,
+            "max": 2025,
+            "ticks": [
+              "2000",
+              "2005",
+              "2010",
+              "2015",
+              "2020",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Share of global electricity generation by source",
+            "unit": "%",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 50,
+            "ticks": [
+              "0%",
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "renewables",
+            "name": "Renewables",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "coal",
+            "name": "Coal",
+            "color": "grey",
+            "axis": "y"
+          },
+          {
+            "id": "gas",
+            "name": "Gas & other fossil",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "nuclear",
+            "name": "Nuclear",
+            "color": "yellow",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2000–2025",
+        "traps": []
+      },
+      "headline": "Renewables now make about as large a share of global electricity as coal: printed labels give 33.8% for renewables and 33.0% for coal in the latest year.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "In this photo, the printed end labels sit higher than where the lines end on the axis. Which should the reading use for the latest values?",
+          "about": {
+            "trap": null,
+            "axis": "y",
+            "seriesId": null
+          },
+          "spotlight": {
+            "x": 0.72,
+            "y": 0.42,
+            "width": 0.09,
+            "height": 0.3
+          },
+          "choices": [
+            {
+              "id": "labels",
+              "label": "Printed labels: Renewables 33.8%, Coal 33.0%, Gas 24.4%, Nuclear 8.9%"
+            },
+            {
+              "id": "marks",
+              "label": "Drawn line ends: about 28%, 28%, 19% and 5%"
+            }
+          ],
+          "bestGuessChoiceId": "labels",
+          "affectsClaimIds": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Renewables are 33.8% of global electricity generation in the latest year (2025), per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 33.8,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.732,
+                "y": 0.428,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "33.8%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c2",
+          "text": "Coal is 33.0% of global electricity generation in the latest year, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 33,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.732,
+                "y": 0.461,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "33.0%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c3",
+          "text": "Gas and other fossil fuels are 24.4% in the latest year, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 24.4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.727,
+                "y": 0.591,
+                "width": 0.07,
+                "height": 0.029
+              },
+              "label": "24.4%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c4",
+          "text": "Nuclear is 8.9% in the latest year, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 8.9,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.733,
+                "y": 0.647,
+                "width": 0.063,
+                "height": 0.029
+              },
+              "label": "8.9%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c5",
+          "text": "Renewables are ahead of coal by 0.8 percentage points in the latest year (33.8% vs 33.0%).",
+          "basis": "calculated",
+          "value": {
+            "number": 0.8,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.732,
+                "y": 0.428,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "Renewables 33.8%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.732,
+                "y": 0.461,
+                "width": 0.07,
+                "height": 0.03
+              },
+              "label": "Coal 33.0%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed labels, not the drawn line ends."
+        },
+        {
+          "id": "c6",
+          "text": "In 2000, coal was roughly 38% and renewables roughly 18–19% of generation, estimated from the drawn lines.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.215,
+                "y": 0.425,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Coal 2000"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.21,
+                "y": 0.565,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Renewables 2000"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "Nuclear's share fell steadily from roughly 17% in 2000, estimated from the drawn line, and is the smallest of the four sources by the end.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.21,
+                "y": 0.58,
+                "width": 0.6,
+                "height": 0.12
+              },
+              "label": "Nuclear line 2000–2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "The renewables and coal lines meet only at the right end of the chart, so the overtaking is recent and narrow.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.68,
+                "y": 0.47,
+                "width": 0.13,
+                "height": 0.07
+              },
+              "label": "Renewables and coal lines meet"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "This is a blurry, angled photo of a screen. The printed end labels sit higher than the drawn line ends, so the latest values assume the printed labels are right.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": "q1"
+        },
+        {
+          "id": "l2",
+          "text": "Values without printed labels, such as the 2000 starting points, are estimates from the drawn lines in a distorted photo.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "These are shares of total generation. A falling share does not mean coal, gas or nuclear produced less electricity in absolute terms.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The chart does not say whether the latest point (2025) is full-year, partial or provisional data.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart shows shares changing over time. It does not show why, such as policy, prices or demand.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 683,
+        "outputTokens": 4567,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 14007
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 893,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7150
+        },
+        "details": {
+          "inputTokens": 641,
+          "outputTokens": 3674,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6857
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read_or_cant_read_reliably",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 1,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading's latest-year values match the key: Renewables 33.8%, Coal 33.0%, Gas 24.4%, Nuclear 8.9%. It also says renewables overtake coal at the latest year. Its 2000 estimates (coal ~38%, renewables ~18–19%) are within tolerance. It flags the blur in its limits, and the numbers it gives are correct."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5239,
+      "outputTokens": 352,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 39795,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 8196,
+        "firstTextMs": 5686,
+        "textChars": 820,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 893,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7150
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 31599,
+        "firstTextMs": 16591,
+        "textChars": 4913,
+        "usage": {
+          "inputTokens": 641,
+          "outputTokens": 3674,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 6857
+        }
+      }
+    ]
+  }
+}

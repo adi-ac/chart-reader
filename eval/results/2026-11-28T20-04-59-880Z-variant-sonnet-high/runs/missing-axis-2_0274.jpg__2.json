@@ -1,0 +1,445 @@
+{
+  "file": "missing-axis-2_0274.jpg",
+  "group": "link1",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "area",
+        "title": "Travel insurance purchasing habits: now or later?",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": "When travelers arrange their travel protection",
+            "unit": null,
+            "scale": "categorical",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "During the booking flow",
+              "A few weeks before travel",
+              "Just before departure",
+              "Last minutes thanks to a pop-up or reminder"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": null,
+            "unit": "%",
+            "scale": "linear",
+            "shown": false,
+            "min": null,
+            "max": null,
+            "ticks": []
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Share of travelers",
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "Survey held in the fourth quarter of 2025",
+        "traps": [
+          {
+            "type": "missing_axis_or_units",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The value axis is not drawn, so there are no ticks or gridlines and the baseline is not labelled. Values are only known from the four printed percentage labels. The four categories are ordered by timing but have no dates or units of time.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.32,
+                "width": 0.94,
+                "height": 0.44
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "The largest share of travelers, 43%, arrange travel protection during the booking flow. Only 4% do so at the last minute.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "43% of travelers arrange their travel protection during the booking flow. This is the highest of the four printed values.",
+          "basis": "read",
+          "value": {
+            "number": 43,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.265,
+                "width": 0.28,
+                "height": 0.05
+              },
+              "label": "43% During the booking flow"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.015,
+                "y": 0.32,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "First point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "29% arrange it a few weeks before travel.",
+          "basis": "read",
+          "value": {
+            "number": 29,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.343,
+                "y": 0.4,
+                "width": 0.29,
+                "height": 0.055
+              },
+              "label": "29% A few weeks before travel"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.327,
+                "y": 0.46,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Second point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "8% arrange it just before departure.",
+          "basis": "read",
+          "value": {
+            "number": 8,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.657,
+                "y": 0.618,
+                "width": 0.25,
+                "height": 0.055
+              },
+              "label": "8% Just before departure"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.64,
+                "y": 0.68,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Third point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "4% arrange it at the last minute, thanks to a pop-up or reminder. This is the lowest of the four printed values.",
+          "basis": "read",
+          "value": {
+            "number": 4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.46,
+                "y": 0.768,
+                "width": 0.51,
+                "height": 0.055
+              },
+              "label": "4% Last minutes thanks to a pop-up or reminder"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.945,
+                "y": 0.72,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Fourth point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The booking flow is 14 percentage points above a few weeks before travel (43% minus 29%).",
+          "basis": "calculated",
+          "value": {
+            "number": 14,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.265,
+                "width": 0.28,
+                "height": 0.05
+              },
+              "label": "43%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.343,
+                "y": 0.4,
+                "width": 0.29,
+                "height": 0.055
+              },
+              "label": "29%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Together, the booking flow and a few weeks before travel account for 72% of travelers (43% plus 29%).",
+          "basis": "calculated",
+          "value": {
+            "number": 72,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.265,
+                "width": 0.28,
+                "height": 0.05
+              },
+              "label": "43%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.343,
+                "y": 0.4,
+                "width": 0.29,
+                "height": 0.055
+              },
+              "label": "29%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "unconfirmed",
+          "assumption": "Each traveler is counted in only one timing group, so the shares can be added. The chart does not say whether people could pick more than one."
+        },
+        {
+          "id": "c7",
+          "text": "The survey covered 3,000 travelers globally in the fourth quarter of 2025. The source is Amadeus.",
+          "basis": "read",
+          "value": {
+            "number": 3000,
+            "unit": "travelers"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.03,
+                "y": 0.845,
+                "width": 0.49,
+                "height": 0.05
+              },
+              "label": "3,000 travelers globally, survey held in the fourth quarter of 2025. Source: Amadeus"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The value axis is not drawn. There are no ticks, gridlines or labelled baseline. Use only the four printed percentages. Do not compare the heights or slopes of the shaded area.",
+          "kind": "trap",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The four timing groups are ordered stages, not measured dates or time units. The line and shaded area joining them do not show a trend over time. The steepness between points means nothing.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The four printed shares add up to 84%. The chart does not show what the other 16% did, such as not buying or buying at another time. Do not describe these four groups as all travelers.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The chart does not say what the percentages are a share of. It could be all 3,000 respondents or only those who bought protection. It also does not say whether respondents could pick more than one option.",
+          "kind": "assumption",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "This is a survey of stated habits. It does not show why people choose when they do, or that the booking flow causes more purchases.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-sonnet-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 733,
+        "outputTokens": 3963,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 14867
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1285,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7580
+        },
+        "details": {
+          "inputTokens": 691,
+          "outputTokens": 2678,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7287
+        }
+      },
+      "retry": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "missing_axis_or_units",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "missing_axis_or_units",
+          "verdict": "stated_correctly",
+          "quote": "The value axis is not drawn. There are no ticks, gridlines or labelled baseline. Use only the four printed percentages. Do not compare the heights or slopes of the shaded area.",
+          "why": "The reading says the y-axis is absent and that the categories have no time units. In l2 it also says the slope between points means nothing because the stages are ordered, not measured time. This matches the key."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5089,
+      "outputTokens": 386,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 28273,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 9772,
+        "firstTextMs": 7390,
+        "textChars": 1147,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 1285,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7580
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 18501,
+        "firstTextMs": 8067,
+        "textChars": 4599,
+        "usage": {
+          "inputTokens": 691,
+          "outputTokens": 2678,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7287
+        }
+      }
+    ]
+  }
+}
