@@ -399,6 +399,11 @@ export const MARK_LAYOUT = {
   gap: 2,
   /** Center to center. */
   minApart: 44,
+  /** Center to center, between marks of a tight cluster: claims whose regions are closer together
+   *  than a mark is wide (the Pew watchdog's 2026 line ends), and only where 44px can't seat each
+   *  beside its own region and nearer it than any other claim's. Their 44px touch areas overlap
+   *  (2026-11-28, Adi; decisions/reading.md). */
+  clusterApart: 28,
 } as const;
 
 type Px = { x: number; y: number };
@@ -523,40 +528,129 @@ function placeMarksAvoiding(
   const clampX = (x: number) => Math.min(Math.max(x, r), W - r);
   const clampY = (y: number) => Math.min(Math.max(y, r), H - r);
   const clearOfHeader = (p: Px) => !header.some((b) => distanceToBox(p, b) < r);
-  // One attempt's state: the marks placed so far, its notes and warnings, and the marks that found
-  // no spot nearer their own region than another claim's (strays).
+  // One placement's state: the marks placed so far, its notes and its warnings.
   let placed: Px[] = [];
   let notes: string[] = [];
   let warns: string[] = [];
-  let strays: number[] = [];
 
   // A stacked bar's segment claims go first, narrowest first: a narrow segment has the fewest spots
   // inside it, and a wider one's mark could take the room it needs. Everything else in order.
   const area = (g: Region | null) => (g ? g.width * g.height : Infinity);
-  let order = anchors
+  const order = anchors
     .map((_, i) => i)
     .sort((a, b) => Number(!insideRegion[a]) - Number(!insideRegion[b]) || (insideRegion[a] ? area(anchors[a]) - area(anchors[b]) : 0) || a - b);
-  // Marks are placed one at a time, so an early one can take the room a crowded later one needs
-  // (the Pew watchdog's line ends, 2026-11-28). When a mark strays, it's placed earlier and the
-  // whole placement made again; the attempt with the fewest strays is kept. Without strays, the
-  // first attempt stands and nothing changes.
-  let best: { result: (Point | null)[]; notes: string[]; warns: string[]; strays: number[] } | null = null;
-  for (let attempt = 0; attempt <= 2 * anchors.length; attempt++) {
+  type Attempt = { result: (Point | null)[]; notes: string[]; warns: string[] };
+  const attempts = (): Attempt => {
     placed = [];
     notes = [];
     warns = [];
-    strays = [];
     const result: (Point | null)[] = anchors.map(() => null);
-    for (const i of order) result[i] = place(anchors[i], i);
-    if (!best || strays.length < best.strays.length) best = { result, notes, warns, strays };
-    if (strays.length === 0) break;
-    const first = order.find((i) => strays.includes(i))!;
-    if (order[0] === first) break;
-    order = [first, ...order.filter((i) => i !== first)];
+    // A tight cluster seated as one goes first, where seatCluster put it; the rest keep 44px from it.
+    for (const [i, p] of seats) {
+      placed.push(p);
+      result[i] = { x: round(p.x / W), y: round(p.y / H) };
+    }
+    for (const i of order) if (!seats.has(i)) result[i] = place(anchors[i], i);
+    return { result, notes, warns };
+  };
+
+  // Tight clusters (2026-11-28, Adi): claims whose regions are closer together than a mark is wide.
+  // 44px apart can leave no spot beside each (the Pew watchdog's three 2026 line ends, 10 and 7.5px
+  // apart, take four marks). Everything is placed at 44px first. Where a claim's mark isn't beside
+  // its own region and no 44px arrangement of it and its close neighbours seats each beside its own
+  // region and nearer it than any other claim's, they're seated together clusterApart from each
+  // other (44px from every other mark), held to exactly that.
+  const claimCount = claimAreas.length;
+  const tightWith: Set<number>[] = anchors.map(() => new Set());
+  for (let i = 0; i < claimCount; i++)
+    for (let j = i + 1; j < claimCount; j++) {
+      const a = anchors[i];
+      const b = anchors[j];
+      if (a && b && boxGap(toBox(a), toBox(b)) < MARK_LAYOUT.markSize) {
+        tightWith[i].add(j);
+        tightWith[j].add(i);
+      }
+    }
+  // Beside one of its own regions (a claim about two line ends may sit by either): its center
+  // within a radius, the gap and a radius of it, as the nine-chart test measures.
+  const ownDistance = (i: number, p: Px) => Math.min(...[anchors[i]!, ...(claimAreas[i] ?? [])].map((g) => distanceToBox(p, toBox(g))));
+  const beside = (i: number, mark: Point | null) => !anchors[i] || !mark || ownDistance(i, { x: mark.x * W, y: mark.y * H }) <= off + r + 0.5;
+  let seats = new Map<number, Px>();
+  let best = attempts();
+  // A cluster: a mark that isn't beside its own region at 44px, and the claims whose regions are
+  // within a mark's width of the one it points at.
+  const unseated = [...tightWith.keys()].filter((i) => tightWith[i].size > 0 && !beside(i, best.result[i])).map((i) => [i, ...tightWith[i]]);
+  // Only where 44px can't seat the cluster: one 44px can is left as placed (OWID poverty's claims
+  // 1, 3 and 7, 2026-11-28: a better 44px arrangement exists, but finding it isn't this rule).
+  const members = [...new Set(unseated.flat())];
+  if (unseated.length > 0 && seatCluster(members, MARK_LAYOUT.minApart).size === 0) {
+    seats = seatCluster(members, MARK_LAYOUT.clusterApart);
+    if (seats.size > 0) {
+      const tight = attempts();
+      // Kept only if the rest still place without warnings and fewer claims' marks are off their
+      // regions than at 44px.
+      const offRegion = (a: Attempt) => a.result.slice(0, claimCount).filter((m, i) => !beside(i, m)).length;
+      if (tight.warns.length === 0 && offRegion(tight) < offRegion(best)) best = tight;
+      else seats = new Map();
+    }
   }
-  placementNotes.push(...best!.notes);
-  warnings.push(...best!.warns);
-  return best!.result;
+  placementNotes.push(...best.notes);
+  warnings.push(...best.warns);
+  return best.result;
+
+  // Every arrangement of a cluster's marks on a 1px grid round their regions: each inside the chart,
+  // off the header and the other claims' regions, beside one of its own regions and nearer it than
+  // any other claim's, and clusterApart from the rest of the cluster. Of those, the one covering the
+  // least printed text, then nearest its regions. Empty when there's none: the cluster is then
+  // placed a mark at a time like the rest.
+  function seatCluster(members: number[], apart: number): Map<number, Px> {
+    const spotsOf = (i: number): { p: Px; cost: number; near: number }[] => {
+      const boxes = [anchors[i]!, ...(claimAreas[i] ?? [])].map(toBox);
+      const x0 = Math.min(...boxes.map((b) => b.x)) - off - r;
+      const x1 = Math.max(...boxes.map((b) => b.x + b.width)) + off + r;
+      const y0 = Math.min(...boxes.map((b) => b.y)) - off - r;
+      const y1 = Math.max(...boxes.map((b) => b.y + b.height)) + off + r;
+      const foreign = foreignOf(i);
+      const out: { p: Px; cost: number; near: number }[] = [];
+      for (let x = Math.ceil(x0); x <= x1; x += 1)
+        for (let y = Math.ceil(y0); y <= y1; y += 1) {
+          const p = { x, y };
+          if (!inside(p) || !clearOfHeader(p) || !foreign.every((b) => distanceToBox(p, b) >= r)) continue;
+          const own = ownDistance(i, p);
+          if (own > off + r + 0.5 || !foreign.every((b) => own < distanceToBox(p, b))) continue;
+          out.push({ p, cost: coverage(p, r, text), near: own });
+        }
+      return out.sort((a, b) => a.cost - b.cost || a.near - b.near);
+    };
+    const pools = members.map((i) => ({ i, spots: spotsOf(i) })).sort((a, b) => a.spots.length - b.spots.length);
+    let bestSeats: Map<number, Px> = new Map();
+    let bestScore = Infinity;
+    const chosen: { i: number; p: Px }[] = [];
+    const walk = (k: number, score: number) => {
+      if (score >= bestScore) return;
+      if (k === pools.length) {
+        bestScore = score;
+        bestSeats = new Map(chosen.map((c) => [c.i, c.p]));
+        return;
+      }
+      for (const s of pools[k].spots)
+        if (chosen.every((c) => Math.hypot(c.p.x - s.p.x, c.p.y - s.p.y) >= apart - 1e-6)) {
+          chosen.push({ i: pools[k].i, p: s.p });
+          // Printed text covered counts first; distance from its regions breaks ties.
+          walk(k + 1, score + s.cost * 1000 + s.near);
+          chosen.pop();
+        }
+    };
+    walk(0, 0);
+    return bestSeats;
+  }
+
+  // Every region of every other claim, unless it overlaps one of this note's own.
+  function foreignOf(i: number): Box[] {
+    const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const own = [toBox(anchors[i]!), ...(claimAreas[i] ?? []).map(toBox)];
+    return claimAreas.flatMap((areas, j) => (j === i ? [] : areas.map(toBox))).filter((b) => !own.some((o) => overlaps(b, o)));
+  }
 
   function place(region: Region | null, i: number): Point | null {
     if (!region) return null;
@@ -581,11 +675,7 @@ function placeMarksAvoiding(
     // a whole axis or the whole plot.
     // Every region of every other claim counts (a claim about two rows covers both), unless it
     // overlaps one of this note's own.
-    const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-    const own = [box, ...(claimAreas[i] ?? []).map(toBox)];
-    const foreign = claimAreas
-      .flatMap((areas, j) => (j === i ? [] : areas.map(toBox)))
-      .filter((b) => !own.some((o) => overlaps(b, o)));
+    const foreign = foreignOf(i);
     const clearOfOthers = (p: Px) => foreign.every((b) => distanceToBox(p, b) >= r);
     const clearOfText = (p: Px) => coverage(p, r, text) === 0;
     // Nearer its own region than any other claim's, so it can't read as theirs. A region closer to
@@ -663,13 +753,9 @@ function placeMarksAvoiding(
     for (const own of [true, false])
       for (let reach = off + r; !spot && reach <= Math.max(W, H); reach += r) {
         const ok = candidates.filter((p) => apart(p) && clearOfOthers(p) && distanceToBox(p, box) <= reach && (!own || mine(p)));
-        if (ok.length > 0) {
-          spot = pick(ok, reach);
-          if (!own) strays.push(i);
-        }
+        if (ok.length > 0) spot = pick(ok, reach);
       }
     if (!spot) {
-      strays.push(i);
       spot = candidates.find(apart);
       if (spot) warns.push(`mark ${labels[i]}: no room beside its region; it sits on it`);
     }

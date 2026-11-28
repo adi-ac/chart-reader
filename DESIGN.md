@@ -53,7 +53,7 @@ Does it do something on this page?                   → Button
 - Don't put a Button in the header row: actions go in the ActionBar. Don't put more than one primary in a view.
 - Don't remove or restyle the focus ring (`outline-none`, `focus:ring-*`).
 - Don't add a hairline anywhere except where SectionHeader, NoteItem and ActionBar already draw it. Lay out the two note lists with NoteColumns, which decides which note ends without one.
-- Don't put a mark on what it points at: place it beside the value, label or line, at least 44px from the next mark at 320px ([reading](docs/design/reading.md)). Never put it on another claim's region (stacked rows are closer together than a mark is wide: "just below" one row is the next row); on its own bar's body is fine when nothing beside it is clear (2026-11-28). In a stacked bar chart a segment's mark sits inside its own segment, since beside it is the next segment (2026-11-28).
+- Don't put a mark on what it points at: place it beside the value, label or line, at least 44px from the next mark at 320px ([reading](docs/design/reading.md)), or 28px inside a tight cluster (claims whose points are closer together than a mark is wide) when 44px can't seat each beside its own point (2026-11-28). Never put it on another claim's region (stacked rows are closer together than a mark is wide: "just below" one row is the next row); on its own bar's body is fine when nothing beside it is clear (2026-11-28). In a stacked bar chart a segment's mark sits inside its own segment, since beside it is the next segment (2026-11-28).
 - Don't add a page-wide single-key shortcut. A character key acts only while focus is on its control ([accessibility](docs/design/accessibility.md)).
 
 ## Topic files
