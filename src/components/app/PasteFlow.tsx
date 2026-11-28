@@ -35,6 +35,7 @@ import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { failureMessage } from "@/lib/paste/failure";
 import { type LiveRead, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
 import { Questions } from "./Questions";
+import { READ_ESTIMATE_MS } from "@/lib/paste/countdown";
 import { ReadProgress, STEPS } from "./ReadProgress";
 import "./choose-height.css";
 import "./logo-row.css";
@@ -88,8 +89,10 @@ export type Settings = {
   // How a stored reading is played (2026-11-28, docs/decisions/reading.md, "Where a read's time
   // goes"): "quick", over readMs; "today", at a real read's pace (timing.ts), the Loader's words
   // moving on every 20 s as a real read's do. ("Streamed" was tried and dropped: Adi,
-  // 2026-11-29, nothing shows until the reading is done.)
-  wait: "quick" | "today";
+  // 2026-11-29, nothing shows until the reading is done.) "40", "65" and "90" (2026-11-29): a
+  // simulated real read of that many seconds, through the real read's loader and countdown, to
+  // preview a read that ends early, on time and late without paying for one.
+  wait: "quick" | "today" | "40" | "65" | "90";
 };
 export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
 
@@ -101,15 +104,17 @@ type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: Mark
 type Stage =
   | { kind: "empty" }
   // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
-  | { kind: "reading"; chart: Chart | null; step: number; leaving: boolean }
+  // countdown: a real read's (or the workbench's simulated one), with its start.
+  | { kind: "reading"; chart: Chart | null; step: number; leaving: boolean; countdown?: { startedAt: number; estimateMs: number } }
   | { kind: "questions"; chart: Chart };
 
 const HEADING = "paste-heading";
 const REJECTION = "drop-rejection";
 const PROGRESS = "read-progress";
 const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
-// A real read takes minutes (live.ts): its Loader's words move on this often, then hold on the last.
-const LIVE_STEP_MS = 20_000;
+// A real read takes about a minute (live.ts): its Loader's words move on a third of the estimate
+// each (about 22 s), in step with the countdown, then hold on the last (2026-11-29; was 20 s).
+const LIVE_STEP_MS = READ_ESTIMATE_MS / 3;
 
 const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transition-none";
 const fadeIn = "animate-fade-in motion-reduce:animate-none";
@@ -230,11 +235,11 @@ export function PasteFlow({
 
       // The real read (2026-11-27, live.ts): a pasted, dropped or chosen image, when the server
       // reads for real. The Loader runs until the answer comes, its words moving on every
-      // LIVE_STEP_MS and holding on the last.
+      // LIVE_STEP_MS and holding on the last, with the countdown under them (2026-11-29).
       if (!chosen && (await (real.current ?? Promise.resolve(false)))) {
         onPasted({ ...size, matched: null, live: true });
         setMessage(null);
-        setStage({ kind: "reading", chart: null, step: 0, leaving: false });
+        setStage({ kind: "reading", chart: null, step: 0, leaving: false, countdown: { startedAt: Date.now(), estimateMs: READ_ESTIMATE_MS } });
         const steps = STEPS.slice(1).map((_, i) =>
           window.setTimeout(() => setStage((s) => (s.kind === "reading" ? { ...s, step: i + 1 } : s)), LIVE_STEP_MS * (i + 1)),
         );
@@ -284,17 +289,19 @@ export function PasteFlow({
         return;
       }
       const chart: Chart = { image: { src, ...size }, imageDark: sample.imageDark, avoid: sample.avoid, reading: sample.reading };
+      // The workbench's Wait: a quick read over the panel's length, or a real read's length (its
+      // stored tokens' time, or a set 40, 65 or 90 s), through the real read's loader: its steps'
+      // pace and the countdown. "/" always reads a sample quickly, with no countdown.
+      const quick = settings.wait === "quick";
       setMessage(null);
-      setStage({ kind: "reading", chart, step: 0, leaving: false });
+      setStage({ kind: "reading", chart, step: 0, leaving: false, countdown: quick ? undefined : { startedAt: Date.now(), estimateMs: READ_ESTIMATE_MS } });
 
       // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
       // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
       const failed = failureMessage(chart.reading);
-      // How long the Loader stays: the panel's length, or a real read's (the workbench's Wait).
-      const loaderMs = settings.wait === "quick" ? settings.readMs : readDuration(chart.reading, sample.tokens);
-      // The Loader's words: spread over a quick read; every 20 s, holding on the last, as a real
-      // read's do, when it takes a real read's time.
-      const stepMs = settings.wait === "today" ? LIVE_STEP_MS : loaderMs / STEPS.length;
+      const loaderMs = quick ? settings.readMs : settings.wait === "today" ? readDuration(chart.reading, sample.tokens) : Number(settings.wait) * 1000;
+      // The Loader's words: spread over a quick read; at a real read's pace otherwise.
+      const stepMs = quick ? loaderMs / STEPS.length : LIVE_STEP_MS;
       for (let i = 1; i < STEPS.length; i++) at(stepMs * i, () => setStage((s) => (s.kind === "reading" ? { ...s, step: i } : s)));
       // The whole step fades out. Reduced motion: no fade.
       at(loaderMs, () => setStage((s) => (s.kind === "reading" ? { ...s, leaving: true } : s)));
@@ -448,7 +455,7 @@ type ScreenProps = {
 function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
   return (
     <div id={PROGRESS} tabIndex={-1} className="focus-target">
-      <ReadProgress step={stage.step} />
+      <ReadProgress step={stage.step} countdown={stage.countdown} />
     </div>
   );
 }
