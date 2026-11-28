@@ -34,7 +34,7 @@ import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { failureMessage } from "./failure";
-import { type LiveRead, liveMessage, prepareForRead, readForReal, readsAreReal } from "./live";
+import { type LiveRead, PRIVACY_NOTE, liveMessage, prepareForRead, readForReal, readsAreReal } from "./live";
 import { Questions } from "./Questions";
 import { ReadProgress, STEPS } from "./ReadProgress";
 
@@ -167,9 +167,17 @@ export function Flow({
   // Whether the server reads for real (live.ts), asked once; a read in flight, to stop on leaving.
   const real = useRef<Promise<boolean> | null>(null);
   const inFlight = useRef<AbortController | null>(null);
+  // The same answer, for the privacy line under the drop box: shown only once the server says it
+  // reads for real.
+  const [live, setLive] = useState(false);
   useEffect(() => {
     real.current = readsAreReal();
-    return () => inFlight.current?.abort();
+    let on = true;
+    void real.current.then((yes) => on && setLive(yes));
+    return () => {
+      on = false;
+      inFlight.current?.abort();
+    };
   }, []);
 
   useEffect(
@@ -251,8 +259,9 @@ export function Flow({
           });
           return;
         }
-        // Real reads turned out to be off: read as before.
+        // Real reads turned out to be off: read as before, and the privacy line goes.
         real.current = Promise.resolve(false);
+        setLive(false);
       }
 
       const sample = chosen ?? samples.find((s) => s.image.width === size.width && s.image.height === size.height) ?? null;
@@ -381,6 +390,7 @@ export function Flow({
     stage: shown.kind === "questions" ? { kind: "empty" } : shown,
     drag: dragShown,
     message: messageShown,
+    live,
     touch,
     settings,
     samples: grid,
@@ -394,6 +404,8 @@ type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
   message: DropMessageProps | null;
+  /** The server reads for real (GET /api/read): the privacy line shows under the drop box. */
+  live: boolean;
   touch: boolean;
   settings: Settings;
   samples: Sample[];
@@ -598,6 +610,11 @@ function Samples(p: ScreenProps) {
           {/* The message, under the button (DropMessage). */}
           <DropMessage message={p.message} />
         </div>
+
+        {/* Where a chart goes (Adi, 2026-11-28): only when the server reads for real, since
+            otherwise nothing leaves the browser. The formats line's caption style, 12px under the
+            box. */}
+        {p.live && <p className="mt-3 max-w-lede text-center text-caption text-pretty text-ink-muted">{PRIVACY_NOTE}</p>}
 
         {/* The samples. Above them, "Try a sample" at the left and the sources' logos at the
             right, centered on each other, at every width (on phones too since Adi, 2026-11-25:
