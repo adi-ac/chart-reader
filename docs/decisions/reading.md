@@ -734,3 +734,68 @@ Adi's call: "/" becomes ChartReader itself (adi-chartreader.vercel.app), as deci
 - **Metadata for "/":** the title "ChartReader", the description, a canonical URL and Open Graph and Twitter text, with `metadataBase` set to the new address. No image: there's no ChartReader mark or share image to use, and the only favicon was Next.js's default "N", removed. Both wait for Adi (gaps item 44).
 - **Checked:** lint, typecheck, every test and the build; "/" end to end at 390 and 1440, light and dark, in a production build: a sample tile to its reading, Download (a 467 KB PNG), Read another chart, a chosen chart read through a mocked `/api/read` with its two questions, a daily-limit message, and real reads off. `/proto/paste` still switches sets, reads, comes back with a failure path and starts over.
 
+## 2026-11-28: where a read's time goes
+
+Adi finds real reads too slow: 50.5 s for BLS productivity and under 90 s for BLS earnings on adi-chartreader.vercel.app. Nothing was spent measuring it.
+
+**From the stored eval runs** (`eval/results/2026-11-15T*`: the 4 official sets, 156 test runs, 144 of them with both calls). No timings were stored, only each call's tokens. Output tokens include the thinking, which isn't reported apart, so the text is estimated from the stored reading's JSON at 3.5 characters a token; the rest is thinking.
+
+| Per read | Call 1 (path, chart, traps) | Call 2 (headline, questions, claims, limits) |
+| --- | --- | --- |
+| Uncached input | 42 | median 960 (p10 708, p90 1,325) |
+| Cached input (written or read) | about 6,400–10,300 | about 6,100–10,000 |
+| Output, all | median 1,196 (p10 860, p90 1,732, max 3,014) | median 3,838 (p10 3,052, p90 4,887, max 6,484) |
+| Of which text (est.) | median 381 | median 1,500 |
+| Of which thinking (est.) | median 825 | median 2,382 |
+
+- **Retries:** 0 of 156 official test runs, 0 of 48 not-supported runs, 1 of 27 holdout and dev runs.
+- **Questions:** only 5 of 144 reads with call 2 asked any (3%), one question each.
+- **Thinking:** about 64% of all output.
+- **Output speed:** BLS productivity's stored read used 881 and 3,443 output tokens, and it took 50.5 s live. That's about 93 output tokens a second with about 2 s to each call's first token. At that rate BLS earnings (1,412 and 5,124 tokens) comes to about 74 s, consistent with "under 90 s".
+- **The split, for a median read (about 58 s):**
+  - call 1: about 15 s, 26% of the read. That's about 9 s thinking and about 4 s writing its JSON.
+  - call 2: about 43 s, 74% of the read:
+    - about 26 s thinking, during which nothing new can be shown;
+    - under 1 s writing the headline and any questions (about 4% of its text);
+    - about 15 s writing the claims and limits.
+- **Spread:** the p10–p90 read is about 49–73 s; the longest stored read (8,273 output tokens) would take about 93 s.
+- **In the logs from now on:** `/api/read` logs one line per read. It gives the total ms, then for each call its attempt, ms, the ms to its first text (where its thinking ended), its tokens (input, cache write, cache read, output) and the length of the JSON it wrote. It never logs image data or reading text (`describeTiming`, `handler.ts`; `onCall`, `readChart.ts`; `onFirstText`, `api.ts`).
+
+**What re-running the 39-run test set would cost, estimated and not run.** These come from the same stored usage at list prices (Opus 5.5: $4 input, $5 cache write, $0.20 cache read, $20 output per million tokens; Sonnet 5.5: half of each). Each includes the judge, which stays on Opus 5.5 at medium (about $1.20 a set).
+
+| Setup | Estimate | Assumption |
+| --- | --- | --- |
+| Today: Opus 5.5, high | about $6.09 (reads $4.89) | The stored usage. The last official set spent $6.68 for its 51 runs. |
+| (a) Opus 5.5, medium | $4.88–5.49 | Thinking 50–75% of high's, text the same. That's 16–31% fewer output tokens, so a median read of about 42–49 s instead of 58. |
+| (b) Sonnet 5.5, high | $3.65–4.25 | Half the price. Thinking 100–150% of Opus's. Sonnet's speed isn't measured here. |
+| (c) Sonnet call 1, Opus call 2 | $5.36–6.32 | Not worth running: call 1 is only a quarter of the output, and caches are per model, so call 2 would write the image's cache instead of reading call 1's. |
+
+The full `npm run eval` also runs the 12 not-supported charts (call 1 only, about 175 output tokens each). Every setup needs the quality bar re-checked before it could ship: zero silent misses.
+
+**Making the wait feel shorter without changing the read: a prototype for Adi.**
+
+- **What call 2 writes, in order:** its JSON comes in `WireDetailsSchema`'s order: headline, questions, claims, limits. Call 2 already streams (`messages.stream`), but only its final message is used. Its structured output arrives as text deltas of the JSON, so a partial reading can be parsed as it comes with a tolerant parser. The SDK vendors one (`partialParse`, in `@anthropic-ai/sdk/_vendor/partial-json-parser`), but it's internal, so a small one of our own would be safer.
+- **What could be shown early:**
+  - when call 1 is done (about 12–15 s): the chart's type and time range (the reading's overline), axes, series and traps;
+  - after call 2's thinking (about 37 s for BLS productivity): the headline;
+  - then each claim, then each limit, a second or two apart.
+
+  Questions come right after the headline, but only 3% of reads ask any, and thinking comes first, so the questions page can open only about 2 s before today's full reading.
+- **Proposal, "Streamed":**
+  1. The Loader until call 1 is done.
+  2. Then the reading screen opens: the chart, the overline, and the Loader ("Writing the reading") where the headline will be. Each list says "0 so far" with "Still writing" under it.
+  3. The headline lands when written, then each claim with its mark, then each limit. The action bar waits for the end.
+  4. A reading with questions turns into the questions page as soon as they're written, then back into the reading after the last answer, still filling in.
+- **Prototyped on `/proto/paste`:** a panel row, "Wait": Quick (as before), Today and Streamed. It plays each sample's stored reading on a schedule made from the output tokens of the read that produced it (`src/lib/read/timing.ts`), at 93 tokens a second with 2 s to each call's first token. A sample with no stored usage (the drawn set) takes the eval's medians. `?wait=today` and `?wait=streamed` set it.
+  - BLS productivity, Today: the Loader for 50.9 s, then the whole reading.
+  - BLS productivity, Streamed: the reading opens at 11.8 s, the headline lands at 36.8 s, claims arrive from 38.4 to 48.3 s, and it's done at 50.6 s.
+  - "/" is unchanged: `ReadingView`'s `progress`, `Questions`' `stream` and `PasteFlow`'s `wait` are only set by the workbench.
+- **What it can't do:** the full reading takes as long as today. Streaming moves the first thing to see from about 50 s to about 12 s, and the headline to about 37 s, but call 2's thinking (about 26 s) is still a wait with nothing new.
+- **Wiring it for real would need:**
+  - the route to stream (Server-Sent Events or a streamed response) instead of one JSON answer;
+  - a tolerant parse on each delta;
+  - marks placed as claims arrive, which `placeMarks` today does over all of them at once, so earlier marks could move when the full set is known;
+  - a plan for the rare read that breaks the contract and is made again (1 in 231 stored runs): its streamed reading would be replaced.
+
+  Adi decides after trying it ([gaps](../design/gaps.md), item 46).
+

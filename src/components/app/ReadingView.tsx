@@ -14,6 +14,7 @@ import {
   ChartFigure,
   ChartMark,
   Link,
+  Loader,
   MarkPairs,
   NoteColumns,
   NoteItem,
@@ -21,6 +22,7 @@ import {
   NoteMeta,
   NoteRange,
   NoteText,
+  Overline,
   ReadingHeader,
   SectionHeader,
   StatusChip,
@@ -61,10 +63,23 @@ export type ReadingViewProps = {
   // The action bar's buttons, Download first. The app (Questions.tsx) passes both wired; left out
   // (/test-screen, /test-questions), the bar shows the two unwired ones below.
   actions?: ReactNode;
+  // A prototype on /proto/paste only (2026-11-28, docs/decisions/reading.md, "Where a read's time
+  // goes"): the reading as it would arrive if call 2 were streamed. Until the headline is written,
+  // the Loader stands in its place under the overline (which call 1 already gives); claims and
+  // limits appear in order, with their marks; the action bar waits for the end. Left out, the
+  // whole reading shows, as on "/".
+  progress?: ReadingProgress;
 };
 
-export function ReadingView({ reading, note, headerRef, imageTone, actions }: ReadingViewProps) {
-  const { claims, limits } = reading;
+export type ReadingProgress = { headline: boolean; claims: number; limits: number; done: boolean };
+
+export function ReadingView({ reading, note, headerRef, imageTone, actions, progress }: ReadingViewProps) {
+  const claims = progress ? reading.claims.slice(0, progress.claims) : reading.claims;
+  const limits = progress ? reading.limits.slice(0, progress.limits) : reading.limits;
+  const writing = progress && !progress.done;
+  // While a list is still being written, its count says so far, and a line under it says more are coming.
+  const count = (n: number, word: string, all: number) => (writing && n < all ? `${n} so far` : plural(n, word));
+  const more = <p className="mt-3 text-caption text-ink-muted">Still writing</p>;
   return (
     <>
       {/* main runs the full width, so the action bar's line can run edge to edge; the reading
@@ -82,12 +97,19 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
                 at 1024, 602px from 1300), its edges on "What it can't tell you" below. */}
             <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
               <div ref={headerRef} tabIndex={headerRef ? -1 : undefined} data-reading-header className="focus-target min-w-0">
-                <ReadingHeader
-                  layout="side"
-                  overline={reading.overline}
-                  headline={reading.headline}
-                  subheading={reading.subheading ?? undefined}
-                />
+                {progress && !progress.headline ? (
+                  <div className="flex flex-col items-start gap-header">
+                    <Overline>{reading.overline}</Overline>
+                    <Loader>Writing the reading</Loader>
+                  </div>
+                ) : (
+                  <ReadingHeader
+                    layout="side"
+                    overline={reading.overline}
+                    headline={reading.headline}
+                    subheading={reading.subheading ?? undefined}
+                  />
+                )}
               </div>
               <div className="min-w-0">
                 <ChartFigure
@@ -134,7 +156,7 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
             <div className="mt-section">
               <NoteColumns>
                 <section aria-labelledby="shows" className="min-w-0">
-                  <SectionHeader id="shows" title="What it shows" count={plural(claims.length, "claim")} />
+                  <SectionHeader id="shows" title="What it shows" count={count(claims.length, "claim", reading.claims.length)} />
                   <NoteList kind="claim" aria-labelledby="shows">
                     {claims.map((c) => (
                       <NoteItem key={c.id} id={c.id} description={`Show claim ${c.id} on the chart`}>
@@ -143,10 +165,11 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
                       </NoteItem>
                     ))}
                   </NoteList>
+                  {writing && claims.length < reading.claims.length ? more : null}
                 </section>
 
                 <section aria-labelledby="cant" className="min-w-0">
-                  <SectionHeader id="cant" title="What it can’t tell you" count={plural(limits.length, "limit")} />
+                  <SectionHeader id="cant" title="What it can’t tell you" count={count(limits.length, "limit", reading.limits.length)} />
                   <NoteList kind="limit" aria-labelledby="cant">
                     {/* A limit with no chart mark covers the whole chart: its marker is striped
                         plain text, not a button (decisions/reading.md, 2026-11-19). */}
@@ -161,6 +184,7 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
                       </NoteItem>
                     ))}
                   </NoteList>
+                  {writing && limits.length < reading.limits.length ? more : null}
                 </section>
               </NoteColumns>
             </div>
@@ -171,20 +195,22 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
             the window, then Copy, the main action, and Read another chart, at the content
             column's left edge, in the same order in the code, in the row and in the phone
             stack. There's no primary on this screen, by design (decisions/reading.md). */}
-        <ActionBar aria-label="Reading actions">
-          {actions ?? (
-            <>
-              {/* Unwired on the test pages; the app's is DownloadReading (Questions.tsx). */}
-              <Button variant="secondary" size="action" width="full-on-phone">
-                Download reading as image
-              </Button>
-              {/* Unwired on the test pages; the app's goes back to the paste screen. */}
-              <Button variant="text" size="action" width="full-on-phone">
-                Read another chart
-              </Button>
-            </>
-          )}
-        </ActionBar>
+        {writing ? null : (
+          <ActionBar aria-label="Reading actions">
+            {actions ?? (
+              <>
+                {/* Unwired on the test pages; the app's is DownloadReading (Questions.tsx). */}
+                <Button variant="secondary" size="action" width="full-on-phone">
+                  Download reading as image
+                </Button>
+                {/* Unwired on the test pages; the app's goes back to the paste screen. */}
+                <Button variant="text" size="action" width="full-on-phone">
+                  Read another chart
+                </Button>
+              </>
+            )}
+          </ActionBar>
+        )}
       </main>
     </>
   );
