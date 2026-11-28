@@ -287,7 +287,12 @@ them, though the source file has them:
   reader can make out. l4 stays deleted; whether it should come back is Adi's call.
 - **The title is 15px**, not the ferry's 16px (above).
 - **Layout moves, by design:** the Pew watchdog's 2026 endpoint labels (89, 80, 73) sit to the right
-  of their circles, not the left, so they don't collide at 560 wide. EIA's "electricity sales to
+  of their circles, not the left, so they don't collide at 560 wide. Its x scale runs to 2032.5,
+  not 2027 (Adi, 2026-11-28), so the 2026 line ends sit 54.85 units in from where they were
+  (513.73 to 458.88 of 560) with empty plot to their right: room for the reading's four marks on
+  them (`docs/decisions/reading.md`, "The Pew watchdog is redrawn"). The frame, title, notes and
+  source line are unchanged; the regions are measured again; H.W. Bush's name sits 6.9 units right
+  of its band's middle so it clears Reagan's. EIA's "electricity sales to
   end-use sectors (left axis)" label is white inside the dark area. Pew's subtitles are set upright,
   not in italics. OWID's titles are Arial, not its serif.
 - **Pew tax's subtitle has no blank** (Adi, 2026-11-27): Pew's reads "% who say each bothers them

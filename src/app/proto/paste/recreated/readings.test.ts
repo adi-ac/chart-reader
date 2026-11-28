@@ -18,11 +18,6 @@ const words = (r: unknown) => JSON.stringify(r, (k, v) => (k === "region" || k =
 const W = MARK_LAYOUT.chartWidth;
 const H = (W * image.height) / image.width;
 type Box = { x: number; y: number; width: number; height: number };
-// Known, and open (gaps.md, item 42; the same before 2026-11-28's fix): the Pew watchdog's line-end
-// marks 1, 3, 4 and 5 point at three spots within 21px of each other in the chart's top-right
-// corner, under its header. At the 288px layout there's no room for all four 44px apart and each
-// nearer its own spot than mark 7's, so 3, 4 and 5 land nearer mark 7's point.
-const CROWDED = new Set(["pew-news-watchdog 3", "pew-news-watchdog 4", "pew-news-watchdog 5"]);
 // "Right next to", as placeMarks reaches for a spot beside a region: the mark's edge within one
 // radius of it, so its center within a radius, the gap and another radius (28px at the 288px
 // layout). Half a pixel for the positions' rounding.
@@ -82,7 +77,7 @@ for (const { id, reading, avoid } of RECREATED_READINGS) {
       const boxGap = (a: Box, b: Box) =>
         Math.hypot(Math.max(a.x * W - (b.x + b.width) * W, 0, b.x * W - (a.x + a.width) * W), Math.max(a.y * H - (b.y + b.height) * H, 0, b.y * H - (a.y + a.height) * H));
       for (const o of others)
-        if (boxGap(n.region, o.region) >= MARK_LAYOUT.markSize && !CROWDED.has(`${id} ${n.id}`))
+        if (boxGap(n.region, o.region) >= MARK_LAYOUT.markSize)
           assert.ok(own < gapTo(n.mark, o.region), `${id}: mark ${n.id} is nearer mark ${o.id}'s region than its own`);
     }
   });
