@@ -1,7 +1,8 @@
 // Adi's headline rules (2026-11-30, docs/decisions/reading.md), as far as code can check them: a
 // reading's headline field is two parts, the headline (its first sentence) and the subheading (the
 // rest), and at 1440 each runs two to three lines in the reading header's 602px column; every
-// number in them is already in the reading's claims, evidence labels, limits or chart title.
+// number in them is already in the reading's claims, evidence labels, limits, chart title or
+// printed time range.
 // Whether they read like an editorial headline and standfirst is for a person, not this.
 //
 // Lines are counted by wrapping the text with the faces' own advance widths
@@ -63,6 +64,7 @@ export function headlineFit(reading: Pick<ChartReading, "headline" | "claims" | 
   else if (subheadingLines < LINES.min || subheadingLines > LINES.max) problems.push(`the subheading is ${subheadingLines} lines at 1440`);
   const source = [
     reading.chart.title,
+    reading.chart.timeRange,
     ...reading.claims.flatMap((c) => [c.text, ...c.evidence.map((e) => e.label)]),
     ...reading.limits.map((l) => l.text),
   ].join(" ");
