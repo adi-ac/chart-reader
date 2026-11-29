@@ -1,4 +1,4 @@
-// Writes src/samples/recreated/headline-metrics.json: each character's advance width, in em, in the
+// Writes src/lib/reading/headline-metrics.json: each character's advance width, in em, in the
 // reading header's two faces as the reading screen sets them at 1440 (ReadingHeader, layout "side"):
 // the headline in Stack Sans Headline at weight 500 with -0.005em tracking, the subheading in Stack
 // Sans Text at weight 360 with -0.0075em. readings.test.ts wraps each Recreated headline and
@@ -42,5 +42,5 @@ for (const [role, r] of Object.entries(ROLES)) {
   };
 }
 await browser.close();
-writeFileSync(new URL("../src/samples/recreated/headline-metrics.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
+writeFileSync(new URL("../src/lib/reading/headline-metrics.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 console.log("wrote headline-metrics.json");

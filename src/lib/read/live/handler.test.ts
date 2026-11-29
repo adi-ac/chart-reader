@@ -185,7 +185,7 @@ test("a read logs its timing: both calls' ms, tokens and text length, and no rea
   const r = await handleRead({ form: form(png(800, 600)), headers: headers(), live: live(fakeApi()), now: NOW, log: (s) => lines.push(s) });
   assert.equal(r.status, 200);
   assert.equal(lines.length, 1);
-  assert.match(lines[0], /^read: ok in \d+ ms \| call 1 #1 \d+ ms \(in 800, cache write 7000, cache read 0, out 2000; \d+ chars\) \| call 2 #1 \d+ ms \(in 800, cache write 7000, cache read 0, out 4000; \d+ chars\)$/);
+  assert.match(lines[0], /^read: ok in \d+ ms \| call 1 #1 \d+ ms \(in 800, cache write 7000, cache read 0, out 2000; \d+ chars\) \| call 2 #1 \d+ ms \(in 800, cache write 7000, cache read 0, out 4000; \d+ chars\) \| headline (within|outside) the rules \(\d+ \+ \d+ lines at 1440\)$/);
   assert.doesNotMatch(lines[0], new RegExp(ferryReading.headline.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
