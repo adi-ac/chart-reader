@@ -125,23 +125,18 @@ A new icon goes in `icons.tsx`, drawn like the others: a 16-unit grid, 1.75 stro
 
 Use for navigation: another page, an anchor on this page, a source. An action on this page is a Button.
 
-Variants: `inline` (default), `meta`. Nothing else exists.
+One kind: a link inside running text. It takes the size of the text around it. (The `meta` variant, the small "Not right?" link in a note's meta row, was removed with it: Adi, 2026-11-30, it was never wired.)
 
-- `inline`: a link inside running text. It takes the size of the text around it.
-- `meta`: the small link in a note's meta row, such as "Not right?". It's caption size, with an invisible box that makes its hit area at least 24px tall.
-
-Both round their focus ring a little (`rounded-link`, 4px), so a link's ring isn't the one square ring on the page.
+It rounds its focus ring a little (`rounded-link`, 4px), so a link's ring isn't the one square ring on the page.
 
 | Prop | Values |
 | --- | --- |
 | `href` | string, required |
-| `variant` | `"inline"` (default), `"meta"` |
 | native anchor props | all but `className`, `style` |
 
 ```tsx
 // Correct
 <p className="max-w-lede text-body">Every value here is <Link href="#estimated">estimated from the gridlines</Link>.</p>
-<NoteMeta><Tag kind="read-off-chart" /><Link href="#question-2" variant="meta">Not right?</Link></NoteMeta>
 
 // Incorrect: a Link doing a button's job
 <Link href="#" onClick={downloadReading}>Download reading as image</Link>

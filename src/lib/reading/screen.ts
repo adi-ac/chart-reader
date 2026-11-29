@@ -43,8 +43,6 @@ type Note<Tag> = {
   span?: Region;
   /** What a screen reader hears on the chart mark, or on a limit with no mark. */
   markDescription: string;
-  /** Whether the note offers "Not right?". */
-  correctable: boolean;
 };
 
 export type ScreenClaim = Note<ClaimTagKind> & { mark: Point };
@@ -152,7 +150,6 @@ export function toReadingScreen<I extends ChartImage>(
     const id = claimIds[i];
     const range = c.evidence[0]?.label ?? null;
     const span = c.evidence.find((e) => e.kind === "range")?.region;
-    const open = c.dependsOnQuestionIds.some((q) => state(q).kind === "open");
     return {
       id,
       sourceId: c.id,
@@ -163,7 +160,6 @@ export function toReadingScreen<I extends ChartImage>(
       mark: placed[i] ?? { x: 0.5, y: 0.5 },
       ...(span ? { span } : {}),
       markDescription: range ? `Claim ${id}: ${range}` : `Claim ${id}`,
-      correctable: !open,
     };
   });
 
@@ -179,7 +175,6 @@ export function toReadingScreen<I extends ChartImage>(
       status: limitStatus(l, state),
       mark,
       markDescription: mark ? `Limit ${id}` : `Limit ${id} covers the whole chart`,
-      correctable: false,
     };
   });
 
