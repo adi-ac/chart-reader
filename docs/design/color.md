@@ -43,13 +43,12 @@ Most of these are used only inside the components listed. A screen normally need
 
 | Token | For | Never for |
 | --- | --- | --- |
-| `primary`, `primary-hover`, `primary-active`, `on-primary` | the primary Button | any other fill or text |
-| `secondary`, `secondary-hover`, `secondary-active`, `on-secondary` | the secondary Button, and a pressed IconButton | backgrounds, tinted sections |
+| `primary`, `primary-hover`, `primary-active`, `on-primary` | the primary Button, a pressed IconButton, the Stepper's lines, the Loader and the drop box's drag-over fill. Named `secondary*` until 2026-11-29; the old deep-sky `primary*` went with the old primary Button (`decisions/color.md`) | backgrounds, tinted sections |
 | `fill-hover`, `fill-pressed` | quiet controls (text Button, unpressed IconButton) while hovered and pressed | a resting fill, a row or panel background |
-| `disabled`, `on-disabled` | disabled filled controls only (a primary or secondary Button, a TextInput): they're exempt from contrast | "muted" text: use `ink-muted` |
+| `disabled`, `on-disabled` | disabled filled controls only (a primary Button, a TextInput): they're exempt from contrast | "muted" text: use `ink-muted` |
 | `on-disabled-quiet` | a disabled control with no fill: a text Button (Skip, Back's arrow) and an IconButton. Light L 0.80 (1.82:1 on the page), dark L 0.42 (2.20:1). Fainter than `on-disabled` (0.62, 0.69), which sat too close to `ink-muted` (0.52, 0.784), the color those controls have when enabled, so a disabled arrow read as clickable (2026-11-22, `decisions/color.md`). Button and IconButton set it | a filled control's label: its gray fill already says "disabled" |
 
-In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 pressed, so hovering is the smallest step and pressing the clearest. Dark mode keeps 0.255, 0.30 and 0.33 (2026-11-19, `decisions/color.md`).
+In light mode the primary wash is L 0.94 at rest, 0.915 hovered and 0.87 pressed, so hovering is the smallest step and pressing the clearest. Dark mode keeps 0.255, 0.30 and 0.33 (2026-11-19, `decisions/color.md`).
 
 ### Statuses (reserved)
 
@@ -61,7 +60,7 @@ In light mode the secondary wash is L 0.94 at rest, 0.915 hovered and 0.87 press
 | `question`, `on-question`, `question-icon` | the open question (sky 249°) |
 | `error` | an error's text (and TextInput's alert icon, if its errors move to red): red 25°, L 0.5 in light (`oklch(0.5 0.182 25)`), L 0.8 in dark (`oklch(0.8 0.102 25)`), 41° from Unreadable's pink. The drop box's message, a refused file's or a failed read's, text only (2026-11-26; one treatment since 2026-11-27, `decisions/reading.md`). Not a status: never on a chip, a mark or the chart |
 
-The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 90 in both modes (98 until 2026-11-20, which leaned green, then 95: now a warmer yellow), exactly 30° from apricot, the minimum. In dark mode its fill is L 0.27, so it reads as clearly as Waiting's. In light mode Confirmed takes half its hue's share (chroma 0.038) and Unconfirmed sits a little lighter but richer, at L 0.944 with 0.65 of its share, chroma 0.041 (2026-11-20), so both sit closer to Waiting's quiet sky (0.022) instead of outshouting it. No chip fill carries an opacity: Unconfirmed's lightness came from an opacity trial but ships as an opaque color. Their icons keep the full share. Confirmed's is a solid disc and Unconfirmed's half filled, so at the other icons' L 0.45 they read darker than Waiting's thin outline: both moved to 0.475 (2026-11-19), and Unconfirmed's came back to 0.45, a touch darker at Adi's request (2026-11-20). In light mode Confirmed's icon is L 0.475 and Unconfirmed's 0.45. Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `secondary`, `link` and `focus` tokens, never `question`.
+The four chip fills are washes at L 0.94 in light mode (0.93 until 2026-11-19) and 0.255 in dark, with the same hue as their icon. Unconfirmed is butter at hue 90 in both modes (98 until 2026-11-20, which leaned green, then 95: now a warmer yellow), exactly 30° from apricot, the minimum. In dark mode its fill is L 0.27, so it reads as clearly as Waiting's. In light mode Confirmed takes half its hue's share (chroma 0.038) and Unconfirmed sits a little lighter but richer, at L 0.944 with 0.65 of its share, chroma 0.041 (2026-11-20), so both sit closer to Waiting's quiet sky (0.022) instead of outshouting it. No chip fill carries an opacity: Unconfirmed's lightness came from an opacity trial but ships as an opaque color. Their icons keep the full share. Confirmed's is a solid disc and Unconfirmed's half filled, so at the other icons' L 0.45 they read darker than Waiting's thin outline: both moved to 0.475 (2026-11-19), and Unconfirmed's came back to 0.45, a touch darker at Adi's request (2026-11-20). In light mode Confirmed's icon is L 0.475 and Unconfirmed's 0.45. Dark mode keeps all four icons at L 0.83. Only `StatusChip` and its icons use these. Never use them for decoration, success messages, highlights or charts. Sky is also the accent, but only through the `primary`, `link` and `focus` tokens, never `question`.
 
 ### Marks
 
@@ -111,6 +110,6 @@ Anything else                                    → none. The page shows throug
 | --- | --- | --- |
 | Body text, button labels, chip words, mark numerals | Lc 60 | 4.5:1 |
 | Large text (18px+, or 14px+ bold) | Lc 45 | 3:1 |
-| Focus ring, icons, the active and resting mark edges, the primary button's shape | Lc 30 | 3:1 |
+| Focus ring, icons, the active and resting mark edges | Lc 30 | 3:1 |
 
-Lines, the pill's edge, the secondary button's shape and the hover fills are reported, not required: a label or a shape already carries them. A mark's resting edge is required (3:1), and must stay 3:1 from the active edge.
+Lines, the pill's edge, the primary button's shape and the hover fills are reported, not required: a label or a shape already carries them. A mark's resting edge is required (3:1), and must stay 3:1 from the active edge.

@@ -9,7 +9,7 @@ A reading that needs answers opens on the questions page, one question at a time
 1. The NavBar.
 2. Back (`Button variant="text" size="icon" aria-label="Previous question"` with `ArrowLeftIcon`) and the Stepper. Under 640px Back has its own row, 8px over the stepper. From 640px Back sits at the column's left edge, its arrow lined up with "ChartReader" (pulled left 14px; 18px under 640px), centered on the stepper's line, and the stepper keeps 48px clear of it either side. Back is disabled on question 1 and during the handoff.
 3. The chart, with a ChartSpotlight on the open question's region.
-4. The question: its prompt as the page's `h1` in `text-heading` (18px), then the choices (secondary, `size="action"`, `width="full-on-phone"`, best guess first) and Skip (text), then "Best guess: … Skip goes ahead with it, unconfirmed." in `text-caption ink-muted`, upright. The three are 18px apart (`gap-4.5`). Under 640px the heading and the sentence are centered.
+4. The question: its prompt as the page's `h1` in `text-heading` (18px), then the choices (primary, `size="action"`, `width="full-on-phone"`, best guess first) and Skip (text), then "Best guess: … Skip goes ahead with it, unconfirmed." in `text-caption ink-muted`, upright. The three are 18px apart (`gap-4.5`). Under 640px the heading and the sentence are centered.
 
 No overline, headline, subheading or notes: the reading comes after.
 
@@ -25,8 +25,8 @@ Where the person is in the questions. One segment per question, equal columns 8p
 
 | State | Line | Label | Under the label, from 640px |
 | --- | --- | --- | --- |
-| done | `on-secondary` | `text-label-strong` (525), `ink` | the answer, or "Skipped", in `text-label ink-muted`, one line, cut with an ellipsis |
-| current | `on-secondary` | `text-label-strong` (525), `on-secondary` | an empty line, held |
+| done | `on-primary` | `text-label-strong` (525), `ink` | the answer, or "Skipped", in `text-label ink-muted`, one line, cut with an ellipsis |
+| current | `on-primary` | `text-label-strong` (525), `on-primary` | an empty line, held |
 | upcoming | `line` | `text-label` (460), `ink-muted` | an empty line, held |
 
 The lines are 4px (`h-1`) with the status chip's full pill (`rounded-chip`, borrowed). From 640px every step holds its answer line, 4px under the label, from the start, so nothing moves when an answer lands. Under 640px there's no answer line and no space for it. A screen reader hears every step's whole answer ("Question 1, answered: …"), and the current step from `aria-current="step"` on an ordered list.
@@ -61,7 +61,7 @@ Don't put chart marks on the chart while a spotlight is up: the questions page h
 
 ## Loader
 
-Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `secondary`, bars in `on-secondary`, 96px tall (`h-loader`). The words are its children, in `text-ui ink-muted`, centered, in a `role="status"`: use "Putting your reading together", with no ellipsis (2026-11-26: the bars already say it's working). They fade in (`animate-fade-in`) as they appear and again each time they change, so the read's steps arrive one after another (2026-11-26, `decisions/reading.md`, "The read's progress"). Under reduced motion the bars hold still and the words appear without the fade. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
+Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `primary`, bars in `on-primary`, 96px tall (`h-loader`). The words are its children, in `text-ui ink-muted`, centered, in a `role="status"`: use "Putting your reading together", with no ellipsis (2026-11-26: the bars already say it's working). They fade in (`animate-fade-in`) as they appear and again each time they change, so the read's steps arrive one after another (2026-11-26, `decisions/reading.md`, "The read's progress"). Under reduced motion the bars hold still and the words appear without the fade. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
 
 ```tsx
 // Correct

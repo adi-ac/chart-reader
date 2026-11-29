@@ -2,7 +2,7 @@
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/color.md](../decisions/color.md) (input edge, errors), [docs/decisions/type.md](../decisions/type.md) (`field-label`).
 
-TextInput is the only form control. There's no select, textarea, checkbox, radio or switch. Don't build one; ask. The product's questions are answered with one-tap choices, which are secondary Buttons, not inputs (`PRODUCT.md`, The flow).
+TextInput is the only form control. There's no select, textarea, checkbox, radio or switch. Don't build one; ask. The product's questions are answered with one-tap choices, which are primary Buttons, not inputs (`PRODUCT.md`, The flow).
 
 ## TextInput
 

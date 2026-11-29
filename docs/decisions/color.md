@@ -1002,3 +1002,11 @@ The credit row's Our World in Data logo: its box, the layer the lettering is kno
 - **The bar** (`logo-shade`, dark L 0.70) stays darker than the box: 1.22:1 against it in dark (was 1.35:1), 1.35:1 in light. No change to the bar.
 - The row's other logos are unchanged: EIA in `logo-soft` (0.754 dark), BLS and Pew in `ink-muted` (0.784 dark).
 
+## 2026-11-29: the button tokens: `secondary` is now `primary`, the old `primary` is gone
+
+Asked for by Adi, with the Button change (`surfaces.md`, "One filled button, named primary").
+
+- **Removed:** `primary` (sky L 0.56, "deeper than the site's #0099FF so a white label passes"), `primary-hover` (0.52), `primary-active` (0.48) and `on-primary` (white). Only the old primary Button used them, and no screen used that button: it appeared only on the `/components` review page. Their test pairs went with them: the label on the three fills, and the fill on the page (ui).
+- **Renamed, values unchanged:** `secondary` → `primary`, `secondary-hover` → `primary-hover`, `secondary-active` → `primary-active`, `on-secondary` → `on-primary`. They were named for the button's role, so they follow it. The generated `globals.css` values are identical in every block (light, dark, both forced themes, P3); only the names changed. So are the ratios: the label is 6.24:1 at rest, 5.79:1 hovered and 5.03:1 pressed in light mode, as before.
+- **Every use follows:** the Button, a pressed IconButton, the Stepper's lines and current label, the Loader's tracks and bars, the drop box's drag-over fill, the paste screen's illustration (`on-primary`), and the test pairs (`on-primary` on the page, `error` on `primary`, `primary` on `page` decorative).
+- The entries above keep the old names: they record what was true on their day.

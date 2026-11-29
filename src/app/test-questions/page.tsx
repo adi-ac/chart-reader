@@ -5,7 +5,7 @@
 // the path any reading takes. No AI call, nothing pasted. Not linked from the app, and noindex.
 // ?theme=light or ?theme=dark forces a mode, as everywhere.
 import type { Metadata } from "next";
-import chart from "@/app/components/sample-chart.svg";
+import chart from "@/app/test-screen/sample-chart.svg";
 import { ferryReading } from "../test-screen/ferry-reading";
 import { QuestionsFlow } from "./QuestionsFlow";
 

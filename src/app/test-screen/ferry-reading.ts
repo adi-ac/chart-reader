@@ -1,4 +1,4 @@
-// The reading of the drawn ferry sample chart (src/app/components/sample-chart.svg,
+// The reading of the drawn ferry sample chart (src/app/test-screen/sample-chart.svg,
 // invented data), as a contract reading (src/lib/reading/contract.ts), the shape the read
 // returns. No AI call made this: it's written by hand. /test-screen turns it into the
 // screen through toReadingScreen (src/lib/reading/screen.ts), the same path a real reading

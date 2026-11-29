@@ -1,7 +1,7 @@
 # Drawn samples: nine charts in the ferry's mold
 
 Nine sample charts drawn as SVG with **invented data**, each built like the ferry
-(`src/app/components/sample-chart.svg`, read by hand in `src/app/test-screen/ferry-reading.ts`)
+(`src/app/test-screen/sample-chart.svg`, read by hand in `src/app/test-screen/ferry-reading.ts`)
 so that picking one runs the same flow: the read, the spotlight questions, then the reading
 with marks, claims and limits.
 

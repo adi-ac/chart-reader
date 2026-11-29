@@ -8,7 +8,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 - `src/components/app/` holds the app's screens (`PasteFlow`, `Questions`, `ReadingView`, `ReadProgress`, `DownloadReading`, the illustration and source logos). `src/components/ui/` is the design system they're built from.
 - `src/lib/paste/` is what the paste screen takes and says (intake, HEIC, failure paths, the real read's client side and messages); `src/lib/read/` the read and its server side; `src/lib/reading/` the contract and the screen mapping, with `image/` for Download reading as image.
 - `src/samples/` is the app's nine samples (Recreated charts, their readings and `draw.py`).
-- `/proto/paste` is Adi's workbench: the same `PasteFlow` with its sample sets, picker and panel. `/test-screen`, `/test-questions` and `/components` are review pages. All four are noindex and unlinked; the app never imports from `src/app/proto` or the test pages.
+- `/proto/paste` is Adi's workbench: the same `PasteFlow` with its sample sets, picker and panel. `/test-screen`, `/test-questions` and `/system` (the design system) are review pages. All four are noindex and unlinked; the app never imports from `src/app/proto`, `src/app/system` or the test pages.
 
 ## Product
 
@@ -18,7 +18,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 ## Design
 
 - Read `DESIGN.md` before building any UI. It has the principles, every token and component with when to use each, and the open decisions. The reasons behind every rule are in `docs/decisions/`.
-- Build from the components in `src/components/ui`. `/components` shows each one in every variant and state. If what you need isn't there, ask. Don't build a one-off.
+- Build from the components in `src/components/ui`. `/system` shows each one in every variant and state, with every token. If what you need isn't there, ask. Don't build a one-off.
 - Use only the tokens in `src/app/globals.css`. Never write a raw color, font, size, line height, tracking, spacing, radius, shadow or width, and never an arbitrary `[…]` value. `npm run lint` fails on them.
 - Colors are generated from `src/lib/color/palette.ts`. Change the palette, run `npm run color:tokens`, then `npm run test:color`. Never edit the generated block by hand.
 - No containers: space separates sections. Nothing is elevated: floating pills have a 1px edge and no shadow. The status hues are reserved for statuses. Errors have their own red, `error`, never a status hue.

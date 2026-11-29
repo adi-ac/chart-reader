@@ -169,14 +169,10 @@
   --color-highlight: oklch(0.965 0 0); /* the band behind a note while its mark pair is active */
   --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
   --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
-  --color-primary: oklch(0.56 0.146 249); /* primary button fill: deeper than the site's #0099FF so a white label passes */
-  --color-primary-hover: oklch(0.52 0.136 249); /* primary button, hovered */
-  --color-primary-active: oklch(0.48 0.125 249); /* primary button, pressed */
-  --color-on-primary: oklch(1 0 0); /* primary button label */
-  --color-secondary: oklch(0.94 0.022 249); /* secondary button fill (pale blue) */
-  --color-secondary-hover: oklch(0.915 0.032 249); /* secondary button, hovered */
-  --color-secondary-active: oklch(0.87 0.05 249); /* secondary button, pressed */
-  --color-on-secondary: oklch(0.45 0.117 249); /* secondary button label */
+  --color-primary: oklch(0.94 0.022 249); /* primary button fill (pale blue) */
+  --color-primary-hover: oklch(0.915 0.032 249); /* primary button, hovered */
+  --color-primary-active: oklch(0.87 0.05 249); /* primary button, pressed */
+  --color-on-primary: oklch(0.45 0.117 249); /* primary button label */
   --color-confirmed: oklch(0.94 0.038 155); /* Confirmed: chip fill */
   --color-on-confirmed: oklch(0.21 0 0); /* Confirmed: chip text */
   --color-confirmed-icon: oklch(0.475 0.093 155); /* Confirmed: the solid check circle */
@@ -247,14 +243,10 @@
     --color-highlight: oklch(0.965 0 0);
     --color-fill-hover: oklch(0 0 0 / 0.06);
     --color-fill-pressed: oklch(0 0 0 / 0.1);
-    --color-primary: oklch(0.56 0.146 249);
-    --color-primary-hover: oklch(0.52 0.136 249);
-    --color-primary-active: oklch(0.48 0.125 249);
-    --color-on-primary: oklch(1 0 0);
-    --color-secondary: oklch(0.94 0.022 249);
-    --color-secondary-hover: oklch(0.915 0.032 249);
-    --color-secondary-active: oklch(0.87 0.05 249);
-    --color-on-secondary: oklch(0.45 0.117 249);
+    --color-primary: oklch(0.94 0.022 249);
+    --color-primary-hover: oklch(0.915 0.032 249);
+    --color-primary-active: oklch(0.87 0.05 249);
+    --color-on-primary: oklch(0.45 0.117 249);
     --color-confirmed: oklch(0.94 0.038 155);
     --color-on-confirmed: oklch(0.21 0 0);
     --color-confirmed-icon: oklch(0.475 0.093 155);
@@ -320,14 +312,10 @@
     --color-highlight: oklch(0.209 0 0);
     --color-fill-hover: oklch(1 0 0 / 0.1);
     --color-fill-pressed: oklch(1 0 0 / 0.16);
-    --color-primary: oklch(0.752 0.126 249);
-    --color-primary-hover: oklch(0.784 0.108 249);
-    --color-primary-active: oklch(0.812 0.093 249);
-    --color-on-primary: oklch(0.17 0.044 249);
-    --color-secondary: oklch(0.255 0.053 249);
-    --color-secondary-hover: oklch(0.3 0.062 249);
-    --color-secondary-active: oklch(0.33 0.069 249);
-    --color-on-secondary: oklch(0.83 0.084 249);
+    --color-primary: oklch(0.255 0.053 249);
+    --color-primary-hover: oklch(0.3 0.062 249);
+    --color-primary-active: oklch(0.33 0.069 249);
+    --color-on-primary: oklch(0.83 0.084 249);
     --color-confirmed: oklch(0.255 0.04 155);
     --color-on-confirmed: oklch(0.945 0 0);
     --color-confirmed-icon: oklch(0.83 0.164 155);
@@ -385,14 +373,10 @@
       --color-highlight: oklch(0.209 0 0);
       --color-fill-hover: oklch(1 0 0 / 0.1);
       --color-fill-pressed: oklch(1 0 0 / 0.16);
-      --color-primary: oklch(0.752 0.126 249);
-      --color-primary-hover: oklch(0.784 0.108 249);
-      --color-primary-active: oklch(0.812 0.093 249);
-      --color-on-primary: oklch(0.17 0.044 249);
-      --color-secondary: oklch(0.255 0.053 249);
-      --color-secondary-hover: oklch(0.3 0.062 249);
-      --color-secondary-active: oklch(0.33 0.069 249);
-      --color-on-secondary: oklch(0.83 0.084 249);
+      --color-primary: oklch(0.255 0.053 249);
+      --color-primary-hover: oklch(0.3 0.062 249);
+      --color-primary-active: oklch(0.33 0.069 249);
+      --color-on-primary: oklch(0.83 0.084 249);
       --color-confirmed: oklch(0.255 0.04 155);
       --color-on-confirmed: oklch(0.945 0 0);
       --color-confirmed-icon: oklch(0.83 0.164 155);
@@ -435,13 +419,10 @@
       --color-link: oklch(0.5 0.169 249);
       --color-link-hover: oklch(0.44 0.149 249);
       --color-focus: oklch(0.5 0.169 249);
-      --color-primary: oklch(0.56 0.189 249);
-      --color-primary-hover: oklch(0.52 0.176 249);
-      --color-primary-active: oklch(0.48 0.162 249);
-      --color-secondary: oklch(0.94 0.025 249);
-      --color-secondary-hover: oklch(0.915 0.035 249);
-      --color-secondary-active: oklch(0.87 0.055 249);
-      --color-on-secondary: oklch(0.45 0.152 249);
+      --color-primary: oklch(0.94 0.025 249);
+      --color-primary-hover: oklch(0.915 0.035 249);
+      --color-primary-active: oklch(0.87 0.055 249);
+      --color-on-primary: oklch(0.45 0.152 249);
       --color-confirmed: oklch(0.94 0.043 155);
       --color-confirmed-icon: oklch(0.475 0.13 155);
       --color-unconfirmed: oklch(0.944 0.05 90);
@@ -469,14 +450,10 @@
       --color-link: oklch(0.8 0.109 249);
       --color-link-hover: oklch(0.835 0.088 249);
       --color-focus: oklch(0.8 0.109 249);
-      --color-primary: oklch(0.752 0.137 249);
-      --color-primary-hover: oklch(0.784 0.118 249);
-      --color-primary-active: oklch(0.812 0.102 249);
-      --color-on-primary: oklch(0.17 0.057 249);
-      --color-secondary: oklch(0.255 0.069 249);
-      --color-secondary-hover: oklch(0.3 0.081 249);
-      --color-secondary-active: oklch(0.33 0.089 249);
-      --color-on-secondary: oklch(0.83 0.091 249);
+      --color-primary: oklch(0.255 0.069 249);
+      --color-primary-hover: oklch(0.3 0.081 249);
+      --color-primary-active: oklch(0.33 0.089 249);
+      --color-on-primary: oklch(0.83 0.091 249);
       --color-confirmed: oklch(0.255 0.055 155);
       --color-confirmed-icon: oklch(0.83 0.227 155);
       --color-unconfirmed: oklch(0.27 0.045 90);
@@ -509,14 +486,10 @@
       --color-link: oklch(0.8 0.109 249);
       --color-link-hover: oklch(0.835 0.088 249);
       --color-focus: oklch(0.8 0.109 249);
-      --color-primary: oklch(0.752 0.137 249);
-      --color-primary-hover: oklch(0.784 0.118 249);
-      --color-primary-active: oklch(0.812 0.102 249);
-      --color-on-primary: oklch(0.17 0.057 249);
-      --color-secondary: oklch(0.255 0.069 249);
-      --color-secondary-hover: oklch(0.3 0.081 249);
-      --color-secondary-active: oklch(0.33 0.089 249);
-      --color-on-secondary: oklch(0.83 0.091 249);
+      --color-primary: oklch(0.255 0.069 249);
+      --color-primary-hover: oklch(0.3 0.081 249);
+      --color-primary-active: oklch(0.33 0.089 249);
+      --color-on-primary: oklch(0.83 0.091 249);
       --color-confirmed: oklch(0.255 0.055 155);
       --color-confirmed-icon: oklch(0.83 0.227 155);
       --color-unconfirmed: oklch(0.27 0.045 90);
@@ -602,7 +575,7 @@
 
   /* Spacing roles: prefer these to the bare steps. */
   --spacing-gutter: var(--spacing-6); /* page side padding; 16px on phones (below) */
-  --spacing-stack: var(--spacing-4); /* 16px: a stack of headings and text off the reading (the home page, /components' header) */
+  --spacing-stack: var(--spacing-4); /* 16px: a stack of headings and text off the reading (the paste screen, /system's header) */
   --spacing-header: var(--spacing-3); /* ReadingHeader: overline → headline → subheading. 12px, 16px from side (below; 2026-11-18) */
   --spacing-block: var(--spacing-12); /* the headline block → the chart */
   --spacing-section: var(--spacing-16); /* the chart → the explanations, and the page bottom */
@@ -611,7 +584,7 @@
   --spacing-marker: var(--spacing-3\.5); /* a mark → its note */
   --spacing-meta: var(--spacing-2\.5); /* a note → its meta row; between meta items; under a section header */
   --spacing-inline: var(--spacing-2); /* between small inline items: the action bar's buttons, meta row lines */
-  --spacing-control-x: var(--spacing-3\.5); /* a primary or secondary button's side padding; the text button has 10px */
+  --spacing-control-x: var(--spacing-3\.5); /* a primary button's side padding; the text button has 10px */
   --spacing-control-action-x: var(--spacing-4); /* 16px: an action-size button's side padding, every variant */
   --spacing-page-start: var(--spacing-6); /* the header row → the page's first content: 24px, 48px from side (below) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
@@ -757,7 +730,7 @@
     outline-color: var(--color-focus);
   }
 
-  /* data-preview="focus" shows the same ring on the /components review page. */
+  /* data-preview="focus" shows the same ring on the /system review page. */
   :focus-visible,
   [data-preview="focus"] {
     outline: var(--focus-ring-width) solid var(--color-focus);

@@ -17,45 +17,46 @@ Never style a Link as a button or a Button as a link: a screen reader announces 
 
 Use for any action that changes something on this page: answering a question, skipping, downloading the reading as an image. Navigation is a Link. An icon alone is an IconButton.
 
-Variants: `primary`, `secondary`, `text`. Nothing else exists. Three sizes, `default` (32px), `action` (48px under 640px, 38px from 640px) and `icon` (square at the action size's heights), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
+Variants: `primary`, `text`. Nothing else exists. Three sizes, `default` (32px), `action` (48px under 640px, 38px from 640px) and `icon` (square at the action size's heights), always a full pill. Its width is `auto` unless you ask for `full` or `full-on-phone` (below).
 
-**The default is `primary`.** Writing `<Button>` without a variant makes a primary button. So write `variant` on every Button except the screen's one primary action.
+**The default is `primary`.** Writing `<Button>` without a variant makes a primary button, the pale blue fill (`primary`) with a sky label (`on-primary`). Write `variant="text"` for the quiet one.
 
-- `primary`: the one action the screen exists for. At most one per view; two primary buttons mean the screen has no hierarchy. **The reading screen has none, by design** (`decisions/reading.md`): the reading is the point, and its actions are ways onward.
-- `secondary`: answer choices ("Starts at 60"), and the reading's main action, "Download reading as image", first in the ActionBar. It saves the image through the system's Save dialog where the browser has one, else as a plain download, and its label never changes: the system's dialog or download indicator is the feedback, with a visually hidden status for screen readers; a press while the image renders is ignored (`decisions/reading.md`, "Copy reading as image").
+**Renamed 2026-11-29.** `primary` was called `secondary` until then. The old `primary`, a deep sky fill with a white label, was used on no screen (only on the review page), so it was removed, and the pale-blue button every screen uses took its name, its tokens and its loading state. Its look didn't change. No button on any screen is a loud, solid fill: the chart is the only color (`decisions/surfaces.md`, "One filled button").
+
+- `primary`: answer choices ("Starts at 60"), Choose file on the paste screen, and the reading's main action, "Download reading as image", first in the ActionBar. Several can sit together, as the questions page's choices do; it's the only filled button. It saves the image through the system's Save dialog where the browser has one, else as a plain download, and its label never changes: the system's dialog or download indicator is the feedback, with a visually hidden status for screen readers; a press while the image renders is ignored (`decisions/reading.md`, "Copy reading as image").
 - `text`: ways out and quiet actions: "Read another chart", "Skip", "Start over". No fill at rest; `fill-hover` and `fill-pressed` on hover and press. At the default size its side padding is 10px, not 14px, as in Harbor 3 (`surfaces.md`).
 
 **Pressed.** Every variant takes its pressed fill. A button that fits its words also scales to 0.98, and the scale and the colors move together, 150ms `ease-out`. A full-width button doesn't scale (`full`, and `full-on-phone` under 640px): at 358px, 0.98 is a 7px jump, and the fill already confirms the press. Under reduced motion nothing transitions and nothing scales. Decided 2026-11-17 (`decisions/reading.md`).
 
 ```
-Is it the one action this screen exists for?       → primary (and nothing else on the screen is)
-Is it a choice the person answers with,
-  or the reading's Download?                       → variant="secondary"
+Is it a choice the person answers with, Choose file,
+  or the reading's Download?                       → primary (the default: write no variant)
 Is it a way out (Read another chart, Skip)?        → variant="text"
 ```
 
 | Prop | Values | Notes |
 | --- | --- | --- |
-| `variant` | `"primary"` (default), `"secondary"`, `"text"` | |
+| `variant` | `"primary"` (default), `"text"` | |
 | `size` | `"default"` (default), `"action"`, `"icon"` | `default`: 32px (`control`), 14px side padding (10px on text). `action`: 48px under 640px (`control-action-phone`), where the ActionBar stacks its buttons full width, and 38px from 640px (`control-action`), with 16px side padding on every variant (`control-action-x`), for the ActionBar and the questions page's choices and Skip. The height change is part of the size: don't set it per page. The label is 14px at both. `icon`: square, 48px under 640px and 38px from 640px, one icon from `icons.tsx` as its only child and an `aria-label`, which Button throws without; on a touch screen an invisible 44px circle (`size-hit`) takes the tap where it's 38px. Only for one action whose icon is a convention in its place: Back on the questions page, `variant="text"` (2026-11-22, `decisions/reading.md`). It has no tooltip ([gaps](gaps.md), item 2). |
 | `width` | `"auto"` (default), `"full"`, `"full-on-phone"` | `auto` fits the words. `full` fills the parent. `full-on-phone` fills the parent under 640px (`sm`) and fits the words from there up: the ActionBar's buttons take it. Nothing else exists; never widen a button with a wrapper or a class. The width also sets the press scale (Pressed, above). |
-| `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Copying…"). A secondary or text button that takes time has no loading state yet ([gaps](gaps.md)). |
+| `loading` | boolean, **primary only** | TypeScript rejects it on the others. Shows a spinner, keeps the color, stays focusable, ignores clicks and sets `aria-busy`. Change the words too ("Saving…"). It was the old primary's until 2026-11-29 and moved with the name, so Download and the choices can now take it; nothing on a screen uses it yet. A text button that takes time has no loading state ([gaps](gaps.md), item 15). |
 | `type` | defaults to `"button"` | Set `type="submit"` in a form. |
-| `disabled` | boolean | primary and secondary: the `disabled` fill and an `on-disabled` label. text: no fill, and its label (or icon) in `on-disabled-quiet`, fainter, since without a fill only the color says it's off (2026-11-22, `decisions/color.md`) |
+| `disabled` | boolean | primary: the `disabled` fill and an `on-disabled` label. text: no fill, and its label (or icon) in `on-disabled-quiet`, fainter, since without a fill only the color says it's off (2026-11-22, `decisions/color.md`) |
 | native button props | all but `className`, `style` | |
 
 ```tsx
 // Correct
-<Button variant="secondary">Starts at 60</Button>
+<Button>Starts at 60</Button>
 <Button variant="text">Skip</Button>
-<Button loading>Copying…</Button>
+<Button loading>Saving…</Button>
 <Button variant="text" size="icon" aria-label="Previous question" disabled={first} onClick={back}>
   <ArrowLeftIcon />
 </Button>
 
-// Incorrect: no ghost variant, no size prop, no className
+// Incorrect: no ghost or secondary variant, no size "sm", no className
 <Button variant="ghost" size="sm" className="px-4">Skip</Button>
-// Incorrect: a second primary on the screen, by leaving out the variant
+<Button variant="secondary">Starts at 60</Button>
+// Incorrect: a way out drawn filled, by leaving out the variant
 <Button>Skip</Button>
 // Incorrect: an icon with no name (Button throws), and an icon for an action that isn't a convention
 <Button variant="text" size="icon"><ArrowLeftIcon /></Button>
@@ -64,7 +65,7 @@ Is it a way out (Read another chart, Skip)?        → variant="text"
 
 ## ActionBar
 
-The bar of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Download reading as image" (secondary) and "Read another chart" (text), as the old nav had them. There's no primary on the reading, by design. Decided by Adi on 2026-11-17; the line, spacing and order on 2026-11-18 (`decisions/reading.md`, `decisions/surfaces.md`).
+The bar of actions at the bottom of a reading, under "What it shows" and "What it can't tell you": "Download reading as image" (primary, the pale blue fill; called secondary until 2026-11-29) and "Read another chart" (text), as the old nav had them. Decided by Adi on 2026-11-17; the line, spacing and order on 2026-11-18 (`decisions/reading.md`, `decisions/surfaces.md`).
 
 - **A hairline on top, the full width of the window**, edge to edge (`hairline-above`). No fill and no box.
 - **It sets its own column.** Inside the line, the buttons sit in the content column (`max-w-page`, `px-gutter`), as NavBar's do. So place it **outside** the content column, as the last thing in a full-width `main`. Never wrap it in `max-w-*` or a gutter.
@@ -84,20 +85,20 @@ The bar of actions at the bottom of a reading, under "What it shows" and "What i
 <main className="flex w-full flex-col">
   <div className="mx-auto flex w-full max-w-page flex-col px-gutter pt-page-start pb-block">…the reading…</div>
   <ActionBar aria-label="Reading actions">
-    <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
+    <Button size="action" width="full-on-phone">Download reading as image</Button>
     <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
   </ActionBar>
 </main>
 
 // Incorrect: inside the content column (the line stops at the gutter and the buttons are
-// inset twice), Read another chart first, the default size, a primary, a boxed row
+// inset twice), Read another chart first, the default size, a boxed row
 <div className="max-w-page px-gutter"><ActionBar aria-label="Reading actions"><Button variant="text">Read another chart</Button><Button>Download reading as image</Button></ActionBar></div>
 <div className="flex justify-end gap-2 border-t border-line bg-surface p-4">…</div>
 ```
 
 ## IconButton
 
-A 28px round button (`size-pill-control`) that shows only an icon, made for a FloatingPill group. Use it only inside a group of options whose icons are conventions, shown together, such as the `/components` theme switch. Any single action gets a Button with words. The tooltip was removed (commit 3d49d1b), so a sighted user sees only the icon, and an icon alone doesn't name an action.
+A 28px round button (`size-pill-control`) that shows only an icon, made for a FloatingPill group. Use it only inside a group of options whose icons are conventions, shown together, such as the theme switch in the header row. Any single action gets a Button with words. The tooltip was removed (commit 3d49d1b), so a sighted user sees only the icon, and an icon alone doesn't name an action.
 
 It doesn't scale while pressed (at 28px, 0.98 is half a pixel): its fill changes instead. Disabled, its icon goes to `on-disabled-quiet`, as a text Button's label does: it has no fill to say so. Its focus ring sits flush with it (`--focus-ring-offset-pill`, 0), inside the pill's 4px inset.
 

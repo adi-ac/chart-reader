@@ -11,8 +11,8 @@
 // are ChartReader's:
 // - An SVG, viewBox 0 0 311 120, h-loader tall (96px), its width from the viewBox (~249px).
 // - Four tracks, 74.6161228 × 119 at y 0, x 0, 78.7946257, 157.589251 and 236.383877, in
-//   secondary (the pen's #FAFAFA). Four bars on the same x and width, 100% tall, in
-//   on-secondary (the pen's blue, orange, green and red), each animating y with SMIL: 1.5s,
+//   primary, the primary button's fill (the pen's #FAFAFA). Four bars on the same x and width,
+//   100% tall, in on-primary, its label color (the pen's blue, orange, green and red), each animating y with SMIL: 1.5s,
 //   values Y; 0; Y; Y; Y, keyTimes 0; .25; .5; .75; 1, keySplines .75 .06 .38 .99 on each,
 //   begins 0, 0.1, 0.2 and 0.3s, resting Y 74.618705, 37, 57.3021583 and 97.3093525. Each bar
 //   shoots to the top and back in the first half of its cycle, then rests; the offsets ripple.
@@ -76,10 +76,10 @@ export function Loader({ children, ref }: LoaderProps) {
     <div ref={ref} tabIndex={-1} className="focus-target flex flex-col items-center gap-4">
       <svg ref={svg} aria-hidden="true" viewBox="0 0 311 120" className="block h-loader w-auto">
         {X.map((x, i) => (
-          <rect key={`track-${i}`} x={x} y={0} width={W} height={119} className="fill-secondary" />
+          <rect key={`track-${i}`} x={x} y={0} width={W} height={119} className="fill-primary" />
         ))}
         {X.map((x, i) => (
-          <rect key={`bar-${i}`} x={x} y={BARS[i].y} width={W} height="100%" className="fill-on-secondary">
+          <rect key={`bar-${i}`} x={x} y={BARS[i].y} width={W} height="100%" className="fill-on-primary">
             <animate
               attributeName="y"
               dur="1.5s"
