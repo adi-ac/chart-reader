@@ -171,8 +171,8 @@ test("an axis-title edit refuses a reading whose title isn't the original", () =
 });
 
 
-// Adi's headline rules (2026-11-30), on the reworked headlines (the workbench's "Headlines:
-// Reworked"; EIA's, unchanged, is the standard): a headline and a subheading, each two to three
+// Adi's headline rules (2026-11-30), on the Recreated headlines (reworked to them by hand; EIA's,
+// unchanged, is the standard): a headline and a subheading, each two to three
 // lines at 1440, and every number already in the reading. Lines are counted by wrapping the text
 // into the reading header's 602px column at 1440 with the faces' own advance widths
 // (headline-metrics.json, scripts/headline-metrics.mjs): the headline at 28px, the subheading at
@@ -199,9 +199,9 @@ function linesAt1440(text: string, role: "headline" | "subheading") {
 // The numbers a text states: "$14,230", "3.5%", "2026", "Q3".
 const numbers = (text: string) => text.match(/\$?\d+(?:,\d{3})*(?:\.\d+)?%?/g) ?? [];
 
-for (const { id, reading, reworked } of RECREATED_READINGS) {
-  test(`${id}: the reworked headline and subheading are both there, two to three lines each at 1440`, () => {
-    const [headline, subheading] = splitFirstSentence(reworked.headline);
+for (const { id, reading } of RECREATED_READINGS) {
+  test(`${id}: the headline and subheading are both there, two to three lines each at 1440`, () => {
+    const [headline, subheading] = splitFirstSentence(reading.headline);
     assert.ok(subheading, `${id} has no subheading`);
     const h = linesAt1440(dropFinalPeriod(headline), "headline");
     const s = linesAt1440(subheading, "subheading");
@@ -209,22 +209,23 @@ for (const { id, reading, reworked } of RECREATED_READINGS) {
     assert.ok(s >= 2 && s <= 3, `${id}: the subheading is ${s} lines at 1440`);
   });
 
-  test(`${id}: every number in the reworked headline is already in the reading`, () => {
+  test(`${id}: every number in the headline and subheading is already in the reading`, () => {
     const source = [
       reading.chart.title,
       ...reading.claims.flatMap((c) => [c.text, ...c.evidence.map((e) => e.label)]),
       ...reading.limits.map((l) => l.text),
     ].join(" ");
-    for (const n of numbers(reworked.headline)) assert.ok(source.includes(n), `${id}: "${n}" isn't in its claims, limits or title`);
+    for (const n of numbers(reading.headline)) assert.ok(source.includes(n), `${id}: "${n}" isn't in its claims, limits or title`);
   });
 }
 
 test("EIA keeps its headline: it's the standard the others were reworked to", () => {
-  const { reading, reworked } = RECREATED_READINGS.find((r) => r.id === "eia-electricity-losses")!;
-  assert.equal(reworked.headline, reading.headline);
+  const { reading } = RECREATED_READINGS.find((r) => r.id === "eia-electricity-losses")!;
+  const stored = JSON.parse(readFileSync("samples/eia-electricity-losses.reading.json", "utf8")).reading;
+  assert.equal(reading.headline, stored.headline);
 });
 
 test("a headline edit refuses a reading whose headline isn't the original", () => {
   const { reading } = RECREATED_READINGS.find((r) => r.id === "owid-china-income")!;
-  assert.throws(() => applyEdits(reading, { edits: [{ field: "headline", original: "something else", now: "x" }] }, { headlines: true }));
+  assert.throws(() => applyEdits(reading, { edits: [{ field: "headline", original: "something else", now: "x" }] }));
 });

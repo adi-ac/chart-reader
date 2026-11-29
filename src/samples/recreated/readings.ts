@@ -32,10 +32,9 @@ import owidTobaccoUseEdits from "./owid-tobacco-use.edits.json";
 import { type Edits, type Regions, recreate, textAvoid } from "./recreate";
 
 // avoid: the chart's own printed text, so its marks keep off the header and, where they can, off
-// other text (screen.ts, placeMarks; draw.py measures it). reworked: the same reading with Adi's
-// reworked headline and subheading (2026-11-30, the "headline" edits in <name>.edits.json), shown
-// only by the workbench's "Headlines: Reworked" until Adi approves it for "/". EIA has none: its
-// headline is the standard the others were rewritten to.
+// other text (screen.ts, placeMarks; draw.py measures it). The headline and subheading are Adi's
+// reworked ones (2026-11-30, the "headline" edits in <name>.edits.json), on "/" since he approved
+// them. EIA has none: its headline is the standard the others were rewritten to.
 const SOURCES: { id: string; stored: ChartReading; regions: Regions; edits?: Edits }[] = [
   { id: "bls-productivity", stored: blsProductivityStored.reading as ChartReading, regions: blsProductivityRegions, edits: blsProductivityEdits as Edits },
   { id: "bls-earnings-cpi", stored: blsEarningsCpiStored.reading as ChartReading, regions: blsEarningsCpiRegions, edits: blsEarningsCpiEdits as Edits },
@@ -48,11 +47,8 @@ const SOURCES: { id: string; stored: ChartReading; regions: Regions; edits?: Edi
   { id: "owid-tobacco-use", stored: owidTobaccoUseStored.reading as ChartReading, regions: owidTobaccoUseRegions, edits: owidTobaccoUseEdits as Edits },
 ];
 
-export const RECREATED_READINGS: { id: string; reading: ChartReading; reworked: ChartReading; avoid: MarkAvoid }[] = SOURCES.map(
-  ({ id, stored, regions, edits }) => ({
-    id,
-    reading: recreate(stored, regions, edits),
-    reworked: recreate(stored, regions, edits, { headlines: true }),
-    avoid: textAvoid(regions),
-  }),
-);
+export const RECREATED_READINGS: { id: string; reading: ChartReading; avoid: MarkAvoid }[] = SOURCES.map(({ id, stored, regions, edits }) => ({
+  id,
+  reading: recreate(stored, regions, edits),
+  avoid: textAvoid(regions),
+}));

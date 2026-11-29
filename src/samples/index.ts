@@ -56,5 +56,5 @@ export const RECREATED_SAMPLES: Sample[] = NINE.map(({ id, name, note, file, ima
   const read = RECREATED_READINGS.find((r) => r.id === file);
   if (!read) throw new Error(`No recreated reading for ${file}`);
   // avoid: the chart's own text, which its marks keep off (screen.ts, placeMarks).
-  return { id: `recreated-${id}`, name, note: `${note}, redrawn`, image, imageDark, reading: read.reading, reworked: read.reworked, avoid: read.avoid, credit };
+  return { id: `recreated-${id}`, name, note: `${note}, redrawn`, image, imageDark, reading: read.reading, avoid: read.avoid, credit };
 });
