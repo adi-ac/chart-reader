@@ -1,0 +1,12 @@
+{
+ "edits": [
+  {
+   "field": "headline",
+   "by": "hand, Adi's rules, 2026-11-30",
+   "why": "Adi's headline rules (2026-11-30): a headline and a subheading, both complete sentences, two to three lines each at 1440, balanced like EIA's; the headline states the main finding with its key numbers, the subheading the most important second fact, landing with a point; every fact already in the reading's claims or limits, estimated values said to be estimated. The subheading was a clipped afterthought (\"Smartphones were the big exception, falling by about half.\"). The headline adds c9's range to c1; the subheading names both falls from c4, c5 and c9 and says the values are estimated (l1).",
+   "original": "Overall consumer prices rose about 22% over the five years to October 2026. Smartphones were the big exception, falling by about half.",
+   "now": "Consumer prices overall rose about 22% in the five years to October 2026, with most categories up between about 10% and 40%. Only two categories fell, communication by about 4% and smartphones by about 51%, the largest decline on the chart, and every value is estimated from bar lengths.",
+   "unchanged": "Everything else in the reading. Shown only with the workbench's \"Headlines: Reworked\" until Adi approves; \"/\" and Real samples keep the stored headline."
+  }
+ ]
+}
