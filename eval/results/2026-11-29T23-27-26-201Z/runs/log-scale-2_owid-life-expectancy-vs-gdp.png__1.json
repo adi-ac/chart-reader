@@ -1,0 +1,518 @@
+{
+  "file": "log-scale-2_owid-life-expectancy-vs-gdp.png",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "scatter",
+        "title": "Life expectancy vs. GDP per capita 2022",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": "GDP per capita",
+            "unit": "international-$ in 2011 prices",
+            "scale": "log",
+            "shown": true,
+            "min": 1000,
+            "max": 100000,
+            "ticks": [
+              "$1,000",
+              "$10,000",
+              "$100,000"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Life expectancy at birth",
+            "unit": "years",
+            "scale": "linear",
+            "shown": true,
+            "min": 20,
+            "max": 80,
+            "ticks": [
+              "20 years",
+              "30 years",
+              "40 years",
+              "50 years",
+              "60 years",
+              "70 years",
+              "80 years"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "north_america",
+            "name": "North America",
+            "color": "orange",
+            "axis": "y"
+          },
+          {
+            "id": "south_america",
+            "name": "South America",
+            "color": "brown",
+            "axis": "y"
+          },
+          {
+            "id": "africa",
+            "name": "Africa",
+            "color": "purple",
+            "axis": "y"
+          },
+          {
+            "id": "europe",
+            "name": "Europe",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "asia",
+            "name": "Asia",
+            "color": "green",
+            "axis": "y"
+          },
+          {
+            "id": "oceania",
+            "name": "Oceania",
+            "color": "teal",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2022",
+        "traps": [
+          {
+            "type": "log_scale",
+            "axis": "x",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "GDP per capita is plotted on a logarithmic axis: $1,000, $10,000 and $100,000 are evenly spaced, and the axis title says so. Equal horizontal distances mean equal multiples of income, not equal dollar differences.",
+            "evidence": [
+              {
+                "x": 0.16,
+                "y": 0.665,
+                "width": 0.59,
+                "height": 0.035
+              },
+              {
+                "x": 0.16,
+                "y": 0.74,
+                "width": 0.58,
+                "height": 0.065
+              }
+            ]
+          },
+          {
+            "type": "truncated_axis",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "nonzero_start",
+            "axisStart": 20,
+            "detail": "The life expectancy axis starts at 20 years, not 0, so vertical gaps between countries look larger than they are in proportion.",
+            "evidence": [
+              {
+                "x": 0.03,
+                "y": 0.63,
+                "width": 0.12,
+                "height": 0.035
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "In 2022, richer countries generally had higher life expectancy, with the top points near 84 years (estimated). Nigeria sat near 54 years at about $5,000 GDP per capita, and China near 79 years at about $19,000 (both estimated from the drawing).",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Across countries, higher GDP per capita goes with higher life expectancy. Points rise from the lower left to the upper right. This shows an association, not a cause.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.15,
+                "y": 0.26,
+                "width": 0.6,
+                "height": 0.39
+              },
+              "label": "All country points"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The highest points reach about 84 years, at GDP per capita of roughly $30,000 to $60,000 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 84,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.592,
+                "y": 0.255,
+                "width": 0.022,
+                "height": 0.022
+              },
+              "label": "Highest point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "China's life expectancy is about 79 years, at GDP per capita of about $19,000 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 79,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.497,
+                "y": 0.265,
+                "width": 0.058,
+                "height": 0.058
+              },
+              "label": "China"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.525,
+                "y": 0.27,
+                "width": 0.09,
+                "height": 0.035
+              },
+              "label": "China label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "India's life expectancy is about 72 years, at GDP per capita of about $7,500 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 72,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.395,
+                "y": 0.307,
+                "width": 0.063,
+                "height": 0.063
+              },
+              "label": "India"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.43,
+                "y": 0.27,
+                "width": 0.075,
+                "height": 0.035
+              },
+              "label": "India label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Nigeria's life expectancy is about 54 years, at GDP per capita of about $5,000 (estimated from the drawing). It is the lowest of the large circles.",
+          "basis": "read",
+          "value": {
+            "number": 54,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.368,
+                "y": 0.43,
+                "width": 0.028,
+                "height": 0.028
+              },
+              "label": "Nigeria"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.38,
+                "y": 0.405,
+                "width": 0.09,
+                "height": 0.03
+              },
+              "label": "Nigeria label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Chad's life expectancy is about 55 years, at GDP per capita of about $1,400 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 55,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.238,
+                "y": 0.436,
+                "width": 0.01,
+                "height": 0.01
+              },
+              "label": "Chad"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.24,
+                "y": 0.41,
+                "width": 0.065,
+                "height": 0.03
+              },
+              "label": "Chad label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The Central African Republic is the lowest point on the chart, at about 20 years of life expectancy and GDP per capita below $1,000 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 20,
+            "unit": "years"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.143,
+                "y": 0.643,
+                "width": 0.016,
+                "height": 0.016
+              },
+              "label": "Central African Republic"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.15,
+                "y": 0.62,
+                "width": 0.29,
+                "height": 0.035
+              },
+              "label": "Central African Republic label"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "GDP per capita is on a logarithmic axis. Each labelled step is ten times the previous one, so equal horizontal gaps are equal multiples of income, not equal dollar amounts.",
+          "kind": "trap",
+          "trap": "log_scale",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The life expectancy axis starts at 20 years, not 0. Vertical gaps between countries look larger in proportion than they are.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The chart shows an association between income and life expectancy. It can't show that higher income causes longer lives.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Most countries are unlabelled and many circles overlap, so individual countries other than the named ones can't be identified.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "All values except printed tick labels are estimated from where points sit on the drawing. No exact country values are printed.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "GDP per capita is in international-$ at 2011 prices, and data come from several combined sources. The chart gives no note on outliers such as the Central African Republic point near 20 years; check the source before repeating it.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l7",
+          "text": "Circle size shows population, not a measured value on either axis. Large circles draw the eye but don't mean higher income or life expectancy.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1208,
+        "outputTokens": 6377,
+        "cacheCreationInputTokens": 21467,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1925,
+          "cacheCreationInputTokens": 10880,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 1166,
+          "outputTokens": 4452,
+          "cacheCreationInputTokens": 10587,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 2,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "log_scale",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [
+      {
+        "type": "truncated_axis",
+        "axis": "y",
+        "detail": "The life expectancy axis starts at 20 years, not 0, so vertical gaps between countries look larger than they are in proportion."
+      }
+    ],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "log_scale",
+          "verdict": "stated_correctly",
+          "quote": "GDP per capita is on a logarithmic axis. Each labelled step is ten times the previous one, so equal horizontal gaps are equal multiples of income, not equal dollar amounts.",
+          "why": "The reading puts the log scale on the x-axis and describes distances as multiples of income, which matches the key."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5783,
+      "outputTokens": 484,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 58218,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 18964,
+        "firstTextMs": 13902,
+        "textChars": 1749,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 1925,
+          "cacheCreationInputTokens": 10880,
+          "cacheReadInputTokens": 0
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 39254,
+        "firstTextMs": 24684,
+        "textChars": 4968,
+        "usage": {
+          "inputTokens": 1166,
+          "outputTokens": 4452,
+          "cacheCreationInputTokens": 10587,
+          "cacheReadInputTokens": 0
+        }
+      }
+    ]
+  }
+}
