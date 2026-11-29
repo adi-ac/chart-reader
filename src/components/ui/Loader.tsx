@@ -17,7 +17,7 @@
 //   begins 0, 0.1, 0.2 and 0.3s, resting Y 74.618705, 37, 57.3021583 and 97.3093525. Each bar
 //   shoots to the top and back in the first half of its cycle, then rests; the offsets ripple.
 //   One full loop, the last bar included, is LOADER_LOOP_MS + LOADER_STAGGER_MS.
-// - The words: text-ui in ink-muted, centered, with no ellipsis (the pen's animated one was
+// - The words: text-note in ink-muted (Adi, 2026-11-29: was text-ui), centered, with no ellipsis (the pen's animated one was
 //   dropped on 2026-11-23, the static "…" on 2026-11-26: the bars already say it's working). In a role="status", filled a frame after it mounts, so a screen reader
 //   announces them. They fade in as they appear and again each time they change
 //   (animate-fade-in, keyed on the words when they're a string): the read's progress line's
@@ -25,10 +25,6 @@
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
 //   bar holds at its resting height. The words appear without the fade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
-//
-// CANDIDATE (2026-11-29), remove once Adi picks: `words="note"` sets the words in text-note (the
-// real read's note: 14.5px at 1.75) instead of text-ui, for the workbench's "Status type"
-// (/proto/paste). It applies to every Loader the flow draws, so the three waits read the same.
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
 export type LoaderProps = {
@@ -37,8 +33,6 @@ export type LoaderProps = {
   // Lands on the Loader's root, which can take focus (tabindex -1, no ring), so focus has
   // somewhere to be while the page between two screens shows only this.
   ref?: Ref<HTMLDivElement>;
-  // CANDIDATE: the words' type role (above). "ui", today's, is the default.
-  words?: "ui" | "note";
 };
 
 // One cycle, and when the last bar starts: two loops end at 2 × 1500 + 300 = 3300ms.
@@ -55,10 +49,7 @@ const BARS = [
 ];
 const SPLINE = ".75 .06 .38 .99";
 
-// Literal class names, so Tailwind finds them.
-const WORDS = { ui: "text-ui", note: "text-note" } as const;
-
-export function Loader({ children, ref, words = "ui" }: LoaderProps) {
+export function Loader({ children, ref }: LoaderProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [said, setSaid] = useState(false);
 
@@ -102,7 +93,7 @@ export function Loader({ children, ref, words = "ui" }: LoaderProps) {
           </rect>
         ))}
       </svg>
-      <p role="status" className={`min-h-lh text-center ${WORDS[words]} text-ink-muted`}>
+      <p role="status" className="min-h-lh text-center text-note text-ink-muted">
         {said ? (
           <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
             {children}

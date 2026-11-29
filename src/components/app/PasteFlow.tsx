@@ -36,7 +36,7 @@ import { failureMessage } from "@/lib/paste/failure";
 import { type LiveRead, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
 import { Questions } from "./Questions";
 import { READ_ESTIMATE_MS } from "@/lib/paste/countdown";
-import { ReadProgress, STEPS, type StatusGap, type StatusType } from "./ReadProgress";
+import { ReadProgress, STEPS } from "./ReadProgress";
 import "./choose-height.css";
 import "./logo-row.css";
 import "./theme-image.css";
@@ -93,12 +93,8 @@ export type Settings = {
   // simulated real read of that many seconds, through the real read's loader and countdown, to
   // preview a read that ends early, on time and late without paying for one.
   wait: "quick" | "today" | "40" | "65" | "90";
-  // The Loader's status line and countdown: their type and the gap between them, to compare on
-  // the workbench (2026-11-29); "/" keeps text-ui and 4px.
-  statusType: StatusType;
-  statusGap: StatusGap;
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", statusType: "today", statusGap: "4" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
 
 // What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
@@ -431,7 +427,6 @@ export function PasteFlow({
           imageDark={shown.chart.imageDark}
           avoid={shown.chart.avoid}
           onAnother={another}
-          loaderWords={settings.statusType === "note" ? "note" : "ui"}
         />
       );
   }
@@ -445,8 +440,6 @@ export function PasteFlow({
     samples,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
-    statusType: settings.statusType,
-    statusGap: settings.statusGap,
   };
   return <Samples {...props} />;
 }
@@ -460,17 +453,15 @@ type ScreenProps = {
   samples: Sample[];
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
-  statusType: StatusType;
-  statusGap: StatusGap;
 };
 
 // ---- Shared parts ----
 
 /** The read's progress, focused while it runs (a focus-target: no ring). */
-function Progress({ stage, statusType, statusGap }: { stage: Extract<Stage, { kind: "reading" }>; statusType: StatusType; statusGap: StatusGap }) {
+function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
   return (
     <div id={PROGRESS} tabIndex={-1} className="focus-target h-full w-full">
-      <ReadProgress step={stage.step} countdown={stage.countdown} statusType={statusType} statusGap={statusGap} />
+      <ReadProgress step={stage.step} countdown={stage.countdown} />
     </div>
   );
 }
@@ -571,7 +562,7 @@ function Samples(p: ScreenProps) {
         )}
       >
         <div className={cx(fadeIn, "h-full w-full")}>
-          <Progress stage={reading} statusType={p.statusType} statusGap={p.statusGap} />
+          <Progress stage={reading} />
         </div>
       </main>
     );
