@@ -273,6 +273,10 @@ them, though the source file has them:
   (CPI-U) is used to deflate the earnings series...") isn't drawn: the reading says it "isn't
   shown" (l4). The legend keeps "[1]".
 
+## Reworked headlines
+
+On 2026-11-30 Adi set rules for every reading's headline and subheading, with EIA's as the standard: both there, complete sentences that read like an editorial headline and standfirst, two to three lines each at 1440, the headline the main finding with its key numbers, the subheading the most important second fact or context landing with a point, and every fact already in the reading's claims or limits (estimates said to be estimates). The eight other charts' headlines are rewritten by hand to them: each `<name>.edits.json` has a `"field": "headline"` edit, with the original, the new text and why. `recreate()` applies it like the other edits. Adi compared them on the workbench ("Headlines", Stored against Reworked) and approved them for "/" the same day; the control is gone. Real samples keep the stored text. `readings.test.ts` checks the rules it can: both parts present, two to three lines each at 1440 (wrapping the text with the faces' own widths, `headline-metrics.json` from `scripts/headline-metrics.mjs`), and every number already in the reading.
+
 ## What isn't exactly the original
 
 - **The source's logo is on every chart.** BLS productivity's stored limit l4, "The chart names no

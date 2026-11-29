@@ -1,0 +1,12 @@
+{
+ "edits": [
+  {
+   "field": "headline",
+   "by": "hand, Adi's rules, 2026-11-30",
+   "why": "Adi's headline rules (2026-11-30): a headline and a subheading, both complete sentences, two to three lines each at 1440, balanced like EIA's; the headline states the main finding with its key numbers, the subheading the most important second fact, landing with a point; every fact already in the reading's claims or limits, estimated values said to be estimated. Had no subheading, and the headline ran four lines. The headline keeps c1, c2 and c3; the subheading adds c3's 1%, the classification (c4) and l4's point (one year, no trend).",
+   "original": "In 2025, China's GNI per person was $14,230, just $145 below the World Bank's high-income threshold of $14,375, so it stays classed as upper-middle income.",
+   "now": "In 2025, China's GNI per person was $14,230, just $145 below the World Bank's high-income threshold of $14,375. At about 1% short, China stays classed as upper-middle income, and with a single year shown, the chart can't say when it might cross.",
+   "unchanged": "Everything else in the reading. Shown only with the workbench's \"Headlines: Reworked\" until Adi approves; \"/\" and Real samples keep the stored headline."
+  }
+ ]
+}
