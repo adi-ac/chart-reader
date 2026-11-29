@@ -8,25 +8,38 @@
 // source at build time (source.ts). The header row is the real NavBar with the theme switch.
 // Not linked from the app, and noindex.
 import type { Metadata } from "next";
+import type { ComponentType, ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Link, NavBar, Overline } from "@/components/ui";
 import { ComponentsSection, StatusSection } from "./ComponentsSection";
-import { ColorSection, PrinciplesSection, SpaceSection, SurfacesSection, TypeSection } from "./sections";
+import {
+  ColorSection,
+  PrinciplesSection,
+  SpaceSection,
+  SurfacesSection,
+  TypeSection,
+  colorIntro,
+  spaceIntro,
+  surfacesIntro,
+  typeIntro,
+} from "./sections";
 
 export const metadata: Metadata = {
   title: "Design system",
   robots: { index: false, follow: false },
 };
 
-const SECTIONS = [
+type Section = { id: string; title: string; files: string; intro?: ReactNode; Body: ComponentType };
+
+const SECTIONS: Section[] = [
   { id: "principles", title: "Principles", files: "DESIGN.md", Body: PrinciplesSection },
-  { id: "color", title: "Color", files: "src/lib/color/palette.ts → globals.css", Body: ColorSection },
-  { id: "type", title: "Type", files: "globals.css, src/app/fonts", Body: TypeSection },
-  { id: "space", title: "Space", files: "globals.css", Body: SpaceSection },
-  { id: "surfaces", title: "Surfaces", files: "globals.css", Body: SurfacesSection },
+  { id: "color", title: "Color", files: "src/lib/color/palette.ts → globals.css", intro: colorIntro, Body: ColorSection },
+  { id: "type", title: "Type", files: "globals.css, src/app/fonts", intro: typeIntro, Body: TypeSection },
+  { id: "space", title: "Space", files: "globals.css", intro: spaceIntro, Body: SpaceSection },
+  { id: "surfaces", title: "Surfaces", files: "globals.css", intro: surfacesIntro, Body: SurfacesSection },
   { id: "statuses", title: "Statuses and marks", files: "src/components/ui", Body: StatusSection },
   { id: "components", title: "Components", files: "src/components/ui", Body: ComponentsSection },
-] as const;
+];
 
 export default function SystemPage() {
   return (
@@ -51,15 +64,21 @@ export default function SystemPage() {
           </nav>
         </header>
         <div className="flex flex-col gap-section">
-          {SECTIONS.map(({ id, title, files, Body }) => (
-            <section key={id} id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-block">
+          {/* The one section layout: the title, 4px, its source; 12px, the intro if it has one; then
+              24px to the first content (Adi, 2026-11-29: from 48 and 48). Sections stay 64px apart
+              (gap-section). */}
+          {SECTIONS.map(({ id, title, files, intro, Body }) => (
+            <section key={id} id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col">
               <div className="flex flex-col gap-1">
                 <h2 id={`${id}-title`} className="font-heading text-heading text-ink">
                   {title}
                 </h2>
                 <p className="text-caption text-ink-muted">{files}</p>
               </div>
-              <Body />
+              {intro ? <p className="mt-3 max-w-lede text-caption text-pretty text-ink-muted">{intro}</p> : null}
+              <div className="mt-6 min-w-0">
+                <Body />
+              </div>
             </section>
           ))}
         </div>
