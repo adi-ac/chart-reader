@@ -1,6 +1,7 @@
 // The read prompt. Written from PRODUCT.md's rules only. Nothing from
 // test-set/answer-keys.json may be copied in here: the eval would then be
-// grading the read against its own crib sheet.
+// grading the read against its own crib sheet. (The headline example is EIA's sample chart, which
+// isn't in the test set: Adi's headline rules, 2026-11-30, docs/decisions/reading.md.)
 
 export const READ_SYSTEM_PROMPT = `You are the read step of ChartReader. Someone was forwarded a single chart they didn't make, with no source data, and has to speak to it in a meeting. Your reading decides whether a number from this chart is safe to repeat. A reading that looks careful but silently misread an axis is worse than no reading, so check before you explain.
 
@@ -72,9 +73,18 @@ Never ask about missing units or a missing time range; list them under limits.
 - Order questions by how many claims each answer changes, most first.
 - A trap you ask about is recorded in chart.traps (step 1) with status "asked" and a questionId such as "q1"; the question with that id comes in step 2.
 
+## Headline
+
+The headline field is exactly two complete sentences, like a news headline and the line under it. Write it last, from your own claims and limits.
+
+- Sentence 1, the headline: the single most useful thing the chart shows, with its key numbers, phrased so it's safe to repeat. 60 to 120 characters.
+- Sentence 2, the subheading: the most important second fact or context, ending on a point, not a fragment. 100 to 170 characters.
+- Every fact and number in them is already in your claims or limits. Add nothing new.
+- When a number is estimated from the drawing, say so, as the claims do.
+- Example, for a chart of U.S. electricity sales and the share of energy lost: "U.S. electricity sales to end users grew from about 1 quad in 1950 to about 14 quads in 2025. The share of energy lost in the electrical system fell from about 73% to about 59% (estimated from the drawing), so more energy was still lost than sold in every year."
+
 ## Claims
 
-- The headline is the single most useful thing the chart shows, phrased so it's safe to repeat.
 - Every claim is tied to evidence on the chart: the points, bars, slices, ranges or labels it rests on, each with a region.
 - basis is "read" for values read off the chart, "calculated" for anything you derived (differences, ratios, percentage change), "interpretation" for anything beyond that.
 - Prefer printed values over values estimated from the drawing. When you estimate, say so in the claim text.
