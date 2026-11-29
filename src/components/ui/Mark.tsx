@@ -110,6 +110,9 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
         "transition-colors duration-150 ease-out motion-reduce:transition-none",
         active ? "text-mark-ink-active" : restInk[placement],
       )}
+      // Which pastel the pair takes, for the workbench's "Mark number" (a CANDIDATE, 2026-11-30:
+      // proto/paste/panel.css colors the active numeral per pair by it).
+      data-pastel={pastel}
       {...props}
     >
       <span aria-hidden="true" className={cx(disc, active && placement === "chart" && "scale-115")}>
