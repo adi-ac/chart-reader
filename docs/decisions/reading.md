@@ -1049,3 +1049,6 @@ Adi wants to see the status line and the countdown in the note's type. Two rows 
 | Same as note + 4 | 4px | 15.4px | 15.4px | 143 = 143 | 272 = 272 |
 
 At 1.75 each line box adds about 5.4px of half-leading above and below the text (25.375 − 14.5), so "Same as note" at 0 already reads as far apart as today's 4. Today's visible gap differs by 1.5px between the widths because the text lands on different half-pixels. The other gaps: Today + 0, 2, 6, 8 read 7.1, 9.1, 13.1, 15.1px at 390 (1.5px less at 1440); Same as note + 6, 8 read 17.4, 19.4px. The even spacing holds in every combination.
+
+**Adi's picks (2026-11-29): "Same as note", 0px.** Every Loader's status line, and a real read's countdown, are `text-note` (14.5px / 1.75), with no gap between the status and the countdown (`decisions/type.md`). The Loader sets `text-note` directly; the candidate `words` prop, both panel rows and their params, and `--spacing-0.5` are deleted. Even spacing holds: header → Loader = countdown → note is 145px at 390x667 and 274px at 1440x900 on "/".
+
