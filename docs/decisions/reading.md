@@ -1031,3 +1031,21 @@ The line-height candidates (`text-caption-150` to `-185`) are now used only for 
 
 **Adi's pick for the note's type (2026-11-29): 14.5px at 1.75.** A role of its own, `text-note` (14.5px / 1.75, 25.375px / −0.001875em / 360; `decisions/type.md`), replacing `text-caption`. The "Note line height" and "Note size" rows, `?noteleading=`, `?notesize=` and every candidate role are deleted. Still muted, centered, the same width and 32px above the bottom; 5 lines at 390 and 4 at 1440, and the even spacing holds (header → Loader = countdown → note: 148px at 390x667 on "/", 112px on the workbench).
 
+
+## 2026-11-29: the Loader's status line at the note's type (for Adi to compare)
+
+Adi wants to see the status line and the countdown in the note's type. Two rows on the workbench's panel, in any combination:
+
+- **"Status type"** (`?statustype=today` or `note`): Today, `text-ui` (14px / 1.4), first; Same as note, `text-note` (14.5px / 1.75). It sets both lines; they stay muted and centered, and the countdown keeps its tabular figures.
+- **"Status gap"** (`?statusgap=4`, `0`, `2`, `6` or `8`): the space between the status line's box and the countdown's, from the spacing tokens; today's 4px first. 2px has no token, so it's a CANDIDATE, `--spacing-0.5`, to remove unless picked (/system leaves CANDIDATE tokens out).
+- **Every Loader takes the type.** The status line is the Loader's own line, drawn the same in all three waits: a real read's, a sample's read, and the one after the last answer ("Putting your reading together"). "Same as note" applies to all three, through a CANDIDATE `words` prop on Loader, so the waits never disagree. The gap applies only where there's a countdown (real reads, and the workbench's Today, 40, 65 and 90 s).
+- **Measured** (on "/", the note not lifted; the box gap is the space between the two line boxes, the visible gap from the status line's lowest ink, the g's descender, to the countdown's highest, the capitals):
+
+| Status type + gap | Box gap | Visible gap, 390x667 | Visible gap, 1440 | header → Loader = countdown → note, 390x667 | 1440x900 |
+| --- | --- | --- | --- | --- | --- |
+| Today + 4 | 4px | 11.1px | 9.6px | 148 = 148 | 278 = 278 |
+| Same as note + 0 | 0 | 11.4px | 11.4px | 145 = 145 | 274 = 274 |
+| Same as note + 2 | 2px | 13.4px | 13.4px | 144 = 144 | 273 = 273 |
+| Same as note + 4 | 4px | 15.4px | 15.4px | 143 = 143 | 272 = 272 |
+
+At 1.75 each line box adds about 5.4px of half-leading above and below the text (25.375 − 14.5), so "Same as note" at 0 already reads as far apart as today's 4. Today's visible gap differs by 1.5px between the widths because the text lands on different half-pixels. The other gaps: Today + 0, 2, 6, 8 read 7.1, 9.1, 13.1, 15.1px at 390 (1.5px less at 1440); Same as note + 6, 8 read 17.4, 19.4px. The even spacing holds in every combination.
