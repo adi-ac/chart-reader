@@ -1099,3 +1099,5 @@ The eight non-EIA headlines are rewritten by hand, each a `"field": "headline"` 
 
 **Approved (Adi, 2026-11-30).** The reworked headlines and subheadings are the Recreated samples' on "/" and the workbench, exactly as compared. `recreate()` applies the headline edits like the other edits; the workbench's "Headlines" row and `?headlines=` are gone. The edits files stay as the record (original, new, why). Real samples keep the stored text.
 
+
+**Pew tax's subheading, reworded (Adi, 2026-11-30):** "Nearly as many, 60%, felt the same about corporations, but only 12% did about poor people, the only item where most (66%) were not much or not at all bothered." It no longer opens on a numeral. Three lines at 1440; the same facts (c2, c5, c8).
