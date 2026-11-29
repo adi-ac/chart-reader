@@ -1,0 +1,93 @@
+{
+  "file": "not-supported/dot-plot_0277.jpg",
+  "group": "not_supported",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "not_supported",
+      "detectedType": "dot plot",
+      "message": "Not supported yet.",
+      "supported": [
+        "line",
+        "bar",
+        "area",
+        "donut",
+        "histogram",
+        "scatter"
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 42,
+        "outputTokens": 317,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 7968
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 317,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7968
+        },
+        "details": null
+      },
+      "retry": null,
+      "headlineFit": null
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "not_supported",
+    "actualPath": "not_supported",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading says 'Not supported yet.', lists the supported types and gives no chart reading. Naming the detected type as 'dot plot' is not a reading of the chart."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 1616,
+      "outputTokens": 106,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 3009,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 3009,
+        "firstTextMs": 2535,
+        "textChars": 171,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 317,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7968
+        }
+      }
+    ]
+  }
+}
