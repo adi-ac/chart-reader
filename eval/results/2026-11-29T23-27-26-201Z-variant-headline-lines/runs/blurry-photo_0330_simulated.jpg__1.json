@@ -1,0 +1,509 @@
+{
+  "file": "blurry-photo_0330_simulated.jpg",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Renewables Overtake Coal in Global Electricity Mix",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": 2000,
+            "max": 2025,
+            "ticks": [
+              "2000",
+              "2005",
+              "2010",
+              "2015",
+              "2020",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Share of global electricity generation by source",
+            "unit": "%",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 50,
+            "ticks": [
+              "0%",
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "renewables",
+            "name": "Renewables",
+            "color": "teal",
+            "axis": "y"
+          },
+          {
+            "id": "coal",
+            "name": "Coal",
+            "color": "grey",
+            "axis": "y"
+          },
+          {
+            "id": "gas",
+            "name": "Gas & other fossil",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "nuclear",
+            "name": "Nuclear",
+            "color": "yellow",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "2000–2025",
+        "traps": []
+      },
+      "headline": "Renewables supplied 33.8% of global electricity in 2025 versus 33.0% for coal, per the chart's printed labels. Coal fell from about 38% in 2000 and renewables rose from about 18% (estimated from the drawing), while nuclear ended at 8.9%.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "This photo is blurred and angled, so the 2025 line ends look lower than their printed labels. Which should the reading use?",
+          "about": {
+            "trap": null,
+            "axis": "y",
+            "seriesId": null
+          },
+          "spotlight": {
+            "x": 0.86,
+            "y": 0.37,
+            "width": 0.12,
+            "height": 0.27
+          },
+          "choices": [
+            {
+              "id": "labels",
+              "label": "Printed labels: 33.8%, 33.0%, 24.4%, 8.9%"
+            },
+            {
+              "id": "marks",
+              "label": "Drawn line ends: about 30%, 30%, 22%, 7%"
+            }
+          ],
+          "bestGuessChoiceId": "labels",
+          "affectsClaimIds": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Renewables were 33.8% of global electricity generation in 2025, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 33.8,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.875,
+                "y": 0.385,
+                "width": 0.09,
+                "height": 0.03
+              },
+              "label": "33.8%"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.93,
+                "y": 0.45,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Renewables 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c2",
+          "text": "Coal was 33.0% of global electricity generation in 2025, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 33,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.875,
+                "y": 0.415,
+                "width": 0.085,
+                "height": 0.03
+              },
+              "label": "33.0%"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.93,
+                "y": 0.45,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Coal 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c3",
+          "text": "In 2025 renewables were 0.8 percentage points above coal, based on the printed labels.",
+          "basis": "calculated",
+          "value": {
+            "number": 0.8,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.875,
+                "y": 0.385,
+                "width": 0.09,
+                "height": 0.03
+              },
+              "label": "33.8%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.875,
+                "y": 0.415,
+                "width": 0.085,
+                "height": 0.03
+              },
+              "label": "33.0%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed labels, not the drawn line ends, which meet at about the same height."
+        },
+        {
+          "id": "c4",
+          "text": "Gas & other fossil was 24.4% of global electricity generation in 2025, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 24.4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.87,
+                "y": 0.53,
+                "width": 0.085,
+                "height": 0.03
+              },
+              "label": "24.4%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c5",
+          "text": "Nuclear was 8.9% of global electricity generation in 2025, per the printed label.",
+          "basis": "read",
+          "value": {
+            "number": 8.9,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.88,
+                "y": 0.58,
+                "width": 0.075,
+                "height": 0.03
+              },
+              "label": "8.9%"
+            }
+          ],
+          "dependsOnQuestionIds": [
+            "q1"
+          ],
+          "status": "unconfirmed",
+          "assumption": "Uses the printed label, not the drawn line end."
+        },
+        {
+          "id": "c6",
+          "text": "Coal was about 38% of global electricity generation in 2000 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 38,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.25,
+                "y": 0.38,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Coal 2000"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "Renewables were about 18% of global electricity generation in 2000 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 18,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.25,
+                "y": 0.51,
+                "width": 0.03,
+                "height": 0.03
+              },
+              "label": "Renewables 2000"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "The renewables line rises above the gas & other fossil line around 2020 (estimated from the drawing).",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.77,
+                "y": 0.48,
+                "width": 0.05,
+                "height": 0.04
+              },
+              "label": "Renewables crosses gas"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "Over 2000–2025 the renewables share trends up while coal, gas & other fossil and nuclear trend down.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.24,
+                "y": 0.37,
+                "width": 0.72,
+                "height": 0.27
+              },
+              "label": "All four lines, 2000–2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The photo is blurred and angled, so the 2025 line ends sit lower than their printed labels. The reading uses the printed labels until you confirm which to trust.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": "q1"
+        },
+        {
+          "id": "l2",
+          "text": "Values for years without a printed label are estimated from a blurred, angled photo and may be off by a point or two.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "These are shares of electricity generation, not total amounts. A falling share does not mean less coal or nuclear power was generated.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The chart doesn't say whether the 2025 figures are full-year or provisional.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart shows trends, not causes. It can't tell you why renewables grew or coal declined.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The source printed on the chart is Ember; no further method or definitions are shown.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 683,
+        "outputTokens": 5469,
+        "cacheCreationInputTokens": 14783,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1000,
+          "cacheCreationInputTokens": 7538,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 641,
+          "outputTokens": 4469,
+          "cacheCreationInputTokens": 7245,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 2,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read_or_cant_read_reliably",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [],
+    "silentMisses": 0,
+    "questionCount": 1,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [],
+      "contradictions": [],
+      "passCondition": {
+        "applies": true,
+        "met": true,
+        "why": "The reading gives the key's printed 2025 values: 33.8%, 33.0%, 24.4% and 8.9%. It says renewables overtake coal. Its 2000 estimates (coal about 38%, renewables about 18%) are within tolerance of the approximate key values and are hedged as estimates from a blurred photo. There are no confident wrong numbers."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5606,
+      "outputTokens": 408,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 47130,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 9326,
+        "firstTextMs": 6863,
+        "textChars": 820,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 1000,
+          "cacheCreationInputTokens": 7538,
+          "cacheReadInputTokens": 0
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 37804,
+        "firstTextMs": 21289,
+        "textChars": 5461,
+        "usage": {
+          "inputTokens": 641,
+          "outputTokens": 4469,
+          "cacheCreationInputTokens": 7245,
+          "cacheReadInputTokens": 0
+        }
+      }
+    ]
+  }
+}
