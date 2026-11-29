@@ -10,7 +10,7 @@
 import type { Metadata } from "next";
 import type { ComponentType, ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { Link, NavBar, Overline } from "@/components/ui";
+import { Link, NavBar } from "@/components/ui";
 import { ComponentsSection, StatusSection } from "./ComponentsSection";
 import {
   ColorSection,
@@ -48,8 +48,9 @@ export default function SystemPage() {
         <ThemeToggle />
       </NavBar>
       <main className="mx-auto flex w-full max-w-page flex-col px-gutter pb-section">
-        <header className="flex flex-col gap-stack py-block">
-          <Overline>Review page</Overline>
+        {/* The page starts with its h1 at page-start under the header row, as the app's screens start
+            their first content: 24px, 48px from side (Adi, 2026-11-29: no "Review page" overline). */}
+        <header className="flex flex-col gap-stack pt-page-start pb-block">
           <h1 className="font-heading text-display">Design system</h1>
           <p className="max-w-lede text-lede text-pretty text-ink-muted">
             Every token and component ChartReader uses, read from its source. The switch in the header sets this page&apos;s theme;

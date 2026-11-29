@@ -6,7 +6,7 @@ Rules: [DESIGN.md](../../DESIGN.md), [type](type.md).
 
 The top of a reading: the muted overline, the headline (the page's only `h1`, `text-display`, up to 900px) and an optional subheading (`text-lede`, `ink-muted`, up to 620px), 12px apart, 16px from 1024px, where the reading's header goes beside the chart (`gap-header`, 2026-11-18). With `layout="side"`, on the reading, the headline and subheading have no width of their own and fill the space the page gives them: the content width under 1024px, and beside the chart the left column, the width of "What it shows". The headline wraps `pretty` at every width, so its lines run to the column's edge without ending on one word. Use it once per reading, at the top of `main`. For a section further down, use SectionHeader.
 
-A page that isn't a reading has no header component. Its design is open, so don't reuse ReadingHeader for it. The only page that does it is `/system`, which writes an `h1` in `text-display` and a `p` in `max-w-lede text-lede text-ink-muted` by hand.
+A page that isn't a reading has no header component. Its design is open, so don't reuse ReadingHeader for it. The only page that does it is `/system`, which writes an `h1` in `text-display` and a `p` in `max-w-lede text-lede text-ink-muted` by hand, with no overline: the `h1` starts the page, `page-start` under the header row (24px, 48px from 1024px), like the app's screens (2026-11-29).
 
 | Prop | Type | Notes |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Tones: `muted` (default), `ink`. Nothing else exists.
 - `muted`: the line above a headline. ReadingHeader already renders it, so you rarely write this yourself.
 - `ink`: a section label. SectionHeader already renders it, with its count and hairline.
 
-Use a bare Overline only for a label that sits above a headline-like element outside a reading, such as the "Review page" line on `/system`. For a section, use SectionHeader.
+Use a bare Overline only for a label that sits above a headline-like element outside a reading, such as a chart's type and dates. No page uses one now: `/system`'s "Review page" line was removed on 2026-11-29. For a section, use SectionHeader.
 
 | Prop | Values |
 | --- | --- |
@@ -47,7 +47,7 @@ Use a bare Overline only for a label that sits above a headline-like element out
 
 ```tsx
 // Correct
-<Overline>Review page</Overline>
+<Overline>Dual-axis bar chart · 2019 to mid-2025</Overline>
 
 // Incorrect: a section heading built from an Overline, missing its hairline and count
 <Overline as="h2" tone="ink">What it shows</Overline>
