@@ -1144,3 +1144,33 @@ So a real read writes its headline the way the Recreated samples now do (above).
 - **Made the official link-1 result for it:** the 2026-11-29 run. The eval takes as official the latest complete link-1 `report.json` with no `variant` and no `rescore` (`latestOfficialLink1Report`, `eval/suite.ts`; the holdout follows it). The run was made as a comparison, so its folder was renamed from `2026-11-29T22-42-33-765Z-variant-headline-prompt` to `2026-11-29T22-42-33-765Z`, and its `report.json` and `report.md` were rebuilt from its own records without the comparison label, carrying a `promoted` note on what it was run as and why (`eval/report.ts`). No read was made again and nothing was re-scored by the API. Its records, spend ($6.78 of an $8 cap) and pass (39 of 39, no silent misses) are the run's own; its headline line counts the printed time range (the check's fix after the run): 31 of 33 within the rules.
 - **Pending, for the next test run (not in the prompt yet):** three lines for the "Headline" section, from the run's three misses: keep a claim's own units ("points" stays "points"); don't compute numbers the claims don't state (a span of years, a total); only compare what a claim compares. They go in with the next link-1 run, so that run tests them (gaps item 47).
 - **Misses are shown and logged,** as built: the live route's log says whether each read's headline is within the rules, with line counts.
+
+## 2026-11-30: the three headline lines, tested (shipped the same day, below)
+
+The prompt with the three pending lines (6742e0a: keep a claim's own units; don't compute a number the claims don't state; only compare what a claim compares) on the full 51-read set, run like an official set but labelled as a comparison (`eval/results/2026-11-29T23-27-26-201Z`, run as `…-variant-headline-lines` and made official, below; cap $8.50, spent **$6.74**). A first attempt stopped at 16 of 51 when the eval workspace hit its monthly API limit (`…T23-16-38-539Z-variant-headline-lines`, INCOMPLETE, kept as a record; it doesn't count); Adi raised the limit from $50 to $60 and the set was run again in full. Against the official 2026-11-29 run (the prompt on main):
+
+| | Official 2026-11-29 | Three lines |
+| --- | --- | --- |
+| Link 1 | 39 of 39, PASS | **39 of 39, PASS** |
+| Silent misses | 0 | 0 |
+| Cropped legend / blurry photo / multi-chart | can't read ×3 / read ×3 / crop ×3 | can't read ×3 / read ×3 / crop ×3 |
+| Questions (over-asks) | 7 (0): blurry 1+1+1, log-scale-1 1+1+2 | 7 (0): blurry 1+1+1, log-scale-1 1+1+1, log-scale-2 run 3 1 |
+| Retried reads | 0 | 1 (truncated-axis-2 #3: call 1 put a trap region outside the image; the retry passed) |
+| Judge: contradicts the key | 1 (a limit) | 1 (dual-axis-2 #1: the growth axis's minimum read as 0, not −0.3) |
+| Headlines within the rules | 31 of 33 | **32 of 33** (the one miss is the check's: "2012" for the axis's "'12") |
+| Slips: units / computed numbers / mismatched comparisons | 1 / 1 / 1 | **0 / 0 / 0** |
+| Call 2 output tokens (median) | 4,214 | 3,932 |
+| Time per full read (median, p90) | 46.1 s, 65.3 s | 46.7 s, 60.5 s |
+| Cost per read (reads only) / whole set | $0.107 / $6.78 | $0.107 / $6.74 |
+
+- **The three slips, before and after (same chart and run):** stacked-2 #3 wrote a claim's "about 13 points to about 1 point" as "13% to 1%"; now its claim and headline both say "%" ("Wish fell from about 13% in 2018 to about 1%"). Solar #2 added "a thousandfold drop over the 50 years shown"; now "prices first dropped below $1 per watt around 2013", from its claims. Stacked-1 #1 said deaths fell to about 69,000, "still well above the 12% share of Jan. 2015"; now "Total overdose deaths fell from about 111,000 at the 2023 peak to about 69,000 in Dec. 2025, estimated from the drawing."
+- **Every comparison in the new headlines is a claim's** (checked by hand: "more than 100-fold" is solar #3's c3, "the other three … below average" missing-axis-1 #2's c6, Temu "level with Amazon" stacked-2's c4, the steeper-looking drop truncated-axis-1's l1).
+- **New problems:** none of the three kinds. One clumsy compression: truncated-axis-1 #1's "so the drop looks steeper than its share of the price" (from l1, "its roughly 30.5% share of the price"). The check flags truncated-axis-2 #3's "2012", which its claim and axis print as "'12": a false positive; the check could accept a two-digit year.
+- **Recommendation:** ship the three lines. Same pass, no silent misses, all three slip types gone, the same cost and time, and call 2 writes about 7% less. If Adi ships them, promote this run as the official link-1 result the same way as the 2026-11-29 run.
+
+## 2026-11-30: the three headline lines ship (Adi)
+
+- **Shipped:** the prompt exactly as tested (6742e0a), on the live read and the eval: the "Headline" section with its three lines (keep a claim's own units; don't compute a number the claims don't state; only compare what a claim compares).
+- **The official link-1 result for it:** the 2026-11-29T23-27-26-201Z run, promoted as the 2026-11-29 headline-prompt run was: the folder renamed from `…-variant-headline-lines`, and its `report.json` and `report.md` rebuilt from its own records without the comparison label, with the `promoted` note. Nothing was read again or re-scored by the API. 39 of 39, no silent misses, $6.74; headlines 32 of 33 within the rules. `latestOfficialLink1Report()` returns it, so the holdout follows it. The 2026-11-29T22-42-33-765Z run stays as the result for the prompt before the three lines.
+- **Kept as a record, not a result:** the first attempt, `2026-11-29T23-16-38-539Z-variant-headline-lines`, INCOMPLETE at 16 of 51 (the workspace's API limit).
+- **Still open, small:** the headline check reads a headline's "2012" as missing when the reading prints "'12"; it could accept a two-digit year.

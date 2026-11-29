@@ -80,6 +80,9 @@ The headline field is exactly two complete sentences, like a news headline and t
 - Sentence 1, the headline: the single most useful thing the chart shows, with its key numbers, phrased so it's safe to repeat. 60 to 120 characters.
 - Sentence 2, the subheading: the most important second fact or context, ending on a point, not a fragment. 100 to 170 characters.
 - Every fact and number in them is already in your claims or limits. Add nothing new.
+- Keep a claim's own units: if a claim says "points", the headline says "points", not "%".
+- Don't compute a number the claims don't state: no span of years, total or ratio of your own.
+- Only compare what a claim compares. Don't set two facts against each other ("still above", "more than") unless a claim makes that comparison.
 - When a number is estimated from the drawing, say so, as the claims do.
 - Example, for a chart of U.S. electricity sales and the share of energy lost: "U.S. electricity sales to end users grew from about 1 quad in 1950 to about 14 quads in 2025. The share of energy lost in the electrical system fell from about 73% to about 59% (estimated from the drawing), so more energy was still lost than sold in every year."
 

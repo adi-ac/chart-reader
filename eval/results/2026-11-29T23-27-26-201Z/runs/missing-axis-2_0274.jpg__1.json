@@ -1,0 +1,461 @@
+{
+  "file": "missing-axis-2_0274.jpg",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "area",
+        "title": "Travel insurance purchasing habits: now or later?",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "categorical",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "During the booking flow",
+              "A few weeks before travel",
+              "Just before departure",
+              "Last minutes thanks to a pop-up or reminder"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": null,
+            "unit": "%",
+            "scale": "linear",
+            "shown": false,
+            "min": null,
+            "max": null,
+            "ticks": []
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": null,
+            "color": "blue",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "Survey held in the fourth quarter of 2025",
+        "traps": [
+          {
+            "type": "missing_axis_or_units",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "No value axis is drawn. Each point carries a printed percentage (43%, 29%, 8%, 4%), so values come from those labels, not from the height of the area. Where the baseline sits is not shown, so heights can't be compared directly. The printed shares add to 84%, and the chart does not say what the rest of the respondents answered.",
+            "evidence": [
+              {
+                "x": 0,
+                "y": 0.32,
+                "width": 0.04,
+                "height": 0.45
+              },
+              {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.95,
+                "height": 0.57
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "43% of surveyed travelers arrange travel insurance during the booking flow, and 29% a few weeks before travel. Only 8% arrange it just before departure and 4% at the last minute after a pop-up or reminder, in a Q4 2025 survey of 3,000 travelers.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "43% of travelers arrange their travel protection during the booking flow (printed label).",
+          "basis": "read",
+          "value": {
+            "number": 43,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.29,
+                "height": 0.06
+              },
+              "label": "43% During the booking flow"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.018,
+                "y": 0.322,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "43%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "29% arrange it a few weeks before travel (printed label).",
+          "basis": "read",
+          "value": {
+            "number": 29,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.338,
+                "y": 0.4,
+                "width": 0.3,
+                "height": 0.06
+              },
+              "label": "29% A few weeks before travel"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.33,
+                "y": 0.466,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "29%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "8% arrange it just before departure (printed label).",
+          "basis": "read",
+          "value": {
+            "number": 8,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.655,
+                "y": 0.615,
+                "width": 0.25,
+                "height": 0.06
+              },
+              "label": "8% Just before departure"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.645,
+                "y": 0.681,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "8%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "4% arrange it at the last minute thanks to a pop-up or reminder (printed label).",
+          "basis": "read",
+          "value": {
+            "number": 4,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.46,
+                "y": 0.765,
+                "width": 0.51,
+                "height": 0.055
+              },
+              "label": "4% Last minutes thanks to a pop-up or reminder"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.958,
+                "y": 0.722,
+                "width": 0.025,
+                "height": 0.025
+              },
+              "label": "4%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "During the booking flow is the most common time, 14 percentage points above a few weeks before travel (43% minus 29%).",
+          "basis": "calculated",
+          "value": {
+            "number": 14,
+            "unit": "percentage points"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.06,
+                "height": 0.025
+              },
+              "label": "43%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.338,
+                "y": 0.4,
+                "width": 0.06,
+                "height": 0.025
+              },
+              "label": "29%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The four printed shares add to 84%, so 16% of respondents are not accounted for on the chart.",
+          "basis": "calculated",
+          "value": {
+            "number": 84,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "range",
+              "region": {
+                "x": 0.025,
+                "y": 0.255,
+                "width": 0.95,
+                "height": 0.565
+              },
+              "label": "43% + 29% + 8% + 4%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The survey covered 3,000 travelers globally and was held in the fourth quarter of 2025; the source is Amadeus.",
+          "basis": "read",
+          "value": {
+            "number": 3000,
+            "unit": "travelers"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.028,
+                "y": 0.843,
+                "width": 0.49,
+                "height": 0.047
+              },
+              "label": "3,000 travelers globally, survey held in the fourth quarter of 2025. Source: Amadeus"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "No value axis is drawn. Values come from the printed percentages, not from the height of the area, so heights should not be compared by eye.",
+          "kind": "trap",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The chart doesn't say what the percentages are shares of. They are read as shares of the 3,000 surveyed travelers, but this isn't printed.",
+          "kind": "missing_units",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The four shares add to 84%. The chart doesn't show what the other 16% answered (for example, never buying insurance or not sure).",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The categories are separate answer options. The filled line between them doesn't show values in between, and the horizontal spacing doesn't represent actual time.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart doesn't show whether respondents could pick more than one answer.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart shows when travelers say they buy, not why. It can't show that pop-ups or reminders cause purchases beyond the 4% who name them.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l7",
+          "text": "This is a single survey from the fourth quarter of 2025, so it doesn't show how buying habits change over time.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 795,
+        "outputTokens": 4109,
+        "cacheCreationInputTokens": 15643,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1213,
+          "cacheCreationInputTokens": 7968,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 753,
+          "outputTokens": 2896,
+          "cacheCreationInputTokens": 7675,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 2,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "missing_axis_or_units",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "missing_axis_or_units",
+          "verdict": "stated_correctly",
+          "quote": "No value axis is drawn. Values come from the printed percentages, not from the height of the area, so heights should not be compared by eye. … The categories are separate answer options. The filled line between them doesn't show values in between, and the horizontal spacing doesn't represent actual time.",
+          "why": "The reading says there is no value axis and takes values from the printed labels. It also says the x spacing is categorical and not time, so the slope and fill between points carry no meaning. This matches the key."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5211,
+      "outputTokens": 458,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 35279,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 11774,
+        "firstTextMs": 8219,
+        "textChars": 1225,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 1213,
+          "cacheCreationInputTokens": 7968,
+          "cacheReadInputTokens": 0
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 23505,
+        "firstTextMs": 9592,
+        "textChars": 4640,
+        "usage": {
+          "inputTokens": 753,
+          "outputTokens": 2896,
+          "cacheCreationInputTokens": 7675,
+          "cacheReadInputTokens": 0
+        }
+      }
+    ]
+  }
+}
