@@ -114,10 +114,11 @@
     "spentUsd": 6.741993399999999,
     "budgetUsd": 8.5
   },
-  "variant": {
-    "label": "headline-lines"
+  "variant": null,
+  "promoted": {
+    "from": "headline-lines",
+    "note": "Adi shipped this prompt (6742e0a's: the headline rules with the three lines on units, computed numbers and comparisons) to the live read on 2026-11-30, so this run, on the same model, effort, key, answer key and judge as an official run, is the link-1 result for it (docs/decisions/reading.md). The records are the run's own; the report was rebuilt without the comparison label."
   },
-  "promoted": null,
   "link1": {
     "verdict": "PASS",
     "runs": 39,
