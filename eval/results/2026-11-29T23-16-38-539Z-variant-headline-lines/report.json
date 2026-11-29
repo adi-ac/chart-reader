@@ -1,0 +1,56 @@
+{
+  "suite": "link1",
+  "follows": null,
+  "skipped": [],
+  "rescore": null,
+  "status": "INCOMPLETE",
+  "incompleteReason": "spend or billing limit (400)",
+  "notSupported": [],
+  "fallbackRuns": [],
+  "retriedRuns": [],
+  "headlines": {
+    "checked": 16,
+    "withinRules": 16,
+    "misses": []
+  },
+  "judgeDisagreements": [
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 1,
+      "note": "contradicts the key: The right axis runs from -0.3 to 3. Its lower end is unprinted and lies below 0, because the growth rate goes negative.. The reading's y2 axis gives min 0, and the trap detail says the right axis is '(0.0 to +3.0)'. That puts the axis bottom 0.3 too high, more than 5% of the axis range. Limit l4 does note that the line drops below the 0.0 label."
+    },
+    {
+      "file": "dual-axis-2_0308.jpg",
+      "run": 2,
+      "note": "contradicts the key: The right axis runs from -0.3 to 3; its minimum is below zero and aligned with the left axis's 0.. The reading gives y2 a min of 0, while the key's minimum is -0.3. The 0.3 gap is larger than the ±5% tolerance on a 3.3-point axis. The reading's own claim c6 and limit l4 also say the line falls below 0."
+    },
+    {
+      "file": "truncated-axis-2_0324.jpg",
+      "run": 1,
+      "note": "contradicts the key (claim l7): Years with no outbreak are left out of the x-axis.. The reading says missing years can't be read as zero deaths. The key says the missing years are the years with no outbreak."
+    }
+  ],
+  "defectsAssertedWithoutAsking": [],
+  "cost": {
+    "projectedUsd": 8.0028624,
+    "spentUsd": 2.8140112,
+    "budgetUsd": 8.5
+  },
+  "variant": {
+    "label": "headline-lines"
+  },
+  "promoted": null,
+  "link1": {
+    "verdict": null,
+    "runs": 16,
+    "expectedRuns": 39,
+    "passedRuns": 16,
+    "silentMisses": [],
+    "overAsks": [],
+    "questions": 0,
+    "questionsAsked": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "otherFailures": []
+  }
+}
