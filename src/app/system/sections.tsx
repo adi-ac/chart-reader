@@ -19,6 +19,7 @@ function Sub({ id, title, count, children }: { id: string; title: string; count?
 
 const Note = ({ children }: { children: ReactNode }) => <p className="max-w-lede text-caption text-pretty text-ink-muted">{children}</p>;
 
+// Each section's intro, shown by page.tsx's shared section layout under the section's title.
 // ---- Principles ----
 
 export function PrinciplesSection() {
@@ -62,6 +63,13 @@ function Swatch({ name, theme }: { name: string; theme: "light" | "dark" }) {
   );
 }
 
+export const colorIntro = (
+  <>
+      Every color is a token generated from src/lib/color/palette.ts (npm run color:tokens). Each shows light, then dark, side by side,
+      whatever this page&apos;s theme. The status hues are reserved for statuses, and errors have their own red.
+  </>
+);
+
 export function ColorSection() {
   const names = Object.keys(colorTokens);
   const used = new Set<string>();
@@ -72,10 +80,6 @@ export function ColorSection() {
   });
   return (
     <div className="flex flex-col gap-block">
-      <Note>
-        Every color is a token generated from src/lib/color/palette.ts (npm run color:tokens). Each shows light, then dark, side by side,
-        whatever this page&apos;s theme. The status hues are reserved for statuses, and errors have their own red.
-      </Note>
       {groups.map((g) => (
         <Sub key={g.title} id={`color-${g.title.split(" ")[0].toLowerCase()}`} title={g.title} count={`${g.members.length} tokens`}>
           <ul className="grid grid-cols-1 gap-x-column gap-y-3 sm:grid-cols-2">
@@ -172,18 +176,21 @@ const SAMPLE: Record<string, string> = {
   wordmark: "ChartReader",
 };
 
+export const typeIntro = (
+  <>
+      Three faces: Stack Sans Headline for headlines, titles and the wordmark (font-heading); Stack Sans Text for everything else
+      (font-body); Chivo Mono for overlines only. No serif. Each role sets size, line height, tracking and weight together, from
+      globals.css; display grows with the window.
+  </>
+);
+
 export function TypeSection() {
   const roles = typeRoles();
   return (
     <div className="flex flex-col gap-block">
-      <Note>
-        Three faces: Stack Sans Headline for headlines, titles and the wordmark (font-heading); Stack Sans Text for everything else
-        (font-body); Chivo Mono for overlines only. No serif. Each role sets size, line height, tracking and weight together, from
-        globals.css; display grows with the window.
-      </Note>
       <ul className="flex flex-col">
         {roles.map((r) => (
-          <li key={r.name} className="hairline flex flex-col gap-2 py-4 reading:flex-row reading:items-baseline reading:gap-column">
+          <li key={r.name} className="hairline flex flex-col gap-2 py-4 first:pt-0 reading:flex-row reading:items-baseline reading:gap-column">
             <span className="flex w-full shrink-0 flex-col gap-1 reading:w-1/3">
               <span className="text-ui text-ink">text-{r.name}</span>
               <span className="text-caption text-ink-muted nums-tabular">
@@ -209,6 +216,13 @@ export function TypeSection() {
 
 const cssVar = (kind: string, name: string) => `var(--${kind}-${name.replace(".", "\\.")})`;
 
+export const spaceIntro = (
+  <>
+      A 4px scale, then names for each job (gutter, block, section…), all from globals.css. Tailwind&apos;s own scale is cleared, so
+      a spacing class that isn&apos;t one of these generates nothing.
+  </>
+);
+
 export function SpaceSection() {
   const all = tokens("spacing");
   const scale = all.filter((t) => /^[0-9.]+$/.test(t.name));
@@ -228,10 +242,6 @@ export function SpaceSection() {
   );
   return (
     <div className="flex flex-col gap-block">
-      <Note>
-        A 4px scale, then names for each job (gutter, block, section…), all from globals.css. Tailwind&apos;s own scale is cleared, so
-        a spacing class that isn&apos;t one of these generates nothing.
-      </Note>
       <Sub id="space-scale" title="Scale" count={`${scale.length} steps`}>
         <ul className="flex flex-col">{scale.map((t) => row(t, "spacing", true))}</ul>
       </Sub>
@@ -247,16 +257,19 @@ export function SpaceSection() {
 
 // ---- Surfaces ----
 
+export const surfacesIntro = (
+  <>
+      No containers and nothing elevated: no card fills, no shadows (Tailwind&apos;s shadows are cleared). Space separates sections; a
+      hairline (line) sits under a section header, between list items and on top of the action bar. Floating pills have a 1px
+      ring (nav-edge) and no shadow; the drop box is the one dashed edge. The chart image has its own edge (chart-edge; line on a
+      dark chart).
+  </>
+);
+
 export function SurfacesSection() {
   const radii = tokens("radius");
   return (
     <div className="flex flex-col gap-block">
-      <Note>
-        No containers and nothing elevated: no card fills, no shadows (Tailwind&apos;s shadows are cleared). Space separates sections; a
-        hairline (line) sits under a section header, between list items and on top of the action bar. Floating pills have a 1px
-        ring (nav-edge) and no shadow; the drop box is the one dashed edge. The chart image has its own edge (chart-edge; line on a
-        dark chart).
-      </Note>
       <Sub id="surfaces-radii" title="Radii" count={`${radii.length} tokens`}>
         <ul className="grid grid-cols-1 gap-x-column gap-y-4 sm:grid-cols-2">
           {radii.map((t) => (
