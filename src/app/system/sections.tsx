@@ -47,9 +47,16 @@ const GROUPS: [string, (name: string) => boolean][] = [
   ["Marks and the chart", () => true],
 ];
 
+// A rounded box inside a padded rounded box keeps its corners concentric: the outer radius is
+// the inner radius plus the padding. Built from the two tokens, so it follows either.
+const concentric = (inner: string, padding: string) => `calc(var(--radius-${inner}) + var(--spacing-${padding}))`;
+
+// The swatch sits at the tag radius inside a frame of its theme's page color, inset p-1, so the
+// frame is radius-tag + spacing-1 (6 + 4 = 10px today). In the theme matching the page, the
+// frame disappears and the swatch reads unframed, at the tag radius.
 function Swatch({ name, theme }: { name: string; theme: "light" | "dark" }) {
   return (
-    <span data-theme={theme} className="inline-flex rounded-tag bg-page p-1">
+    <span data-theme={theme} className="inline-flex bg-page p-1" style={{ borderRadius: concentric("tag", "1") }}>
       <span className="block size-6 rounded-tag border border-line" style={{ background: `var(--color-${name})` }} />
     </span>
   );
