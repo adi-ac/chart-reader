@@ -1114,3 +1114,26 @@ So a real read writes its headline the way the Recreated samples now do (above).
   2. **A headline-only fix (proposed, not built):** one small text-only call, no image, with the rules, the claims and limits and the miss, asking only for the two sentences; then check again and keep the original if it still misses. On Sonnet 5.5 at low effort about 2,500 tokens in and 250 out, about $0.008 and 2 to 4 s a miss; on Opus 5.5 about $0.016.
   3. Not worth it: reading again ($0.13 and about a minute) or re-running call 2 (about $0.09 and 25 to 45 s) for a headline.
 - **The 51-read set with the new prompt, estimated, not run:** about $7.00 ($6.60–7.30) on today's live read (Opus 5.5, high) with the judge. The prompt adds about 240 tokens to both calls' cache writes (+$0.0024 a read), and the longer headline and the length check about 130 to 430 output tokens (+$0.003–0.009), so +$0.26–0.56 on the last official set's $6.68; past full sets ran $6.28–6.68. The eval's $12 budget cap stays.
+
+**The 51-read set with the headline prompt, run (Adi approved, 2026-11-30): `eval/results/2026-11-29T22-42-33-765Z-variant-headline-prompt`.** Run like an official set (Opus 5.5 at high, the eval's key, answer key and judge) but labelled as a comparison, so the official link-1 report stays the one for the prompt on main. Cap $8; spent **$6.78**. Against the last official set (2026-11-15, the prompt on main):
+
+| | Official, 2026-11-15 | Headline prompt |
+| --- | --- | --- |
+| Link 1 | 38 of 39 (blurry #1 failed: didn't name blur), PASS bar not met that run | **39 of 39, PASS** |
+| Silent misses | 0 | 0 |
+| Cropped legend / blurry photo / multi-chart paths | can't read ×3 / can't read, read, read / crop ×3 | can't read ×3 / read ×3 / crop ×3 |
+| Questions (over-asks) | 4 (0): blurry 2, log-scale-1 1, log-scale-2 1 | 7 (0): blurry 3, log-scale-1 4 |
+| Judge: contradicts the key / defect asserted | 5 / 6 | 1 / 0 |
+| Headlines within the rules | 7 of 32 | **31 of 33** |
+| Both parts present | 21 of 32 | 33 of 33 |
+| Headline 2–3 lines at 1440 | 24 of 32 | 33 of 33 (31 three lines, 2 two) |
+| Subheading 2–3 lines at 1440 | 8 of 21 | 33 of 33 (31 two lines, 2 three) |
+| Numbers only from the reading | 28 of 32 | 31 of 33 |
+| Claims, limits per reading (median) | 8.5, 6 | 8, 6 |
+| Call 2 output tokens (median) | 4,042 | 4,214 (+4%) |
+| Time per full read (median, p90) | not recorded (about 58 s estimated; 50.5 s measured live) | 46.1 s, 65.3 s |
+| Cost per read (reads only) / whole set | $0.105 / $6.68 | $0.107 / $6.78 |
+
+- **Facts not in the claims (3 of 33 subheadings):** solar #2 says "the 50 years shown", arithmetic no claim makes; stacked-2 #3 turns a claim's "about 13 points to about 1 point" into "13% to 1%"; stacked-1 #1 joins two true facts wrongly ("total deaths fell … to about 69,000, still well above the 12% share of Jan. 2015" compares a death count with a share). No number was wrong against the claims, and the judge found no headline contradicting the key (its one disagreement is a limit on truncated-axis-2 #3, about years left off the axis).
+- **The check now also counts the reading's printed time range** (truncated-axis-1 #3's "Nov 12, 2026" is in it, so 30 of 33 in the run's report is 31 of 33).
+- **Recommendation:** ship the prompt. Link 1 still passes with no silent misses, headlines go from 7 to 31 of 33 within the rules, cost is flat (+1.5%) and reads aren't slower. Before merging, add three lines to the "Headline" section for what the misses show: keep a claim's own units ("points" stays "points"), don't compute new numbers (spans of years, totals) the claims don't state, and only compare facts a claim compares. Keep "show it and log it" for misses; at 2 of 33 the headline-only fix call isn't worth building yet.
