@@ -99,6 +99,13 @@
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
 
+  /* note: the paragraph at the foot of a real read's loader (READ_NOTE). 14.5px at 1.75
+     (25.375px), tracking between ui's and body's (Adi, 2026-11-29, docs/decisions/type.md). */
+  --text-note: 0.90625rem;
+  --text-note--line-height: 1.75;
+  --text-note--letter-spacing: -0.001875em;
+  --text-note--font-weight: 360;
+
   /* label: tags and status chips (24px tall), table column headers. The 12px floor. */
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;

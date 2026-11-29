@@ -953,3 +953,81 @@ Adi's picks for the real read's countdown (above, "the real read's countdown"):
 
 Built into `ReadProgress.tsx`. "/" and the workbench show the same thing. The workbench's "Countdown size" and "Countdown gap" rows are gone; its Wait previews stay: Quick, Today, 40 s, 65 s and 90 s.
 
+## 2026-11-29: a note on why a real read takes a while
+
+Adi's request and his words, exactly: while a chart is read for real, a note at the bottom of the viewport says "Charts can mislead in small ways, like a truncated axis or a missing unit. ChartReader would rather be right than fast. It reads every label, axis and value on your chart, then checks them against each other. This takes about a minute."
+
+- **When:** whenever the countdown shows (a real read on "/"; the workbench's Today, 40 s, 65 s and 90 s), never for a sample's quick read, on "/" or the workbench's Quick.
+- **Where:** pinned toward the bottom, 32px up (`bar-end`, the action bar's own bottom space, which adds the safe area on phones; that's 0 until the page sets `viewport-fit=cover`, and until then iOS keeps the page clear of the home indicator itself). The Loader stays on the viewport's center, unmoved: the loader's layer is now a column of an empty top half, the Loader with its countdown, and a bottom half holding the note at its foot. The halves start equal; the bottom one can't be shorter than the note plus 24px, so on a very short screen the Loader rises and the note flows 24px under the countdown. Measured: 130px clear of the countdown at 390x667, and the 24px fallback at 390x330. The padding sits on the note's own box, since a padded half started taller and pulled the Loader 28px above center.
+- **Style, proposed:** `text-caption` (13px, 1.45) in `ink-muted`, centered, `text-pretty`: a quiet aside under the status line's `text-ui`, the same role as the metadata beside a claim. Its width is the failed read's message's, `max-w-failure` (448px) from 640px, and full width in the gutter on phones. It runs 5 lines at 390 and 4 at 768 and 1440.
+- **Motion:** none of its own; it's inside the Loader's layer, so it fades in and out with it.
+- **Screen readers:** not a live region. It sits outside the Loader's `role="status"`, inside the element that takes focus when the read starts, so it's read once with the loading state.
+- **The workbench:** its panel sits at the bottom, so there the note is lifted another 72px (the room `.proto-panel-room` already keeps), 40 to 48px clear of the closed panel (`panel.css`, through `data-read-note`).
+
+
+**The note's size, for Adi to compare (2026-11-29).** A "Note size" row on the workbench's panel (`?notesize=caption`, `status`, `failure` or `body`), with existing type roles only, today's first. It changes the note in place; "/" keeps caption until a pick. Muted, centered, the same width rule and bottom gap in every option. Lines are at 390 and 1440; "gap" is the space between the countdown and the note at 390x667, on "/" (on the workbench, where the note also clears the panel, it's 72px less).
+
+| Option | Role | Size / line height | Lines at 390 | Lines at 1440 | Gap at 390x667 |
+| --- | --- | --- | --- | --- | --- |
+| Caption (today) | `text-caption` | 13px / 1.45 | 5 | 4 | 130px |
+| Same as status | `text-ui` | 14px / 1.4 | 5 | 4 | 126px |
+| Failure | `text-failure` | 14px / 1.7 | 5 | 4 | 105px |
+| Body | `text-body` | 16px / 1.75 | 6 | 5 | 56px |
+
+- **Body** is the one added from the scale: the note is a paragraph of running text, which is what body is for (claims, limits, questions). Lede has the same values (16px, 1.75), so it isn't offered twice. The smaller roles (label, numeral, overline) are for tags, marks and labels, not sentences.
+- **No option collides at 390x667** on "/". On the workbench, Body reaches the 24px floor there and the Loader rises 40px to keep it; the others keep the Loader centered.
+
+**Adi's picks (2026-11-29).**
+
+- **Size: Caption,** as it was (`text-caption`, 13px / 1.45). The "Note size" row and `?notesize=` are gone.
+- **Even spacing.** The Loader no longer sits on the viewport's center during a real read. It sits evenly between the header row and the note, so the header row → the Loader block (bars, status, countdown) equals the countdown → the note.
+  - **How it's built:** in layout, not offsets. The read's column starts under the header row (top padding from the header's own tokens, `nav-top` + `nav-height`, since the loader's layer is fixed to the whole viewport). Then come an empty flexible space, the Loader, an equal flexible space with a 24px minimum, and the note, which keeps its 32px (`bar-end`).
+  - **On very short screens:** the second gap holds at 24px and the first gives way.
+  - **On the workbench:** the note is lifted over the panel as before, and the same rule spaces the Loader above it.
+  - **Measured** (header → Loader = countdown → note):
+
+    | Viewport | "/" | Workbench |
+    | --- | --- | --- |
+    | 390x844 | 253px | 217px |
+    | 390x667 | 165px | 129px |
+    | 768x1024 | 353px | 317px |
+    | 1440x900 | 291px | 255px |
+
+    At 390x360 the first gap is 0 and the second 24px.
+- **A sample's read keeps the Loader on the viewport's center.** It has no note, so there's nothing to space it against. Centered, it matches the Loader of the handoff into the reading (Questions.tsx), which sits the same way. Moving it to the space under the header (the center of what's left) would shift it 28px between the two waits for no reason.
+
+
+**The note's line height, for Adi to compare (2026-11-29).** Adi wants it marginally taller. A "Note line height" row on the workbench's panel (`?noteleading=1.45`, `1.5`, `1.55`, `1.6` or `1.65`, and, added later that day at Adi's request, `1.7`, `1.75`, `1.8` or `1.85`), `text-caption`'s 1.45 first. The taller ones are candidate roles in `globals.css`, `text-caption-150` to `text-caption-185`, in `text-caption`'s format and marked CANDIDATE, to remove once Adi picks (as `text-failure`'s were, 2026-11-27). Only the note changes: 13px, tracking 0.005em (0.065px), weight 360, muted, centered, the same width and its 32px above the bottom. "/" keeps `text-caption` until a pick, and /system doesn't list the candidates.
+
+| Line height | Computed | Lines at 390 | Lines at 1440 | 390x667 on "/": header → Loader = countdown → note |
+| --- | --- | --- | --- | --- |
+| 1.45 (`text-caption`, today) | 18.85px | 5 | 4 | 165 = 165px |
+| 1.5 | 19.5px | 5 | 4 | 163 = 163px |
+| 1.55 | 20.15px | 5 | 4 | 162 = 162px |
+| 1.6 | 20.8px | 5 | 4 | 160 = 160px |
+| 1.65 | 21.45px | 5 | 4 | 158 = 158px |
+| 1.7 | 22.1px | 5 | 4 | 157 = 157px |
+| 1.75 | 22.75px | 5 | 4 | 155 = 155px |
+| 1.8 | 23.4px | 5 | 4 | 153 = 153px |
+| 1.85 | 24.05px | 5 | 4 | 152 = 152px |
+
+On the workbench (the note lifted over the panel) the two gaps are 36px less, and equal for every option.
+
+**The note's size, for Adi to compare (2026-11-29).** A "Note size" row beside "Note line height" on the workbench's panel (`?notesize=13`, `13.5`, `14`, `14.5` or `15`), named by px, `text-caption`'s 13 first. It combines with any line height: the size is a role (`text-caption`, or the candidate roles `text-caption-size-135` to `-150` in `globals.css`, marked CANDIDATE), and the line height is a ratio from a line-height token set on top, so the line spacing scales with the size.
+
+- **Tracking follows size,** as the type scale's Stack Sans Text roles do: +0.005em at 12–13px (label, caption), 0em at 14px (ui, failure, button, field label), −0.0075em at 16px (body). The candidates are linear between those points: 13.5px +0.0025em, 14px 0em, 14.5px −0.001875em, 15px −0.00375em.
+- **Unchanged:** weight 360, muted, centered, the same width and 32px above the bottom. "/" keeps `text-caption` (13px, 1.45), and /system doesn't list the candidates.
+- **Measured:** lines are at 390 and 1440; the gaps are header → Loader = countdown → note at 390x667 on "/" (36px less on the workbench, still equal).
+
+| Size | At 1.45 | Lines | Gaps | At 1.7 | Lines | Gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13 (today) | 13 / 18.85px | 5, 4 | 165 = 165 | 13 / 22.1px | 5, 4 | 157 = 157 |
+| 13.5 | 13.5 / 19.58px | 5, 4 | 163 = 163 | 13.5 / 22.95px | 5, 4 | 155 = 155 |
+| 14 | 14 / 20.3px | 5, 4 | 161 = 161 | 14 / 23.8px | 5, 4 | 152 = 152 |
+| 14.5 | 14.5 / 21.03px | 5, 4 | 159 = 159 | 14.5 / 24.65px | 5, 4 | 150 = 150 |
+| 15 | 15 / 21.75px | 5, 4 | 158 = 158 | 15 / 25.5px | 5, 4 | 148 = 148 |
+
+The line-height candidates (`text-caption-150` to `-185`) are now used only for their line-height tokens; their size, tracking and weight stay as written until Adi picks.
+
+**Adi's pick for the note's type (2026-11-29): 14.5px at 1.75.** A role of its own, `text-note` (14.5px / 1.75, 25.375px / −0.001875em / 360; `decisions/type.md`), replacing `text-caption`. The "Note line height" and "Note size" rows, `?noteleading=`, `?notesize=` and every candidate role are deleted. Still muted, centered, the same width and 32px above the bottom; 5 lines at 390 and 4 at 1440, and the even spacing holds (header → Loader = countdown → note: 148px at 390x667 on "/", 112px on the workbench).
+

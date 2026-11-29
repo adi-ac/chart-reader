@@ -755,3 +755,13 @@ Decided by Adi on `/proto/paste`, from the panel's "Failure line height": 1.4 (u
 - **The file rejections** (PDF, HEIC, other types, pasted text, too big) stay `text-ui` with their icon; whether they should match is open ([gaps](../design/gaps.md), item 37).
 - **Later the same day (Adi): 1.7.** Adi asked for taller options and picked 1.7 (23.8px) from 1.55 (21.7px, the role's first value), 1.6 (22.4px), 1.65 (23.1px) and 1.7, tried on the panel through candidate roles (`text-failure-160`, `-165`, `-170`, now deleted with the control). `text-failure` is now **14px / 1.7 / 0em / 360**; replaces 1.55 above. The long can't-read message keeps its breaks: three lines at 448px from 640px (`max-w-failure`), four on a phone.
 - **Later the same day (Adi): every drop box message.** The file rejections match: `text-failure` is now the role of every message in the drop box, a refused file's too, replacing their `text-ui` (`decisions/reading.md`, "one message in the drop box").
+
+## 2026-11-29: `text-note`, the real read's note
+
+Decided by Adi on `/proto/paste`, from the panel's "Note size" (13, 13.5, 14, 14.5 and 15px) and "Note line height" (1.45 to 1.85 in steps of 0.05), tried in any combination through candidate roles (`text-caption-150` to `-185` for the line height, `text-caption-size-135` to `-150` for the size, all now deleted with both controls).
+
+- **`text-note`: 14.5px / 1.75 (25.375px) / −0.001875em / 360.** The paragraph at the foot of a real read's loader, "Charts can mislead in small ways…" (`READ_NOTE`, `decisions/reading.md`). It started in `text-caption` (13px / 1.45); Adi wanted it a touch larger and more open, since it's five sentences someone reads while they wait, not a caption beside content.
+- **Its tracking follows size,** as the Stack Sans Text roles do: +0.005em at 12–13px (label, caption), 0em at 14px (ui, failure, button, field label), −0.0075em at 16px (body). 14.5px sits a quarter of the way from 14 to 16, so −0.001875em.
+- **Named for its use,** like `failure` and `field-label`. It sits between `ui` (14px) and `body` (16px) in size, and takes body's 1.75.
+- **Lines:** 5 at 390 (358px wide) and 4 at 1440 (448px, `max-w-failure`), as at 13px.
+
