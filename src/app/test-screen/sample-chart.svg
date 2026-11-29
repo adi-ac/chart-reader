@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400" font-family="Arial, Helvetica, sans-serif">
-  <!-- A sample dual-axis bar chart drawn for the /components review page. Invented data:
+  <!-- A sample dual-axis bar chart drawn for the review pages (/system, /test-screen). Invented data:
        bars are daily riders (left axis, 0–30 thousand), the line is the average fare
        (right axis, $2.00–$3.50, so it does not start at zero). 2025 is a part year. -->
   <rect width="560" height="400" fill="#ffffff"/>

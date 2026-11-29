@@ -65,7 +65,7 @@ The words are fixed: Tag takes no children. Claim kinds go only on claims and li
 
 // Incorrect: custom words, and a filled tag
 <Tag kind="calculated">Math</Tag>
-<span className="rounded-tag bg-secondary px-2.5 text-label">Calculated</span>
+<span className="rounded-tag bg-primary px-2.5 text-label">Calculated</span>
 // Incorrect: a tag standing in for a state. "Hasn't answered yet" is <StatusChip kind="question" />.
 <Tag kind="unchecked-value" />
 ```

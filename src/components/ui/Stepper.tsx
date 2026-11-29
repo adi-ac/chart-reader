@@ -11,9 +11,9 @@
 //     ]}
 //   />
 //
-// - Done (before current): an on-secondary line, its label in ink at label-strong (525), and
+// - Done (before current): an on-primary line, its label in ink at label-strong (525), and
 //   from 640px its answer under it, or "Skipped", in ink-muted.
-// - Current: an on-secondary line, its label in on-secondary at label-strong.
+// - Current: an on-primary line, its label in on-primary at label-strong.
 // - Upcoming: a line-gray line, its label in ink-muted at label (460).
 // From 640px every step holds one line, 4px under its label, for its answer, whether or not
 // there is one yet, so nothing moves when an answer lands; a long answer is cut with an
@@ -52,13 +52,13 @@ export function Stepper({ steps, current, "aria-label": name }: StepperProps) {
         const answer = state === "done" ? (step.skipped ? "Skipped" : (step.answer ?? null)) : null;
         return (
           <li key={i} aria-current={state === "current" ? "step" : undefined} className="flex min-w-0 flex-col gap-2">
-            <span aria-hidden="true" className={cx(line, state === "upcoming" ? "bg-line" : "bg-on-secondary")} />
+            <span aria-hidden="true" className={cx(line, state === "upcoming" ? "bg-line" : "bg-on-primary")} />
             <span className="flex min-w-0 flex-col gap-1">
               <span
                 className={cx(
                   label,
                   state === "upcoming" ? "text-label text-ink-muted" : "text-label-strong",
-                  state === "current" && "text-on-secondary",
+                  state === "current" && "text-on-primary",
                   state === "done" && "text-ink",
                 )}
               >

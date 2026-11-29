@@ -74,7 +74,7 @@ export function DownloadReading({ render, fileName }: { render: () => Promise<Re
 
   return (
     <>
-      <Button variant="secondary" size="action" width="full-on-phone" onClick={save} data-download-reading>
+      <Button size="action" width="full-on-phone" onClick={save} data-download-reading>
         Download reading as image
       </Button>
       <span role="status" className="sr-only">
