@@ -1,4 +1,5 @@
 import type { Projection } from "./cost";
+import { headlineFit } from "../src/lib/reading/headlineFit";
 import { BUDGET_USD } from "./cost";
 import type { RunRecord } from "./runner";
 
@@ -35,6 +36,9 @@ interface ReportInput {
   variant?: { label: string; model?: string; effort?: string };
   /** The run's spend limit, when it isn't BUDGET_USD. */
   limitUsd?: number;
+  /** A comparison run made the official result afterwards, when its prompt shipped (2026-11-30):
+   *  what it was run as, and why. Its records are the run's own; only the report is rebuilt. */
+  promoted?: { from: string; note: string };
 }
 
 const TITLE: Record<Suite, string> = { link1: "Link 1", holdout: "Holdout", dev: "Development check" };
@@ -56,7 +60,7 @@ function scoredRecords({ records, suite = "link1" }: ReportInput): RunRecord[] {
 }
 
 function summarize(input: ReportInput) {
-  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore, variant, limitUsd = BUDGET_USD } = input;
+  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore, variant, promoted, limitUsd = BUDGET_USD } = input;
   const sorted = [...records].sort(byFileAndRun);
   const scored = scoredRecords(input);
   const notSupported = sorted.filter((r) => r.group === "not_supported");
@@ -87,6 +91,11 @@ function summarize(input: ReportInput) {
     const after = r.outcome.ok ? "the retry gave a valid reading" : `the retry failed too (${r.outcome.failure.kind})`;
     return [{ file: r.file, run: r.run, firstFailure: retry.firstFailure, after }];
   });
+  // Adi's headline rules (2026-11-30, headlineFit): advisory, never part of pass or fail. Checked on
+  // every reading that came back on the read path, so it also measures past runs.
+  const headlineChecks = sorted.flatMap((r) =>
+    r.outcome.ok && r.outcome.reading.path === "read" ? [{ file: r.file, run: r.run, ...headlineFit(r.outcome.reading) }] : [],
+  );
   const disagreements = sorted.flatMap(findDisagreements);
   // Advisory, from the judge: never part of pass or fail.
   const defectsAssertedWithoutAsking = sorted.flatMap((r) =>
@@ -144,10 +153,16 @@ function summarize(input: ReportInput) {
     })),
     fallbackRuns: fallbackRuns.map((r) => ({ file: r.file, run: r.run, model: r.outcome.meta?.servedModel })),
     retriedRuns,
+    headlines: {
+      checked: headlineChecks.length,
+      withinRules: headlineChecks.filter((h) => h.ok).length,
+      misses: headlineChecks.filter((h) => !h.ok).map(({ file, run, problems }) => ({ file, run, problems })),
+    },
     judgeDisagreements: disagreements,
     defectsAssertedWithoutAsking,
     cost: { projectedUsd: projection.totalUsd, spentUsd, budgetUsd: limitUsd },
     variant: variant ?? null,
+    promoted: promoted ?? null,
   };
 }
 
@@ -227,6 +242,7 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
     );
   } else {
     lines.push(`# ${title} eval: ${s.verdict}`, "", passBar, "");
+    if (j.promoted) lines.push(`Run as a comparison ("${j.promoted.from}") and made the official result afterwards: ${j.promoted.note}`, "");
   }
   if (j.suite === "holdout") {
     lines.push(
@@ -252,6 +268,7 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
     `| Other failures | ${s.otherFailures.length} |`,
     `| Fallback-model runs | ${j.fallbackRuns.length} |`,
     `| Retried runs | ${j.retriedRuns.length} |`,
+    `| Headlines within the rules (advisory) | ${j.headlines.withinRules} of ${j.headlines.checked} |`,
     `| Judge disagreements | ${j.judgeDisagreements.length} |`,
     `| Asserted a chart defect without asking (judge, advisory) | ${new Set(j.defectsAssertedWithoutAsking.map((d) => `${d.file}#${d.run}`)).size} runs |`,
     `| Spent | ${usd(j.cost.spentUsd)} (projected ${usd(j.cost.projectedUsd)}, budget ${usd(j.cost.budgetUsd)}) |`,
@@ -314,6 +331,16 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
   );
   if (j.retriedRuns.length === 0) lines.push("None.");
   for (const r of j.retriedRuns) lines.push(`- ${r.file} #${r.run}: first attempt: ${r.firstFailure}; ${r.after}.`);
+
+  lines.push(
+    "",
+    "## Headlines outside the rules (advisory)",
+    "",
+    "Adi's headline rules (2026-11-30, headlineFit): a headline and a subheading, two to three lines each at 1440, every number already in the claims or limits. Never part of pass or fail.",
+    "",
+  );
+  if (j.headlines.misses.length === 0) lines.push("None.");
+  for (const h of j.headlines.misses) lines.push(`- ${h.file} #${h.run}: ${h.problems.join("; ")}`);
 
   lines.push("", "## Runs a fallback model answered", "");
   if (j.fallbackRuns.length === 0) lines.push("None.");

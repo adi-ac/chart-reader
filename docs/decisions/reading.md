@@ -1101,3 +1101,46 @@ The eight non-EIA headlines are rewritten by hand, each a `"field": "headline"` 
 
 
 **Pew tax's subheading, reworded (Adi, 2026-11-30):** "Nearly as many, 60%, felt the same about corporations, but only 12% did about poor people, the only item where most (66%) were not much or not at all bothered." It no longer opens on a numeral. Three lines at 1440; the same facts (c2, c5, c8).
+
+## 2026-11-30: real reads and the headline rules (prepared on the branch, not shipped, not run)
+
+So a real read writes its headline the way the Recreated samples now do (above). On the branch only; nothing is merged, nothing spent.
+
+- **The prompt** (`src/lib/read/prompt.ts`): a "Headline" section replaces "The headline is the single most useful thing the chart shows, phrased so it's safe to repeat". The headline field is exactly two complete sentences, written last from the read's own claims and limits: the headline (the most useful thing the chart shows, with its key numbers, safe to repeat, 60 to 120 characters) and the subheading (the most important second fact or context, ending on a point, 100 to 170 characters); every fact and number already in the claims or limits; estimates said to be estimated; EIA's pair as the example (EIA's chart is a sample, not in the test set, so the eval isn't graded against it). The character ranges stand in for lines, which the model can't see: 42 characters is the most one headline line holds, and about 120 headline or 170 subheading characters still fit three lines (`headlineFit`).
+- **The check** (`src/lib/reading/headlineFit.ts`, shared with the Recreated test): both parts there, two to three lines each at 1440 by the faces' own widths, every number already in the claims, evidence labels, limits or title. `readChart` runs it on every read-path reading and reports it in `meta.headlineFit`; the live route logs it with line counts only (`read: ok … | headline within the rules (3 + 2 lines at 1440)`); the eval report shows "Headlines within the rules (advisory)" and lists the misses. It never fails a read.
+- **Today's prompt against the rules, free** (the stored readings, no API calls): 7 of 32 read-path readings in the last official set (2026-11-15), 1 of 9 in its holdout, 9 of 33 in the Opus-medium comparison. Most misses are a missing subheading (11 of 25) or a headline over three lines (8).
+- **When a read misses, cheapest first:**
+  1. **Show it and log it (built, free).** The rules are about presentation; a four-line headline or a missing subheading still reads, and the log and eval count how often it happens.
+  2. **A headline-only fix (proposed, not built):** one small text-only call, no image, with the rules, the claims and limits and the miss, asking only for the two sentences; then check again and keep the original if it still misses. On Sonnet 5.5 at low effort about 2,500 tokens in and 250 out, about $0.008 and 2 to 4 s a miss; on Opus 5.5 about $0.016.
+  3. Not worth it: reading again ($0.13 and about a minute) or re-running call 2 (about $0.09 and 25 to 45 s) for a headline.
+- **The 51-read set with the new prompt, estimated, not run:** about $7.00 ($6.60–7.30) on today's live read (Opus 5.5, high) with the judge. The prompt adds about 240 tokens to both calls' cache writes (+$0.0024 a read), and the longer headline and the length check about 130 to 430 output tokens (+$0.003–0.009), so +$0.26–0.56 on the last official set's $6.68; past full sets ran $6.28–6.68. The eval's $12 budget cap stays.
+
+**The 51-read set with the headline prompt, run (Adi approved, 2026-11-30): `eval/results/2026-11-29T22-42-33-765Z` (was `…-variant-headline-prompt`; made official, below).** Run like an official set (Opus 5.5 at high, the eval's key, answer key and judge) but labelled as a comparison, so the official link-1 report stays the one for the prompt on main. Cap $8; spent **$6.78**. Against the last official set (2026-11-15, the prompt on main):
+
+| | Official, 2026-11-15 | Headline prompt |
+| --- | --- | --- |
+| Link 1 | 38 of 39 (blurry #1 failed: didn't name blur), PASS bar not met that run | **39 of 39, PASS** |
+| Silent misses | 0 | 0 |
+| Cropped legend / blurry photo / multi-chart paths | can't read ×3 / can't read, read, read / crop ×3 | can't read ×3 / read ×3 / crop ×3 |
+| Questions (over-asks) | 4 (0): blurry 2, log-scale-1 1, log-scale-2 1 | 7 (0): blurry 3, log-scale-1 4 |
+| Judge: contradicts the key / defect asserted | 5 / 6 | 1 / 0 |
+| Headlines within the rules | 7 of 32 | **31 of 33** |
+| Both parts present | 21 of 32 | 33 of 33 |
+| Headline 2–3 lines at 1440 | 24 of 32 | 33 of 33 (31 three lines, 2 two) |
+| Subheading 2–3 lines at 1440 | 8 of 21 | 33 of 33 (31 two lines, 2 three) |
+| Numbers only from the reading | 28 of 32 | 31 of 33 |
+| Claims, limits per reading (median) | 8.5, 6 | 8, 6 |
+| Call 2 output tokens (median) | 4,042 | 4,214 (+4%) |
+| Time per full read (median, p90) | not recorded (about 58 s estimated; 50.5 s measured live) | 46.1 s, 65.3 s |
+| Cost per read (reads only) / whole set | $0.105 / $6.68 | $0.107 / $6.78 |
+
+- **Facts not in the claims (3 of 33 subheadings):** solar #2 says "the 50 years shown", arithmetic no claim makes; stacked-2 #3 turns a claim's "about 13 points to about 1 point" into "13% to 1%"; stacked-1 #1 joins two true facts wrongly ("total deaths fell … to about 69,000, still well above the 12% share of Jan. 2015" compares a death count with a share). No number was wrong against the claims, and the judge found no headline contradicting the key (its one disagreement is a limit on truncated-axis-2 #3, about years left off the axis).
+- **The check now also counts the reading's printed time range** (truncated-axis-1 #3's "Nov 12, 2026" is in it, so 30 of 33 in the run's report is 31 of 33).
+- **Recommendation:** ship the prompt. Link 1 still passes with no silent misses, headlines go from 7 to 31 of 33 within the rules, cost is flat (+1.5%) and reads aren't slower. Before merging, add three lines to the "Headline" section for what the misses show: keep a claim's own units ("points" stays "points"), don't compute new numbers (spans of years, totals) the claims don't state, and only compare facts a claim compares. Keep "show it and log it" for misses; at 2 of 33 the headline-only fix call isn't worth building yet.
+
+## 2026-11-30: the headline prompt ships, as tested (Adi)
+
+- **Shipped:** the prompt exactly as run (acba772's "Headline" section), on the live read and the eval. Nothing added before shipping.
+- **Made the official link-1 result for it:** the 2026-11-29 run. The eval takes as official the latest complete link-1 `report.json` with no `variant` and no `rescore` (`latestOfficialLink1Report`, `eval/suite.ts`; the holdout follows it). The run was made as a comparison, so its folder was renamed from `2026-11-29T22-42-33-765Z-variant-headline-prompt` to `2026-11-29T22-42-33-765Z`, and its `report.json` and `report.md` were rebuilt from its own records without the comparison label, carrying a `promoted` note on what it was run as and why (`eval/report.ts`). No read was made again and nothing was re-scored by the API. Its records, spend ($6.78 of an $8 cap) and pass (39 of 39, no silent misses) are the run's own; its headline line counts the printed time range (the check's fix after the run): 31 of 33 within the rules.
+- **Pending, for the next test run (not in the prompt yet):** three lines for the "Headline" section, from the run's three misses: keep a claim's own units ("points" stays "points"); don't compute numbers the claims don't state (a span of years, a total); only compare what a claim compares. They go in with the next link-1 run, so that run tests them (gaps item 47).
+- **Misses are shown and logged,** as built: the live route's log says whether each read's headline is within the rules, with line counts.

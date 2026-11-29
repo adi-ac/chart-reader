@@ -14,6 +14,7 @@ import {
   type WireDetails,
   type WireStructure,
 } from "../reading/schema";
+import { type HeadlineFit, headlineFit } from "../reading/headlineFit";
 import { validateReading } from "../reading/validate";
 import {
   FALLBACK_PARAMS,
@@ -62,6 +63,9 @@ export interface ReadMeta {
   calls: { structure: TokenUsage; details: TokenUsage | null };
   /** Set when the first attempt broke the contract and the whole read was made again. */
   retry: { firstFailure: string; firstAttemptUsage: TokenUsage } | null;
+  /** Adi's headline rules (headlineFit), checked on a reading that came back with a headline; null
+   *  otherwise. A miss doesn't fail or retry the read: it's reported (2026-11-30). */
+  headlineFit: HeadlineFit | null;
 }
 
 /** Why a response that came back still isn't a usable reading. */
@@ -183,6 +187,7 @@ function metaFor(first: BetaMessage, second: BetaMessage | null): ReadMeta {
     usage: addUsage(structure, details),
     calls: { structure, details },
     retry: null,
+    headlineFit: null,
   };
 }
 
@@ -293,5 +298,7 @@ async function readOnce(
       failure: { kind: "contract_violation", detail: violations.join("; "), reading },
     };
   }
-  return { ok: true, reading, meta };
+  // The headline rules: checked and reported, never a reason to fail or read again (a read costs
+  // about $0.13; a headline that wraps to four lines still reads).
+  return { ok: true, reading, meta: { ...meta, headlineFit: reading.path === "read" ? headlineFit(reading) : null } };
 }
