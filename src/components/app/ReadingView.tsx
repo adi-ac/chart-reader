@@ -13,7 +13,6 @@ import {
   Button,
   ChartFigure,
   ChartMark,
-  Link,
   MarkPairs,
   NoteColumns,
   NoteItem,
@@ -36,14 +35,8 @@ function Meta({ note }: { note: ScreenClaim | ScreenLimit }) {
       <Tag kind={note.tag} />
       {note.range ? <NoteRange>{note.range}</NoteRange> : null}
       {note.status ? <StatusChip kind={note.status.kind}>{note.status.words}</StatusChip> : null}
-      {/* A claim can show a status and "Not right?" together, except while a question it
-          depends on is open; limits never offer it (docs/decisions/reading.md). Claim 3
-          shows both. GAP: where it leads is undecided, so the href points at no target. */}
-      {note.correctable ? (
-        <Link href={`#correct-${note.id}`} variant="meta">
-          Not right?
-        </Link>
-      ) : null}
+      {/* No "Not right?" (removed 2026-11-30: it was never wired). Correcting a misread value
+          has no UI now (gaps.md). */}
     </NoteMeta>
   );
 }

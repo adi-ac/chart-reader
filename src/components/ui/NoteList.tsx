@@ -13,7 +13,6 @@
 //       <NoteMeta>
 //         <Tag kind="read-off-chart" />
 //         <NoteRange>Mid-2019</NoteRange>
-//         <Link href="#" variant="meta">Not right?</Link>
 //       </NoteMeta>
 //     </NoteItem>
 //   </NoteList>

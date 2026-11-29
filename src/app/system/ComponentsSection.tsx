@@ -284,7 +284,7 @@ export function ComponentsSection() {
         </span>
       </Block>
 
-      <Block id="link" title="Link" count="2 variants">
+      <Block id="link" title="Link" count="inline">
         <p className="max-w-lede text-body">
           Every value here is <Link href="#estimated">estimated from the gridlines</Link>, so treat it as approximate.
         </p>
@@ -302,23 +302,6 @@ export function ComponentsSection() {
                 estimated from the gridlines
               </Link>
             </span>
-          </Cell>
-        </Row>
-        <Row>
-          <Cell label="meta">
-            <Link href="#" variant="meta">
-              Not right?
-            </Link>
-          </Cell>
-          <Cell label="meta, hover">
-            <Link href="#" variant="meta" data-preview="hover" tabIndex={-1}>
-              Not right?
-            </Link>
-          </Cell>
-          <Cell label="meta, focus">
-            <Link href="#" variant="meta" data-preview="focus" tabIndex={-1}>
-              Not right?
-            </Link>
           </Cell>
         </Row>
       </Block>
@@ -519,9 +502,6 @@ export function StatusSection() {
                   <NoteMeta>
                     <Tag kind="read-off-chart" />
                     <NoteRange>2019 to 2020</NoteRange>
-                    <Link href="#" variant="meta">
-                      Not right?
-                    </Link>
                   </NoteMeta>
                 </NoteItem>
                 <NoteItem id="2" description="Show claim 2 on the chart">
