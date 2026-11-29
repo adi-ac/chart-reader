@@ -99,66 +99,12 @@
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
 
-  /* CANDIDATES (2026-11-29), remove the ones Adi doesn't pick: text-caption at a taller line
-     height, for the real read's note on /proto/paste's panel ("Note line height"). text-caption's
-     size, tracking and weight; 1.5 is 19.5px, 1.55 20.15px, 1.6 20.8px, 1.65 21.45px, and
-     (added later that day) 1.7 22.1px, 1.75 22.75px, 1.8 23.4px, 1.85 24.05px (text-caption's
-     1.45 is 18.85px). */
-  --text-caption-150: 0.8125rem; /* CANDIDATE */
-  --text-caption-150--line-height: 1.5; /* CANDIDATE */
-  --text-caption-150--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-150--font-weight: 360; /* CANDIDATE */
-  --text-caption-155: 0.8125rem; /* CANDIDATE */
-  --text-caption-155--line-height: 1.55; /* CANDIDATE */
-  --text-caption-155--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-155--font-weight: 360; /* CANDIDATE */
-  --text-caption-160: 0.8125rem; /* CANDIDATE */
-  --text-caption-160--line-height: 1.6; /* CANDIDATE */
-  --text-caption-160--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-160--font-weight: 360; /* CANDIDATE */
-  --text-caption-165: 0.8125rem; /* CANDIDATE */
-  --text-caption-165--line-height: 1.65; /* CANDIDATE */
-  --text-caption-165--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-165--font-weight: 360; /* CANDIDATE */
-  --text-caption-170: 0.8125rem; /* CANDIDATE */
-  --text-caption-170--line-height: 1.7; /* CANDIDATE */
-  --text-caption-170--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-170--font-weight: 360; /* CANDIDATE */
-  --text-caption-175: 0.8125rem; /* CANDIDATE */
-  --text-caption-175--line-height: 1.75; /* CANDIDATE */
-  --text-caption-175--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-175--font-weight: 360; /* CANDIDATE */
-  --text-caption-180: 0.8125rem; /* CANDIDATE */
-  --text-caption-180--line-height: 1.8; /* CANDIDATE */
-  --text-caption-180--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-180--font-weight: 360; /* CANDIDATE */
-  --text-caption-185: 0.8125rem; /* CANDIDATE */
-  --text-caption-185--line-height: 1.85; /* CANDIDATE */
-  --text-caption-185--letter-spacing: 0.005em; /* CANDIDATE */
-  --text-caption-185--font-weight: 360; /* CANDIDATE */
-
-  /* CANDIDATES (2026-11-29), remove the ones Adi doesn't pick: the real read's note at a larger
-     size, for /proto/paste's panel ("Note size"), named by px x10: 13.5, 14, 14.5 and 15px. Weight
-     360 as text-caption. Tracking follows size as the type scale's Stack Sans Text roles do
-     (+0.005em at 12-13px, 0em at 14px, -0.0075em at 16px), linear between those points. The line
-     height here is caption's 1.45; the panel's "Note line height" sets its own ratio on top
-     (ReadProgress), so the spacing scales with the size. */
-  --text-caption-size-135: 0.84375rem; /* CANDIDATE: 13.5px */
-  --text-caption-size-135--line-height: 1.45; /* CANDIDATE */
-  --text-caption-size-135--letter-spacing: 0.0025em; /* CANDIDATE */
-  --text-caption-size-135--font-weight: 360; /* CANDIDATE */
-  --text-caption-size-140: 0.875rem; /* CANDIDATE: 14px */
-  --text-caption-size-140--line-height: 1.45; /* CANDIDATE */
-  --text-caption-size-140--letter-spacing: 0em; /* CANDIDATE */
-  --text-caption-size-140--font-weight: 360; /* CANDIDATE */
-  --text-caption-size-145: 0.90625rem; /* CANDIDATE: 14.5px */
-  --text-caption-size-145--line-height: 1.45; /* CANDIDATE */
-  --text-caption-size-145--letter-spacing: -0.001875em; /* CANDIDATE */
-  --text-caption-size-145--font-weight: 360; /* CANDIDATE */
-  --text-caption-size-150: 0.9375rem; /* CANDIDATE: 15px */
-  --text-caption-size-150--line-height: 1.45; /* CANDIDATE */
-  --text-caption-size-150--letter-spacing: -0.00375em; /* CANDIDATE */
-  --text-caption-size-150--font-weight: 360; /* CANDIDATE */
+  /* note: the paragraph at the foot of a real read's loader (READ_NOTE). 14.5px at 1.75
+     (25.375px), tracking between ui's and body's (Adi, 2026-11-29, docs/decisions/type.md). */
+  --text-note: 0.90625rem;
+  --text-note--line-height: 1.75;
+  --text-note--letter-spacing: -0.001875em;
+  --text-note--font-weight: 360;
 
   /* label: tags and status chips (24px tall), table column headers. The 12px floor. */
   --text-label: 0.75rem;
