@@ -57,9 +57,6 @@ export type Sample = {
   // What the read "returns": its stored reading, or (the Failures set) a failure path's, which
   // comes back to the drop box as a rejection (failure.ts).
   reading: Reading;
-  // Recreated only (2026-11-30): the same reading with Adi's reworked headline and subheading
-  // (recreated/<name>.edits.json), which the workbench's "Headlines: Reworked" swaps in.
-  reworked?: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
   // The workbench's "Wait" (2026-11-28): the output tokens of the read that made this reading, per
