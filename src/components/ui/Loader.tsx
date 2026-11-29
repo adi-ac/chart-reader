@@ -25,6 +25,10 @@
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
 //   bar holds at its resting height. The words appear without the fade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
+//
+// CANDIDATE (2026-11-29), remove once Adi picks: `words="note"` sets the words in text-note (the
+// real read's note: 14.5px at 1.75) instead of text-ui, for the workbench's "Status type"
+// (/proto/paste). It applies to every Loader the flow draws, so the three waits read the same.
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
 export type LoaderProps = {
@@ -33,6 +37,8 @@ export type LoaderProps = {
   // Lands on the Loader's root, which can take focus (tabindex -1, no ring), so focus has
   // somewhere to be while the page between two screens shows only this.
   ref?: Ref<HTMLDivElement>;
+  // CANDIDATE: the words' type role (above). "ui", today's, is the default.
+  words?: "ui" | "note";
 };
 
 // One cycle, and when the last bar starts: two loops end at 2 × 1500 + 300 = 3300ms.
@@ -49,7 +55,10 @@ const BARS = [
 ];
 const SPLINE = ".75 .06 .38 .99";
 
-export function Loader({ children, ref }: LoaderProps) {
+// Literal class names, so Tailwind finds them.
+const WORDS = { ui: "text-ui", note: "text-note" } as const;
+
+export function Loader({ children, ref, words = "ui" }: LoaderProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [said, setSaid] = useState(false);
 
@@ -93,7 +102,7 @@ export function Loader({ children, ref }: LoaderProps) {
           </rect>
         ))}
       </svg>
-      <p role="status" className="min-h-lh text-center text-ui text-ink-muted">
+      <p role="status" className={`min-h-lh text-center ${WORDS[words]} text-ink-muted`}>
         {said ? (
           <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
             {children}

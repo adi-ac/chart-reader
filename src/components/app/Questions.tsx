@@ -82,8 +82,11 @@ export function Questions({
   imageDark,
   avoid,
   onAnother,
+  loaderWords = "ui",
 }: {
   reading: ChartReading;
+  // The Loader's words' type (the workbench's "Status type", 2026-11-29, a CANDIDATE); "/" keeps ui.
+  loaderWords?: "ui" | "note";
   // "Read another chart": back to the paste screen (PasteFlow).
   onAnother?: () => void;
   image: StaticImageData;
@@ -195,7 +198,7 @@ export function Questions({
       <main className="pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter">
         <div className={cx(fadeOut, phase === "loader-leaving" && "opacity-0")}>
           <div className={fadeIn}>
-            <Loader ref={loaderRef}>{LOADER_WORDS}</Loader>
+            <Loader ref={loaderRef} words={loaderWords}>{LOADER_WORDS}</Loader>
           </div>
         </div>
       </main>
