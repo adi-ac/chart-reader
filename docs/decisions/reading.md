@@ -1028,3 +1028,6 @@ On the workbench (the note lifted over the panel) the two gaps are 36px less, an
 | 15 | 15 / 21.75px | 5, 4 | 158 = 158 | 15 / 25.5px | 5, 4 | 148 = 148 |
 
 The line-height candidates (`text-caption-150` to `-185`) are now used only for their line-height tokens; their size, tracking and weight stay as written until Adi picks.
+
+**Adi's pick for the note's type (2026-11-29): 14.5px at 1.75.** A role of its own, `text-note` (14.5px / 1.75, 25.375px / −0.001875em / 360; `decisions/type.md`), replacing `text-caption`. The "Note line height" and "Note size" rows, `?noteleading=`, `?notesize=` and every candidate role are deleted. Still muted, centered, the same width and 32px above the bottom; 5 lines at 390 and 4 at 1440, and the even spacing holds (header → Loader = countdown → note: 148px at 390x667 on "/", 112px on the workbench).
+

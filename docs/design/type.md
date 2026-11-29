@@ -31,6 +31,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
 | `text-button` | 14px / 1.2 / 460 | button labels (Button sets it) | anything else |
 | `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |
+| `text-note` | 14.5px / 1.75 / 360, −0.001875em | the paragraph at the foot of a real read's loader ("Charts can mislead…", `ReadProgress`), in `ink-muted`, centered (2026-11-29, `decisions/type.md`) | anything else |
 | `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers, an upcoming step's label and every answer line in the Stepper | running text |
 | `text-label-strong` | 12px / 1.4 / 525 | a done or current step's "Question N" in the Stepper (Stepper sets it; 2026-11-22, `decisions/type.md`) | anything else: emphasis in a label is a different role, not a heavier one |
 | `text-numeral` | 12px / 1 / 600 | the numeral inside a mark (Mark sets it) | anything else |
@@ -59,6 +60,7 @@ Is it the sentence under the headline?              → ReadingHeader's subheadi
 Is it a claim, limit, question or paragraph?        → text-body (the default)
 Is it in a table cell, a menu or an input?          → text-ui
 Is it a small note beside content (range, caption)? → text-caption
+Is it the real read's note under the loader?        → text-note (ReadProgress sets it)
 Is it a tag, chip or column header?                 → text-label
 ```
 

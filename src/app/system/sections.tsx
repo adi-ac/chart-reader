@@ -164,6 +164,7 @@ const TYPE_CLASS: Record<string, string> = {
   "field-label": "text-field-label",
   button: "text-button",
   caption: "text-caption",
+  note: "text-note",
   label: "text-label",
   "label-strong": "text-label-strong",
   numeral: "text-numeral nums-tabular",
@@ -173,6 +174,7 @@ const SAMPLE: Record<string, string> = {
   display: "What does this chart say?",
   heading: "Daily ferry riders, 2019 to mid-2025",
   numeral: "1 2 3 A B C",
+  note: "Charts can mislead in small ways, like a truncated axis or a missing unit.",
   wordmark: "ChartReader",
 };
 
