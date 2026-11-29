@@ -976,3 +976,23 @@ Adi's request and his words, exactly: while a chart is read for real, a note at 
 
 - **Body** is the one added from the scale: the note is a paragraph of running text, which is what body is for (claims, limits, questions). Lede has the same values (16px, 1.75), so it isn't offered twice. The smaller roles (label, numeral, overline) are for tags, marks and labels, not sentences.
 - **No option collides at 390x667** on "/". On the workbench, Body reaches the 24px floor there and the Loader rises 40px to keep it; the others keep the Loader centered.
+
+**Adi's picks (2026-11-29).**
+
+- **Size: Caption,** as it was (`text-caption`, 13px / 1.45). The "Note size" row and `?notesize=` are gone.
+- **Even spacing.** The Loader no longer sits on the viewport's center during a real read. It sits evenly between the header row and the note, so the header row → the Loader block (bars, status, countdown) equals the countdown → the note.
+  - **How it's built:** in layout, not offsets. The read's column starts under the header row (top padding from the header's own tokens, `nav-top` + `nav-height`, since the loader's layer is fixed to the whole viewport). Then come an empty flexible space, the Loader, an equal flexible space with a 24px minimum, and the note, which keeps its 32px (`bar-end`).
+  - **On very short screens:** the second gap holds at 24px and the first gives way.
+  - **On the workbench:** the note is lifted over the panel as before, and the same rule spaces the Loader above it.
+  - **Measured** (header → Loader = countdown → note):
+
+    | Viewport | "/" | Workbench |
+    | --- | --- | --- |
+    | 390x844 | 253px | 217px |
+    | 390x667 | 165px | 129px |
+    | 768x1024 | 353px | 317px |
+    | 1440x900 | 291px | 255px |
+
+    At 390x360 the first gap is 0 and the second 24px.
+- **A sample's read keeps the Loader on the viewport's center.** It has no note, so there's nothing to space it against. Centered, it matches the Loader of the handoff into the reading (Questions.tsx), which sits the same way. Moving it to the space under the header (the center of what's left) would shift it 28px between the two waits for no reason.
+
