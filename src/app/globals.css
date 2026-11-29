@@ -99,6 +99,27 @@
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
 
+  /* CANDIDATES (2026-11-29), remove the ones Adi doesn't pick: text-caption at a taller line
+     height, for the real read's note on /proto/paste's panel ("Note line height"). text-caption's
+     size, tracking and weight; 1.5 is 19.5px, 1.55 20.15px, 1.6 20.8px, 1.65 21.45px
+     (text-caption's 1.45 is 18.85px). */
+  --text-caption-150: 0.8125rem; /* CANDIDATE */
+  --text-caption-150--line-height: 1.5; /* CANDIDATE */
+  --text-caption-150--letter-spacing: 0.005em; /* CANDIDATE */
+  --text-caption-150--font-weight: 360; /* CANDIDATE */
+  --text-caption-155: 0.8125rem; /* CANDIDATE */
+  --text-caption-155--line-height: 1.55; /* CANDIDATE */
+  --text-caption-155--letter-spacing: 0.005em; /* CANDIDATE */
+  --text-caption-155--font-weight: 360; /* CANDIDATE */
+  --text-caption-160: 0.8125rem; /* CANDIDATE */
+  --text-caption-160--line-height: 1.6; /* CANDIDATE */
+  --text-caption-160--letter-spacing: 0.005em; /* CANDIDATE */
+  --text-caption-160--font-weight: 360; /* CANDIDATE */
+  --text-caption-165: 0.8125rem; /* CANDIDATE */
+  --text-caption-165--line-height: 1.65; /* CANDIDATE */
+  --text-caption-165--letter-spacing: 0.005em; /* CANDIDATE */
+  --text-caption-165--font-weight: 360; /* CANDIDATE */
+
   /* label: tags and status chips (24px tall), table column headers. The 12px floor. */
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;

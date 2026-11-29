@@ -43,6 +43,18 @@ import { countdownWords } from "@/lib/paste/countdown";
 // first step could end when the first call does; the other two are split by time.
 export const STEPS = ["Finding the axes", "Reading the values", "Checking for traps"];
 
+// The note's line height, for Adi to compare on the workbench (2026-11-29, "Note line height",
+// ?noteleading=): text-caption's 1.45 first, then the CANDIDATE roles in globals.css. Literal class
+// names, so Tailwind finds them. "/" always takes text-caption.
+export type NoteLeading = "1.45" | "1.5" | "1.55" | "1.6" | "1.65";
+const NOTE_TYPE: Record<NoteLeading, string> = {
+  "1.45": "text-caption",
+  "1.5": "text-caption-150",
+  "1.55": "text-caption-155",
+  "1.6": "text-caption-160",
+  "1.65": "text-caption-165",
+};
+
 // Why a real read takes a while: Adi's words, exactly (2026-11-29).
 export const READ_NOTE =
   "Charts can mislead in small ways, like a truncated axis or a missing unit. ChartReader would rather be right than fast. It reads every label, axis and value on your chart, then checks them against each other. This takes about a minute.";
@@ -50,8 +62,11 @@ export const READ_NOTE =
 export function ReadProgress({
   step,
   countdown,
+  noteLeading = "1.45",
 }: {
   step: number;
+  /** The note's line height: the workbench's "Note line height"; "/" takes text-caption's 1.45. */
+  noteLeading?: NoteLeading;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
   countdown?: { startedAt: number; estimateMs: number };
 }) {
@@ -79,7 +94,7 @@ export function ReadProgress({
       {loader}
       <div className="min-h-6 flex-1" />
       <div className="flex w-full justify-center pb-bar-end">
-        <p data-read-note className="w-full text-center text-caption text-pretty text-ink-muted sm:max-w-failure">
+        <p data-read-note className={`w-full text-center ${NOTE_TYPE[noteLeading]} text-pretty text-ink-muted sm:max-w-failure`}>
           {READ_NOTE}
         </p>
       </div>
