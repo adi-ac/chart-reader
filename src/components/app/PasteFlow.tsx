@@ -36,7 +36,7 @@ import { failureMessage } from "@/lib/paste/failure";
 import { type LiveRead, liveMessage, prepareForRead, readForReal, readsAreReal } from "@/lib/paste/live";
 import { Questions } from "./Questions";
 import { READ_ESTIMATE_MS } from "@/lib/paste/countdown";
-import { ReadProgress, STEPS, type NoteLeading } from "./ReadProgress";
+import { ReadProgress, STEPS, type NoteLeading, type NoteSize } from "./ReadProgress";
 import "./choose-height.css";
 import "./logo-row.css";
 import "./theme-image.css";
@@ -95,8 +95,10 @@ export type Settings = {
   wait: "quick" | "today" | "40" | "65" | "90";
   // The real read's note's line height, to compare on the workbench (2026-11-29); "/" takes 1.45.
   noteLeading: NoteLeading;
+  // And its size (2026-11-29); "/" takes 13px.
+  noteSize: NoteSize;
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", noteLeading: "1.45" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", noteLeading: "1.45", noteSize: "13" };
 
 // What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
@@ -437,6 +439,7 @@ export function PasteFlow({
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
     noteLeading: settings.noteLeading,
+    noteSize: settings.noteSize,
   };
   return <Samples {...props} />;
 }
@@ -451,15 +454,16 @@ type ScreenProps = {
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
   noteLeading: NoteLeading;
+  noteSize: NoteSize;
 };
 
 // ---- Shared parts ----
 
 /** The read's progress, focused while it runs (a focus-target: no ring). */
-function Progress({ stage, noteLeading }: { stage: Extract<Stage, { kind: "reading" }>; noteLeading: NoteLeading }) {
+function Progress({ stage, noteLeading, noteSize }: { stage: Extract<Stage, { kind: "reading" }>; noteLeading: NoteLeading; noteSize: NoteSize }) {
   return (
     <div id={PROGRESS} tabIndex={-1} className="focus-target h-full w-full">
-      <ReadProgress step={stage.step} countdown={stage.countdown} noteLeading={noteLeading} />
+      <ReadProgress step={stage.step} countdown={stage.countdown} noteLeading={noteLeading} noteSize={noteSize} />
     </div>
   );
 }
@@ -560,7 +564,7 @@ function Samples(p: ScreenProps) {
         )}
       >
         <div className={cx(fadeIn, "h-full w-full")}>
-          <Progress stage={reading} noteLeading={p.noteLeading} />
+          <Progress stage={reading} noteLeading={p.noteLeading} noteSize={p.noteSize} />
         </div>
       </main>
     );
