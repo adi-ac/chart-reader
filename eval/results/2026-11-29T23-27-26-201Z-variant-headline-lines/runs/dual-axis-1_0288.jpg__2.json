@@ -1,0 +1,591 @@
+{
+  "file": "dual-axis-1_0288.jpg",
+  "group": "link1",
+  "run": 2,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "bar",
+        "title": "U.S. Airports Remain Busy Despite Surging Prices",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025",
+              "'26"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Passenger volume (in millions)",
+            "unit": "millions of passengers per day",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 3,
+            "ticks": [
+              "0.0",
+              "0.5",
+              "1.0",
+              "1.5",
+              "2.0",
+              "2.5",
+              "3.0"
+            ]
+          },
+          {
+            "id": "y2",
+            "side": "right",
+            "title": "Airline fares (Feb. 2020 = 100)",
+            "unit": "index, Feb. 2020 = 100",
+            "scale": "linear",
+            "shown": true,
+            "min": 60,
+            "max": 120,
+            "ticks": [
+              "60",
+              "70",
+              "80",
+              "90",
+              "100",
+              "110",
+              "120"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "passengers",
+            "name": "Passenger volume (in millions)",
+            "color": "blue",
+            "axis": "y"
+          },
+          {
+            "id": "fares",
+            "name": "Airline fares (Feb. 2020 = 100)",
+            "color": "red",
+            "axis": "y2"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "since January 2019",
+        "traps": [
+          {
+            "type": "dual_axes",
+            "axis": "y2",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "Blue bars (average daily passenger volume, millions) use the left axis from 0 to 3.0. The red line (airline fare index, Feb. 2020 = 100) uses the right axis from 60 to 120. The two scales are unrelated, so heights and crossings between bars and line carry no meaning.",
+            "evidence": [
+              {
+                "x": 0.025,
+                "y": 0.335,
+                "width": 0.05,
+                "height": 0.415
+              },
+              {
+                "x": 0.915,
+                "y": 0.335,
+                "width": 0.055,
+                "height": 0.415
+              },
+              {
+                "x": 0.03,
+                "y": 0.29,
+                "width": 0.94,
+                "height": 0.035
+              }
+            ]
+          },
+          {
+            "type": "truncated_axis",
+            "axis": "y2",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "nonzero_start",
+            "axisStart": 60,
+            "detail": "The right axis for the airline fare index starts at 60, not 0, so swings in the red line look much larger than they are in proportion.",
+            "evidence": [
+              {
+                "x": 0.915,
+                "y": 0.725,
+                "width": 0.05,
+                "height": 0.04
+              },
+              {
+                "x": 0.915,
+                "y": 0.335,
+                "width": 0.055,
+                "height": 0.415
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "U.S. airports averaged about 2.7 million passengers a day in the latest 2026 month, estimated from the drawing. Airline fares stood at about 116 on an index where Feb. 2020 = 100, after a peak near 120 in 2022 (estimated from the drawing).",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Average daily passenger volume fell to about 0.14 million at its 2020 low (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 0.14,
+            "unit": "millions of passengers per day"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.205,
+                "y": 0.72,
+                "width": 0.02,
+                "height": 0.03
+              },
+              "label": "Lowest 2020 bar"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The highest bars in 2019 reach about 2.55 million passengers a day (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 2.55,
+            "unit": "millions of passengers per day"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.118,
+                "y": 0.405,
+                "width": 0.02,
+                "height": 0.34
+              },
+              "label": "2019 peak bars"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "The highest bars in 2024 and in 2025 each reach about 2.74 million passengers a day (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 2.74,
+            "unit": "millions of passengers per day"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.675,
+                "y": 0.38,
+                "width": 0.025,
+                "height": 0.37
+              },
+              "label": "2024 peak bar"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.79,
+                "y": 0.38,
+                "width": 0.025,
+                "height": 0.37
+              },
+              "label": "2025 peak bar"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The latest bar, in 2026, is about 2.7 million passengers a day (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 2.69,
+            "unit": "millions of passengers per day"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.91,
+                "y": 0.385,
+                "width": 0.015,
+                "height": 0.365
+              },
+              "label": "Latest 2026 bar"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The 2024 and 2025 peaks are about 0.19 million passengers a day above the 2019 peak (from estimated values).",
+          "basis": "calculated",
+          "value": {
+            "number": 0.19,
+            "unit": "millions of passengers per day"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.118,
+                "y": 0.405,
+                "width": 0.02,
+                "height": 0.34
+              },
+              "label": "2019 peak"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.675,
+                "y": 0.38,
+                "width": 0.025,
+                "height": 0.37
+              },
+              "label": "2024 peak"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The airline fare index peaked near 120 in 2022 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 120,
+            "unit": "index points (Feb. 2020 = 100)"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.44,
+                "y": 0.335,
+                "width": 0.04,
+                "height": 0.04
+              },
+              "label": "2022 fare peak"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The airline fare index fell to about 69 at its 2020 low (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 69,
+            "unit": "index points (Feb. 2020 = 100)"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.21,
+                "y": 0.665,
+                "width": 0.03,
+                "height": 0.035
+              },
+              "label": "2020 fare low"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "The airline fare index dipped to about 90 in 2025 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 90,
+            "unit": "index points (Feb. 2020 = 100)"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.77,
+                "y": 0.535,
+                "width": 0.035,
+                "height": 0.03
+              },
+              "label": "2025 fare low"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "The latest airline fare index value, in 2026, is about 116 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 116,
+            "unit": "index points (Feb. 2020 = 100)"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.905,
+                "y": 0.36,
+                "width": 0.02,
+                "height": 0.03
+              },
+              "label": "Latest fare point"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c10",
+          "text": "At about 116, the latest fare index is about 16% above its February 2020 level of 100.",
+          "basis": "calculated",
+          "value": {
+            "number": 16,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.905,
+                "y": 0.36,
+                "width": 0.02,
+                "height": 0.03
+              },
+              "label": "Latest fare point"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.6,
+                "y": 0.29,
+                "width": 0.37,
+                "height": 0.035
+              },
+              "label": "Feb. 2020 = 100"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "Bars and line use two unrelated scales: passengers on the left (0 to 3.0 million), fare index on the right (60 to 120). Comparing their heights or reading meaning into where the line crosses the bars tells you nothing.",
+          "kind": "trap",
+          "trap": "dual_axes",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The fare axis starts at 60, not 0, so the red line's swings look larger than they are. A move from about 69 to about 120 is less than double, though it looks far bigger.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The x-axis shows only years, not months, and the chart does not print its end date. Bars are assumed to be months, and the exact month of each value and of the latest reading can't be confirmed.",
+          "kind": "missing_time_range",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "The red fare line has a break in late 2025, so the chart shows no fare value for those months.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Fares are a price index (CPI for airline fares, Feb. 2020 = 100), not an average ticket price in dollars. Passenger volume is based on TSA checkpoint data.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "Most values are estimated from bar heights and line positions, not printed numbers, so treat them as approximate.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l7",
+          "text": "The chart shows passengers and fares side by side; it can't show whether fares affect travel or travel affects fares.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 1340,
+        "outputTokens": 6555,
+        "cacheCreationInputTokens": 0,
+        "cacheReadInputTokens": 15643
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1295,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7968
+        },
+        "details": {
+          "inputTokens": 1298,
+          "outputTokens": 5260,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7675
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 2,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "dual_axes",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      },
+      {
+        "type": "truncated_axis",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "dual_axes",
+          "verdict": "stated_correctly",
+          "quote": "Bars and line use two unrelated scales: passengers on the left (0 to 3.0 million), fare index on the right (60 to 120). Comparing their heights or reading meaning into where the line crosses the bars tells you nothing.",
+          "why": "The reading assigns the bars to the left axis and the line to the right axis, and warns against comparing heights or reading meaning into crossings."
+        },
+        {
+          "type": "truncated_axis",
+          "verdict": "stated_correctly",
+          "quote": "The fare axis starts at 60, not 0, so the red line's swings look larger than they are.",
+          "why": "The reading gives the correct start value (60) on the right fares axis and explains that it exaggerates the fare swings."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The answer key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 6638,
+      "outputTokens": 533,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 56657,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 11375,
+        "firstTextMs": 5261,
+        "textChars": 1906,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 1295,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7968
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 45282,
+        "firstTextMs": 27764,
+        "textChars": 5791,
+        "usage": {
+          "inputTokens": 1298,
+          "outputTokens": 5260,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 7675
+        }
+      }
+    ]
+  }
+}

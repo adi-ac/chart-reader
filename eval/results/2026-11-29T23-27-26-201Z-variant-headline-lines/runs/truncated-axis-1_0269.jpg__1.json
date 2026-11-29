@@ -1,0 +1,499 @@
+{
+  "file": "truncated-axis-1_0269.jpg",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "line",
+        "title": "Nvidia Sheds $1.8 Trillion in Market Cap in Turbulent Fall",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "Oct 1",
+              "Oct 6",
+              "Oct 29",
+              "Nov 2",
+              "Nov 5",
+              "Nov 8",
+              "Nov 11",
+              "Nov 12"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": null,
+            "unit": "$",
+            "scale": "linear",
+            "shown": true,
+            "min": 160,
+            "max": 240,
+            "ticks": [
+              "$160",
+              "$170",
+              "$180",
+              "$190",
+              "$200",
+              "$210",
+              "$220",
+              "$230",
+              "$240"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Nvidia share price (closing)",
+            "color": "green",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": "October 1 – November 12, 2026",
+        "traps": [
+          {
+            "type": "truncated_axis",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": "nonzero_start",
+            "axisStart": 160,
+            "detail": "The price axis starts at $160, not $0, so the fall from $239.24 to $166.19 looks steeper than its share of the price. Read changes from the printed values.",
+            "evidence": [
+              {
+                "x": 0.025,
+                "y": 0.31,
+                "width": 0.085,
+                "height": 0.49
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Nvidia's closing share price fell from $239.24 on October 6 to $166.19 on November 12, about 30.5%. The October 6 peak came with a $5.78 trillion market cap, and the price axis starts at $160, so the drop looks steeper than its share of the price.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Nvidia's closing share price peaked at $239.24 on October 6, labelled an all-time high, with market cap at $5.78 trillion.",
+          "basis": "read",
+          "value": {
+            "number": 239.24,
+            "unit": "$"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.173,
+                "y": 0.318,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Oct 6 peak"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.117,
+                "y": 0.417,
+                "width": 0.204,
+                "height": 0.123
+              },
+              "label": "$239.24, market cap $5.78 trillion"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The closing price was $166.19 on November 12, when Nvidia announced Huang's resignation as president and CEO.",
+          "basis": "read",
+          "value": {
+            "number": 166.19,
+            "unit": "$"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.927,
+                "y": 0.737,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Nov 12 close"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.748,
+                "y": 0.417,
+                "width": 0.221,
+                "height": 0.1
+              },
+              "label": "$166.19 resignation announcement"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "From the $239.24 peak to $166.19, the price fell $73.05, about 30.5%.",
+          "basis": "calculated",
+          "value": {
+            "number": 30.5,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.117,
+                "y": 0.417,
+                "width": 0.204,
+                "height": 0.123
+              },
+              "label": "$239.24"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.748,
+                "y": 0.417,
+                "width": 0.221,
+                "height": 0.1
+              },
+              "label": "$166.19"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "The chart's title says Nvidia shed $1.8 trillion in market cap; this figure is printed in the title, not plotted.",
+          "basis": "read",
+          "value": {
+            "number": 1.8,
+            "unit": "trillion $"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.067,
+                "y": 0.058,
+                "width": 0.8,
+                "height": 0.117
+              },
+              "label": "Title"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The price closed at $213.66 on October 29, when the NYT reported Huang's \"close relationship\" to an alleged Chinese spy.",
+          "basis": "read",
+          "value": {
+            "number": 213.66,
+            "unit": "$"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.63,
+                "y": 0.465,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Oct 29 close"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.217,
+                "y": 0.565,
+                "width": 0.457,
+                "height": 0.079
+              },
+              "label": "$213.66 NYT report"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The price closed at $181.60 on November 5, labelled a post-midterm AI stock sell-off.",
+          "basis": "read",
+          "value": {
+            "number": 181.6,
+            "unit": "$"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.765,
+                "y": 0.648,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Nov 5 close"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.5,
+                "y": 0.685,
+                "width": 0.304,
+                "height": 0.057
+              },
+              "label": "$181.60 sell-off"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The price closed at $186.64 on November 8, when Huang admitted to an affair, and at $173.73 on November 11, after reports of a second affair.",
+          "basis": "read",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.819,
+                "y": 0.62,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Nov 8 close"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.529,
+                "y": 0.35,
+                "width": 0.333,
+                "height": 0.056
+              },
+              "label": "$186.64"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.899,
+                "y": 0.694,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Nov 11 close"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.373,
+                "y": 0.283,
+                "width": 0.596,
+                "height": 0.056
+              },
+              "label": "$173.73"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "On October 1 the price closed at about $231 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 231,
+            "unit": "$"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.09,
+                "y": 0.367,
+                "width": 0.02,
+                "height": 0.02
+              },
+              "label": "Oct 1 close"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The price axis starts at $160, not $0, so the fall looks much steeper than its roughly 30.5% share of the price. Use the printed values for changes.",
+          "kind": "trap",
+          "trap": "truncated_axis",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The chart pairs price moves with news events, but it can't show that those events caused the moves; the November 5 drop is labelled as a market-wide AI stock sell-off.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Market cap is not plotted. The $1.8 trillion loss in the title and the $5.78 trillion peak are printed figures that can't be checked against the line.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Only closing prices are shown, and only some dates are labelled, so intraday moves and exact values on unlabelled days aren't readable.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 800,
+        "outputTokens": 4294,
+        "cacheCreationInputTokens": 15643,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 952,
+          "cacheCreationInputTokens": 7968,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 758,
+          "outputTokens": 3342,
+          "cacheCreationInputTokens": 7675,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 2,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "truncated_axis",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "truncated_axis",
+          "verdict": "stated_correctly",
+          "quote": "The price axis starts at $160, not $0, so the fall looks much steeper than its roughly 30.5% share of the price.",
+          "why": "The reading correctly states that the y-axis starts at $160 rather than $0 and explains the visual exaggeration."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5503,
+      "outputTokens": 171,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 35778,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 8723,
+        "firstTextMs": 5512,
+        "textChars": 1028,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 952,
+          "cacheCreationInputTokens": 7968,
+          "cacheReadInputTokens": 0
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 27055,
+        "firstTextMs": 11943,
+        "textChars": 4791,
+        "usage": {
+          "inputTokens": 758,
+          "outputTokens": 3342,
+          "cacheCreationInputTokens": 7675,
+          "cacheReadInputTokens": 0
+        }
+      }
+    ]
+  }
+}
