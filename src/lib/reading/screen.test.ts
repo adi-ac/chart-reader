@@ -69,8 +69,6 @@ test("the ferry maps to the screen with no warnings", () => {
     null,
     null,
   ]);
-  assert.deepEqual(s.claims.map((c) => c.correctable), [true, true, true, false]);
-  assert.ok(s.limits.every((l) => !l.correctable));
   assert.deepEqual(s.claims[1].span, ferryReading.claims[1].evidence[0].region);
   assert.equal(s.claims[0].span, undefined);
   assert.equal(s.claims[0].markDescription, "Claim 1: 2019, about 24,000");
@@ -88,24 +86,21 @@ test("a one-sentence headline has no subheading", () => {
   assert.equal(s.subheading, null);
 });
 
-test("an open question shows on every note that depends on it, and closes Not right?", () => {
+test("an open question shows on every note that depends on it", () => {
   const s = withAnswers({});
   assert.deepEqual(s.claims[3].status, { kind: "question" });
-  assert.equal(s.claims[3].correctable, false);
   assert.deepEqual(s.limits[1].status, { kind: "question" });
 });
 
 test("the best guess, answered, confirms the claims and limits that rest on it", () => {
   const s = withAnswers({ "q-line-axis": { choiceId: "right" }, "q-fare-start": { choiceId: "two" } });
   assert.deepEqual(s.claims[3].status, { kind: "confirmed", words: "Confirmed: the right axis, $2.00 to $3.50" });
-  assert.equal(s.claims[3].correctable, true);
   assert.deepEqual(s.limits[0].status, { kind: "confirmed", words: "Confirmed: the right axis, $2.00 to $3.50" });
 });
 
 test("a skipped question leaves the contract's status, and no chip on its limit", () => {
   const s = withAnswers({ "q-line-axis": "skipped" });
   assert.deepEqual(s.claims[3].status, { kind: "unconfirmed", words: "Unconfirmed: assumes the line uses the right axis" });
-  assert.equal(s.claims[3].correctable, true);
   assert.equal(s.limits[0].status, null);
 });
 

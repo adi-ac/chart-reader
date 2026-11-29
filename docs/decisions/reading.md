@@ -1060,3 +1060,12 @@ Bug (Adi, EIA's reading on "/", light and dark): the dashed range outlines were 
 - **The fix, in the shared layer:** `ChartFigure` renders its children twice, in two layers: "outlines" (each `ChartMark` draws only its range) and then "marks" (each draws only its button; `ChartSpotlight` draws only here, once). Every outline now comes before every mark in the DOM, so a mark's own fill covers any dash under it, at rest, hovered, focused, pinned and with the active outline, on every chart that uses `ChartFigure`: "/", the workbench's sets, a pasted chart, `/test-screen`, `/system`. No z-index (`design/space.md`: ask before any `z-*`). The questions page's spotlight draws no outlines and still renders once.
 - **The test:** `src/components/ui/ChartFigure.test.tsx` (in `npm run test:ui`) renders a figure with several range marks and asserts the last outline comes before the first mark, that neither carries a z-index, and that each mark and a spotlight render once. It fails on the old code.
 
+## 2026-11-30: no "Not right?"
+
+Adi: "Not right?" did nothing when clicked, so it goes entirely.
+
+- **Removed:** the link at the end of a claim's meta row, on "/", the workbench, `/test-screen` and `/test-questions` (they all draw the reading through `ReadingView`); Link's `meta` variant, which only it used (Link is inline-only now); the screen model's `correctable` flag that said which notes offered it (`src/lib/reading/screen.ts`) and its tests; and `/system`'s three meta-link cells and the one in its NoteList demo.
+- **Unchanged:** the meta row's other parts, in their order: the basis Tag, the NoteRange (the value), and the StatusChip where a note has one. Without the link the row is one line shorter where it used to wrap.
+- **Replaces** "'Not right?' and a status on one note" (2026-11-17, above), which set where it showed: claims, never limits, and not while a question the claim depends on is open.
+- **Correcting a misread value has no UI now** (`gaps.md`, item 13). PRODUCT.md never described it, so it's unchanged.
+
