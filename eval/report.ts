@@ -36,6 +36,9 @@ interface ReportInput {
   variant?: { label: string; model?: string; effort?: string };
   /** The run's spend limit, when it isn't BUDGET_USD. */
   limitUsd?: number;
+  /** A comparison run made the official result afterwards, when its prompt shipped (2026-11-30):
+   *  what it was run as, and why. Its records are the run's own; only the report is rebuilt. */
+  promoted?: { from: string; note: string };
 }
 
 const TITLE: Record<Suite, string> = { link1: "Link 1", holdout: "Holdout", dev: "Development check" };
@@ -57,7 +60,7 @@ function scoredRecords({ records, suite = "link1" }: ReportInput): RunRecord[] {
 }
 
 function summarize(input: ReportInput) {
-  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore, variant, limitUsd = BUDGET_USD } = input;
+  const { records, status, projection, spentUsd, expectedRuns, suite = "link1", follows, skipped, rescore, variant, promoted, limitUsd = BUDGET_USD } = input;
   const sorted = [...records].sort(byFileAndRun);
   const scored = scoredRecords(input);
   const notSupported = sorted.filter((r) => r.group === "not_supported");
@@ -159,6 +162,7 @@ function summarize(input: ReportInput) {
     defectsAssertedWithoutAsking,
     cost: { projectedUsd: projection.totalUsd, spentUsd, budgetUsd: limitUsd },
     variant: variant ?? null,
+    promoted: promoted ?? null,
   };
 }
 
@@ -238,6 +242,7 @@ function renderMarkdown(j: Summary, scored: RunRecord[]): string {
     );
   } else {
     lines.push(`# ${title} eval: ${s.verdict}`, "", passBar, "");
+    if (j.promoted) lines.push(`Run as a comparison ("${j.promoted.from}") and made the official result afterwards: ${j.promoted.note}`, "");
   }
   if (j.suite === "holdout") {
     lines.push(

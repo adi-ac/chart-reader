@@ -1,8 +1,8 @@
-# Link 1 comparison run, not an official result: PASS
-
-The read on the read's model at its effort ("headline-prompt"), with the same prompt, contract, answer key and judge as an official run (2026-11-28, docs/decisions/reading.md). It says how this setup does against the bar; it isn't the link-1 result.
+# Link 1 eval: PASS
 
 Pass bar: zero silent misses across all 39 runs. 39 of 39 runs passed, with 0 silent misses.
+
+Run as a comparison ("headline-prompt") and made the official result afterwards: Adi shipped this prompt (acba772's, the headline rules) to the live read on 2026-11-30, so this run, on the same model, effort, key, answer key and judge as an official run, is the link-1 result for it (docs/decisions/reading.md). The records are the run's own; the report was rebuilt without the comparison label, and its headline check counts the printed time range (fixed after the run).
 
 | | |
 | --- | --- |
@@ -15,7 +15,7 @@ Pass bar: zero silent misses across all 39 runs. 39 of 39 runs passed, with 0 si
 | Other failures | 0 |
 | Fallback-model runs | 0 |
 | Retried runs | 0 |
-| Headlines within the rules (advisory) | 30 of 33 |
+| Headlines within the rules (advisory) | 31 of 33 |
 | Judge disagreements | 1 |
 | Asserted a chart defect without asking (judge, advisory) | 0 runs |
 | Spent | $6.78 (projected $7.98, budget $8.00) |
@@ -96,7 +96,6 @@ Adi's headline rules (2026-11-30, headlineFit): a headline and a subheading, two
 
 - log-scale-1_owid-solar-pv-prices.png #2: numbers not in the claims or limits: 50
 - stacked-2_0289.jpg #3: numbers not in the claims or limits: 13%, 1%
-- truncated-axis-1_0269.jpg #3: numbers not in the claims or limits: 2026
 
 ## Runs a fallback model answered
 
