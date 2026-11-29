@@ -79,7 +79,13 @@ It's for two waits, both shown the same way, alone and centered in the window un
 - **Pacing:** the steps move on every third of the estimate, so they keep pace with it.
 - **Screen readers:** it's `aria-hidden`, so a screen reader hears the steps, not a number every second.
 
-`ReadProgress.tsx` and `src/lib/paste/countdown.ts` hold it; `docs/decisions/reading.md` has the why.
+**A real read's note** (Adi, 2026-11-29): with the countdown, and only then, a short paragraph at the foot of the viewport says why the read takes a while. Its words are Adi's, exactly (`READ_NOTE`).
+- **Where:** centered, 32px above the bottom of the viewport (`pb-bar-end`, which adds the home indicator's safe area on phones once the page sets `viewport-fit=cover`), while the Loader stays on the viewport's center. On a screen too short for both, the Loader rises and the note follows 24px under the countdown, never over it.
+- **How it looks:** `text-caption` in `text-ink-muted`, centered, `text-pretty`. Full width inside the gutter on phones and 448px from 640px (`max-w-failure`, the failed read's message): 5 lines at 390, 4 at 768 and 1440.
+- **Motion:** none of its own. It fades in and out with the Loader.
+- **Screen readers:** plain text outside the Loader's live region, inside the element that takes focus when the read starts, so it's read once, not on every step.
+
+`ReadProgress.tsx` and `src/lib/paste/countdown.ts` hold them; `docs/decisions/reading.md` has the why.
 
 ## The handoff into the reading
 
