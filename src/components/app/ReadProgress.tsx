@@ -29,6 +29,9 @@
 // motion of its own. It's plain text outside the Loader's live region, in the element that takes
 // focus when the read starts (PasteFlow), so a screen reader reads it once, not on every step.
 // data-read-note lets the workbench lift it over its panel (proto/paste/panel.css).
+//
+// Its size, for Adi to compare on the workbench (2026-11-29, "Note size", ?notesize=): existing
+// type roles only, today's caption first. "/" always takes caption.
 import { useEffect, useState } from "react";
 import { Loader } from "@/components/ui";
 import { countdownWords } from "@/lib/paste/countdown";
@@ -38,14 +41,26 @@ import { countdownWords } from "@/lib/paste/countdown";
 export const STEPS = ["Finding the axes", "Reading the values", "Checking for traps"];
 
 // Why a real read takes a while: Adi's words, exactly (2026-11-29).
+export type NoteSize = "caption" | "status" | "failure" | "body";
+// Literal class names, so Tailwind finds them.
+const NOTE_TYPE: Record<NoteSize, string> = {
+  caption: "text-caption", // 13px / 1.45: metadata beside a claim (today)
+  status: "text-ui", // 14px / 1.4: the status line and the countdown above it
+  failure: "text-failure", // 14px / 1.7: the drop box's messages
+  body: "text-body", // 16px / 1.75: running text, the notes and questions (lede has the same values)
+};
+
 export const READ_NOTE =
   "Charts can mislead in small ways, like a truncated axis or a missing unit. ChartReader would rather be right than fast. It reads every label, axis and value on your chart, then checks them against each other. This takes about a minute.";
 
 export function ReadProgress({
   step,
   countdown,
+  noteSize = "caption",
 }: {
   step: number;
+  /** The note's type role: the workbench's "Note size"; "/" takes caption. */
+  noteSize?: NoteSize;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
   countdown?: { startedAt: number; estimateMs: number };
 }) {
@@ -64,7 +79,7 @@ export function ReadProgress({
       <div className="flex w-full flex-1 flex-col items-center justify-end">
         {countdown ? (
           <div className="flex w-full justify-center pt-6 pb-bar-end">
-            <p data-read-note className="w-full text-center text-caption text-pretty text-ink-muted sm:max-w-failure">
+            <p data-read-note className={`w-full text-center ${NOTE_TYPE[noteSize]} text-pretty text-ink-muted sm:max-w-failure`}>
               {READ_NOTE}
             </p>
           </div>

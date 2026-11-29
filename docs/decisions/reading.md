@@ -964,3 +964,15 @@ Adi's request and his words, exactly: while a chart is read for real, a note at 
 - **Screen readers:** not a live region. It sits outside the Loader's `role="status"`, inside the element that takes focus when the read starts, so it's read once with the loading state.
 - **The workbench:** its panel sits at the bottom, so there the note is lifted another 72px (the room `.proto-panel-room` already keeps), 40 to 48px clear of the closed panel (`panel.css`, through `data-read-note`).
 
+
+**The note's size, for Adi to compare (2026-11-29).** A "Note size" row on the workbench's panel (`?notesize=caption`, `status`, `failure` or `body`), with existing type roles only, today's first. It changes the note in place; "/" keeps caption until a pick. Muted, centered, the same width rule and bottom gap in every option. Lines are at 390 and 1440; "gap" is the space between the countdown and the note at 390x667, on "/" (on the workbench, where the note also clears the panel, it's 72px less).
+
+| Option | Role | Size / line height | Lines at 390 | Lines at 1440 | Gap at 390x667 |
+| --- | --- | --- | --- | --- | --- |
+| Caption (today) | `text-caption` | 13px / 1.45 | 5 | 4 | 130px |
+| Same as status | `text-ui` | 14px / 1.4 | 5 | 4 | 126px |
+| Failure | `text-failure` | 14px / 1.7 | 5 | 4 | 105px |
+| Body | `text-body` | 16px / 1.75 | 6 | 5 | 56px |
+
+- **Body** is the one added from the scale: the note is a paragraph of running text, which is what body is for (claims, limits, questions). Lede has the same values (16px, 1.75), so it isn't offered twice. The smaller roles (label, numeral, overline) are for tags, marks and labels, not sentences.
+- **No option collides at 390x667** on "/". On the workbench, Body reaches the 24px floor there and the Loader rises 40px to keep it; the others keep the Loader centered.
