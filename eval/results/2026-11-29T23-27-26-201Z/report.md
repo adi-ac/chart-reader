@@ -1,8 +1,8 @@
-# Link 1 comparison run, not an official result: PASS
-
-The read on the read's model at its effort ("headline-lines"), with the same prompt, contract, answer key and judge as an official run (2026-11-28, docs/decisions/reading.md). It says how this setup does against the bar; it isn't the link-1 result.
+# Link 1 eval: PASS
 
 Pass bar: zero silent misses across all 39 runs. 39 of 39 runs passed, with 0 silent misses.
+
+Run as a comparison ("headline-lines") and made the official result afterwards: Adi shipped this prompt (6742e0a's: the headline rules with the three lines on units, computed numbers and comparisons) to the live read on 2026-11-30, so this run, on the same model, effort, key, answer key and judge as an official run, is the link-1 result for it (docs/decisions/reading.md). The records are the run's own; the report was rebuilt without the comparison label.
 
 | | |
 | --- | --- |
