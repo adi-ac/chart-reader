@@ -765,3 +765,11 @@ Decided by Adi on `/proto/paste`, from the panel's "Note size" (13, 13.5, 14, 14
 - **Named for its use,** like `failure` and `field-label`. It sits between `ui` (14px) and `body` (16px) in size, and takes body's 1.75.
 - **Lines:** 5 at 390 (358px wide) and 4 at 1440 (448px, `max-w-failure`), as at 13px.
 
+## 2026-11-29: the loader's words are all `text-note`
+
+Decided by Adi on `/proto/paste`, from the panel's "Status type" (Today: `text-ui`, 14px / 1.4; Same as note: `text-note`) and "Status gap" (0, 2, 4, 6 and 8px; 4 was today's).
+
+- **Every Loader's status line is `text-note`,** not `text-ui`: a real read's steps, a sample's read and "Putting your reading together" after the last answer. The Loader sets it, so the three waits read the same. A real read's countdown under it is `text-note` too, so the screen's words are one role: status, countdown and note.
+- **No gap between the status line and the countdown** (was 4px, `mt-1`). At 1.75 each line box adds about 5.4px above and below the text, so the lines' ink sits 11.4px apart, as far as `text-ui` lines 4px apart did (11.1px at 390, 9.6px at 1440).
+- **The workbench's candidates are gone:** Loader's `words` prop (it existed only for the switch, so the Loader now sets `text-note` directly), both panel rows, `?statustype=`, `?statusgap=` and the 2px candidate token `--spacing-0.5`.
+

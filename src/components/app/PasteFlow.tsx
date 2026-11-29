@@ -421,7 +421,13 @@ export function PasteFlow({
     const { reading: r, image: img } = shown.chart;
     if (r.path === "read")
       return (
-        <Questions reading={r} image={img} imageDark={shown.chart.imageDark} avoid={shown.chart.avoid} onAnother={another} />
+        <Questions
+          reading={r}
+          image={img}
+          imageDark={shown.chart.imageDark}
+          avoid={shown.chart.avoid}
+          onAnother={another}
+        />
       );
   }
 

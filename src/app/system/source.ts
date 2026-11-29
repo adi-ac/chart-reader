@@ -53,7 +53,8 @@ export function tokens(kind: "spacing" | "radius" | "container"): Token[] {
   const out: Token[] = [];
   for (const m of css.matchAll(new RegExp(`^[ \\t]*--${kind}-([a-z0-9\\\\.-]+):[ \\t]*([^;]+);[ \\t]*(?:/\\*([\\s\\S]*?)\\*/)?`, "gm"))) {
     const name = m[1].replace(/\\/g, "");
-    if (name === "*" || seen.has(name) || m[2].trim() === "initial") continue;
+    // A CANDIDATE token is a workbench trial, not part of the system yet.
+    if (name === "*" || seen.has(name) || m[2].trim() === "initial" || (m[3] ?? "").includes("CANDIDATE")) continue;
     seen.add(name);
     out.push({ name, value: m[2].trim().replace(/\\/g, ""), note: plain(m[3] ?? "") });
   }

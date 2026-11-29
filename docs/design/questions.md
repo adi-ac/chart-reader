@@ -61,7 +61,7 @@ Don't put chart marks on the chart while a spotlight is up: the questions page h
 
 ## Loader
 
-Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `primary`, bars in `on-primary`, 96px tall (`h-loader`). The words are its children, in `text-ui ink-muted`, centered, in a `role="status"`: use "Putting your reading together", with no ellipsis (2026-11-26: the bars already say it's working). They fade in (`animate-fade-in`) as they appear and again each time they change, so the read's steps arrive one after another (2026-11-26, `decisions/reading.md`, "The read's progress"). Under reduced motion the bars hold still and the words appear without the fade. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
+Four bars rising in turn, with a line of words under them, while the reading is put together. The animation is "Loading Segments" by drachdesigns (codepen.io/drachdesigns/pen/AqemGB, MIT), to the pen's own numbers; tracks in `primary`, bars in `on-primary`, 96px tall (`h-loader`). The words are its children, in `text-note ink-muted` (14.5px at 1.75; `text-ui` until 2026-11-29), centered, in a `role="status"`: use "Putting your reading together", with no ellipsis (2026-11-26: the bars already say it's working). They fade in (`animate-fade-in`) as they appear and again each time they change, so the read's steps arrive one after another (2026-11-26, `decisions/reading.md`, "The read's progress"). Under reduced motion the bars hold still and the words appear without the fade. One loop is `LOADER_LOOP_MS` (1500) plus `LOADER_STAGGER_MS` (300) for the last bar.
 
 ```tsx
 // Correct
@@ -75,7 +75,7 @@ It's for two waits, both shown the same way, alone and centered in the window un
 
 **A real read's countdown** (Adi, 2026-11-29): while a pasted, dropped or chosen chart is read for real, never a sample, a second line sits under the step's words.
 - **What it says:** "Estimated time remaining: 65 seconds", counting down once a second ("1 second" singular). Then "Almost done", and "Taking longer than usual" 30 s past the estimate. Never 0 or a negative number.
-- **How it looks:** the same type role as the step's words, `text-ui` in `text-ink-muted`, with `nums-tabular`, centered, 4px under them (`mt-1`).
+- **How it looks:** the same type role as the step's words, `text-note` in `text-ink-muted`, with `nums-tabular`, centered, right under them with no gap: at 1.75 the two line boxes already hold about 11px between the lines' ink (Adi, 2026-11-29; it was `text-ui`, 4px under them).
 - **Pacing:** the steps move on every third of the estimate, so they keep pace with it.
 - **Screen readers:** it's `aria-hidden`, so a screen reader hears the steps, not a number every second.
 

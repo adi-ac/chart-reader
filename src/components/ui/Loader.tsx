@@ -17,7 +17,7 @@
 //   begins 0, 0.1, 0.2 and 0.3s, resting Y 74.618705, 37, 57.3021583 and 97.3093525. Each bar
 //   shoots to the top and back in the first half of its cycle, then rests; the offsets ripple.
 //   One full loop, the last bar included, is LOADER_LOOP_MS + LOADER_STAGGER_MS.
-// - The words: text-ui in ink-muted, centered, with no ellipsis (the pen's animated one was
+// - The words: text-note in ink-muted (Adi, 2026-11-29: was text-ui), centered, with no ellipsis (the pen's animated one was
 //   dropped on 2026-11-23, the static "…" on 2026-11-26: the bars already say it's working). In a role="status", filled a frame after it mounts, so a screen reader
 //   announces them. They fade in as they appear and again each time they change
 //   (animate-fade-in, keyed on the words when they're a string): the read's progress line's
@@ -93,7 +93,7 @@ export function Loader({ children, ref }: LoaderProps) {
           </rect>
         ))}
       </svg>
-      <p role="status" className="min-h-lh text-center text-ui text-ink-muted">
+      <p role="status" className="min-h-lh text-center text-note text-ink-muted">
         {said ? (
           <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
             {children}

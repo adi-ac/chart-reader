@@ -13,8 +13,10 @@
 //
 // A real read (2026-11-29, Adi) also counts down, on a second line under the status: "Estimated
 // time remaining: 65 seconds", once a second, then "Almost done" past the estimate (countdown.ts).
-// Adi's picks (2026-11-29): the status line's own type role (text-ui) in ink-muted, 4px under it
-// (mt-1), tabular figures so it doesn't jitter, centered. It's aria-hidden: a screen reader hears
+// Adi's picks (2026-11-29): the status line's own type role in ink-muted, right under it (no gap:
+// at text-note's 1.75 the two line boxes already hold about 11px between the lines' ink), tabular
+// figures so it doesn't jitter, centered. The status line, the countdown and the note are all
+// text-note (Adi, later that day; they were text-ui, 4px apart). It's aria-hidden: a screen reader hears
 // the status line's steps, as before, not a number every second.
 //
 // A real read also says why it takes a while (Adi, 2026-11-29, his words, READ_NOTE), at the foot
@@ -100,7 +102,7 @@ function Countdown({ startedAt, estimateMs }: { startedAt: number; estimateMs: n
     return () => window.clearTimeout(timer);
   }, [startedAt]);
   return (
-    <p aria-hidden="true" className="mt-1 text-center text-ui text-ink-muted nums-tabular animate-fade-in motion-reduce:animate-none">
+    <p aria-hidden="true" className="text-center text-note text-ink-muted nums-tabular animate-fade-in motion-reduce:animate-none">
       {countdownWords(now - startedAt, estimateMs)}
     </p>
   );
