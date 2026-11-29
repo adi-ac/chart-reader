@@ -223,6 +223,19 @@ const tintStop = (ramp: Ramp, L: number, end: "top" | "bottom", n: number): Spec
     note: `CANDIDATE: near-flat mark pair ${n}, ${end}: ${ramp} at L ${end === "top" ? "+" : "-"}${MARK_GRADIENT}, the flat pastel's chroma; dark as mark-pair-${n}-${end}`,
   };
 };
+// CANDIDATES (2026-11-30), remove unless Adi picks "Tinted" on the panel's "Mark number": an
+// active mark's numeral in its pair's tinted-edge color, in both modes. Light: the tint edge's
+// L 0.45 and chroma; dark: today's edge, the pair's hue at L 0.82. Its own token, so one pair's
+// number can move without its edge. In dark, coral, lavender and apricot sit 0.01 lighter than
+// their edge, at L 0.83: at 0.82 the numeral reached 4.5:1 on the pastel's lighter top stop
+// (5.7:1) but not Lc 60 (59.2 to 59.7), the text rule; 0.825 just passed, 0.83 clears it.
+const tintNumber = (ramp: Ramp, n: number, darkL = MARK_EDGE_DARK_L): Spec => ({
+  ramp,
+  L: MARK_TINT_EDGE_L,
+  k: tintEdgeK(ramp),
+  dark: { ramp, L: darkL, k: 1 },
+  note: `CANDIDATE: active mark numeral, pair ${n}, "Tinted": as mark-pair-${n}-tint-edge in light; ${ramp} at L ${darkL} in dark`,
+});
 const washHoverDark = { L: remap(0.9) };
 // The error red's light-mode lightness; dark mode takes it through the remap.
 const ERROR_L = 0.5;
@@ -366,6 +379,10 @@ export const tokens: Record<string, Spec> = {
   "mark-pair-3-tint-bottom": tintStop("lavender", 0.9, "bottom", 3),
   "mark-pair-4-tint-top": tintStop("apricot", 0.91, "top", 4),
   "mark-pair-4-tint-bottom": tintStop("apricot", 0.91, "bottom", 4),
+  "mark-pair-1-number": tintNumber("aqua", 1),
+  "mark-pair-2-number": tintNumber("coral", 2, 0.83),
+  "mark-pair-3-number": tintNumber("lavender", 3, 0.83),
+  "mark-pair-4-number": tintNumber("apricot", 4, 0.83),
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
   "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
@@ -473,6 +490,13 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
     [`mark-pair-${n}-tint-edge`, "page", "ui"],
     ["mark-ink-active", `mark-pair-${n}-tint-top`, "text"],
     ["mark-ink-active", `mark-pair-${n}-tint-bottom`, "text"],
+    // CANDIDATES (2026-11-30): the tinted numeral on every fill it can sit on: today's pastel
+    // and its stops (both modes), and light's near-flat stops.
+    [`mark-pair-${n}-number`, `mark-pair-${n}`, "text"],
+    [`mark-pair-${n}-number`, `mark-pair-${n}-top`, "text"],
+    [`mark-pair-${n}-number`, `mark-pair-${n}-bottom`, "text"],
+    [`mark-pair-${n}-number`, `mark-pair-${n}-tint-top`, "text"],
+    [`mark-pair-${n}-number`, `mark-pair-${n}-tint-bottom`, "text"],
   ]),
   // A range outline's active edge on the chart's white.
   ["mark-edge-active", "mark", "ui"],
