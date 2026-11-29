@@ -27,7 +27,7 @@ const base =
 
 const tone = {
   pressed:
-    "bg-secondary text-on-secondary enabled:hover:bg-secondary-hover enabled:active:bg-secondary-active data-[preview=hover]:bg-secondary-hover data-[preview=active]:bg-secondary-active",
+    "bg-primary text-on-primary enabled:hover:bg-primary-hover enabled:active:bg-primary-active data-[preview=hover]:bg-primary-hover data-[preview=active]:bg-primary-active",
   rest: "text-ink-muted enabled:hover:bg-fill-hover enabled:hover:text-ink enabled:active:bg-fill-pressed enabled:active:text-ink data-[preview=hover]:bg-fill-hover data-[preview=hover]:text-ink data-[preview=active]:bg-fill-pressed data-[preview=active]:text-ink",
 };
 

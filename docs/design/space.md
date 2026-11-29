@@ -51,7 +51,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | Role | Value | For |
 | --- | --- | --- |
 | `gutter` | 24px, 16px under 640px | the page's side padding |
-| `stack` | 16px | a stack of headings and text off the reading: the home page, `/components`' header |
+| `stack` | 16px | a stack of headings and text off the reading: the paste screen, `/system`'s header |
 | `header` | 12px, 16px from 1024px | overline → headline → subheading, in ReadingHeader (`gap-header`). It switches at `side`, with the layout (2026-11-18, `decisions/surfaces.md`) |
 | `block` | 48px | the headline block → the chart |
 | `section` | 64px | the chart → the explanations, and the page bottom |
@@ -62,7 +62,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
 | `bar` | 20px | the ActionBar's padding above its buttons, inside its top line (ActionBar) |
 | `bar-end` | 32px, plus `env(safe-area-inset-bottom)` under 640px | the ActionBar's padding under its buttons (ActionBar). The safe area is 0 until the page sets `viewport-fit=cover`, which it doesn't (2026-11-18) |
-| `control-x` | 14px | a primary or secondary button's side padding at the default size (Button) |
+| `control-x` | 14px | a primary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
 | `page-start` | 24px, 48px from 1024px | the header row → the page's first content (`pt-page-start` on `main`). It switches at `side` (2026-11-18; 48px from 640px before) |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |

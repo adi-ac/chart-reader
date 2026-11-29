@@ -54,5 +54,5 @@ Rules: [DESIGN.md](../../DESIGN.md). Every screen keeps all of these. The compon
 
 ## Color and contrast
 
-- Check new screens in light and dark: `/components?theme=dark`, or `data-theme` on a subtree.
+- Check new screens in light and dark: `/system?theme=dark`, or `data-theme` on a subtree.
 - `npm run test:color` checks every token pair. It can't check a combination a token table doesn't list, which is why opacity modifiers and new pairings are off limits ([color](color.md)).

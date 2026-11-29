@@ -481,7 +481,7 @@ const SOURCES_NAME =
 // 67% of the heading's width; the drop box's edge in line (1.31:1 on the light page, 1.37:1 on
 // the dark one; control-edge, on-disabled-quiet and the 10% chart edge weren't taken); the
 // upload icon's stroke at 1.25 (1.88px at 24px; 1.75, 1.5 and 1.0 weren't taken); the Statista
-// wordmark in the "Charts by" gray (on-secondary and ink weren't taken). Since 2026-11-25 the
+// wordmark in the "Charts by" gray (on-secondary, now on-primary, and ink weren't taken). Since 2026-11-25 the
 // credit is four sources' logos, in that same gray (SOURCES, below).
 const ILLUSTRATION_WIDTH = "67%";
 
@@ -610,7 +610,7 @@ function Samples(p: ScreenProps) {
           className={cx(
             "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            hot ? "border-solid border-focus bg-secondary" : "border-line",
+            hot ? "border-solid border-focus bg-primary" : "border-line",
           )}
         >
           <UploadIcon />
@@ -624,9 +624,10 @@ function Samples(p: ScreenProps) {
             {FORMATS}
           </p>
           <div className={DROP_GAP} data-choose-file>
-            {/* Secondary, not primary (Adi, 2026-11-24): the screen has no primary button. Its
-                phone height is 38px, as from 640px, with a 44px tap area (choose-height.css). */}
-            <Button variant="secondary" size="action" onClick={choose}>
+            {/* The pale-blue primary (Adi, 2026-11-24, when it was named secondary: the screen
+                has no loud button). Its phone height is 38px, as from 640px, with a 44px tap
+                area (choose-height.css). */}
+            <Button size="action" onClick={choose}>
               Choose file
             </Button>
           </div>

@@ -2,7 +2,7 @@
 
 Rules: [DESIGN.md](../../DESIGN.md). Reasons: [docs/decisions/reading.md](../decisions/reading.md), [docs/decisions/surfaces.md](../decisions/surfaces.md).
 
-The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at commit 89e32ab). `/test-screen` (`src/app/test-screen/`, noindex) builds the whole screen from the components, fed by a hand-written contract reading of the ferry sample chart through `toReadingScreen` (`src/lib/reading/screen.ts`), the path any reading takes, with what the system can't do yet marked `GAP` in the code. The `/components` page shows the parts one by one.
+The reading screen comes from Harbor 3 (`/proto/color?v=7`, deleted; in git at commit 89e32ab). `/test-screen` (`src/app/test-screen/`, noindex) builds the whole screen from the components, fed by a hand-written contract reading of the ferry sample chart through `toReadingScreen` (`src/lib/reading/screen.ts`), the path any reading takes, with what the system can't do yet marked `GAP` in the code. `/system` shows the parts one by one.
 
 **What exists and what doesn't.** Every part of a finished reading exists: the header row, ReadingHeader, ChartFigure with point and range marks, the two note lists and the action bar. What doesn't: a chart pasted at runtime (ChartFigure takes only a static import), the spotlight question and its popover, rendering the reading as an image, any toast, and a screen for any path but `read` ([gaps](gaps.md)). A reading reaches these components only through `toReadingScreen`. Don't build those from this layout; ask.
 
@@ -25,7 +25,7 @@ main              the full width; holds the content column, then the action bar
                   The last note in each list has no line under it.
                     ↓ block (48px, the column's pb-block)
   Row 4           ActionBar, outside the column: a hairline the full width of the window, then 20px (bar),
-                  Copy (secondary) and Read another chart (text) at the column's left edge, size="action", 20px (bar)
+                  Download (primary) and Read another chart (text) at the column's left edge, size="action", 20px (bar)
 ```
 
 - **Rows 1 to 3 share one `<MarkPairs>`**, so a chart mark and its note light up together. (MarkPairs draws nothing, so wrapping the header too costs nothing.)
@@ -73,7 +73,7 @@ main              the full width; holds the content column, then the action bar
       </MarkPairs>
     </div>
     <ActionBar aria-label="Reading actions">
-      <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
+      <Button size="action" width="full-on-phone">Download reading as image</Button>
       <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
     </ActionBar>
   </main>

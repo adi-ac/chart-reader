@@ -1,13 +1,15 @@
 "use client";
-// Button: primary, secondary or text, in two sizes, always a full pill. Only primary has a
-// loading state. No className or style: the variants and sizes are the API.
+// Button: primary or text, in three sizes, always a full pill. Only primary has a loading
+// state. No className or style: the variants and sizes are the API.
+// (2026-11-29: primary was "secondary". The old primary, a deep sky fill with a white label, was
+// used nowhere in the app and was removed; the pale-blue button everything uses took its name,
+// and the loading state with it. docs/decisions/surfaces.md.)
 //
-//   <Button>Download reading as image</Button>                 primary
-//   <Button variant="secondary">Starts at 60</Button>
+//   <Button>Download reading as image</Button>             primary, the pale blue fill
 //   <Button variant="text">Skip</Button>
-//   <Button loading>Copying…</Button>                      primary only
+//   <Button loading>Saving…</Button>                       primary only
 //   <Button width="full-on-phone">…</Button>               as wide as its parent under 640px
-//   <Button variant="secondary" size="action">…</Button>   48px under 640px, 38px from 640px, for the action bar
+//   <Button size="action">…</Button>                       48px under 640px, 38px from 640px, for the action bar
 //   <Button variant="text" size="icon" aria-label="Previous question"><ArrowLeftIcon /></Button>
 //                                                          square, the action size's heights, icon only
 import { type ButtonHTMLAttributes, type MouseEvent, forwardRef } from "react";
@@ -36,7 +38,7 @@ export type ButtonSize = "default" | "action" | "icon";
 export type ButtonProps = Native & { width?: ButtonWidth; size?: ButtonSize } &
   (
     | { variant?: "primary"; loading?: boolean }
-    | { variant: "secondary" | "text"; loading?: never }
+    | { variant: "text"; loading?: never }
   );
 
 // The colors and the press scale move together, 150ms ease-out. Under reduced motion
@@ -69,17 +71,14 @@ const sizes: Record<ButtonSize, string> = {
 // neighbors (surfaces.md).
 const padding: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary: "px-control-x",
-  secondary: "px-control-x",
   text: "px-2.5",
 };
 
-// Hover and pressed only apply to an enabled button; data-preview forces them on the
-// /components review page.
+// Hover and pressed only apply to an enabled button; data-preview forces them on the /system
+// page.
 const variants = {
   primary:
     "bg-primary text-on-primary enabled:hover:bg-primary-hover enabled:active:bg-primary-active data-[preview=hover]:bg-primary-hover data-[preview=active]:bg-primary-active disabled:bg-disabled disabled:text-on-disabled",
-  secondary:
-    "bg-secondary text-on-secondary enabled:hover:bg-secondary-hover enabled:active:bg-secondary-active data-[preview=hover]:bg-secondary-hover data-[preview=active]:bg-secondary-active disabled:bg-disabled disabled:text-on-disabled",
   // The same padding at rest and on hover, so the fill appears without moving anything.
   // Disabled, it has no fill to say so, so its label goes fainter than a filled button's:
   // on-disabled-quiet, not on-disabled (2026-11-22, docs/decisions/color.md).

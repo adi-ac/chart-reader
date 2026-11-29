@@ -17,7 +17,7 @@ Samples always work. A pasted, dropped or chosen chart is read for real (`POST /
 
 Without them, `GET /api/read` says `{"enabled":false}` and a pasted chart gets "ChartReader can’t read charts right now." The limits are 5 reads per visitor a day and $25 of spend a month (`docs/decisions/reading.md`, "The read is real").
 
-Review pages, noindex and unlinked: `/proto/paste` (Adi's workbench: the same screens with sample sets and a control panel), `/test-screen`, `/test-questions` and `/components`.
+Review pages, noindex and unlinked: `/proto/paste` (Adi's workbench: the same screens with sample sets and a control panel), `/test-screen`, `/test-questions` and `/system` (the design system: tokens, type, spacing and every component in every state).
 
 ```bash
 npm run lint

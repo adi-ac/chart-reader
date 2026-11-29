@@ -272,7 +272,7 @@ export function QuestionsFlow({ reading, image }: { reading: ChartReading; image
                   <Button
                     key={c.id}
                     data-choice
-                    variant="secondary"
+                    
                     size="action"
                     width="full-on-phone"
                     onClick={(e) => answer({ choiceId: c.id }, e.detail === 0)}

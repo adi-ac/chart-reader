@@ -557,3 +557,20 @@ If the action size's phone height (`control-action-phone`, 48px, set on 2026-11-
 
 Each full-width action button would also need the 44px hit area Choose file has, since Button's action size has none. Not decided: Choose file alone is 38px for now.
 
+## 2026-11-29: one filled button, named primary
+
+Asked for by Adi. Button had three variants: `primary` (a deep sky fill with a white label), `secondary` (the pale blue fill with a sky label) and `text`. Every Button on every screen was secondary or text: the reading's Download, the questions page's choices, Choose file on the paste screen, Back, Skip and Read another chart. The old primary appeared only on the `/components` review page (each Button use, by variant, is listed in the commit's report). So:
+
+- **The old primary is gone,** its classes and its four color tokens (`color.md`, same day).
+- **`secondary` is now `primary`, the default.** Its look doesn't change; every `variant="secondary"` dropped its variant. The variants are `primary` and `text`.
+- **What moved onto it from the old primary:** the `loading` state (the Spinner, `aria-busy`, clicks ignored, `cursor-progress`), still primary only. So Download and the choices can now take it, which closes the "loading only on a button no screen uses" half of gaps 15 and 38; nothing uses it yet. The default variant, the padding (14px, 16px at the action size), the disabled fill and the pressed scale were the same for both and are unchanged.
+- **The rule changes with it.** "At most one primary per view; the reading has none" was about the deep-sky button. The pale primary was always allowed several to a view (the questions page's choices), so the rule now says which actions take it (choices, Choose file, Download) and which are text (ways out). No button on any screen is a solid fill: the chart is the only color (principle 1).
+
+## 2026-11-29: `/system` replaces `/components`
+
+Asked for by Adi, modeled on Triage Desk's `/system` (adi-ac/triage-desk, `app/system`): one page for the design system, a header with a row of section links, then one section each with its source files named under its title.
+
+- **Its sections:** Principles (DESIGN.md), Color (every token, light and dark side by side, in four groups, and every contrast pair from `palette.ts` with its WCAG ratio and APCA Lc), Type (every role with its size, line height, tracking, weight and note), Space (the 4px scale, the named roles, the widths), Surfaces (radii and the four edges), Statuses and marks (Mark, ChartFigure with NoteList, StatusChip, Tag: where Triage Desk has its trust signals) and Components (everything else in `src/components/ui`, in every variant and state, as `/components` had them).
+- **Read from the source.** The type, spacing, radius and width tokens and their comments are parsed from `globals.css`, the principles from DESIGN.md and the colors from `palette.ts`, at build time (`src/app/system/source.ts`), so the page can't drift from them. The page is static.
+- **Built from the app's own parts:** NavBar, ThemeToggle, Overline, SectionHeader, Link and the tokens. No new component and no CSS module (Triage Desk has one); source file names are in the caption face, not mono (mono is for overlines only).
+- **`/components` is removed,** with no redirect: it was noindex and unlinked, so no visitor reaches it by a link. Its sample chart moved to `src/app/test-screen/sample-chart.svg`. `/system` is noindex and unlinked too.

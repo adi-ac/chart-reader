@@ -175,7 +175,7 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
           {actions ?? (
             <>
               {/* Unwired on the test pages; the app's is DownloadReading (Questions.tsx). */}
-              <Button variant="secondary" size="action" width="full-on-phone">
+              <Button size="action" width="full-on-phone">
                 Download reading as image
               </Button>
               {/* Unwired on the test pages; the app's goes back to the paste screen. */}
