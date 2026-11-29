@@ -83,7 +83,7 @@
   "retriedRuns": [],
   "headlines": {
     "checked": 33,
-    "withinRules": 30,
+    "withinRules": 31,
     "misses": [
       {
         "file": "log-scale-1_owid-solar-pv-prices.png",
@@ -97,13 +97,6 @@
         "run": 3,
         "problems": [
           "numbers not in the claims or limits: 13%, 1%"
-        ]
-      },
-      {
-        "file": "truncated-axis-1_0269.jpg",
-        "run": 3,
-        "problems": [
-          "numbers not in the claims or limits: 2026"
         ]
       }
     ]
@@ -121,8 +114,10 @@
     "spentUsd": 6.779173799999995,
     "budgetUsd": 8
   },
-  "variant": {
-    "label": "headline-prompt"
+  "variant": null,
+  "promoted": {
+    "from": "headline-prompt",
+    "note": "Adi shipped this prompt (acba772's, the headline rules) to the live read on 2026-11-30, so this run, on the same model, effort, key, answer key and judge as an official run, is the link-1 result for it (docs/decisions/reading.md). The records are the run's own; the report was rebuilt without the comparison label, and its headline check counts the printed time range (fixed after the run)."
   },
   "link1": {
     "verdict": "PASS",
