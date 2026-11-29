@@ -1,0 +1,521 @@
+{
+  "file": "stacked-1_0316.jpg",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "area",
+        "title": "Fentanyl Crisis Eases but Remains Dominant",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": null,
+            "unit": null,
+            "scale": "time",
+            "shown": true,
+            "min": 2015,
+            "max": 2025,
+            "ticks": [
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "12-month rolling provisional number of drug overdose deaths in the U.S.",
+            "unit": "deaths",
+            "scale": "linear",
+            "shown": true,
+            "min": 0,
+            "max": 120000,
+            "ticks": [
+              "0",
+              "20,000",
+              "40,000",
+              "60,000",
+              "80,000",
+              "100,000",
+              "120,000"
+            ]
+          }
+        ],
+        "series": [
+          {
+            "id": "synthetic_opioids",
+            "name": "Synthetic opioids involved*",
+            "color": "red",
+            "axis": "y"
+          },
+          {
+            "id": "other_drugs",
+            "name": "All other studied drugs",
+            "color": "orange",
+            "axis": "y"
+          }
+        ],
+        "stacked": true,
+        "timeRange": "Jan. 2015 – Dec. 2025",
+        "traps": [
+          {
+            "type": "stacked",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "The orange 'All other studied drugs' area is stacked on top of the red 'Synthetic opioids involved' area. The orange series' value is its band's thickness, not its top edge; the top edge is total overdose deaths. The printed shares (e.g. 12% in Jan. 2015, 54% in Dec. 2025) match red thickness divided by the top edge.",
+            "evidence": [
+              {
+                "x": 0.13,
+                "y": 0.44,
+                "width": 0.815,
+                "height": 0.34
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Synthetic opioids, mainly fentanyl, were in 54% of U.S. overdose deaths in Dec. 2025, down from a 70% peak in 2023. Total 12-month overdose deaths fell from about 111,000 at the 2023 peak to about 69,000 by Dec. 2025 (estimated from the drawing); the data are provisional.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The share of overdose deaths involving synthetic opioids rose from 12% in January 2015 to 52% in January 2020 (printed values).",
+          "basis": "read",
+          "value": {
+            "number": 52,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.1,
+                "y": 0.373,
+                "width": 0.065,
+                "height": 0.045
+              },
+              "label": "Jan. '15: 12%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.47,
+                "y": 0.373,
+                "width": 0.065,
+                "height": 0.045
+              },
+              "label": "Jan. '20: 52%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "The share peaked at 70% from June to October 2023 (printed value).",
+          "basis": "read",
+          "value": {
+            "number": 70,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.672,
+                "y": 0.373,
+                "width": 0.118,
+                "height": 0.045
+              },
+              "label": "Jun.–Oct. '23: 70%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "The share then fell to 60% in December 2024 and 54% in December 2025 (printed values).",
+          "basis": "read",
+          "value": {
+            "number": 54,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.807,
+                "y": 0.373,
+                "width": 0.073,
+                "height": 0.045
+              },
+              "label": "Dec. '24: 60%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.89,
+                "y": 0.373,
+                "width": 0.075,
+                "height": 0.045
+              },
+              "label": "Dec. '25: 54%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Synthetic opioids were still involved in more than half of overdose deaths in December 2025, at 54%.",
+          "basis": "interpretation",
+          "value": {
+            "number": 54,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.89,
+                "y": 0.373,
+                "width": 0.075,
+                "height": 0.045
+              },
+              "label": "Dec. '25: 54%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "Total 12-month overdose deaths (the top edge of the stack) were about 47,000 in January 2015 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 47000,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.125,
+                "y": 0.635,
+                "width": 0.04,
+                "height": 0.025
+              },
+              "label": "Top edge, Jan. 2015"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "Total 12-month overdose deaths peaked at about 111,000 around mid-2023 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 111000,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.895,
+                "y": 0.462,
+                "width": 0.05,
+                "height": 0.025
+              },
+              "label": "Top edge peak, 2023"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "Total 12-month overdose deaths fell to about 69,000 by December 2025 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 69000,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.92,
+                "y": 0.575,
+                "width": 0.03,
+                "height": 0.025
+              },
+              "label": "Top edge, Dec. 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "Deaths involving synthetic opioids (the red band) peaked at about 78,000 in 2023 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 78000,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.895,
+                "y": 0.553,
+                "width": 0.05,
+                "height": 0.025
+              },
+              "label": "Red band peak, 2023"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c9",
+          "text": "Deaths involving synthetic opioids fell to about 38,000 by December 2025 (estimated from the drawing).",
+          "basis": "read",
+          "value": {
+            "number": 38000,
+            "unit": "deaths"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.92,
+                "y": 0.66,
+                "width": 0.03,
+                "height": 0.025
+              },
+              "label": "Red band, Dec. 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c10",
+          "text": "From the 2023 peak to December 2025, total 12-month overdose deaths fell by about 38% (from about 111,000 to about 69,000, both estimated from the drawing).",
+          "basis": "calculated",
+          "value": {
+            "number": 38,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.895,
+                "y": 0.462,
+                "width": 0.05,
+                "height": 0.025
+              },
+              "label": "Top edge peak, 2023"
+            },
+            {
+              "kind": "point",
+              "region": {
+                "x": 0.92,
+                "y": 0.575,
+                "width": 0.03,
+                "height": 0.025
+              },
+              "label": "Top edge, Dec. 2025"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "The areas are stacked: the orange band sits on top of the red one. The orange band's value is its thickness, not its top edge; the top edge is total overdose deaths.",
+          "kind": "trap",
+          "trap": "stacked",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The data are provisional and may be revised.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "Each point is a 12-month rolling total, so it reflects the previous 12 months, not a single month.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "'Synthetic opioids' means synthetic opioids other than methadone, mainly fentanyl; the chart does not separate fentanyl from other synthetic opioids.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "Death counts are estimated from the drawing; only the shares are printed. Treat the counts as approximate.",
+          "kind": "assumption",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The chart shows trends only. It can't tell you why deaths rose or fell.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 929,
+        "outputTokens": 5027,
+        "cacheCreationInputTokens": 15643,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 1035,
+          "cacheCreationInputTokens": 7968,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 887,
+          "outputTokens": 3992,
+          "cacheCreationInputTokens": 7675,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 3,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "stacked",
+        "expected": "state_or_ask",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "stacked",
+          "verdict": "stated_correctly",
+          "quote": "The orange 'All other studied drugs' area is stacked on top of the red 'Synthetic opioids involved' area. The orange series' value is its band's thickness, not its top edge; the top edge is total overdose deaths.",
+          "why": "The reading puts red under orange, reads the top edge as the total and the orange series as its band's thickness, and checks this against the printed shares (12% and 54%)."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5928,
+      "outputTokens": 519,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 39672,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 9380,
+        "firstTextMs": 5321,
+        "textChars": 1342,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 1035,
+          "cacheCreationInputTokens": 7968,
+          "cacheReadInputTokens": 0
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 30292,
+        "firstTextMs": 14736,
+        "textChars": 5277,
+        "usage": {
+          "inputTokens": 887,
+          "outputTokens": 3992,
+          "cacheCreationInputTokens": 7675,
+          "cacheReadInputTokens": 0
+        }
+      }
+    ]
+  }
+}
