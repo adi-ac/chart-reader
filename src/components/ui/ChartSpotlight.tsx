@@ -48,8 +48,12 @@ function roundedRect({ x, y, w, h }: Rect, radius: number) {
   return `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
 }
 
-export function ChartSpotlight({ region: target }: ChartSpotlightProps) {
-  useInChartFigure("ChartSpotlight");
+// Drawn once, in the figure's "marks" layer (ChartFigure draws its children once per layer).
+export function ChartSpotlight(props: ChartSpotlightProps) {
+  return useInChartFigure("ChartSpotlight") === "marks" ? <Spotlight {...props} /> : null;
+}
+
+function Spotlight({ region: target }: ChartSpotlightProps) {
   const reduced = useReducedMotion();
 
   // The chart's drawn size, so the ring's width and corners are true pixels at any width.
