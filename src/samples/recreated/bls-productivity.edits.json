@@ -7,6 +7,14 @@
    "original": "The chart names no data source. It doesn't say whether the recent quarters are final, preliminary or projected, even though the axis runs to Q3 2026.",
    "now": null,
    "unchanged": "Everything else in the reading. The stored reading (samples/bls-productivity.reading.json), which Real samples uses, keeps l4: the real chart names no source."
+  },
+  {
+   "field": "headline",
+   "by": "hand, Adi's rules, 2026-11-30",
+   "why": "Adi's headline rules (2026-11-30): a headline and a subheading, both complete sentences, two to three lines each at 1440, balanced like EIA's; the headline states the main finding with its key numbers, the subheading the most important second fact, landing with a point; every fact already in the reading's claims or limits, estimated values said to be estimated. Was four lines over one fragment (\"The 2020–2021 swings were far larger.\"). The headline keeps c1's range, said to be estimated; \"hours worked grew close to 0%\" is dropped, since no claim gives it across those years (c2 gives only Q3 2026, about 0.3%). The subheading gives the swing its numbers and its point from c3, c4, c5 and c8.",
+   "original": "Labor productivity in the nonfarm business sector grew roughly 2–3.5% a year from Q3 2023 to Q3 2026, while hours worked grew close to 0%. The 2020–2021 swings were far larger.",
+   "now": "Labor productivity in the nonfarm business sector grew about 2% to 3.5% a year from Q3 2023 to Q3 2026, estimated from the bars. The 2020 swing was far larger: hours worked fell about 15% and output about 9%, so the productivity spike of about 7% reflected fewer hours more than more output.",
+   "unchanged": "Everything else in the reading. Shown only with the workbench's \"Headlines: Reworked\" until Adi approves; \"/\" and Real samples keep the stored headline."
   }
  ]
 }

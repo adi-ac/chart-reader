@@ -1,0 +1,12 @@
+{
+ "edits": [
+  {
+   "field": "headline",
+   "by": "hand, Adi's rules, 2026-11-30",
+   "why": "Adi's headline rules (2026-11-30): a headline and a subheading, both complete sentences, two to three lines each at 1440, balanced like EIA's; the headline states the main finding with its key numbers, the subheading the most important second fact, landing with a point; every fact already in the reading's claims or limits, estimated values said to be estimated. Acceptable before; its subheading was two short sentences. One sentence now carries c2's rise, l1's caveat (the survey mode changed) and c3, c4 and c5's partisan gap.",
+   "original": "In 2026, 80% of U.S. adults say criticism from news organizations keeps political leaders from doing things that shouldn't be done. That is up from 67% in 1985. Democrats (89%) are more likely than Republicans (73%) to say so.",
+   "now": "In 2026, 80% of U.S. adults say criticism from news organizations keeps political leaders from doing things that shouldn't be done. That is up from 67% in 1985, though the survey method changed along the way, and Democrats (89%) now say so far more often than Republicans (73%).",
+   "unchanged": "Everything else in the reading. Shown only with the workbench's \"Headlines: Reworked\" until Adi approves; \"/\" and Real samples keep the stored headline."
+  }
+ ]
+}
