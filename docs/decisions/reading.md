@@ -1052,3 +1052,11 @@ At 1.75 each line box adds about 5.4px of half-leading above and below the text 
 
 **Adi's picks (2026-11-29): "Same as note", 0px.** Every Loader's status line, and a real read's countdown, are `text-note` (14.5px / 1.75), with no gap between the status and the countdown (`decisions/type.md`). The Loader sets `text-note` directly; the candidate `words` prop, both panel rows and their params, and `--spacing-0.5` are deleted. Even spacing holds: header → Loader = countdown → note is 145px at 390x667 and 274px at 1440x900 on "/".
 
+## 2026-11-29: marks always sit above the range outlines
+
+Bug (Adi, EIA's reading on "/", light and dark): the dashed range outlines were drawn over marks 2, 3 and 5.
+
+- **The cause:** each `ChartMark` drew its range outline and then its mark's button, as siblings, both absolutely positioned with no z-index, so they painted in DOM order. Mark N's button came before mark N+1's outline, and that outline's dashes crossed mark N's disc. Only marks of earlier pairs under a later pair's outline were hit, so it showed on charts with several outlines (EIA: marks 1, 2, 3, 5 and A; BLS productivity: 3; OWID China income: 6; OWID tobacco use: 5).
+- **The fix, in the shared layer:** `ChartFigure` renders its children twice, in two layers: "outlines" (each `ChartMark` draws only its range) and then "marks" (each draws only its button; `ChartSpotlight` draws only here, once). Every outline now comes before every mark in the DOM, so a mark's own fill covers any dash under it, at rest, hovered, focused, pinned and with the active outline, on every chart that uses `ChartFigure`: "/", the workbench's sets, a pasted chart, `/test-screen`, `/system`. No z-index (`design/space.md`: ask before any `z-*`). The questions page's spotlight draws no outlines and still renders once.
+- **The test:** `src/components/ui/ChartFigure.test.tsx` (in `npm run test:ui`) renders a figure with several range marks and asserts the last outline comes before the first mark, that neither carries a z-index, and that each mark and a spotlight render once. It fails on the old code.
+
