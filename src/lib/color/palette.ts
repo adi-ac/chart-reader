@@ -117,8 +117,8 @@ type Spec = {
 
 const surfaceDark = { L: SURFACE_DARK_L };
 
-// The washes' lightness in light mode: secondary and the four status chips at rest, and the
-// secondary hover. Chosen 2026-11-19 on /proto/fills (docs/decisions/color.md): the rest
+// The washes' lightness in light mode: primary and the four status chips at rest, and the
+// primary hover. Chosen 2026-11-19 on /proto/fills (docs/decisions/color.md): the rest
 // went from 0.93 to 0.94 and the hover from 0.90 to 0.915; pressed stays at 0.87. Light mode
 // only: dark mode keeps the values the remap gave the old lightness, pinned here.
 const WASH_L = 0.94;
@@ -236,14 +236,12 @@ export const tokens: Record<string, Spec> = {
   "fill-hover": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.1 }, note: "a quiet control, hovered" },
   "fill-pressed": { ramp: "neutral", L: 0, alpha: 0.1, dark: { L: 1, alpha: 0.16 }, note: "a quiet control, pressed" },
 
-  primary: { ramp: "sky", L: 0.56, note: "primary button fill: deeper than the site's #0099FF so a white label passes" },
-  "primary-hover": { ramp: "sky", L: 0.52, note: "primary button, hovered" },
-  "primary-active": { ramp: "sky", L: 0.48, note: "primary button, pressed" },
-  "on-primary": { ramp: "sky", L: 1, note: "primary button label" },
-  secondary: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "secondary button fill (pale blue)" },
-  "secondary-hover": { ramp: "sky", L: WASH_HOVER_L, k: TINT, dark: washHoverDark, note: "secondary button, hovered" },
-  "secondary-active": { ramp: "sky", L: 0.87, k: TINT, note: "secondary button, pressed" },
-  "on-secondary": { ramp: "sky", L: 0.45, note: "secondary button label" },
+  // The primary button's (2026-11-29: was secondary, renamed when the old deep-sky primary, which
+  // nothing in the app used, was removed; the values are unchanged).
+  primary: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "primary button fill (pale blue)" },
+  "primary-hover": { ramp: "sky", L: WASH_HOVER_L, k: TINT, dark: washHoverDark, note: "primary button, hovered" },
+  "primary-active": { ramp: "sky", L: 0.87, k: TINT, note: "primary button, pressed" },
+  "on-primary": { ramp: "sky", L: 0.45, note: "primary button label" },
 
   confirmed: { ramp: "mint", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Confirmed: chip fill" },
   // Each status icon: its status's hue at full share, L 0.45 (remapped in dark mode).
@@ -268,7 +266,7 @@ export const tokens: Record<string, Spec> = {
   "on-question": { ramp: "neutral", L: 0.21, note: "Open question: chip text" },
   "question-icon": { ramp: "sky", L: 0.45, note: "Open question: icon" },
   // An error's text and icon (Adi, 2026-11-26, docs/decisions/color.md): the drop box's rejection.
-  // Body-text contrast on the page and on the drop box's drag fill (secondary), in both modes.
+  // Body-text contrast on the page and on the drop box's drag fill (primary), in both modes.
   error: { ramp: "red", L: ERROR_L, note: "an error's text and icon: red, the drop box's rejection" },
 
   // Marks on the chart keep one value in both modes; list markers follow the floating pills.
@@ -379,9 +377,6 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["on-primary", "primary", "text"],
   ["on-primary", "primary-hover", "text"],
   ["on-primary", "primary-active", "text"],
-  ["on-secondary", "secondary", "text"],
-  ["on-secondary", "secondary-hover", "text"],
-  ["on-secondary", "secondary-active", "text"],
   ["on-confirmed", "confirmed", "text"],
   ["on-unconfirmed", "unconfirmed", "text"],
   ["on-unreadable", "unreadable", "text"],
@@ -405,7 +400,6 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   ["mark-list-ink", "mark-stripe@mark-list", "text"],
   ["focus", "page", "ui"],
   ["focus", "surface", "ui"],
-  ["primary", "page", "ui"],
   ["confirmed-icon", "confirmed", "ui"],
   ["confirmed", "confirmed-icon", "ui"], // the check, cut out of the circle in the chip's color
   ["unconfirmed-icon", "unconfirmed", "ui"],
@@ -427,12 +421,12 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // The spotlight's ring on the chart's white (the wash is white too, so the ring reads the
   // same over it), and a current step's label in the stepper.
   ["spotlight", "mark", "ui"],
-  ["on-secondary", "page", "text"],
+  ["on-primary", "page", "text"],
   // An error's text, and its icon, on the page and on the drop box's drag fill (2026-11-26).
   ["error", "page", "text"],
-  ["error", "secondary", "text"],
+  ["error", "primary", "text"],
   ["error", "page", "ui"],
-  ["error", "secondary", "ui"],
+  ["error", "primary", "ui"],
   ["mark-list-edge", "page", "ui"],
   // A chart mark at rest on a dark chart takes the list marker's colors (dark-chart,
   // 2026-11-26): its edge against its own fill.
@@ -446,7 +440,7 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // background (surface's dark value), and on the page beside it.
   ["line", "surface", "decorative", ["dark"]],
   ["nav-edge", "page", "decorative"],
-  ["secondary", "page", "decorative"],
+  ["primary", "page", "decorative"],
   ["on-disabled", "disabled", "decorative"],
   // A disabled control with no fill: on the page and on a floating pill. Exempt from contrast
   // (WCAG 1.4.3); reported, so the faintness stays a choice.

@@ -1,11 +1,7 @@
-// /components: the living reference for the design system (DESIGN.md links here): every
-// component in every variant and state. The header row at the top is the real NavBar, with
-// the System / Light / Dark switch that sets data-theme on <html>; ?theme= in the URL shares a
-// view. Not linked from the app, and noindex.
-//
-// Hover, pressed and focus are shown forced with data-preview, next to the live control.
-// The chart is sample-chart.svg, drawn for this page with invented data.
-import type { Metadata } from "next";
+// /system's Components and Statuses-and-marks sections: every component in every variant and
+// state (until 2026-11-29 the /components page). Hover, pressed and focus are shown forced with
+// data-preview, next to the live control. The chart is sample-chart.svg, drawn with invented data
+// (src/app/test-screen).
 import type { ReactNode } from "react";
 import {
   ActionBar,
@@ -22,7 +18,6 @@ import {
   Loader,
   Mark,
   MarkPairs,
-  NavBar,
   NoteColumns,
   NoteItem,
   NoteList,
@@ -40,19 +35,13 @@ import {
   pastelFor,
   type Pastel,
 } from "@/components/ui";
-import chart from "./sample-chart.svg";
+import chart from "@/app/test-screen/sample-chart.svg";
 import { SpotlightDemo } from "./SpotlightDemo";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
-
-export const metadata: Metadata = {
-  title: "Components",
-  robots: { index: false, follow: false },
-};
 
 function Block({ id, title, count, children }: { id: string; title: string; count: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <SectionHeader id={id} title={title} count={count} />
+      <SectionHeader as="h3" id={id} title={title} count={count} />
       {children}
     </section>
   );
@@ -76,11 +65,11 @@ function Row({ children }: { children: ReactNode }) {
 const pastelName: Record<Pastel, string> = { 1: "aqua", 2: "coral", 3: "lavender", 4: "apricot" };
 const markIds = { claim: ["1", "2", "3", "4"], limit: ["A", "B", "C", "D"] } as const;
 
-function Components() {
+export function ComponentsSection() {
   return (
-    <div className="flex min-w-0 flex-col gap-section px-gutter pb-section">
-      <Block id="button" title="Button" count="3 variants × 3 sizes">
-        {(["primary", "secondary", "text"] as const).map((variant) => (
+    <div className="flex min-w-0 flex-col gap-section">
+      <Block id="button" title="Button" count="2 variants × 3 sizes">
+        {(["primary", "text"] as const).map((variant) => (
           <Row key={variant}>
             <Cell label={`${variant}`}>
               <Button variant={variant}>{variant === "text" ? "Skip" : "Download reading as image"}</Button>
@@ -107,13 +96,13 @@ function Components() {
             </Cell>
             {variant === "primary" ? (
               <Cell label="loading">
-                <Button loading>Copying…</Button>
+                <Button loading>Saving…</Button>
               </Cell>
             ) : null}
           </Row>
         ))}
         {/* size="action": 48px under 640px, 38px from 640px, 16px side padding, for the action bar. */}
-        {(["secondary", "text"] as const).map((variant) => (
+        {(["primary", "text"] as const).map((variant) => (
           <Row key={`action-${variant}`}>
             <Cell label={`size="action", ${variant}`}>
               <Button variant={variant} size="action">
@@ -173,7 +162,7 @@ function Components() {
           <span className="text-caption text-ink-muted">width=&quot;full&quot;: fills its parent (here, 620px)</span>
         </div>
         <div className="flex max-w-lede flex-col items-start gap-2">
-          <Button variant="secondary" width="full-on-phone">
+          <Button width="full-on-phone">
             Read another chart
           </Button>
           <span className="text-caption text-ink-muted">
@@ -347,7 +336,7 @@ function Components() {
             gutter here, as it sits outside the content column on a reading. */}
         <div className="-mx-gutter">
           <ActionBar aria-label="Example reading actions">
-            <Button variant="secondary" size="action" width="full-on-phone">
+            <Button size="action" width="full-on-phone">
               Download reading as image
             </Button>
             <Button variant="text" size="action" width="full-on-phone">
@@ -414,6 +403,59 @@ function Components() {
         <SectionHeader title="What it can’t tell you" />
       </Block>
 
+      <Block id="input" title="TextInput" count="5 states">
+        <form className="grid max-w-lede gap-6" action="#">
+          <TextInput label="Axis starts at" name="start" inputMode="decimal" placeholder="2.00" autoComplete="off" />
+          <TextInput
+            label="Axis starts at"
+            name="start-hint"
+            hint="The lowest value printed on the axis"
+            defaultValue="2.00"
+            inputMode="decimal"
+            autoComplete="off"
+          />
+          <TextInput label="Axis starts at (focus)" name="start-focus" defaultValue="2.00" data-preview="focus" tabIndex={-1} />
+          <TextInput
+            label="Axis starts at"
+            name="start-error"
+            hint="The lowest value printed on the axis"
+            error="Enter a number, like 2.00"
+            defaultValue="two dollars"
+            autoComplete="off"
+          />
+          <TextInput label="Axis starts at" name="start-disabled" defaultValue="2.00" disabled />
+        </form>
+      </Block>
+
+      <Block id="table" title="TableNumber" count="unchanged">
+        <table className="w-max border-collapse text-ui">
+          <tbody>
+            {[
+              ["2019", "24"],
+              ["2020", "9"],
+              ["2025, first half", "26.5"],
+            ].map(([when, v]) => (
+              <tr key={when} className="hairline">
+                <th scope="row" className="py-2 pe-6 text-start text-ui">
+                  {when}
+                </th>
+                <td className="py-2 text-end">
+                  <TableNumber value={v} decimals={1} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Block>
+    </div>
+  );
+}
+
+// ChartReader's own status language, where Triage Desk's /system has its trust signals: the marks
+// that tie a note to the chart, and the chips and tags that say how sure a note is.
+export function StatusSection() {
+  return (
+    <div className="flex min-w-0 flex-col gap-section">
       <Block id="mark" title="Mark" count="2 kinds × 2 placements, and whole chart">
         {(["claim", "limit"] as const).map((kind) =>
           (["chart", "list"] as const).map((placement) => (
@@ -562,72 +604,6 @@ function Components() {
           <Tag kind="unchecked-value" />
         </Row>
       </Block>
-
-      <Block id="input" title="TextInput" count="5 states">
-        <form className="grid max-w-lede gap-6" action="#">
-          <TextInput label="Axis starts at" name="start" inputMode="decimal" placeholder="2.00" autoComplete="off" />
-          <TextInput
-            label="Axis starts at"
-            name="start-hint"
-            hint="The lowest value printed on the axis"
-            defaultValue="2.00"
-            inputMode="decimal"
-            autoComplete="off"
-          />
-          <TextInput label="Axis starts at (focus)" name="start-focus" defaultValue="2.00" data-preview="focus" tabIndex={-1} />
-          <TextInput
-            label="Axis starts at"
-            name="start-error"
-            hint="The lowest value printed on the axis"
-            error="Enter a number, like 2.00"
-            defaultValue="two dollars"
-            autoComplete="off"
-          />
-          <TextInput label="Axis starts at" name="start-disabled" defaultValue="2.00" disabled />
-        </form>
-      </Block>
-
-      <Block id="table" title="TableNumber" count="unchanged">
-        <table className="w-max border-collapse text-ui">
-          <tbody>
-            {[
-              ["2019", "24"],
-              ["2020", "9"],
-              ["2025, first half", "26.5"],
-            ].map(([when, v]) => (
-              <tr key={when} className="hairline">
-                <th scope="row" className="py-2 pe-6 text-start text-ui">
-                  {when}
-                </th>
-                <td className="py-2 text-end">
-                  <TableNumber value={v} decimals={1} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Block>
     </div>
-  );
-}
-
-export default function ComponentsPage() {
-  return (
-    <>
-    <NavBar>
-      <ThemeToggle />
-    </NavBar>
-    <main className="mx-auto flex w-full max-w-page flex-col">
-      <header className="flex flex-col gap-stack px-gutter py-block">
-        <Overline>Review page</Overline>
-        <h1 className="text-display">Components</h1>
-        <p className="max-w-lede text-lede text-ink-muted">
-          Every component in every variant and state. Hover, pressed and focus are shown forced next to the live control;
-          the chart and its notes are live.
-        </p>
-      </header>
-      <Components />
-    </main>
-    </>
   );
 }

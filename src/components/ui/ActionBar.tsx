@@ -13,7 +13,7 @@
 // on a phone. Each Button takes size="action" and width="full-on-phone".
 //
 //   <ActionBar aria-label="Reading actions">
-//     <Button variant="secondary" size="action" width="full-on-phone">Download reading as image</Button>
+//     <Button size="action" width="full-on-phone">Download reading as image</Button>
 //     <Button variant="text" size="action" width="full-on-phone">Read another chart</Button>
 //   </ActionBar>
 import type { ReactNode } from "react";
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 export type ActionBarProps = {
   // Names the group: "Reading actions".
   "aria-label": string;
-  // Buttons, the main action first. On the reading: Copy (secondary), then Read another
+  // Buttons, the main action first. On the reading: Download (primary), then Read another
   // chart (text), both size="action".
   children: ReactNode;
 };

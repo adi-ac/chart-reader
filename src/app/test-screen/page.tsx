@@ -17,7 +17,7 @@ import type { Metadata } from "next";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { NavBar } from "@/components/ui";
 import { toReadingScreen } from "@/lib/reading/screen";
-import chart from "@/app/components/sample-chart.svg";
+import chart from "@/app/test-screen/sample-chart.svg";
 import { ferryAnswers, ferryReading } from "./ferry-reading";
 import { ReadingView } from "@/components/app/ReadingView";
 

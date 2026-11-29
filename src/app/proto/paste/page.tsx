@@ -27,7 +27,7 @@
 // Outside the grid, the ferry (sample-chart.svg, written by hand, 2 questions) is what any other
 // image is read as, and what the panel's "Reading" hold shows.
 import type { Metadata } from "next";
-import ferryImage from "@/app/components/sample-chart.svg";
+import ferryImage from "@/app/test-screen/sample-chart.svg";
 import { ferryReading } from "@/app/test-screen/ferry-reading";
 import type { ReadTokens } from "@/lib/read/timing";
 import type { ChartReading, Reading } from "@/lib/reading/contract";
