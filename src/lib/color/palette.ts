@@ -150,7 +150,8 @@ const UNCONFIRMED_L = 0.944;
 const UNCONFIRMED_K = 0.65;
 
 // Dark mode's active mark pair (Adi's pick, "Tinted edge", 2026-11-26, docs/decisions/color.md).
-// Light mode keeps the light pastels with the #181818 numeral and edge. In dark mode each pastel
+// Light mode mirrors it since 2026-11-30: the flat light pastel, the #181818 numeral, and an edge in
+// the pair's hue at L 0.45 (pairEdge, below). In dark mode each pastel
 // keeps its hue at L 0.36 (0.38 at the top, 0.34 at the bottom: the same
 // ±MARK_GRADIENT gradient, below), with a light numeral (mark-ink-active, 0.946) and an edge in
 // the pair's own hue at L 0.82 (mark-pair-N-edge). Chroma is capped at 0.08: at this lightness the ramps' full share
@@ -163,79 +164,40 @@ const MARK_EDGE_DARK_L = 0.82;
 const markDarkK = (ramp: Ramp) =>
   Math.round(Math.min(1 / ramps[ramp].share, MARK_ACTIVE_DARK_C / tone(MARK_ACTIVE_DARK_L, ramps[ramp].H, ramps[ramp].share).C) * 1000) / 1000;
 const pastel = (ramp: Ramp, L: number, note: string): Spec => ({ ramp, L, dark: { L: MARK_ACTIVE_DARK_L, k: markDarkK(ramp) }, note });
+// Light mode's active edge (Adi, 2026-11-30, "Tinted edge, flat", the mirror of dark's): the pair's
+// own hue at L 0.45, the status icons' lightness (dark's edge sits 0.46 above its fill, so the
+// mirror sits about that far below the light pastel), at dark's edge's chroma, capped at what the
+// hue reaches at 0.45 (aqua 0.076, apricot 0.105; at full share they ran from 0.042 to 0.238).
+const MARK_EDGE_LIGHT_L = 0.45;
+const markEdgeK = (ramp: Ramp) => {
+  const { H, share } = ramps[ramp];
+  return Math.round(Math.min(1 / share, tone(MARK_EDGE_DARK_L, H, share).C / tone(MARK_EDGE_LIGHT_L, H, share).C) * 1000) / 1000;
+};
 const pairEdge = (ramp: Ramp, n: number): Spec => ({
-  ramp: "neutral",
-  L: MARK_INK_L,
-  dark: { ramp, L: MARK_EDGE_DARK_L },
-  note: `active mark edge, pair ${n}: #181818 in light, ${ramp} at L ${MARK_EDGE_DARK_L} in dark`,
+  ramp,
+  L: MARK_EDGE_LIGHT_L,
+  k: markEdgeK(ramp),
+  dark: { ramp, L: MARK_EDGE_DARK_L, k: 1 },
+  note: `active mark edge, pair ${n}: ${ramp}, L ${MARK_EDGE_LIGHT_L} in light and ${MARK_EDGE_DARK_L} in dark`,
 });
 
-// The active mark pastels are a top-to-bottom gradient: L + this at the top, L - this at the
-// bottom, around the flat pastel, same hue and share (2026-11-20, /proto/mark-gradient).
+// The active mark pastels' gradient stops. Dark mode: L + this at the top, L - this at the bottom,
+// around the dark pastel, one hue and share (2026-11-20, /proto/mark-gradient). Light mode is flat
+// since 2026-11-30 (Adi, "Tinted edge, flat"): both stops are the pastel itself. It had been
+// L ±0.02 too, but at the ramps' share that also moved chroma (aqua 0.048 at the top to 0.076 at
+// the bottom), so it read as a gradient where dark's doesn't.
 const MARK_GRADIENT = 0.02;
 const stop = (ramp: Ramp, L: number, end: "top" | "bottom", name: string): Spec => {
   const d = end === "top" ? MARK_GRADIENT : -MARK_GRADIENT;
   const round = (x: number) => Math.round(x * 1000) / 1000;
   return {
     ramp,
-    L: round(L + d),
+    L,
     // The dark pastel's stops (MARK_ACTIVE_DARK_L, above), with its k.
     dark: { L: round(MARK_ACTIVE_DARK_L + d), k: markDarkK(ramp) },
-    note: `active mark pair gradient, ${end}: ${name} at L ${end === "top" ? "+" : "-"}${MARK_GRADIENT}`,
+    note: `active mark pair gradient, ${end}: ${name}, flat in light (the pastel), L ${end === "top" ? "+" : "-"}${MARK_GRADIENT} in dark`,
   };
 };
-// CANDIDATES (2026-11-30), remove the ones Adi doesn't pick: light mode's "Tinted edge", the
-// mirror of dark's, for /proto/paste's panel ("Marks, light mode"). Dark mode is unchanged: every
-// candidate's dark value is today's dark value. Light mode:
-// - the edge in the pair's own hue at L 0.45, the status icons' lightness: dark's edge sits 0.46
-//   above its fill (0.82 over 0.36), so the mirror sits about that far below the light pastel
-//   (0.9 - 0.46 = 0.44), at dark's edge's chroma (below).
-// - near-flat stops: the flat pastel's L ±0.02 as dark's are, holding the flat pastel's chroma
-//   (one chroma for all three stops, as dark holds one k), so it changes only in lightness.
-//   Today's light stops also move chroma (aqua 0.048 at the top to 0.076 at the bottom), which
-//   is most of why the light gradient shows and dark's doesn't.
-const MARK_TINT_EDGE_L = 0.45;
-// Each edge takes its dark edge's chroma (0.076 aqua to 0.117 apricot), capped at what the hue
-// reaches at L 0.45 (aqua 0.076, apricot 0.105): at full share lavender ran to 0.238 and aqua
-// to 0.042, one loud and one nearly gray.
-const tintEdgeK = (ramp: Ramp) => {
-  const { H, share } = ramps[ramp];
-  return Math.round(Math.min(1 / share, tone(MARK_EDGE_DARK_L, H, share).C / tone(MARK_TINT_EDGE_L, H, share).C) * 1000) / 1000;
-};
-const tintEdge = (ramp: Ramp, n: number): Spec => ({
-  ramp,
-  L: MARK_TINT_EDGE_L,
-  k: tintEdgeK(ramp),
-  dark: { ramp, L: MARK_EDGE_DARK_L, k: 1 },
-  note: `CANDIDATE: active mark edge, pair ${n}, light "Tinted edge": ${ramp} at L ${MARK_TINT_EDGE_L}; dark as mark-pair-${n}-edge`,
-});
-const tintStop = (ramp: Ramp, L: number, end: "top" | "bottom", n: number): Spec => {
-  const d = end === "top" ? MARK_GRADIENT : -MARK_GRADIENT;
-  const round = (x: number) => Math.round(x * 1000) / 1000;
-  const { H, share } = ramps[ramp];
-  const C = tone(L, H, share).C;
-  const k = Math.round(Math.min(1 / share, C / tone(round(L + d), H, share).C) * 1000) / 1000;
-  return {
-    ramp,
-    L: round(L + d),
-    k,
-    dark: { L: round(MARK_ACTIVE_DARK_L + d), k: markDarkK(ramp) },
-    note: `CANDIDATE: near-flat mark pair ${n}, ${end}: ${ramp} at L ${end === "top" ? "+" : "-"}${MARK_GRADIENT}, the flat pastel's chroma; dark as mark-pair-${n}-${end}`,
-  };
-};
-// CANDIDATES (2026-11-30), remove unless Adi picks "Tinted" on the panel's "Mark number": an
-// active mark's numeral in its pair's tinted-edge color, in both modes. Light: the tint edge's
-// L 0.45 and chroma; dark: today's edge, the pair's hue at L 0.82. Its own token, so one pair's
-// number can move without its edge. In dark, coral, lavender and apricot sit 0.01 lighter than
-// their edge, at L 0.83: at 0.82 the numeral reached 4.5:1 on the pastel's lighter top stop
-// (5.7:1) but not Lc 60 (59.2 to 59.7), the text rule; 0.825 just passed, 0.83 clears it.
-const tintNumber = (ramp: Ramp, n: number, darkL = MARK_EDGE_DARK_L): Spec => ({
-  ramp,
-  L: MARK_TINT_EDGE_L,
-  k: tintEdgeK(ramp),
-  dark: { ramp, L: darkL, k: 1 },
-  note: `CANDIDATE: active mark numeral, pair ${n}, "Tinted": as mark-pair-${n}-tint-edge in light; ${ramp} at L ${darkL} in dark`,
-});
 const washHoverDark = { L: remap(0.9) };
 // The error red's light-mode lightness; dark mode takes it through the remap.
 const ERROR_L = 0.5;
@@ -366,23 +328,6 @@ export const tokens: Record<string, Spec> = {
   "mark-pair-2-edge": pairEdge("coral", 2),
   "mark-pair-3-edge": pairEdge("lavender", 3),
   "mark-pair-4-edge": pairEdge("apricot", 4),
-  // CANDIDATES (2026-11-30): light mode's "Tinted edge" (above). Remove once Adi picks.
-  "mark-pair-1-tint-edge": tintEdge("aqua", 1),
-  "mark-pair-2-tint-edge": tintEdge("coral", 2),
-  "mark-pair-3-tint-edge": tintEdge("lavender", 3),
-  "mark-pair-4-tint-edge": tintEdge("apricot", 4),
-  "mark-pair-1-tint-top": tintStop("aqua", 0.91, "top", 1),
-  "mark-pair-1-tint-bottom": tintStop("aqua", 0.91, "bottom", 1),
-  "mark-pair-2-tint-top": tintStop("coral", 0.9, "top", 2),
-  "mark-pair-2-tint-bottom": tintStop("coral", 0.9, "bottom", 2),
-  "mark-pair-3-tint-top": tintStop("lavender", 0.9, "top", 3),
-  "mark-pair-3-tint-bottom": tintStop("lavender", 0.9, "bottom", 3),
-  "mark-pair-4-tint-top": tintStop("apricot", 0.91, "top", 4),
-  "mark-pair-4-tint-bottom": tintStop("apricot", 0.91, "bottom", 4),
-  "mark-pair-1-number": tintNumber("aqua", 1),
-  "mark-pair-2-number": tintNumber("coral", 2, 0.83),
-  "mark-pair-3-number": tintNumber("lavender", 3, 0.83),
-  "mark-pair-4-number": tintNumber("apricot", 4, 0.83),
   "mark-list": { ramp: "neutral", L: 1, dark: surfaceDark, note: "list marker fill at rest (follows the floating pills)" },
   "mark-list-ink": { ramp: "neutral", L: MARK_INK_L, note: "list marker numeral at rest" },
   "mark-list-edge": { ramp: "neutral", L: INK_L, alpha: MARK_EDGE_ALPHA, note: "list marker edge at rest: ink at 60%, following the theme" },
@@ -481,22 +426,8 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
     [`mark-pair-${n}-edge`, `mark-pair-${n}`, "ui"],
     [`mark-pair-${n}-edge`, `mark-pair-${n}-top`, "ui"],
     [`mark-pair-${n}-edge`, `mark-pair-${n}-bottom`, "ui"],
-    // CANDIDATES (2026-11-30): the tinted edge against the flat fill and the near-flat stops it
-    // can sit on, against the chart's white and the page; the numeral on the near-flat stops.
-    [`mark-pair-${n}-tint-edge`, `mark-pair-${n}`, "ui"],
-    [`mark-pair-${n}-tint-edge`, `mark-pair-${n}-tint-top`, "ui"],
-    [`mark-pair-${n}-tint-edge`, `mark-pair-${n}-tint-bottom`, "ui"],
-    [`mark-pair-${n}-tint-edge`, "mark", "ui", ["light"]],
-    [`mark-pair-${n}-tint-edge`, "page", "ui"],
-    ["mark-ink-active", `mark-pair-${n}-tint-top`, "text"],
-    ["mark-ink-active", `mark-pair-${n}-tint-bottom`, "text"],
-    // CANDIDATES (2026-11-30): the tinted numeral on every fill it can sit on: today's pastel
-    // and its stops (both modes), and light's near-flat stops.
-    [`mark-pair-${n}-number`, `mark-pair-${n}`, "text"],
-    [`mark-pair-${n}-number`, `mark-pair-${n}-top`, "text"],
-    [`mark-pair-${n}-number`, `mark-pair-${n}-bottom`, "text"],
-    [`mark-pair-${n}-number`, `mark-pair-${n}-tint-top`, "text"],
-    [`mark-pair-${n}-number`, `mark-pair-${n}-tint-bottom`, "text"],
+    // On the chart's white, in light (dark's edge never sits on white).
+    [`mark-pair-${n}-edge`, "mark", "ui", ["light"]],
   ]),
   // A range outline's active edge on the chart's white.
   ["mark-edge-active", "mark", "ui"],
