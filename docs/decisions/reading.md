@@ -953,3 +953,14 @@ Adi's picks for the real read's countdown (above, "the real read's countdown"):
 
 Built into `ReadProgress.tsx`. "/" and the workbench show the same thing. The workbench's "Countdown size" and "Countdown gap" rows are gone; its Wait previews stay: Quick, Today, 40 s, 65 s and 90 s.
 
+## 2026-11-29: a note on why a real read takes a while
+
+Adi's request and his words, exactly: while a chart is read for real, a note at the bottom of the viewport says "Charts can mislead in small ways, like a truncated axis or a missing unit. ChartReader would rather be right than fast. It reads every label, axis and value on your chart, then checks them against each other. This takes about a minute."
+
+- **When:** whenever the countdown shows (a real read on "/"; the workbench's Today, 40 s, 65 s and 90 s), never for a sample's quick read, on "/" or the workbench's Quick.
+- **Where:** pinned toward the bottom, 32px up (`bar-end`, the action bar's own bottom space, which adds the safe area on phones; that's 0 until the page sets `viewport-fit=cover`, and until then iOS keeps the page clear of the home indicator itself). The Loader stays on the viewport's center, unmoved: the loader's layer is now a column of an empty top half, the Loader with its countdown, and a bottom half holding the note at its foot. The halves start equal; the bottom one can't be shorter than the note plus 24px, so on a very short screen the Loader rises and the note flows 24px under the countdown. Measured: 130px clear of the countdown at 390x667, and the 24px fallback at 390x330. The padding sits on the note's own box, since a padded half started taller and pulled the Loader 28px above center.
+- **Style, proposed:** `text-caption` (13px, 1.45) in `ink-muted`, centered, `text-pretty`: a quiet aside under the status line's `text-ui`, the same role as the metadata beside a claim. Its width is the failed read's message's, `max-w-failure` (448px) from 640px, and full width in the gutter on phones. It runs 5 lines at 390 and 4 at 768 and 1440.
+- **Motion:** none of its own; it's inside the Loader's layer, so it fades in and out with it.
+- **Screen readers:** not a live region. It sits outside the Loader's `role="status"`, inside the element that takes focus when the read starts, so it's read once with the loading state.
+- **The workbench:** its panel sits at the bottom, so there the note is lifted another 72px (the room `.proto-panel-room` already keeps), 40 to 48px clear of the closed panel (`panel.css`, through `data-read-note`).
+

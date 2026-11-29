@@ -454,7 +454,7 @@ type ScreenProps = {
 /** The read's progress, focused while it runs (a focus-target: no ring). */
 function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
   return (
-    <div id={PROGRESS} tabIndex={-1} className="focus-target">
+    <div id={PROGRESS} tabIndex={-1} className="focus-target h-full w-full">
       <ReadProgress step={stage.step} countdown={stage.countdown} />
     </div>
   );
@@ -555,7 +555,7 @@ function Samples(p: ScreenProps) {
           reading.leaving && "opacity-0",
         )}
       >
-        <div className={fadeIn}>
+        <div className={cx(fadeIn, "h-full w-full")}>
           <Progress stage={reading} />
         </div>
       </main>
