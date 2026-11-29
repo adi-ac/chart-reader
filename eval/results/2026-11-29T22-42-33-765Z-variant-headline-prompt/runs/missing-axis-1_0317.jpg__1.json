@@ -1,0 +1,486 @@
+{
+  "file": "missing-axis-1_0317.jpg",
+  "group": "link1",
+  "run": 1,
+  "outcome": {
+    "ok": true,
+    "reading": {
+      "path": "read",
+      "chart": {
+        "type": "bar",
+        "title": "Housing cost overburden in Europe",
+        "axes": [
+          {
+            "id": "x",
+            "side": "bottom",
+            "title": "Household type",
+            "unit": null,
+            "scale": "categorical",
+            "shown": true,
+            "min": null,
+            "max": null,
+            "ticks": [
+              "Single person with dependent children",
+              "Single person households",
+              "Two adult households",
+              "Three or more adults",
+              "Households with dependent children"
+            ]
+          },
+          {
+            "id": "y",
+            "side": "left",
+            "title": "Share of people whose housing costs exceed 40% of disposable household income",
+            "unit": "%",
+            "scale": "linear",
+            "shown": false,
+            "min": null,
+            "max": null,
+            "ticks": []
+          }
+        ],
+        "series": [
+          {
+            "id": "s1",
+            "name": "Share of people with housing cost overburden",
+            "color": "teal",
+            "axis": "y"
+          }
+        ],
+        "stacked": false,
+        "timeRange": null,
+        "traps": [
+          {
+            "type": "missing_axis_or_units",
+            "axis": "y",
+            "status": "stated",
+            "questionId": null,
+            "truncation": null,
+            "axisStart": null,
+            "detail": "No value axis is drawn; values come only from the printed labels on each bar and the 8.2% EU 27 average line. The data year is not printed: 'Source: Eurostat, 2024' names the source, not clearly the year the data covers.",
+            "evidence": [
+              {
+                "x": 0,
+                "y": 0.03,
+                "width": 0.03,
+                "height": 0.79
+              },
+              {
+                "x": 0.03,
+                "y": 0.87,
+                "width": 0.17,
+                "height": 0.02
+              }
+            ]
+          }
+        ]
+      },
+      "headline": "Single-person households have Europe's highest housing cost overburden at 21.1%, versus an 8.2% EU 27 average. Single people with dependent children follow at 14.6%, while households of three or more adults are lowest at 2.6%; the data year isn't printed.",
+      "questions": [],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Single person households have the highest share of people whose housing costs exceed 40% of disposable household income: 21.1%.",
+          "basis": "read",
+          "value": {
+            "number": 21.1,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.218,
+                "y": 0.03,
+                "width": 0.187,
+                "height": 0.788
+              },
+              "label": "Single person households: 21.1%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c2",
+          "text": "Single persons with dependent children have the second-highest share: 14.6%.",
+          "basis": "read",
+          "value": {
+            "number": 14.6,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.03,
+                "y": 0.273,
+                "width": 0.187,
+                "height": 0.545
+              },
+              "label": "Single person with dependent children: 14.6%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c3",
+          "text": "Two adult households and households with dependent children both have a share of 6.2%.",
+          "basis": "read",
+          "value": {
+            "number": 6.2,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.406,
+                "y": 0.588,
+                "width": 0.187,
+                "height": 0.23
+              },
+              "label": "Two adult households: 6.2%"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.783,
+                "y": 0.588,
+                "width": 0.187,
+                "height": 0.23
+              },
+              "label": "Households with dependent children: 6.2%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c4",
+          "text": "Households of three or more adults have the lowest share: 2.6%.",
+          "basis": "read",
+          "value": {
+            "number": 2.6,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.595,
+                "y": 0.69,
+                "width": 0.187,
+                "height": 0.128
+              },
+              "label": "Three or more adults: 2.6%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c5",
+          "text": "The EU 27 average share is 8.2%.",
+          "basis": "read",
+          "value": {
+            "number": 8.2,
+            "unit": "%"
+          },
+          "evidence": [
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.73,
+                "y": 0.495,
+                "width": 0.24,
+                "height": 0.03
+              },
+              "label": "8.2% EU 27 average"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0,
+                "y": 0.505,
+                "width": 1,
+                "height": 0.012
+              },
+              "label": "EU 27 average line"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c6",
+          "text": "The share for single person households is about 2.6 times the EU 27 average (21.1% vs 8.2%), or 12.9 percentage points higher.",
+          "basis": "calculated",
+          "value": {
+            "number": 2.6,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.218,
+                "y": 0.03,
+                "width": 0.187,
+                "height": 0.788
+              },
+              "label": "Single person households: 21.1%"
+            },
+            {
+              "kind": "label",
+              "region": {
+                "x": 0.73,
+                "y": 0.495,
+                "width": 0.24,
+                "height": 0.03
+              },
+              "label": "8.2% EU 27 average"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c7",
+          "text": "The share for single person households is about 8 times that of households with three or more adults (21.1% vs 2.6%).",
+          "basis": "calculated",
+          "value": {
+            "number": 8.1,
+            "unit": "times"
+          },
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.218,
+                "y": 0.03,
+                "width": 0.187,
+                "height": 0.788
+              },
+              "label": "Single person households: 21.1%"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.595,
+                "y": 0.69,
+                "width": 0.187,
+                "height": 0.128
+              },
+              "label": "Three or more adults: 2.6%"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        },
+        {
+          "id": "c8",
+          "text": "Only the two single-person groups are above the 8.2% EU 27 average; the other three household types are below it.",
+          "basis": "interpretation",
+          "value": null,
+          "evidence": [
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.03,
+                "y": 0.03,
+                "width": 0.375,
+                "height": 0.788
+              },
+              "label": "Single-person groups: 14.6% and 21.1%"
+            },
+            {
+              "kind": "bar",
+              "region": {
+                "x": 0.406,
+                "y": 0.588,
+                "width": 0.564,
+                "height": 0.23
+              },
+              "label": "Other groups: 6.2%, 2.6%, 6.2%"
+            },
+            {
+              "kind": "range",
+              "region": {
+                "x": 0,
+                "y": 0.505,
+                "width": 1,
+                "height": 0.012
+              },
+              "label": "8.2% EU 27 average line"
+            }
+          ],
+          "dependsOnQuestionIds": [],
+          "status": "clear",
+          "assumption": null
+        }
+      ],
+      "limits": [
+        {
+          "id": "l1",
+          "text": "No value axis is drawn. All values come from the printed labels on the bars and the average line, not from bar heights.",
+          "kind": "trap",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l2",
+          "text": "The chart doesn't print the year the data covers. 'Source: Eurostat, 2024' names the source and its date, not clearly the data year.",
+          "kind": "missing_time_range",
+          "trap": "missing_axis_or_units",
+          "questionId": null
+        },
+        {
+          "id": "l3",
+          "text": "The household types are separate groups, not parts of a whole, and some overlap (for example single persons with dependent children are also households with dependent children). The shares don't add up to anything.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l4",
+          "text": "Overburden here means housing costs above 40% of disposable household income; a different threshold would give different shares.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l5",
+          "text": "The chart shows which household types are more often overburdened, not why. It can't show that household type causes the difference.",
+          "kind": "causation",
+          "trap": null,
+          "questionId": null
+        },
+        {
+          "id": "l6",
+          "text": "The figures are EU-wide; the chart doesn't show how they vary by country.",
+          "kind": "data_caveat",
+          "trap": null,
+          "questionId": null
+        }
+      ]
+    },
+    "meta": {
+      "stopReason": "end_turn",
+      "servedModel": "claude-opus-5-5",
+      "fallbackServed": false,
+      "usage": {
+        "inputTokens": 779,
+        "outputTokens": 4119,
+        "cacheCreationInputTokens": 15433,
+        "cacheReadInputTokens": 0
+      },
+      "calls": {
+        "structure": {
+          "inputTokens": 42,
+          "outputTokens": 992,
+          "cacheCreationInputTokens": 7863,
+          "cacheReadInputTokens": 0
+        },
+        "details": {
+          "inputTokens": 737,
+          "outputTokens": 3127,
+          "cacheCreationInputTokens": 7570,
+          "cacheReadInputTokens": 0
+        }
+      },
+      "retry": null,
+      "headlineFit": {
+        "ok": true,
+        "headlineLines": 3,
+        "subheadingLines": 2,
+        "problems": []
+      }
+    }
+  },
+  "score": {
+    "pass": true,
+    "expectedPath": "read",
+    "actualPath": "read",
+    "pathOk": true,
+    "traps": [
+      {
+        "type": "missing_axis_or_units",
+        "expected": "state",
+        "result": "stated",
+        "reason": "stated correctly"
+      }
+    ],
+    "silentMisses": 0,
+    "questionCount": 0,
+    "overAsks": [],
+    "contradictedTraps": [],
+    "unlistedTraps": [],
+    "failures": []
+  },
+  "judge": {
+    "ok": true,
+    "verdict": {
+      "traps": [
+        {
+          "type": "missing_axis_or_units",
+          "verdict": "stated_correctly",
+          "quote": "No value axis is drawn. All values come from the printed labels on the bars and the average line, not from bar heights.",
+          "why": "The reading notes that no y-axis is drawn and relies on the printed labels. It reads all values correctly and claims no inconsistency with the bar heights."
+        }
+      ],
+      "contradictions": [],
+      "passCondition": {
+        "applies": false,
+        "met": null,
+        "why": "The key has no pass_condition."
+      },
+      "defectsAsserted": []
+    },
+    "usage": {
+      "inputTokens": 5448,
+      "outputTokens": 363,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0
+    }
+  },
+  "timing": {
+    "ms": 33933,
+    "calls": [
+      {
+        "step": "call 1",
+        "attempt": 1,
+        "ms": 9430,
+        "firstTextMs": 5969,
+        "textChars": 1217,
+        "usage": {
+          "inputTokens": 42,
+          "outputTokens": 992,
+          "cacheCreationInputTokens": 7863,
+          "cacheReadInputTokens": 0
+        }
+      },
+      {
+        "step": "call 2",
+        "attempt": 1,
+        "ms": 24503,
+        "firstTextMs": 9938,
+        "textChars": 5069,
+        "usage": {
+          "inputTokens": 737,
+          "outputTokens": 3127,
+          "cacheCreationInputTokens": 7570,
+          "cacheReadInputTokens": 0
+        }
+      }
+    ]
+  }
+}
