@@ -43,20 +43,31 @@ import { countdownWords } from "@/lib/paste/countdown";
 // first step could end when the first call does; the other two are split by time.
 export const STEPS = ["Finding the axes", "Reading the values", "Checking for traps"];
 
-// The note's line height, for Adi to compare on the workbench (2026-11-29, "Note line height",
-// ?noteleading=): text-caption's 1.45 first, then the CANDIDATE roles in globals.css. Literal class
-// names, so Tailwind finds them. "/" always takes text-caption.
+// The note's size and line height, for Adi to compare on the workbench (2026-11-29, "Note size",
+// ?notesize=, and "Note line height", ?noteleading=), in any combination: the size is a role
+// (text-caption at 13px, then the CANDIDATE text-caption-size-* roles in globals.css: size,
+// tracking and weight), and the line height a ratio from a line-height token, set on top, so the
+// spacing scales with the size. Literal names, so Tailwind finds them. "/" always takes
+// text-caption, 13px at 1.45.
+export type NoteSize = "13" | "13.5" | "14" | "14.5" | "15";
+const NOTE_SIZE: Record<NoteSize, string> = {
+  "13": "text-caption",
+  "13.5": "text-caption-size-135",
+  "14": "text-caption-size-140",
+  "14.5": "text-caption-size-145",
+  "15": "text-caption-size-150",
+};
 export type NoteLeading = "1.45" | "1.5" | "1.55" | "1.6" | "1.65" | "1.7" | "1.75" | "1.8" | "1.85";
-const NOTE_TYPE: Record<NoteLeading, string> = {
-  "1.45": "text-caption",
-  "1.5": "text-caption-150",
-  "1.55": "text-caption-155",
-  "1.6": "text-caption-160",
-  "1.65": "text-caption-165",
-  "1.7": "text-caption-170",
-  "1.75": "text-caption-175",
-  "1.8": "text-caption-180",
-  "1.85": "text-caption-185",
+const NOTE_LEADING: Record<NoteLeading, string> = {
+  "1.45": "var(--text-caption--line-height)",
+  "1.5": "var(--text-caption-150--line-height)",
+  "1.55": "var(--text-caption-155--line-height)",
+  "1.6": "var(--text-caption-160--line-height)",
+  "1.65": "var(--text-caption-165--line-height)",
+  "1.7": "var(--text-caption-170--line-height)",
+  "1.75": "var(--text-caption-175--line-height)",
+  "1.8": "var(--text-caption-180--line-height)",
+  "1.85": "var(--text-caption-185--line-height)",
 };
 
 // Why a real read takes a while: Adi's words, exactly (2026-11-29).
@@ -66,9 +77,12 @@ export const READ_NOTE =
 export function ReadProgress({
   step,
   countdown,
+  noteSize = "13",
   noteLeading = "1.45",
 }: {
   step: number;
+  /** The note's size: the workbench's "Note size"; "/" takes text-caption's 13px. */
+  noteSize?: NoteSize;
   /** The note's line height: the workbench's "Note line height"; "/" takes text-caption's 1.45. */
   noteLeading?: NoteLeading;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
@@ -98,7 +112,11 @@ export function ReadProgress({
       {loader}
       <div className="min-h-6 flex-1" />
       <div className="flex w-full justify-center pb-bar-end">
-        <p data-read-note className={`w-full text-center ${NOTE_TYPE[noteLeading]} text-pretty text-ink-muted sm:max-w-failure`}>
+        <p
+          data-read-note
+          className={`w-full text-center ${NOTE_SIZE[noteSize]} text-pretty text-ink-muted sm:max-w-failure`}
+          style={{ lineHeight: NOTE_LEADING[noteLeading] }}
+        >
           {READ_NOTE}
         </p>
       </div>

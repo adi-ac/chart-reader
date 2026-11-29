@@ -1012,3 +1012,19 @@ Adi's request and his words, exactly: while a chart is read for real, a note at 
 | 1.85 | 24.05px | 5 | 4 | 152 = 152px |
 
 On the workbench (the note lifted over the panel) the two gaps are 36px less, and equal for every option.
+
+**The note's size, for Adi to compare (2026-11-29).** A "Note size" row beside "Note line height" on the workbench's panel (`?notesize=13`, `13.5`, `14`, `14.5` or `15`), named by px, `text-caption`'s 13 first. It combines with any line height: the size is a role (`text-caption`, or the candidate roles `text-caption-size-135` to `-150` in `globals.css`, marked CANDIDATE), and the line height is a ratio from a line-height token set on top, so the line spacing scales with the size.
+
+- **Tracking follows size,** as the type scale's Stack Sans Text roles do: +0.005em at 12–13px (label, caption), 0em at 14px (ui, failure, button, field label), −0.0075em at 16px (body). The candidates are linear between those points: 13.5px +0.0025em, 14px 0em, 14.5px −0.001875em, 15px −0.00375em.
+- **Unchanged:** weight 360, muted, centered, the same width and 32px above the bottom. "/" keeps `text-caption` (13px, 1.45), and /system doesn't list the candidates.
+- **Measured:** lines are at 390 and 1440; the gaps are header → Loader = countdown → note at 390x667 on "/" (36px less on the workbench, still equal).
+
+| Size | At 1.45 | Lines | Gaps | At 1.7 | Lines | Gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13 (today) | 13 / 18.85px | 5, 4 | 165 = 165 | 13 / 22.1px | 5, 4 | 157 = 157 |
+| 13.5 | 13.5 / 19.58px | 5, 4 | 163 = 163 | 13.5 / 22.95px | 5, 4 | 155 = 155 |
+| 14 | 14 / 20.3px | 5, 4 | 161 = 161 | 14 / 23.8px | 5, 4 | 152 = 152 |
+| 14.5 | 14.5 / 21.03px | 5, 4 | 159 = 159 | 14.5 / 24.65px | 5, 4 | 150 = 150 |
+| 15 | 15 / 21.75px | 5, 4 | 158 = 158 | 15 / 25.5px | 5, 4 | 148 = 148 |
+
+The line-height candidates (`text-caption-150` to `-185`) are now used only for their line-height tokens; their size, tracking and weight stay as written until Adi picks.

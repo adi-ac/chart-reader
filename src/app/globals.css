@@ -137,6 +137,29 @@
   --text-caption-185--letter-spacing: 0.005em; /* CANDIDATE */
   --text-caption-185--font-weight: 360; /* CANDIDATE */
 
+  /* CANDIDATES (2026-11-29), remove the ones Adi doesn't pick: the real read's note at a larger
+     size, for /proto/paste's panel ("Note size"), named by px x10: 13.5, 14, 14.5 and 15px. Weight
+     360 as text-caption. Tracking follows size as the type scale's Stack Sans Text roles do
+     (+0.005em at 12-13px, 0em at 14px, -0.0075em at 16px), linear between those points. The line
+     height here is caption's 1.45; the panel's "Note line height" sets its own ratio on top
+     (ReadProgress), so the spacing scales with the size. */
+  --text-caption-size-135: 0.84375rem; /* CANDIDATE: 13.5px */
+  --text-caption-size-135--line-height: 1.45; /* CANDIDATE */
+  --text-caption-size-135--letter-spacing: 0.0025em; /* CANDIDATE */
+  --text-caption-size-135--font-weight: 360; /* CANDIDATE */
+  --text-caption-size-140: 0.875rem; /* CANDIDATE: 14px */
+  --text-caption-size-140--line-height: 1.45; /* CANDIDATE */
+  --text-caption-size-140--letter-spacing: 0em; /* CANDIDATE */
+  --text-caption-size-140--font-weight: 360; /* CANDIDATE */
+  --text-caption-size-145: 0.90625rem; /* CANDIDATE: 14.5px */
+  --text-caption-size-145--line-height: 1.45; /* CANDIDATE */
+  --text-caption-size-145--letter-spacing: -0.001875em; /* CANDIDATE */
+  --text-caption-size-145--font-weight: 360; /* CANDIDATE */
+  --text-caption-size-150: 0.9375rem; /* CANDIDATE: 15px */
+  --text-caption-size-150--line-height: 1.45; /* CANDIDATE */
+  --text-caption-size-150--letter-spacing: -0.00375em; /* CANDIDATE */
+  --text-caption-size-150--font-weight: 360; /* CANDIDATE */
+
   /* label: tags and status chips (24px tall), table column headers. The 12px floor. */
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
