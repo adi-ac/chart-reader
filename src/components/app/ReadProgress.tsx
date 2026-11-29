@@ -17,21 +17,24 @@
 // (mt-1), tabular figures so it doesn't jitter, centered. It's aria-hidden: a screen reader hears
 // the status line's steps, as before, not a number every second.
 //
-// A real read also says why it takes a while (Adi, 2026-11-29, his words, READ_NOTE), pinned toward
-// the bottom of the viewport while the Loader stays centered: the column is an empty top half,
-// the Loader, then a bottom half that holds the note at its foot. The halves start equal, so the
-// Loader sits on the viewport's center as before; the bottom half can't be shorter than the note
-// and 24px above it (pt-6), so on a screen too short for both the Loader rises and the note
-// follows it, never under it. The note is 32px above the bottom (bar-end, the action bar's: plus
-// the home indicator's safe area on phones once the page sets viewport-fit=cover), in
-// text-caption ink-muted, centered, full width in the gutter on phones and 448px from 640px
-// (max-w-failure, the failed read's message). It arrives and leaves with the Loader, with no
-// motion of its own. It's plain text outside the Loader's live region, in the element that takes
-// focus when the read starts (PasteFlow), so a screen reader reads it once, not on every step.
-// data-read-note lets the workbench lift it over its panel (proto/paste/panel.css).
+// A real read also says why it takes a while (Adi, 2026-11-29, his words, READ_NOTE), at the foot
+// of the viewport, 32px up (bar-end, the action bar's: plus the home indicator's safe area on
+// phones once the page sets viewport-fit=cover), in text-caption ink-muted (Adi's pick, from
+// status, failure and body on the workbench), centered, full width in the gutter on phones and
+// 448px from 640px (max-w-failure, the failed read's message).
 //
-// Its size, for Adi to compare on the workbench (2026-11-29, "Note size", ?notesize=): existing
-// type roles only, today's caption first. "/" always takes caption.
+// Even spacing (Adi, 2026-11-29): the Loader sits in the space between the header row and the
+// note, centered there, so the header row → the Loader and the countdown → the note are the same
+// gap at every height. The column starts under the header row (its own tokens, nav-top +
+// nav-height; the layer is fixed to the whole viewport), then an empty space, the Loader with its
+// countdown, an equal space (never under 24px: on a very short screen it holds and the first one
+// gives way), and the note. A sample's read has no note and keeps the Loader on the viewport's
+// center, as the Loader of the handoff into the reading is (Questions.tsx).
+//
+// The note arrives and leaves with the Loader, with no motion of its own. It's plain text outside
+// the Loader's live region, in the element that takes focus when the read starts (PasteFlow), so
+// a screen reader reads it once, not on every step. data-read-note lets the workbench lift it over
+// its panel (proto/paste/panel.css).
 import { useEffect, useState } from "react";
 import { Loader } from "@/components/ui";
 import { countdownWords } from "@/lib/paste/countdown";
@@ -41,49 +44,44 @@ import { countdownWords } from "@/lib/paste/countdown";
 export const STEPS = ["Finding the axes", "Reading the values", "Checking for traps"];
 
 // Why a real read takes a while: Adi's words, exactly (2026-11-29).
-export type NoteSize = "caption" | "status" | "failure" | "body";
-// Literal class names, so Tailwind finds them.
-const NOTE_TYPE: Record<NoteSize, string> = {
-  caption: "text-caption", // 13px / 1.45: metadata beside a claim (today)
-  status: "text-ui", // 14px / 1.4: the status line and the countdown above it
-  failure: "text-failure", // 14px / 1.7: the drop box's messages
-  body: "text-body", // 16px / 1.75: running text, the notes and questions (lede has the same values)
-};
-
 export const READ_NOTE =
   "Charts can mislead in small ways, like a truncated axis or a missing unit. ChartReader would rather be right than fast. It reads every label, axis and value on your chart, then checks them against each other. This takes about a minute.";
 
 export function ReadProgress({
   step,
   countdown,
-  noteSize = "caption",
 }: {
   step: number;
-  /** The note's type role: the workbench's "Note size"; "/" takes caption. */
-  noteSize?: NoteSize;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
   countdown?: { startedAt: number; estimateMs: number };
 }) {
   const at = Math.min(step, STEPS.length - 1);
   const words = STEPS[at];
-  return (
-    <div className="flex h-full w-full flex-col items-center">
-      <div className="flex-1" />
-      <div className="flex flex-col items-center">
-        <span className="sr-only">{`Step ${at + 1} of ${STEPS.length}.`}</span>
-        <Loader>{words}</Loader>
-        {countdown ? <Countdown {...countdown} /> : null}
+  const loader = (
+    <div className="flex flex-col items-center">
+      <span className="sr-only">{`Step ${at + 1} of ${STEPS.length}.`}</span>
+      <Loader>{words}</Loader>
+      {countdown ? <Countdown {...countdown} /> : null}
+    </div>
+  );
+  if (!countdown) {
+    // A sample's read: the Loader on the viewport's center.
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center">
+        {loader}
       </div>
-      {/* The padding is on the note's own box, not the half's: a half with padding would start
-          taller than the top one and pull the Loader off center. */}
-      <div className="flex w-full flex-1 flex-col items-center justify-end">
-        {countdown ? (
-          <div className="flex w-full justify-center pt-6 pb-bar-end">
-            <p data-read-note className={`w-full text-center ${NOTE_TYPE[noteSize]} text-pretty text-ink-muted sm:max-w-failure`}>
-              {READ_NOTE}
-            </p>
-          </div>
-        ) : null}
+    );
+  }
+  // A real read: under the header row, two equal spaces around the Loader, then the note.
+  return (
+    <div className="flex h-full w-full flex-col items-center" style={{ paddingTop: "calc(var(--spacing-nav-top) + var(--spacing-nav-height))" }}>
+      <div className="flex-1" />
+      {loader}
+      <div className="min-h-6 flex-1" />
+      <div className="flex w-full justify-center pb-bar-end">
+        <p data-read-note className="w-full text-center text-caption text-pretty text-ink-muted sm:max-w-failure">
+          {READ_NOTE}
+        </p>
       </div>
     </div>
   );
