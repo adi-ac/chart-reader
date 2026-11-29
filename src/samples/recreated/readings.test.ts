@@ -7,6 +7,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MARK_LAYOUT, type ReadingScreen, chartAlt, limitAnchor, toReadingScreen } from "@/lib/reading/screen";
 import { validateReading } from "@/lib/reading/validate";
+import { dropFinalPeriod, splitFirstSentence } from "@/components/ui/headline";
+import metrics from "./headline-metrics.json";
 import { applyEdits } from "./recreate";
 import { RECREATED_READINGS } from "./readings";
 
@@ -168,3 +170,62 @@ test("an axis-title edit refuses a reading whose title isn't the original", () =
   assert.throws(() => applyEdits(reading, { edits: [{ axis: "x", field: "title", original: "something else", now: "x" }] }));
 });
 
+
+// Adi's headline rules (2026-11-30), on the Recreated headlines (reworked to them by hand; EIA's,
+// unchanged, is the standard): a headline and a subheading, each two to three
+// lines at 1440, and every number already in the reading. Lines are counted by wrapping the text
+// into the reading header's 602px column at 1440 with the faces' own advance widths
+// (headline-metrics.json, scripts/headline-metrics.mjs): the headline at 28px, the subheading at
+// 16px. That matched the browser's line count for all 18 stored and reworked headlines and
+// subheadings when it was written.
+const COLUMN = 602;
+function linesAt1440(text: string, role: "headline" | "subheading") {
+  const m = metrics.roles[role];
+  const size = role === "headline" ? 28 : 16;
+  const width = (s: string) => [...s].reduce((sum, c) => sum + ((m.widths[c as keyof typeof m.widths] ?? 0.6) + m.tracking) * size, 0);
+  let lines = 1;
+  let line = 0;
+  for (const word of text.split(" ")) {
+    const w = width(word);
+    if (line === 0) line = w;
+    else if (line + width(" ") + w <= COLUMN) line += width(" ") + w;
+    else {
+      lines++;
+      line = w;
+    }
+  }
+  return lines;
+}
+// The numbers a text states: "$14,230", "3.5%", "2026", "Q3".
+const numbers = (text: string) => text.match(/\$?\d+(?:,\d{3})*(?:\.\d+)?%?/g) ?? [];
+
+for (const { id, reading } of RECREATED_READINGS) {
+  test(`${id}: the headline and subheading are both there, two to three lines each at 1440`, () => {
+    const [headline, subheading] = splitFirstSentence(reading.headline);
+    assert.ok(subheading, `${id} has no subheading`);
+    const h = linesAt1440(dropFinalPeriod(headline), "headline");
+    const s = linesAt1440(subheading, "subheading");
+    assert.ok(h >= 2 && h <= 3, `${id}: the headline is ${h} lines at 1440`);
+    assert.ok(s >= 2 && s <= 3, `${id}: the subheading is ${s} lines at 1440`);
+  });
+
+  test(`${id}: every number in the headline and subheading is already in the reading`, () => {
+    const source = [
+      reading.chart.title,
+      ...reading.claims.flatMap((c) => [c.text, ...c.evidence.map((e) => e.label)]),
+      ...reading.limits.map((l) => l.text),
+    ].join(" ");
+    for (const n of numbers(reading.headline)) assert.ok(source.includes(n), `${id}: "${n}" isn't in its claims, limits or title`);
+  });
+}
+
+test("EIA keeps its headline: it's the standard the others were reworked to", () => {
+  const { reading } = RECREATED_READINGS.find((r) => r.id === "eia-electricity-losses")!;
+  const stored = JSON.parse(readFileSync("samples/eia-electricity-losses.reading.json", "utf8")).reading;
+  assert.equal(reading.headline, stored.headline);
+});
+
+test("a headline edit refuses a reading whose headline isn't the original", () => {
+  const { reading } = RECREATED_READINGS.find((r) => r.id === "owid-china-income")!;
+  assert.throws(() => applyEdits(reading, { edits: [{ field: "headline", original: "something else", now: "x" }] }));
+});
