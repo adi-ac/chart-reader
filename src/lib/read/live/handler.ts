@@ -114,7 +114,10 @@ export async function handleRead({
       log(`read: no reading (${outcome.failure.kind})${timing()}`);
       return json(200, { ok: false, code: "read_failed" });
     }
-    log(`read: ok${timing()}`);
+    // Adi's headline rules (2026-11-30): line counts only, never the text. A miss still shows.
+    const fit = outcome.meta.headlineFit;
+    const headline = fit ? ` | headline ${fit.ok ? "within the rules" : "outside the rules"} (${fit.headlineLines} + ${fit.subheadingLines} lines at 1440)` : "";
+    log(`read: ok${timing()}${headline}`);
     return json(200, { ok: true, reading: outcome.reading });
   } catch (e) {
     // A call that was cut off or failed may still have been billed for what it wrote, which its
