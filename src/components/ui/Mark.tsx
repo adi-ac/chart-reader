@@ -3,14 +3,16 @@
 // note to a spot on the chart. White at rest (on a dark chart, the dark fill: dark-chart);
 // when active, the pair (the chart mark and its list marker) takes one pastel and a 1.33px edge
 // together, the same whether the pair is hovered, focused or pinned (2026-11-20,
-// docs/decisions/reading.md). In light mode the pastel is light with a #181818 numeral and edge;
-// in dark mode it's dark, in the same hue, with a light numeral and an edge in the pair's own hue
-// (Adi's "Tinted edge", 2026-11-26, docs/decisions/color.md).
+// docs/decisions/reading.md). Both modes take Adi's "Tinted edge" (docs/decisions/color.md): an edge
+// in the pair's own hue. In light mode (2026-11-30) the pastel is light and flat, with a #181818
+// numeral and the edge at L 0.45; in dark mode (2026-11-26) it's dark, in the same hue, with a
+// light numeral and the edge at L 0.82.
 //
-// The active pastel is a soft top-to-bottom gradient, 0.02 lighter at the top and 0.02 darker
-// at the bottom (2026-11-20): a layer behind the numeral, clipped to the mark's shape, that
-// fades in with the pastel over 150ms. It's the one deliberate exception to "nothing is
-// elevated" (DESIGN.md): only an active mark is shaded, so the pair you're on stands forward.
+// In dark mode the active pastel is a soft top-to-bottom gradient, 0.02 lighter at the top and
+// 0.02 darker at the bottom (2026-11-20): a layer behind the numeral, clipped to the mark's shape,
+// that fades in with the pastel over 150ms. In light mode the same layer is flat (both stops are
+// the pastel). The dark gradient is the one deliberate exception to "nothing is elevated"
+// (DESIGN.md): only an active mark is shaded, so the pair you're on stands forward.
 //
 // A limit with no chart mark (it covers the whole chart) has a list marker that is never
 // active: white with faint 45° stripes at all times (wholeChart), so it reads as "not on the
@@ -62,8 +64,8 @@ const pastels: Record<Pastel, string> = {
   4: "bg-mark-pair-4",
 };
 
-// Each pair's active edge (mark-pair-N-edge): #181818 in light mode, and in dark mode the pair's
-// own hue at L 0.82, so it outlines the dark pastel (2026-11-26, docs/decisions/color.md).
+// Each pair's active edge (mark-pair-N-edge): the pair's own hue, at L 0.45 in light mode
+// (2026-11-30) and L 0.82 in dark mode (2026-11-26), so it outlines the pastel (docs/decisions/color.md).
 const activeEdges: Record<Pastel, string> = {
   1: "stroke-mark-pair-1-edge",
   2: "stroke-mark-pair-2-edge",

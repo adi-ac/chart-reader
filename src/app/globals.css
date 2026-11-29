@@ -206,19 +206,19 @@
   --color-mark-pair-2: oklch(0.9 0.044 30); /* active mark pair: coral 30° */
   --color-mark-pair-3: oklch(0.9 0.05 292); /* active mark pair: lavender 292° */
   --color-mark-pair-4: oklch(0.91 0.054 60); /* active mark pair: apricot 60° */
-  --color-mark-pair-1-top: oklch(0.93 0.048 200); /* active mark pair gradient, top: aqua at L +0.02 */
-  --color-mark-pair-1-bottom: oklch(0.89 0.076 200); /* active mark pair gradient, bottom: aqua at L -0.02 */
-  --color-mark-pair-2-top: oklch(0.92 0.034 30); /* active mark pair gradient, top: coral at L +0.02 */
-  --color-mark-pair-2-bottom: oklch(0.88 0.054 30); /* active mark pair gradient, bottom: coral at L -0.02 */
-  --color-mark-pair-3-top: oklch(0.92 0.039 292); /* active mark pair gradient, top: lavender at L +0.02 */
-  --color-mark-pair-3-bottom: oklch(0.88 0.06 292); /* active mark pair gradient, bottom: lavender at L -0.02 */
-  --color-mark-pair-4-top: oklch(0.93 0.042 60); /* active mark pair gradient, top: apricot at L +0.02 */
-  --color-mark-pair-4-bottom: oklch(0.89 0.068 60); /* active mark pair gradient, bottom: apricot at L -0.02 */
+  --color-mark-pair-1-top: oklch(0.91 0.062 200); /* active mark pair gradient, top: aqua, flat in light (the pastel), L +0.02 in dark */
+  --color-mark-pair-1-bottom: oklch(0.91 0.062 200); /* active mark pair gradient, bottom: aqua, flat in light (the pastel), L -0.02 in dark */
+  --color-mark-pair-2-top: oklch(0.9 0.044 30); /* active mark pair gradient, top: coral, flat in light (the pastel), L +0.02 in dark */
+  --color-mark-pair-2-bottom: oklch(0.9 0.044 30); /* active mark pair gradient, bottom: coral, flat in light (the pastel), L -0.02 in dark */
+  --color-mark-pair-3-top: oklch(0.9 0.05 292); /* active mark pair gradient, top: lavender, flat in light (the pastel), L +0.02 in dark */
+  --color-mark-pair-3-bottom: oklch(0.9 0.05 292); /* active mark pair gradient, bottom: lavender, flat in light (the pastel), L -0.02 in dark */
+  --color-mark-pair-4-top: oklch(0.91 0.054 60); /* active mark pair gradient, top: apricot, flat in light (the pastel), L +0.02 in dark */
+  --color-mark-pair-4-bottom: oklch(0.91 0.054 60); /* active mark pair gradient, bottom: apricot, flat in light (the pastel), L -0.02 in dark */
   --color-mark-ink-active: oklch(0.209 0 0); /* mark numeral when active: #181818 in light, light in dark */
-  --color-mark-pair-1-edge: oklch(0.209 0 0); /* active mark edge, pair 1: #181818 in light, aqua at L 0.82 in dark */
-  --color-mark-pair-2-edge: oklch(0.209 0 0); /* active mark edge, pair 2: #181818 in light, coral at L 0.82 in dark */
-  --color-mark-pair-3-edge: oklch(0.209 0 0); /* active mark edge, pair 3: #181818 in light, lavender at L 0.82 in dark */
-  --color-mark-pair-4-edge: oklch(0.209 0 0); /* active mark edge, pair 4: #181818 in light, apricot at L 0.82 in dark */
+  --color-mark-pair-1-edge: oklch(0.45 0.076 200); /* active mark edge, pair 1: aqua, L 0.45 in light and 0.82 in dark */
+  --color-mark-pair-2-edge: oklch(0.45 0.086 30); /* active mark edge, pair 2: coral, L 0.45 in light and 0.82 in dark */
+  --color-mark-pair-3-edge: oklch(0.45 0.093 292); /* active mark edge, pair 3: lavender, L 0.45 in light and 0.82 in dark */
+  --color-mark-pair-4-edge: oklch(0.45 0.105 60); /* active mark edge, pair 4: apricot, L 0.45 in light and 0.82 in dark */
   --color-mark-list: oklch(1 0 0); /* list marker fill at rest (follows the floating pills) */
   --color-mark-list-ink: oklch(0.209 0 0); /* list marker numeral at rest */
   --color-mark-list-edge: oklch(0.21 0 0 / 0.6); /* list marker edge at rest: ink at 60%, following the theme */
@@ -280,19 +280,19 @@
     --color-mark-pair-2: oklch(0.9 0.044 30);
     --color-mark-pair-3: oklch(0.9 0.05 292);
     --color-mark-pair-4: oklch(0.91 0.054 60);
-    --color-mark-pair-1-top: oklch(0.93 0.048 200);
-    --color-mark-pair-1-bottom: oklch(0.89 0.076 200);
-    --color-mark-pair-2-top: oklch(0.92 0.034 30);
-    --color-mark-pair-2-bottom: oklch(0.88 0.054 30);
-    --color-mark-pair-3-top: oklch(0.92 0.039 292);
-    --color-mark-pair-3-bottom: oklch(0.88 0.06 292);
-    --color-mark-pair-4-top: oklch(0.93 0.042 60);
-    --color-mark-pair-4-bottom: oklch(0.89 0.068 60);
+    --color-mark-pair-1-top: oklch(0.91 0.062 200);
+    --color-mark-pair-1-bottom: oklch(0.91 0.062 200);
+    --color-mark-pair-2-top: oklch(0.9 0.044 30);
+    --color-mark-pair-2-bottom: oklch(0.9 0.044 30);
+    --color-mark-pair-3-top: oklch(0.9 0.05 292);
+    --color-mark-pair-3-bottom: oklch(0.9 0.05 292);
+    --color-mark-pair-4-top: oklch(0.91 0.054 60);
+    --color-mark-pair-4-bottom: oklch(0.91 0.054 60);
     --color-mark-ink-active: oklch(0.209 0 0);
-    --color-mark-pair-1-edge: oklch(0.209 0 0);
-    --color-mark-pair-2-edge: oklch(0.209 0 0);
-    --color-mark-pair-3-edge: oklch(0.209 0 0);
-    --color-mark-pair-4-edge: oklch(0.209 0 0);
+    --color-mark-pair-1-edge: oklch(0.45 0.076 200);
+    --color-mark-pair-2-edge: oklch(0.45 0.086 30);
+    --color-mark-pair-3-edge: oklch(0.45 0.093 292);
+    --color-mark-pair-4-edge: oklch(0.45 0.105 60);
     --color-mark-list: oklch(1 0 0);
     --color-mark-list-ink: oklch(0.209 0 0);
     --color-mark-list-edge: oklch(0.21 0 0 / 0.6);
@@ -445,14 +445,18 @@
       --color-mark-pair-2: oklch(0.9 0.057 30);
       --color-mark-pair-3: oklch(0.9 0.055 292);
       --color-mark-pair-4: oklch(0.91 0.069 60);
-      --color-mark-pair-1-top: oklch(0.93 0.051 200);
-      --color-mark-pair-1-bottom: oklch(0.89 0.082 200);
-      --color-mark-pair-2-top: oklch(0.92 0.045 30);
-      --color-mark-pair-2-bottom: oklch(0.88 0.07 30);
-      --color-mark-pair-3-top: oklch(0.92 0.043 292);
-      --color-mark-pair-3-bottom: oklch(0.88 0.066 292);
-      --color-mark-pair-4-top: oklch(0.93 0.053 60);
-      --color-mark-pair-4-bottom: oklch(0.89 0.086 60);
+      --color-mark-pair-1-top: oklch(0.91 0.067 200);
+      --color-mark-pair-1-bottom: oklch(0.91 0.067 200);
+      --color-mark-pair-2-top: oklch(0.9 0.057 30);
+      --color-mark-pair-2-bottom: oklch(0.9 0.057 30);
+      --color-mark-pair-3-top: oklch(0.9 0.055 292);
+      --color-mark-pair-3-bottom: oklch(0.9 0.055 292);
+      --color-mark-pair-4-top: oklch(0.91 0.069 60);
+      --color-mark-pair-4-bottom: oklch(0.91 0.069 60);
+      --color-mark-pair-1-edge: oklch(0.45 0.102 200);
+      --color-mark-pair-2-edge: oklch(0.45 0.096 30);
+      --color-mark-pair-3-edge: oklch(0.45 0.096 292);
+      --color-mark-pair-4-edge: oklch(0.45 0.12 60);
     }
     [data-theme="dark"] {
       --color-link: oklch(0.8 0.109 249);
