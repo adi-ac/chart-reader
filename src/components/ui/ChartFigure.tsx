@@ -23,12 +23,22 @@ import { cx } from "./cx";
 import { type MarkKind, Mark, useMarkPair } from "./Mark";
 import { pastelFor } from "./pastel";
 
-const FigureContext = createContext(false);
+// The figure draws what's on the chart in two layers, in this order: every range mark's dashed
+// outline, then every mark (2026-11-29). Positioned parts with no z-index paint in DOM order, so
+// when each ChartMark drew its outline and then its button, the next mark's outline painted over
+// the mark before it and its dashes cut through the disc (Adi, on EIA's reading). ChartFigure
+// renders its children once per layer; each part draws only its layer's share: ChartMark its
+// outline in "outlines" and its button in "marks", ChartSpotlight only in "marks". So a mark
+// always covers any outline, at rest, hovered, focused, pinned or active, on every chart.
+export type ChartLayer = "outlines" | "marks";
+const FigureContext = createContext<ChartLayer | null>(null);
 
 // For parts drawn on the chart (ChartMark, ChartSpotlight): they're placed by fractions of the
-// image, so they only make sense inside a ChartFigure.
-export function useInChartFigure(part: string) {
-  if (!useContext(FigureContext)) throw new Error(`${part} must be inside a ChartFigure`);
+// image, so they only make sense inside a ChartFigure. Returns the layer being drawn.
+export function useInChartFigure(part: string): ChartLayer {
+  const layer = useContext(FigureContext);
+  if (!layer) throw new Error(`${part} must be inside a ChartFigure`);
+  return layer;
 }
 
 // "stacked" (default): up to 560px, centered. "side": the same below 1024px; from 1024px
@@ -82,7 +92,8 @@ export function ChartFigure({ image, alt, caption, layout = "stacked", imageTone
           className="chart-edge block h-auto w-full rounded-chart"
           priority
         />
-        <FigureContext.Provider value>{children}</FigureContext.Provider>
+        <FigureContext.Provider value="outlines">{children}</FigureContext.Provider>
+        <FigureContext.Provider value="marks">{children}</FigureContext.Provider>
       </div>
       {caption ? <p className="mt-3 text-caption text-ink-muted">{caption}</p> : null}
     </figure>
@@ -103,7 +114,8 @@ export type ChartMarkProps = {
   // What a screen reader hears, e.g. "Claim 1: 2019, about 24,000 riders a day". The note's
   // full text follows as the mark's description (aria-describedby), from its NoteText.
   description: string;
-  // The range variant: the span the note covers, outlined on the chart behind the mark. A
+  // The range variant: the span the note covers, outlined on the chart behind every mark (drawn
+  // in the figure's "outlines" layer, before any mark's button). A
   // dashed edge in the mark's resting edge color, turning #181818 when the pair is active,
   // with a 1px white line either side so it reads over bars and white alike. Decorative:
   // the mark and its description carry the meaning. Like the marks, it never fades while
@@ -112,51 +124,51 @@ export type ChartMarkProps = {
 };
 
 export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps) {
-  useInChartFigure("ChartMark");
+  const layer = useInChartFigure("ChartMark");
   const pair = useMarkPair(id);
-  return (
-    <>
-      {range ? (
-        <span
-          aria-hidden="true"
-          className={cx(
-            "pointer-events-none absolute border border-dashed ring-1 ring-mark inset-ring-1 inset-ring-mark",
-            "transition-colors duration-150 ease-out motion-reduce:transition-none",
-            pair.active ? "border-mark-edge-active" : "border-mark-edge",
-          )}
-          style={{
-            left: `${range.x * 100}%`,
-            top: `${range.y * 100}%`,
-            width: `${range.width * 100}%`,
-            height: `${range.height * 100}%`,
-          }}
-        />
-      ) : null}
-      <button
-        type="button"
-        aria-label={description}
-        aria-describedby={pair.textId}
-        aria-pressed={pair.pinned}
-        onClick={pair.togglePin}
-        {...pair.hoverProps}
-        {...pair.focusProps}
-        // The focus ring sits further out on the chart, with the gap filled white, so it
-        // reads over blue bars and clears the grown active mark. On a touch screen an
-        // invisible 44px circle (size-hit) around the 26px mark takes the tap; marks are
-        // placed at least 44px apart at 320px, so these never overlap (docs/design/reading.md).
-        // A tap looks exactly like a click: no tap highlight, and the ring is for keyboard
-        // focus only (focus-visible), never after a tap (2026-11-20, docs/decisions/reading.md).
+  if (layer === "outlines") {
+    return range ? (
+      <span
+        aria-hidden="true"
         className={cx(
-          "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer tap-highlight-none",
-          "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-mark",
-          kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
-          "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",
+          "pointer-events-none absolute border border-dashed ring-1 ring-mark inset-ring-1 inset-ring-mark",
+          "transition-colors duration-150 ease-out motion-reduce:transition-none",
+          pair.active ? "border-mark-edge-active" : "border-mark-edge",
         )}
-        style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-      >
-        <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} />
-      </button>
-    </>
+        style={{
+          left: `${range.x * 100}%`,
+          top: `${range.y * 100}%`,
+          width: `${range.width * 100}%`,
+          height: `${range.height * 100}%`,
+        }}
+      />
+    ) : null;
+  }
+  return (
+    <button
+      type="button"
+      aria-label={description}
+      aria-describedby={pair.textId}
+      aria-pressed={pair.pinned}
+      onClick={pair.togglePin}
+      {...pair.hoverProps}
+      {...pair.focusProps}
+      // The focus ring sits further out on the chart, with the gap filled white, so it
+      // reads over blue bars and clears the grown active mark. On a touch screen an
+      // invisible 44px circle (size-hit) around the 26px mark takes the tap; marks are
+      // placed at least 44px apart at 320px, so these never overlap (docs/design/reading.md).
+      // A tap looks exactly like a click: no tap highlight, and the ring is for keyboard
+      // focus only (focus-visible), never after a tap (2026-11-20, docs/decisions/reading.md).
+      className={cx(
+        "absolute grid -translate-x-1/2 -translate-y-1/2 cursor-pointer tap-highlight-none",
+        "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-mark",
+        kind === "claim" ? "rounded-mark" : "rounded-mark-limit",
+        "focus-visible:outline-offset-(--focus-ring-offset-chart-mark) focus-visible:ring-(length:--focus-ring-offset-chart-mark) focus-visible:ring-mark",
+      )}
+      style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+    >
+      <Mark kind={kind} placement="chart" label={id} pastel={pastelFor(id)} active={pair.active} />
+    </button>
   );
 }
 
