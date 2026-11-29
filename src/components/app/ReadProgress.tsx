@@ -46,13 +46,17 @@ export const STEPS = ["Finding the axes", "Reading the values", "Checking for tr
 // The note's line height, for Adi to compare on the workbench (2026-11-29, "Note line height",
 // ?noteleading=): text-caption's 1.45 first, then the CANDIDATE roles in globals.css. Literal class
 // names, so Tailwind finds them. "/" always takes text-caption.
-export type NoteLeading = "1.45" | "1.5" | "1.55" | "1.6" | "1.65";
+export type NoteLeading = "1.45" | "1.5" | "1.55" | "1.6" | "1.65" | "1.7" | "1.75" | "1.8" | "1.85";
 const NOTE_TYPE: Record<NoteLeading, string> = {
   "1.45": "text-caption",
   "1.5": "text-caption-150",
   "1.55": "text-caption-155",
   "1.6": "text-caption-160",
   "1.65": "text-caption-165",
+  "1.7": "text-caption-170",
+  "1.75": "text-caption-175",
+  "1.8": "text-caption-180",
+  "1.85": "text-caption-185",
 };
 
 // Why a real read takes a while: Adi's words, exactly (2026-11-29).

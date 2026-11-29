@@ -997,7 +997,7 @@ Adi's request and his words, exactly: while a chart is read for real, a note at 
 - **A sample's read keeps the Loader on the viewport's center.** It has no note, so there's nothing to space it against. Centered, it matches the Loader of the handoff into the reading (Questions.tsx), which sits the same way. Moving it to the space under the header (the center of what's left) would shift it 28px between the two waits for no reason.
 
 
-**The note's line height, for Adi to compare (2026-11-29).** Adi wants it marginally taller. A "Note line height" row on the workbench's panel (`?noteleading=1.45`, `1.5`, `1.55`, `1.6` or `1.65`), `text-caption`'s 1.45 first. The taller ones are candidate roles in `globals.css`, `text-caption-150` to `text-caption-165`, in `text-caption`'s format and marked CANDIDATE, to remove once Adi picks (as `text-failure`'s were, 2026-11-27). Only the note changes: 13px, tracking 0.005em (0.065px), weight 360, muted, centered, the same width and its 32px above the bottom. "/" keeps `text-caption` until a pick, and /system doesn't list the candidates.
+**The note's line height, for Adi to compare (2026-11-29).** Adi wants it marginally taller. A "Note line height" row on the workbench's panel (`?noteleading=1.45`, `1.5`, `1.55`, `1.6` or `1.65`, and, added later that day at Adi's request, `1.7`, `1.75`, `1.8` or `1.85`), `text-caption`'s 1.45 first. The taller ones are candidate roles in `globals.css`, `text-caption-150` to `text-caption-185`, in `text-caption`'s format and marked CANDIDATE, to remove once Adi picks (as `text-failure`'s were, 2026-11-27). Only the note changes: 13px, tracking 0.005em (0.065px), weight 360, muted, centered, the same width and its 32px above the bottom. "/" keeps `text-caption` until a pick, and /system doesn't list the candidates.
 
 | Line height | Computed | Lines at 390 | Lines at 1440 | 390x667 on "/": header → Loader = countdown → note |
 | --- | --- | --- | --- | --- |
@@ -1006,5 +1006,9 @@ Adi's request and his words, exactly: while a chart is read for real, a note at 
 | 1.55 | 20.15px | 5 | 4 | 162 = 162px |
 | 1.6 | 20.8px | 5 | 4 | 160 = 160px |
 | 1.65 | 21.45px | 5 | 4 | 158 = 158px |
+| 1.7 | 22.1px | 5 | 4 | 157 = 157px |
+| 1.75 | 22.75px | 5 | 4 | 155 = 155px |
+| 1.8 | 23.4px | 5 | 4 | 153 = 153px |
+| 1.85 | 24.05px | 5 | 4 | 152 = 152px |
 
 On the workbench (the note lifted over the panel) the two gaps are 36px less, and equal for every option.
