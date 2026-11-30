@@ -177,8 +177,10 @@ export function PasteFlow({
   onPasted?: (n: PasteNote) => void;
 }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
-  const coarse = useMedia("(pointer: coarse)");
-  const touch = settings.touch === "on" || coarse;
+  // The workbench's "touch: on" forces the phone's words. Otherwise CSS picks them by pointer
+  // (pointer-coarse:), so the server's HTML already has the right ones: picking them in JS after
+  // hydration flashed the mouse's "Drop a chart image here" on phones (Adi, 2026-11-30).
+  const touch = settings.touch === "on";
   const [stage, setStage] = useState<Stage>({ kind: "empty" });
   const ready = stage.kind === "empty";
   // The drop box's message: a refused file's, or a read that gave no reading (failure.ts).
@@ -448,6 +450,7 @@ type ScreenProps = {
   stage: Exclude<Stage, { kind: "questions" }>;
   drag: "image" | "not-image" | "unknown" | null;
   message: DropMessageProps | null;
+  // Forced by the workbench; else the pointer decides, in CSS (ByPointer).
   touch: boolean;
   logos: boolean;
   samples: Sample[];
@@ -456,6 +459,19 @@ type ScreenProps = {
 };
 
 // ---- Shared parts ----
+
+/** Words for a mouse or for a finger, picked in CSS by the pointer (as ReadingView's caption), so
+ *  they're right in the server's HTML and don't flash at hydration. The other is display: none, so
+ *  a screen reader hears one. The workbench's touch: on forces the finger's. */
+function ByPointer({ touch, fine, coarse }: { touch: boolean; fine: string; coarse: string }) {
+  if (touch) return coarse;
+  return (
+    <>
+      <span className="pointer-coarse:hidden">{fine}</span>
+      <span className="hidden pointer-coarse:inline">{coarse}</span>
+    </>
+  );
+}
 
 /** The read's progress, focused while it runs (a focus-target: no ring). */
 function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
@@ -593,9 +609,11 @@ function Samples(p: ScreenProps) {
             Add a screenshot or photo of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.
           </span>
           <span className="hidden sm:inline">
-            {p.touch
-              ? "Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
-              : `Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+            <ByPointer
+              touch={p.touch}
+              fine={`Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
+              coarse="Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+            />
           </span>
         </p>
 
@@ -624,7 +642,11 @@ function Samples(p: ScreenProps) {
               image's drag shows in the edge and fill, a non-image's in the browser's no-drop
               cursor; "Drop it to read it" and "Only an image can be read" are gone. */}
           <p id="drop-line" className="mt-4 text-heading text-ink">
-            {p.touch && !p.drag ? "Choose a chart image" : "Drop a chart image here"}
+            {p.drag ? (
+              "Drop a chart image here"
+            ) : (
+              <ByPointer touch={p.touch} fine="Drop a chart image here" coarse="Choose a chart image" />
+            )}
           </p>
           <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
             {FORMATS}
