@@ -17,9 +17,11 @@ Decided by Adi on 2026-11-17, replacing the floating pill nav. Because nothing i
 | `logo` | ReactNode, optional | A mark before the wordmark, drawn to fit 24px. Renders nothing when left out. Decorative: the link is named by the wordmark. |
 | `homeHref` | string, default `"/"` | where the wordmark goes |
 | `aria-label` | string, default `"Main"` | names the `nav` around the wordmark |
-| `children` | the theme switch (`ThemeToggle`) | the end of the row |
+| `children` | the theme switch (`ThemeToggle`); on the reading, the view switch (`ViewToggle`) before it | the end of the row, 8px apart (`gap-2`) |
 
 **The logo slot.** Left out, the wordmark starts at the column's edge. A logo goes in a 24px box (`size-6`), 8px (`gap-2`) before the wordmark, inside the home link. The row stays 44px tall whatever the slot holds, so adding a logo moves only the wordmark, 32px to the right. Nothing else on the page shifts.
+
+**Two pills on the reading (2026-12-02, the Walkthrough prototype).** While a reading is on screen the view switch, Reading and Walkthrough (`src/components/app/ViewToggle.tsx`), sits immediately left of the theme switch: the same `FloatingPill` and `IconButton`s, 8px apart. With the wordmark that row needs 346px, so narrower than that (a 320px phone) the row wraps and the two pills go to a second 44px row, 8px under the first, at its end. From 346px, and on every other page, it's one row as before.
 
 **The page below it** starts `page-start` under the row: `main` takes `pt-page-start`, 24px under 1024px and 48px from 1024px. The overline lands 80px from the top on phones and tablets, and 104px from 1024px.
 

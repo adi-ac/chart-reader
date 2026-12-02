@@ -8,6 +8,7 @@
 import type { Metadata } from "next";
 import { PasteFlow } from "@/components/app/PasteFlow";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { ViewToggle } from "@/components/app/ViewToggle";
 import { NavBar } from "@/components/ui";
 import { RECREATED_SAMPLES } from "@/samples";
 
@@ -25,6 +26,7 @@ export default function Home() {
   return (
     <>
       <NavBar>
+        <ViewToggle />
         <ThemeToggle />
       </NavBar>
       <PasteFlow samples={RECREATED_SAMPLES} />

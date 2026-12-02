@@ -27,6 +27,8 @@ Holds which pair is active. Wrap the ChartFigure and both NoteLists of one readi
 
 Ids must be unique across one reading: "1"–"9" for claims, "A"–"E" for limits. The chart mark and its note share the id.
 
+**Controlled (2026-12-02, the Walkthrough prototype).** `<MarkPairs active="2" onSelect={…}>` holds one pair active whatever is hovered or focused; a click or tap on a mark calls `onSelect(id)` instead of pinning it. Only the Walkthrough uses it.
+
 `useMarkPair(id)` is exported for a new component that has to join a pair. It returns `active`, `pinned`, `textId` (the id NoteText gives the note, for `aria-describedby`), `hoverProps` (pointer enter and leave, ignored for touch), `focusProps` and `togglePin`. ChartMark and NoteItem are built on it. Don't re-implement pairing.
 
 ## ChartFigure and ChartMark
@@ -34,6 +36,10 @@ Ids must be unique across one reading: "1"–"9" for claims, "A"–"E" for limit
 `ChartFigure` puts the chart image on the page: **560px stacked; the right column's width beside the header.** Up to 560px wide (`max-w-chart`), centered; with `layout="side"`, from 1024px (`side:`) it fills the right of the notes' two columns beside a ReadingHeader: (window − 96) ÷ 2, 464px at 1024 up to 602px from 1300. Its marks are placed by fractions of the image and stay 26px, so they keep their places at any width, and a range mark scales with the chart. It's `rounded-chart`, with a faint edge drawn inside it (`chart-edge`: `#181818` at 12%, the hairline's width, the same in both modes) and an optional caption below in `text-caption ink-muted`. The edge sits inside the image, so it changes neither the chart's size nor its marks' places. Use it for the one chart in a reading. Never put the image in a frame, a card or a shadow, or add a second edge.
 
 Besides ChartMark, a ChartFigure takes one other child: **ChartSpotlight**, the spotlight question's wash and ring, on the questions page only ([questions](questions.md)). While it's up, the image's own edge is off and the spotlight draws one over its wash. Don't put marks and a spotlight on the same chart.
+
+**ChartBand** (2026-12-02, a prototype, only in the Walkthrough) shows what the current mark is about: a soft band over each of its areas (`ScreenClaim.areas`, `ScreenLimit.areas` from `toReadingScreen`), in its pair's own hue, blended into the chart (multiplied on a light chart, screened on a dark one), and for a limit the limit's 45° lines over it; a limit with no area gets the lines over the whole chart. It draws in the figure's first layer, `"under"`, before every outline and mark. It glides from one mark's areas to the next over 320ms, ease-in-out, and moves at once under reduced motion. It has no token of its own yet ([gaps](gaps.md), item 48).
+
+**MarkPager** (2026-12-02, the same prototype) steps through a reading's marks: Back, one list marker per mark in order, active on the current one (`aria-current="step"`), and Next. Markers are 26px and 8px apart, 44px each with no gap on a touch screen.
 
 The caption is how to use the marks, so it renders as a paragraph, not a `figcaption`: a `figcaption` would become the figure's accessible name, and a screen reader would announce the figure as its instructions. Write it for each pointer when the words differ: the reading shows "Hover or focus a mark or a note to connect them. Click it to pin the pair." with `pointer-coarse:hidden`, and "Tap a mark or a note to connect them. Tap it again to let go." with `hidden pointer-coarse:inline`.
 
