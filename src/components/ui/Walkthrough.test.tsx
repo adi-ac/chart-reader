@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BAND_TIMING, ChartBand } from "./ChartBand";
 import { ChartFigure, ChartMark } from "./ChartFigure";
 import { MarkPairs } from "./Mark";
-import { IconButton } from "./IconButton";
 import { MarkPager } from "./MarkPager";
 import { ReadingHeader } from "./ReadingHeader";
 import { SectionHeader } from "./SectionHeader";
@@ -135,17 +134,4 @@ test("markers are the pill-control size, gap-3 apart in a row that scrolls when 
 test("the band's crossfade is short, the old band leaving first, reduced motion shorter still", () => {
   assert.ok(BAND_TIMING.out <= BAND_TIMING.in && BAND_TIMING.in <= 300);
   assert.ok(BAND_TIMING.quick < BAND_TIMING.out && BAND_TIMING.reduced < BAND_TIMING.out);
-});
-
-test("an icon button can show its label from the sm breakpoint; phones keep the icon", () => {
-  const icon = <svg aria-hidden="true" />;
-  const plain = renderToStaticMarkup(<IconButton icon={icon} label="Reading" />);
-  assert.match(plain, /size-pill-control/);
-  assert.doesNotMatch(plain, />Reading</);
-  const both = renderToStaticMarkup(<IconButton icon={icon} label="Reading" show="icon-label" />);
-  assert.match(both, /<svg[^>]*><\/svg><span class="text-label max-sm:hidden">Reading<\/span>/);
-  assert.match(both, /h-pill-control max-sm:w-pill-control/, "the pill control height, and square on a phone");
-  const label = renderToStaticMarkup(<IconButton icon={icon} label="Reading" show="label" pressed />);
-  assert.match(label, /<span class="contents sm:hidden"><svg/, "the icon only on a phone");
-  assert.match(label, /aria-pressed="true"/);
 });

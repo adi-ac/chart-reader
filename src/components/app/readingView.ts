@@ -11,15 +11,13 @@ export type ReadingViewKind = "reading" | "walkthrough";
 
 // Decided on the workbench (Adi, 2026-12-02) and no longer options: Back/Next primary, the band's
 // 4px radius and 1.33px edge, 28px markers 12px apart, a row that scrolls when it doesn't fit, the
-// Notes icon, Clean overlap between claims. Still open there:
+// Notes icon, Clean overlap between claims, an icon-only view switch. Still open there:
 export type WalkthroughOptions = {
   // The visible gap from the subheading's baseline to the chart: "48" (block, today's, the same as
   // the chart → the note), "44", "36" or "32" (Walkthrough.tsx).
   headGap: "48" | "44" | "36" | "32";
-  // The view switch from 640px (IconButton show): "icon", today's; "icon-label"; "label".
-  viewLabels: "icon" | "icon-label" | "label";
 };
-export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { headGap: "48", viewLabels: "icon" };
+export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { headGap: "48" };
 
 type State = { shown: boolean; view: ReadingViewKind; options: WalkthroughOptions };
 let state: State = { shown: false, view: "reading", options: DEFAULT_WALKTHROUGH };

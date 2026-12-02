@@ -109,8 +109,6 @@ It doesn't scale while pressed (at 28px, 0.98 is half a pixel): its fill changes
 | `pressed` | boolean, or leave it out | Pass a boolean for a toggle: `true` fills it with the sky wash and sets `aria-pressed`. Leave it out for a plain action. `pressed={false}` still announces a toggle. |
 | native button props | all but `className`, `style`, `children`, `title`, `aria-label`, `aria-pressed` | |
 
-**`show`** (2026-12-02, the view switch, a workbench option): from 640px an IconButton can show its label beside its icon (`"icon-label"`) or alone (`"label"`), in `text-label`, the type of status chips and tags; the button keeps its 28px height and widens 10px each side. Under 640px it's the icon alone. Default `"icon"`; the theme switch stays icon only.
-
 A new icon goes in `icons.tsx`, drawn like the others: a 16-unit grid, 1.75 stroke, round caps, `aria-hidden`, at `size-3` (12px) for an IconButton or `size-3.5` (14px) beside words or alone in a Button `size="icon"` (`ArrowLeftIcon`, 2026-11-22). Export it from `index.ts`. `StatusIcon`, `AlertIcon` and `Spinner` are internal to StatusChip, TextInput and Button.
 
 ```tsx
