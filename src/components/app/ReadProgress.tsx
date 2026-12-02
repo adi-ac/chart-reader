@@ -12,7 +12,7 @@
 // before.
 //
 // A real read (2026-11-29, Adi) also counts down, on a second line under the status: "Estimated
-// time remaining: 65 seconds", once a second, then "Almost done" past the estimate (countdown.ts).
+// time remaining: 60 seconds", once a second, then "Almost done" past the estimate (countdown.ts).
 // Adi's picks (2026-11-29): the status line's own type role in ink-muted, right under it (no gap:
 // at text-note's 1.75 the two line boxes already hold about 11px between the lines' ink), tabular
 // figures so it doesn't jitter, centered. The status line, the countdown and the note are all
