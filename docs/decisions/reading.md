@@ -1419,3 +1419,31 @@ Adi approved merging the branch into main. Three things decided with it:
 - **Phones' Back and Next are filled, arrow-only buttons** (Adi signs off by approving this merge): primary 38px squares (`Button size="icon-compact"`), named "Back" and "Next", with the 44px touch circle, pulled 4px into the gutter. From 640px they keep their words. It's the second single-icon action after the questions page's Back (`DESIGN.md`, "Choosing between look-alikes").
 - **The phone note area stays reserved at the longest note's height** (Adi's decision), so Back and Next don't move as you step while scrolled to the bottom, though it leaves an empty band under a short note on Pew watchdog (up to 195px at 390, 223px at 320) and BLS productivity (150px, 176px).
 
+### 2026-12-02: The site's icons and share metadata (on the branch)
+
+Adi's icon and share card. Favicon and touch icon only: no web manifest or Android icons (Adi's choice).
+
+- **The icon:** Phosphor's "presentation-chart", Regular weight, from `@phosphor-icons/core` 2.1.1 (`assets/regular/presentation-chart.svg`, a 256 grid). **Phosphor Icons, MIT License, © 2023 Phosphor Icons.** In "Deep blue":
+  - the tile is the dark primary fill, `oklch(0.255 0.053 249)` = **#0b243b**;
+  - the glyph is the dark primary label, `oklch(0.83 0.084 249)` = **#9dccfc**;
+  - both are in sRGB's gamut, so the hex values are exact conversions, not clipped. The files carry the hex.
+  - The glyph sits at 72% of the tile: `translate(36 34) scale(0.72)` in the 256 grid.
+- **The files** (`src/app`, which Next turns into tags):
+  - `icon.svg`: the tile with rounded corners (`rx` 48 of 256) and the glyph, the same in light and dark tabs.
+  - `favicon.ico`: 16, 32 and 48px, each drawn by Chromium from `icon.svg` at its own size (`scripts/icons.mjs`), not scaled down.
+  - `apple-icon.png`: 180 × 180, the full-bleed square tile with no rounded corners and no alpha channel (iOS rounds it), the glyph placed the same way.
+- **At 16px the Regular weight goes faint**, as expected and as Adi chose. Checked on mock light and dark tab bars at 1× and 2×:
+  - at 1×, the board's outline reads, but its 1.2px strokes blur and the three bars and the legs become a soft blue smudge;
+  - at 2× (16px on a retina screen) and at 32px it's crisp.
+  - On a dark tab bar the navy tile is close to the strip's own dark, so the light-blue glyph carries it.
+- **Share metadata** (`layout.tsx`):
+  - Open Graph: title "ChartReader", the description, `siteName`, type `website`, url "/".
+  - The Twitter card is `summary_large_image`.
+  - The image is Adi's `opengraph-image.jpg` (1200 × 630), with its alt text in `opengraph-image.alt.txt`: "ChartReader reading a BLS labor productivity chart: a headline and subheading beside the chart with numbered marks, and the reading's claims and limits below."
+  - Next 16 gives the Twitter card the same image (`twitter:image`, with its alt, type and size), so there's no separate `twitter-image`.
+  - `page.tsx` no longer sets its own Open Graph and Twitter card (it had a `summary` card), so the layout's apply.
+  - **Checked** in the built `<head>`: `og:image` is `https://adi-chartreader.vercel.app/opengraph-image.jpg?…` (absolute, from `metadataBase`), 1200 × 630, `image/jpeg`, with `og:image:alt`, and there are `twitter:card` `summary_large_image` and `twitter:image`.
+- **Theme color** (`viewport` in `layout.tsx`): the page's color by the device's setting, light #fcfcfc (`oklch(0.99 0 0)`) and dark #131313 (`oklch(0.185 0 0)`), as two `theme-color` tags with `prefers-color-scheme` media. The in-app theme switch can't reach them.
+- **robots.txt** (`robots.ts`): allows "/", and disallows `/proto`, `/system`, `/test-screen` and `/test-questions`, which are noindex already. No sitemap for one page.
+- **`/system`** has an Icons section: the icon at 16, 32 and 48 and the favicon at 16 and 32 on light and dark, the touch icon at 180, and the share image with its alt text.
+
