@@ -1411,3 +1411,11 @@ Two phone changes (under 640px) from Adi. Desktop and tablet are unchanged.
 - **How:** the reading's header is trimmed at the subheading's baseline on phones only (`ReadingHeader trim="phone"`, `max-sm:text-box-end`), so its `block` (48px) gap is the gap you see. The 9px was the subheading's leading under its letters.
 - **Tablets (640–1023px)** still measure 57px in the reading against the Walkthrough's 48px, as before; they stay as they are.
 
+### 2026-12-02: Merged into main (Adi: "Merge it")
+
+Adi approved merging the branch into main. Three things decided with it:
+
+- **The subheading → chart gap is 48px** in the Walkthrough: `block`, measured from the subheading's last baseline (the header is trimmed, `text-box-end`) to the chart's top edge, the same as the chart → "What it shows". 44, 36 and 32px weren't taken. The Subheading gap control (`headgap=`) and the Walkthrough's options in the view store (`readingView.ts`) are gone; the Walkthrough has no workbench options left.
+- **Phones' Back and Next are filled, arrow-only buttons** (Adi signs off by approving this merge): primary 38px squares (`Button size="icon-compact"`), named "Back" and "Next", with the 44px touch circle, pulled 4px into the gutter. From 640px they keep their words. It's the second single-icon action after the questions page's Back (`DESIGN.md`, "Choosing between look-alikes").
+- **The phone note area stays reserved at the longest note's height** (Adi's decision), so Back and Next don't move as you step while scrolled to the bottom, though it leaves an empty band under a short note on Pew watchdog (up to 195px at 390, 223px at 320) and BLS productivity (150px, 176px).
+
