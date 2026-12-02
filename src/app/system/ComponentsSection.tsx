@@ -299,6 +299,18 @@ export function ComponentsSection() {
               <IconButton icon={<PlayIcon />} label="Walkthrough" data-preview="hover" tabIndex={-1} />
             </FloatingPill>
           </Cell>
+          <Cell label="the view switch, icon and label (a workbench option; from the sm breakpoint)">
+            <FloatingPill role="group" aria-label="Example view switch with labels">
+              <IconButton icon={<ReadingIcon />} label="Reading" show="icon-label" pressed />
+              <IconButton icon={<PlayIcon />} label="Walkthrough" show="icon-label" />
+            </FloatingPill>
+          </Cell>
+          <Cell label="the view switch, label only (a workbench option; from the sm breakpoint)">
+            <FloatingPill role="group" aria-label="Example view switch, labels only">
+              <IconButton icon={<ReadingIcon />} label="Reading" show="label" pressed />
+              <IconButton icon={<PlayIcon />} label="Walkthrough" show="label" />
+            </FloatingPill>
+          </Cell>
           <Cell label="group: focus">
             <FloatingPill role="group" aria-label="Example theme switch, focused">
               <IconButton icon={<SystemIcon />} label="System theme" />

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BAND_TIMING, ChartBand } from "./ChartBand";
 import { ChartFigure, ChartMark } from "./ChartFigure";
 import { MarkPairs } from "./Mark";
+import { IconButton } from "./IconButton";
 import { MarkPager } from "./MarkPager";
 import { ReadingHeader } from "./ReadingHeader";
 import { SectionHeader } from "./SectionHeader";
@@ -35,7 +36,7 @@ test("the band is drawn once, before every mark", () => {
     <MarkPairs active="1">
       <ChartFigure image={image} alt="A chart">
         <ChartMark id="1" kind="claim" x={0.1} y={0.3} range={{ x: 0, y: 0, width: 0.2, height: 0.2 }} description="Claim 1" />
-        <ChartBand id="1" kind="claim" areas={[{ x: 0, y: 0, width: 0.2, height: 0.2 }]} slots={1} />
+        <ChartBand id="1" kind="claim" areas={[{ x: 0, y: 0, width: 0.2, height: 0.2 }]} />
       </ChartFigure>
     </MarkPairs>,
   );
@@ -44,7 +45,6 @@ test("the band is drawn once, before every mark", () => {
   const mark = html.search(/<button type="button"/);
   assert.equal(bands.length, 1);
   assert.ok(bands[0] < outline && bands[0] < mark, "the band is under the outlines and the marks, wherever it is in the children");
-  assert.match(html, /--band:var\(--color-mark-pair-1\)/);
 });
 
 test("the pager marks the current step and disables Back at the start", () => {
@@ -132,10 +132,20 @@ test("markers are the pill-control size, gap-3 apart in a row that scrolls when 
   assert.match(html, /<ol aria-label="Claims" data-fade="none" class="pager-scroll [^"]*justify-center-safe gap-3 overflow-x-auto/);
 });
 
-test("band transitions stay short, exits faster than entrances, reduced motion a plain short fade", () => {
-  for (const [name, t] of Object.entries(BAND_TIMING)) {
-    assert.ok(t.out <= t.in, `${name}: the old band leaves no slower than the new one arrives`);
-    assert.ok(t.in <= 300, `${name}: in within 300ms`);
-  }
-  assert.deepEqual(BAND_TIMING.reduced.enter, { opacity: true }, "reduced motion: a plain fade, no scale, drift or blur");
+test("the band's crossfade is short, the old band leaving first, reduced motion shorter still", () => {
+  assert.ok(BAND_TIMING.out <= BAND_TIMING.in && BAND_TIMING.in <= 300);
+  assert.ok(BAND_TIMING.quick < BAND_TIMING.out && BAND_TIMING.reduced < BAND_TIMING.out);
+});
+
+test("an icon button can show its label from the sm breakpoint; phones keep the icon", () => {
+  const icon = <svg aria-hidden="true" />;
+  const plain = renderToStaticMarkup(<IconButton icon={icon} label="Reading" />);
+  assert.match(plain, /size-pill-control/);
+  assert.doesNotMatch(plain, />Reading</);
+  const both = renderToStaticMarkup(<IconButton icon={icon} label="Reading" show="icon-label" />);
+  assert.match(both, /<svg[^>]*><\/svg><span class="text-label max-sm:hidden">Reading<\/span>/);
+  assert.match(both, /h-pill-control max-sm:w-pill-control/, "the pill control height, and square on a phone");
+  const label = renderToStaticMarkup(<IconButton icon={icon} label="Reading" show="label" pressed />);
+  assert.match(label, /<span class="contents sm:hidden"><svg/, "the icon only on a phone");
+  assert.match(label, /aria-pressed="true"/);
 });

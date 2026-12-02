@@ -41,14 +41,9 @@ export type WalkthroughProps = {
 export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
   const { claims } = reading;
   const { options } = useReadingView();
-  // The current claim, and which way the last step went (Reveal wipes that way).
-  const [{ index, direction }, setStep] = useState<{ index: number; direction: 1 | -1 }>({ index: 0, direction: 1 });
+  const [index, setStep] = useState(0);
   const setIndex = useCallback(
-    (to: (i: number) => number) =>
-      setStep((s) => {
-        const i = Math.max(0, Math.min(claims.length - 1, to(s.index)));
-        return i === s.index ? s : { index: i, direction: i > s.index ? 1 : -1 };
-      }),
+    (to: (i: number) => number) => setStep((i) => Math.max(0, Math.min(claims.length - 1, to(i)))),
     [claims.length],
   );
   const current = claims[Math.min(index, claims.length - 1)];
@@ -73,7 +68,6 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
 
   const select = useCallback((id: string) => go(claims.findIndex((c) => c.id === id)), [go, claims]);
   if (!current) return null;
-  const slots = Math.max(1, ...claims.map((c) => c.areas.length));
 
   return (
     <main className="flex w-full flex-1 flex-col">
@@ -88,7 +82,7 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
                 2026-12-02: 44, 36 or 32px). The chart → "What it shows"'s capitals stays block. */}
             <div className={HEAD_GAP[options.headGap]}>
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
-                <ChartBand id={current.id} kind="claim" areas={current.areas} slots={slots} transition={options.bandTransition} direction={direction} />
+                <ChartBand id={current.id} kind="claim" areas={current.areas} />
                 {claims.map((c) => (
                   <ChartMark key={c.id} id={c.id} kind="claim" x={c.mark.x} y={c.mark.y} description={c.markDescription} />
                 ))}

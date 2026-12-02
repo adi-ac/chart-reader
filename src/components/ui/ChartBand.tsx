@@ -3,7 +3,7 @@
 // Inside a ChartFigure, in its "under" layer, so every outline and mark draws over it.
 //
 //   <ChartFigure image={chart} alt="…">
-//     <ChartBand id="2" areas={claim.areas} slots={3} />
+//     <ChartBand id="2" kind="claim" areas={claim.areas} />
 //     …ChartMarks…
 //   </ChartFigure>
 //
@@ -19,14 +19,15 @@
 //   whole chart: only its lines do, since a hue over the whole chart would recolor every series.
 // - Each area is padded 4px, and a point is drawn at least 20px across, so it can be seen. Its
 //   corners are 4px (radius-link) and a 1.33px line in its own hue runs round it (Adi, 2026-12-02).
-// - The glide: from one mark to the next, each band moves from where the last one was over 320ms,
-//   ease-in-out, as the spotlight does (something on screen moving); a claim's hue and a limit's
-//   lines cross-fade over 150ms. Under reduced motion it moves at once.
+// - From one mark to the next, "Clean overlap" (Adi, 2026-12-02): the old band fades out where it
+//   is and the new one fades in where it belongs, with no travel. Where they cover the same spot,
+//   the new band is there at full strength, starting in the old band's colour and changing to its
+//   own over the same time, so the two hues never mix into a muddy patch (LayerBand, below).
+// - Entering, the band is simply there, in the first frame.
 //
 // Decorative (aria-hidden): the mark's words below the chart say what it's about.
 import { type CSSProperties, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInChartFigure } from "./ChartFigure";
-import { cx } from "./cx";
 import type { MarkKind } from "./Mark";
 import { pastelFor } from "./pastel";
 
@@ -39,16 +40,8 @@ export type ChartBandProps = {
   kind: MarkKind;
   // What it's about on the chart. Empty: the whole chart (a limit with no chart mark).
   areas: BandArea[];
-  // The most areas any mark on this chart has, so a band always has one to glide from.
-  slots: number;
-  // How the band goes from one mark to the next (a workbench option, 2026-12-02): "glide" (today's),
-  // or one of the crossfade family (below). Entering, the band is always just there.
-  transition?: BandTransition;
-  // The step's direction, for "drift": 1 forward (it settles from the left), -1 back.
-  direction?: 1 | -1;
 };
 
-export type BandTransition = "glide" | "crossfade" | "crossfade-clean" | "soft-scale" | "drift" | "blur" | "slow-crossfade";
 
 // The band's corners and edge (Adi, 2026-12-02, picked on the workbench): a link focus ring's 4px
 // radius (radius-link), and a 1.33px line round it in its own hue, an active mark's edge
@@ -56,13 +49,11 @@ export type BandTransition = "glide" | "crossfade" | "crossfade-clean" | "soft-s
 const CORNERS = "var(--radius-link)";
 const EDGE = "var(--mark-edge-active)";
 
-const GLIDE_MS = 320;
 const PAD = 4;
 const MIN = 20;
 // mark-stripes' lines: 1px every 4px (--mark-stripe-width, --mark-stripe-period).
 const STRIPE = 1;
 const PERIOD = 4;
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const subscribeReduced = (cb: () => void) => {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -73,7 +64,6 @@ const useReducedMotion = () =>
   useSyncExternalStore(subscribeReduced, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
 
 type Rect = { x: number; y: number; w: number; h: number };
-type Slot = Rect & { shown: boolean };
 
 // An area in pixels: padded, at least MIN across, and kept on the chart.
 function toRect(a: BandArea, w: number, h: number): Rect {
@@ -86,22 +76,13 @@ function toRect(a: BandArea, w: number, h: number): Rect {
   return { x: x0, y: y0, w: Math.min(w, cx + hw) - x0, h: Math.min(h, cy + hh) - y0 };
 }
 
-// Every slot's target: one per area; a slot with no area of its own sits on the last one, hidden,
-// so it fades where it is and the next mark's band can grow from there.
-function targets(areas: BandArea[], slots: number, w: number, h: number): Slot[] {
-  const rects = areas.length > 0 ? areas.map((a) => toRect(a, w, h)) : [{ x: 0, y: 0, w, h }];
-  return Array.from({ length: Math.max(slots, rects.length, 1) }, (_, i) => ({
-    ...rects[Math.min(i, rects.length - 1)],
-    shown: i < rects.length,
-  }));
+// A band's rects: one per area, or the whole chart for a limit with no area.
+function rectsOf(areas: BandArea[], w: number, h: number): Rect[] {
+  return areas.length > 0 ? areas.map((a) => toRect(a, w, h)) : [{ x: 0, y: 0, w, h }];
 }
-
-const mix = (a: number, b: number, e: number) => a + (b - a) * e;
-
 // Drawn once, in the figure's "under" layer (ChartFigure draws its children once per layer).
 export function ChartBand(props: ChartBandProps) {
-  if (useInChartFigure("ChartBand") !== "under") return null;
-  return (props.transition ?? "glide") === "glide" ? <SlotBand {...props} /> : <LayerBand {...props} />;
+  return useInChartFigure("ChartBand") === "under" ? <LayerBand {...props} /> : null;
 }
 
 // The chart's drawn size, so padding and corners are true pixels at any width. Measured before the
@@ -141,112 +122,42 @@ function Hatch({ id }: { id: string }) {
   );
 }
 
-const fade = "transition-opacity duration-150 ease-out motion-reduce:transition-none";
-// A claim's hue fades from the last pair's as the band glides.
-// design-lint-allow: a list of properties to transition, not a design value
-const fadeFill = "transition-[opacity,fill] duration-150 ease-out motion-reduce:transition-none";
+const rx = (whole: boolean) => ({ rx: whole ? "0" : CORNERS }) as CSSProperties;
 
-// One area's band: its fill in the pair's hue, a limit's lines over it, and its 1.33px edge.
-function Shapes({ r, kind, whole, hatchId, glide }: { r: Rect; kind: MarkKind; whole: boolean; hatchId: string; glide: boolean }) {
-  const rx = { rx: whole ? "0" : CORNERS } as CSSProperties;
-  return (
-    <>
-      <rect x={r.x} y={r.y} width={r.w} height={r.h} style={rx} className={cx("chart-band-fill", glide && fadeFill, kind === "claim" || !whole ? "opacity-100" : "opacity-0")} />
-      <rect x={r.x} y={r.y} width={r.w} height={r.h} style={rx} fill={`url(#${CSS.escape(hatchId)})`} className={cx(glide && fade, kind === "limit" ? "opacity-100" : "opacity-0")} />
-      {!whole ? <rect x={r.x} y={r.y} width={r.w} height={r.h} style={{ ...rx, strokeWidth: EDGE } as CSSProperties} className={cx("chart-band-edge", glide && fadeFill)} /> : null}
-    </>
-  );
+// A band's fill: each area in the pair's hue, a limit's lines over it.
+function Fills({ rects, kind, whole, hatchId }: { rects: Rect[]; kind: MarkKind; whole: boolean; hatchId: string }) {
+  return rects.map((r, i) => (
+    <g key={i}>
+      <rect x={r.x} y={r.y} width={r.w} height={r.h} style={rx(whole)} className={kind === "claim" || !whole ? "chart-band-fill" : "chart-band-fill opacity-0"} />
+      {kind === "limit" ? <rect x={r.x} y={r.y} width={r.w} height={r.h} style={rx(whole)} fill={`url(#${CSS.escape(hatchId)})`} /> : null}
+    </g>
+  ));
 }
 
-// Glide (today's): one band whose slots move from one claim's areas to the next.
-function SlotBand({ id, kind, areas, slots }: ChartBandProps) {
-  const reduced = useReducedMotion();
-  const hatchId = useId();
-  const { size, svgRef } = useChartSize();
-
-  // The slots on screen: gliding toward the targets, or at them.
-  const [drawn, setDrawn] = useState<Slot[] | null>(null);
-  const shown = useRef<Slot[] | null>(null);
-  const sizeWas = useRef("");
-  const key = `${id}|${JSON.stringify(areas)}|${slots}|${size?.w}x${size?.h}`;
-  useLayoutEffect(() => {
-    // Placing the band, with no glide (the first band, a resize, reduced motion), happens
-    // before the paint, so it's never a frame behind the chart; only the glide runs on frames.
-    let raf = 0;
-    const at = (slots: Slot[] | null) => {
-      shown.current = slots;
-      setDrawn(slots);
-    };
-    if (!size || !id) return at(null);
-    const to = targets(areas, slots, size.w, size.h);
-    const from = shown.current;
-    const resized = sizeWas.current !== `${size.w}x${size.h}`;
-    sizeWas.current = `${size.w}x${size.h}`;
-    if (!from || from.length !== to.length || resized || reduced) return at(to);
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / GLIDE_MS);
-      const e = easeInOutCubic(t);
-      const next = to.map((r, i) => ({
-        x: mix(from[i].x, r.x, e),
-        y: mix(from[i].y, r.y, e),
-        w: mix(from[i].w, r.w, e),
-        h: mix(from[i].h, r.h, e),
-        shown: r.shown,
-      }));
-      shown.current = next;
-      setDrawn(next);
-      if (t < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    // Interrupted by the next mark: the next glide starts from where this one got to.
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, reduced]);
-
-  const whole = areas.length === 0;
-  return (
-    <svg
-      ref={svgRef}
-      aria-hidden="true"
-      data-chart-band={drawn ? "" : undefined}
-      className="chart-band chart-band-hues clip-chart pointer-events-none absolute inset-0 size-full"
-      style={hueVars(id)}
-      viewBox={size ? `0 0 ${size.w} ${size.h}` : undefined}
-    >
-      <Hatch id={hatchId} />
-      {drawn?.map((r, i) => (
-        <g key={i} className={cx(fade, !r.shown && "opacity-0")}>
-          <Shapes r={r} kind={kind} whole={whole} hatchId={hatchId} glide />
-        </g>
-      ))}
-    </svg>
-  );
+// A band's 1.33px edge in its own hue.
+function Edges({ rects, whole }: { rects: Rect[]; whole: boolean }) {
+  if (whole) return null;
+  return rects.map((r, i) => (
+    <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} style={{ ...rx(whole), strokeWidth: EDGE } as CSSProperties} className="chart-band-edge" />
+  ));
 }
 
-// The crossfade family: each claim's band is its own layer, drawn where it belongs in its own hue;
-// stepping, the old layer fades out where it is and the new one fades in where it belongs, with no
-// travel across the chart. Each layer has two groups: the outer one fades it out when it leaves; the
-// inner one plays its entrance (a fade, and for some options a small scale, drift or blur). They're
-// Web Animations, so a fast second step starts each from where it is, not from the beginning.
-// On a step, the most visible band before it fades out as usual; the next most visible fades fast
-// (60ms), and the new band waits those 60ms before it fades in, so at most two bands show at once and
-// nothing showing vanishes in a frame; any fainter band is dropped.
-const EASE_OUT = "cubic-bezier(0.32, 0.72, 0, 1)";
-const EASE_IN = "cubic-bezier(0.4, 0, 1, 1)";
-const EASE = "cubic-bezier(0.25, 0.1, 0.25, 1)";
-type Entrance = { opacity: true; scale?: number; drift?: number; blur?: number };
-export const BAND_TIMING: Record<Exclude<BandTransition, "glide"> | "reduced", { out: number; outEase: string; in: number; inEase: string; enter: Entrance }> = {
-  crossfade: { out: 140, outEase: EASE_IN, in: 200, inEase: EASE_OUT, enter: { opacity: true } },
-  // The same timing; where the old and new bands overlap, the new one shows there at once (below).
-  "crossfade-clean": { out: 140, outEase: EASE_IN, in: 200, inEase: EASE_OUT, enter: { opacity: true } },
-  "soft-scale": { out: 140, outEase: EASE_IN, in: 220, inEase: EASE_OUT, enter: { opacity: true, scale: 0.97 } },
-  drift: { out: 140, outEase: EASE_IN, in: 220, inEase: EASE_OUT, enter: { opacity: true, drift: 5 } },
-  blur: { out: 140, outEase: EASE_IN, in: 220, inEase: EASE_OUT, enter: { opacity: true, blur: 3 } },
-  "slow-crossfade": { out: 240, outEase: EASE, in: 300, inEase: EASE, enter: { opacity: true } },
-  // Reduced motion: every option is a plain short crossfade.
-  reduced: { out: 120, outEase: EASE_IN, in: 120, inEase: EASE_OUT, enter: { opacity: true } },
-};
+// Clean overlap (Adi's pick, 2026-12-02): each claim's band is its own layer, drawn where it belongs
+// in its own hue. Stepping, the old band fades out where it is and the new one fades in where it
+// belongs. Where the two cover the same spot, the old band's fill is masked out and the new band is
+// there at full strength, its colour changing from the old band's to its own over the same time as
+// the fades, so the shared spot reads as one band changing colour, never two hues mixing into a
+// muddy patch; outlines fade like the rest. Every part of a step starts on the same frame and eases
+// out (easeOutCubic), so the old band starts leaving at once: with an ease-in it held at full for
+// about five frames and then dropped, and a new band entirely inside the old one (Pew watchdog,
+// claim 8 → 7) popped in at full: a stutter (2026-12-02).
+//
+// Quick steps: Web Animations, so each part starts from where it is. On a step the most visible
+// band before it fades out as usual; the next most visible fades fast (60ms), and the new band waits
+// those 60ms, so at most two bands show at once and nothing showing vanishes in a frame; any fainter
+// band is dropped. Reduced motion: the same, at 120ms.
+const EASE_OUT = "cubic-bezier(0.33, 1, 0.68, 1)";
+export const BAND_TIMING = { out: 180, in: 200, quick: 60, reduced: 120 } as const;
 
 type Layer = {
   key: number;
@@ -254,31 +165,29 @@ type Layer = {
   id: string;
   kind: MarkKind;
   areas: BandArea[];
-  direction: 1 | -1;
   first: boolean;
   // A band that's leaving, but not the most visible of those before the new one: it fades fast.
   quick?: boolean;
-  // Clean overlap: the areas of the band it replaced, where it shows at full strength at once.
-  hold?: BandArea[];
+  // The band it replaced: its areas (where this one shows at full at once) and its key (whose
+  // colour that spot starts in).
+  hold?: { areas: BandArea[]; from: number };
 };
-const QUICK_OUT = 60;
 
 // How much of a layer shows: its own opacity times its entrance's.
 function visibility(g: SVGGElement) {
-  const inner = g.firstElementChild as SVGGElement | null;
-  return (parseFloat(getComputedStyle(g).opacity) || 0) * (inner ? parseFloat(getComputedStyle(inner).opacity) || 0 : 1);
+  const enter = g.querySelector<SVGGElement>("[data-enter]");
+  return (parseFloat(getComputedStyle(g).opacity) || 0) * (enter ? parseFloat(getComputedStyle(enter).opacity) || 0 : 1);
 }
 
-function LayerBand({ id, kind, areas, transition = "crossfade", direction = 1 }: ChartBandProps) {
+function LayerBand({ id, kind, areas }: ChartBandProps) {
   const reduced = useReducedMotion();
   const hatchId = useId();
-  const maskId = useId();
+  const defsId = useId();
   const { size, svgRef } = useChartSize();
   const [layers, setLayers] = useState<Layer[]>([]);
   const next = useRef(0);
   const groups = useRef(new Map<number, SVGGElement>());
   const started = useRef(new Set<string>());
-  const clean = transition === "crossfade-clean" && !reduced;
 
   // A new claim: a new layer. The first one (entering the Walkthrough) is simply there.
   const claimKey = `${id}|${JSON.stringify(areas)}`;
@@ -293,67 +202,65 @@ function LayerBand({ id, kind, areas, transition = "crossfade", direction = 1 }:
     setLayers((prev) => {
       // Already the newest (an effect run twice, as React's development mode does on mount).
       if (prev[prev.length - 1]?.claim === claimKey) return prev;
-      // The most visible band before the new one fades out as usual; the next most visible fades
-      // fast from where it is, so nothing still showing vanishes in a frame; any fainter one is
-      // dropped.
       const old = [...prev].sort((a, b) => (seen.get(b.key) ?? 0) - (seen.get(a.key) ?? 0)).slice(0, 2);
       const kept = prev.filter((l) => old.includes(l)).map((l) => (l === old[1] ? { ...l, quick: true } : l));
-      return [...kept, { key, claim: claimKey, id, kind, areas, direction, first: prev.length === 0, hold: old[0]?.areas }];
+      const hold = old[0] ? { areas: old[0].areas, from: old[0].key } : undefined;
+      return [...kept, { key, claim: claimKey, id, kind, areas, first: prev.length === 0, hold }];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [claimKey]);
 
-  // Start each layer's animation once: the current one in, the ones before it out.
+  // Start each layer's animations once, all on the same frame: the current one in, those before
+  // it out.
   useLayoutEffect(() => {
-    const timing = reduced ? BAND_TIMING.reduced : BAND_TIMING[transition as Exclude<BandTransition, "glide">];
+    const out = reduced ? BAND_TIMING.reduced : BAND_TIMING.out;
+    const into = reduced ? BAND_TIMING.reduced : BAND_TIMING.in;
+    const now = document.timeline.currentTime;
+    const begin = (a: Animation) => {
+      a.startTime = now;
+      return a;
+    };
     const current = layers[layers.length - 1];
-    let quickMs = 0;
+    let wait = 0;
     for (const layer of layers) {
       const g = groups.current.get(layer.key);
       if (!g) continue;
       const exit = `${layer.quick ? "quick" : "out"}${layer.key}`;
-      if (layer !== current && !started.current.has(exit)) {
-        started.current.add(exit);
-        // From where it is: keep its entrance as it is now (opacity, scale, drift, blur), then fade
-        // out, in the share of the fade it has left.
-        const from = visibility(g);
-        g.getAnimations({ subtree: true }).forEach((a) => {
-          a.commitStyles();
-          a.cancel();
-        });
-        const outer = parseFloat(getComputedStyle(g).opacity) || 0;
-        const ms = (layer.quick ? Math.min(QUICK_OUT, timing.out) : timing.out) * from;
-        if (layer.quick) quickMs = Math.max(quickMs, ms);
-        const out = g.animate([{ opacity: outer }, { opacity: 0 }], { duration: ms, easing: timing.outEase, fill: "forwards" });
-        out.onfinish = () => setLayers((ls) => ls.filter((l) => l.key !== layer.key));
-      }
+      if (layer === current || started.current.has(exit)) continue;
+      started.current.add(exit);
+      // From where it is: keep its entrance (opacity, colour) as it is now, then fade out, in the
+      // share of the fade it has left.
+      const from = visibility(g);
+      g.getAnimations({ subtree: true }).forEach((a) => {
+        a.commitStyles();
+        a.cancel();
+      });
+      const outer = parseFloat(getComputedStyle(g).opacity) || 0;
+      const ms = (layer.quick ? Math.min(BAND_TIMING.quick, out) : out) * from;
+      if (layer.quick) wait = Math.max(wait, ms);
+      const fade = begin(g.animate([{ opacity: outer }, { opacity: 0 }], { duration: ms, easing: EASE_OUT, fill: "forwards" }));
+      fade.onfinish = () => setLayers((ls) => ls.filter((l) => l.key !== layer.key));
     }
-    if (current && !started.current.has(`in${current.key}`)) {
-      started.current.add(`in${current.key}`);
-      const inner = groups.current.get(current.key)?.firstElementChild as SVGGElement | null;
-      if (inner && !current.first) {
-        const e = timing.enter;
-        const from: Keyframe = { opacity: 0 };
-        const to: Keyframe = { opacity: 1 };
-        // design-lint-allow: a Web Animation's keyframes (a light blur), not a design value
-        if (e.blur) [from.filter, to.filter] = [`blur(${e.blur}px)`, "blur(0px)"];
-        // When a second old band is fading fast, the new one waits for it: never three showing.
-        const options = { duration: timing.in, delay: quickMs, easing: timing.inEase, fill: "backwards" } as const;
-        inner.animate([from, to], options);
-        // Scale and drift move each area about its own box, so a claim's far-apart areas don't
-        // travel toward each other.
-        const move: [string, string] | null = e.scale
-          ? [`scale(${e.scale})`, "scale(1)"]
-          : e.drift
-            ? // design-lint-allow: a Web Animation's keyframes (a few pixels of motion), not a design value
-              [`translateX(${-e.drift * current.direction}px)`, "translateX(0px)"]
-            : null;
-        if (move) inner.querySelectorAll<SVGGElement>("[data-band-area]").forEach((a) => a.animate([{ transform: move[0] }, { transform: move[1] }], options));
-      }
-    }
-  }, [layers, reduced, transition]);
+    if (!current || current.first || started.current.has(`in${current.key}`)) return;
+    started.current.add(`in${current.key}`);
+    const g = groups.current.get(current.key);
+    if (!g) return;
+    // When a second old band is fading fast, the new one waits for it: never three showing.
+    const timing = { duration: into, delay: wait, easing: EASE_OUT, fill: "backwards" } as const;
+    g.querySelectorAll("[data-enter]").forEach((el) => begin(el.animate([{ opacity: 0 }, { opacity: 1 }], timing)));
+    // The shared spot: at full at once, in the old band's colour, changing to its own.
+    const source = current.hold ? groups.current.get(current.hold.from)?.querySelector(".chart-band-fill") : null;
+    const was = source ? getComputedStyle(source).fill : null;
+    const held = g.querySelector("[data-hold]");
+    held?.querySelectorAll<SVGRectElement>(".chart-band-fill").forEach((rect) => {
+      const to = getComputedStyle(rect).fill;
+      if (was && was !== to) begin(rect.animate([{ fill: was }, { fill: to }], { ...timing, delay: 0 }));
+    });
+  }, [layers, reduced]);
 
   const current = layers[layers.length - 1];
+  const newest = current && size ? rectsOf(current.areas, size.w, size.h) : [];
+  const ref = (key: number) => `${defsId}${key}`;
   return (
     <svg
       ref={svgRef}
@@ -365,30 +272,38 @@ function LayerBand({ id, kind, areas, transition = "crossfade", direction = 1 }:
       <Hatch id={hatchId} />
       {size ? (
         <>
-          {clean && current ? (
-            <defs>
-              {/* Clean overlap: the old bands are masked out where the new one is, and the new one
-                  shows at full strength where the band it replaced was. */}
-              <mask id={`${maskId}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={size.w} height={size.h}>
-                <rect width={size.w} height={size.h} fill="white" />
-                {targets(current.areas, current.areas.length, size.w, size.h).map((r, i) => (
-                  <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} style={{ rx: CORNERS } as CSSProperties} fill="black" />
-                ))}
-              </mask>
-              <clipPath id={`${maskId}c`}>
-                {targets(current.hold ?? [], (current.hold ?? []).length, size.w, size.h).map((r, i) => (
-                  <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} />
-                ))}
-              </clipPath>
-            </defs>
-          ) : null}
+          <defs>
+            {/* The newest band's area, masked out of the older bands' fills. */}
+            <mask id={ref(0)} maskUnits="userSpaceOnUse" x={0} y={0} width={size.w} height={size.h}>
+              <rect width={size.w} height={size.h} fill="white" />
+              {newest.map((r, i) => (
+                <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} style={rx(false)} fill="black" />
+              ))}
+            </mask>
+            {/* Per band with a band before it: where that band was (the shared spot, held at full)
+                and everywhere else (where it fades in). */}
+            {layers.map((layer) =>
+              layer.hold && !layer.first ? (
+                <g key={layer.key}>
+                  <clipPath id={`${ref(layer.key)}c`}>
+                    {rectsOf(layer.hold.areas, size.w, size.h).map((r, i) => (
+                      <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} style={rx(false)} />
+                    ))}
+                  </clipPath>
+                  <mask id={`${ref(layer.key)}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={size.w} height={size.h}>
+                    <rect width={size.w} height={size.h} fill="white" />
+                    {rectsOf(layer.hold.areas, size.w, size.h).map((r, i) => (
+                      <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} style={rx(false)} fill="black" />
+                    ))}
+                  </mask>
+                </g>
+              ) : null,
+            )}
+          </defs>
           {layers.map((layer) => {
             const whole = layer.areas.length === 0;
-            const shapes = targets(layer.areas, layer.areas.length, size.w, size.h).map((r, i) => (
-              <g key={i} data-band-area="" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
-                <Shapes r={r} kind={layer.kind} whole={whole} hatchId={hatchId} glide={false} />
-              </g>
-            ));
+            const rects = rectsOf(layer.areas, size.w, size.h);
+            const held = layer.hold && !layer.first;
             return (
               <g
                 key={layer.key}
@@ -399,13 +314,22 @@ function LayerBand({ id, kind, areas, transition = "crossfade", direction = 1 }:
                 }}
                 className="chart-band-hues"
                 style={hueVars(layer.id)}
-                mask={clean && layer !== current ? `url(#${CSS.escape(`${maskId}m`)})` : undefined}
               >
-                {/* The entrance: its fade and blur here, its scale or drift on each area. */}
-                <g>{shapes}</g>
-                {clean && layer === current && !layer.first && layer.hold?.length ? (
-                  <g clipPath={`url(#${CSS.escape(`${maskId}c`)})`}>{shapes}</g>
-                ) : null}
+                {/* The fills: an older band's are masked out where the newest band is. */}
+                <g mask={layer !== current ? `url(#${CSS.escape(ref(0))})` : undefined}>
+                  <g data-enter="" mask={held ? `url(#${CSS.escape(`${ref(layer.key)}m`)})` : undefined}>
+                    <Fills rects={rects} kind={layer.kind} whole={whole} hatchId={hatchId} />
+                  </g>
+                  {held ? (
+                    <g data-hold="" clipPath={`url(#${CSS.escape(`${ref(layer.key)}c`)})`}>
+                      <Fills rects={rects} kind={layer.kind} whole={whole} hatchId={hatchId} />
+                    </g>
+                  ) : null}
+                </g>
+                {/* The outlines fade with the band, never masked. */}
+                <g data-enter="">
+                  <Edges rects={rects} whole={whole} />
+                </g>
               </g>
             );
           })}
