@@ -1365,3 +1365,49 @@ Adi kept Glide (still the default) and Crossfade, and asked for more in Crossfad
   - on "/": the browser runs exactly 320ms out, and 440ms in after 160ms, both on `cubic-bezier(0.45, 0, 0.55, 1)`;
   - under reduced motion: 150ms out and 150ms in.
 
+### 2026-12-02: On phones, the Walkthrough's pager in the flow, and one subheading → chart gap (still on the branch)
+
+Two phone changes (under 640px) from Adi. Desktop and tablet are unchanged.
+
+**The Walkthrough's pager on phones.**
+- **In the page's flow,** at the end, after the note, so you scroll down to reach it, like the reading's action bar: the page's background, the 1px hairline on top, the safe area at the very bottom (`pager-end`). From 640px it's still sticky at the viewport's bottom, with the content centered between it and the header row.
+- **The note's room is reserved on phones too:** every claim's note sits in the same grid cell, only the current one visible, so the cell is the longest note at this width, as on tablets and desktops. Stepping while scrolled to the bottom, Back and Next don't move.
+- **No clearance padding to remove.** The bar was sticky, not fixed, so nothing padded the note for it. The 48px (`block`) between the note and the bar is the page's end gap, the same as the reading's between its notes and its action bar, and it stays.
+- **Checked:**
+  - **What:** the nine samples and a real read (a stored link-1 run's reading, mocked; nothing spent), light and dark, at 390 and 320.
+  - **Results:**
+    - the bar is in the flow, below the fold at the top, and 48px under the note;
+    - stepping through every claim and back at the bottom moved Next 0px and the page's height 0px;
+    - the current marker stayed in view in the scrolling row every time;
+    - on "/" the bar's bottom meets the screen's bottom at the end (the workbench adds 72px under it for its own panel).
+  - **768 and 1440:** the bar is sticky, its bottom on the viewport's.
+- **The empty space** under a short note, at most (the longest note's height minus the shortest's):
+
+| Sample | 390 | 320 |
+| --- | --- | --- |
+| BLS productivity | 150px | 176px |
+| BLS earnings and CPI | 55px | 28px |
+| BLS CPI categories | 56px | 84px |
+| EIA electricity losses | 28px | 74px |
+| Pew tax frustrations | 111px | 139px |
+| Pew news watchdog | 195px | 223px |
+| OWID China income | 84px | 111px |
+| OWID poverty lines | 74px | 46px |
+| OWID tobacco use | 84px | 140px |
+| A real read (9 claims) | 49px | 66px |
+
+  Pew watchdog is the one that shows: its claim 8 is 324px at 390 (380px at 320), more than twice its short notes, so claims 2–5 have a visible empty band of about 200px above the pager. BLS productivity is next. The others leave under about 140px.
+
+**One subheading → chart gap on phones.**
+- Measured from the subheading's last baseline to the chart's top edge, on all nine samples:
+
+| | Walkthrough | Reading, before | Reading, after |
+| --- | --- | --- | --- |
+| 390 | 48px | 57px | 48px |
+| 320 | 48px | 57px | 48px |
+| 768 | 48px | 57px | 57px (unchanged) |
+| 1440 | 48px | beside the chart (no such gap) | unchanged |
+
+- **How:** the reading's header is trimmed at the subheading's baseline on phones only (`ReadingHeader trim="phone"`, `max-sm:text-box-end`), so its `block` (48px) gap is the gap you see. The 9px was the subheading's leading under its letters.
+- **Tablets (640–1023px)** still measure 57px in the reading against the Walkthrough's 48px, as before; they stay as they are.
+

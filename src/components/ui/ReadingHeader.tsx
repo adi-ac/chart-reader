@@ -39,8 +39,9 @@ export type ReadingHeaderProps = {
   layout?: ReadingHeaderLayout;
   // Ends the header at its last line's baseline (text-box-end), so the space set under it is the
   // space you see (the Walkthrough, 2026-12-02): the subheading's line height adds leading under
-  // its letters.
-  trim?: boolean;
+  // its letters. "phone": only under 640px (the reading, 2026-12-02, so its subheading → chart
+  // gap matches the Walkthrough's there).
+  trim?: boolean | "phone";
 };
 
 const headlineWidth: Record<ReadingHeaderLayout, string> = {
@@ -54,13 +55,14 @@ const subheadingWidth: Record<ReadingHeaderLayout, string> = {
 };
 
 export function ReadingHeader({ overline, headline, subheading, layout = "stacked", trim }: ReadingHeaderProps) {
+  const trimmed = trim === "phone" ? "max-sm:text-box-end" : trim ? "text-box-end" : undefined;
   return (
     <header className="flex flex-col gap-header">
       <Overline>{overline}</Overline>
-      <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink", trim && !subheading && "text-box-end")}>
+      <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink", !subheading && trimmed)}>
         {typeof headline === "string" ? dropFinalPeriod(headline) : headline}
       </h1>
-      {subheading ? <p className={cx(subheadingWidth[layout], "text-pretty text-lede text-ink-muted", trim && "text-box-end")}>{subheading}</p> : null}
+      {subheading ? <p className={cx(subheadingWidth[layout], "text-pretty text-lede text-ink-muted", trimmed)}>{subheading}</p> : null}
     </header>
   );
 }

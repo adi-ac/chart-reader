@@ -11,10 +11,12 @@
 //   crowd it. A click or tap on a chart mark goes to that mark;
 // - the current claim's note, under "What it shows · Claim 2 of 8", with its tag, range and status
 //   as the reading shows them. No actions;
-// - MarkPager, in a bar at the bottom of the viewport at every width (Adi, 2026-12-02): Back, a
-//   marker per claim, Next. From 640px the header, chart and note are centered between the header
-//   row and the bar, and the note's room is the reading's longest note, so nothing moves as you
-//   step; phones keep them at the top.
+// - MarkPager in a bar: Back, a marker per claim, Next. From 640px it's held at the bottom of the
+//   viewport, and the header, chart and note are centered between the header row and the bar.
+//   Under 640px (Adi, 2026-12-02) it's in the page's flow at the end, after the note, like the
+//   reading's action bar, so you scroll down to it; phones keep the content at the top. At every
+//   width the note's room is the reading's longest note, so nothing moves as you step: on a phone,
+//   Back and Next stay under the thumb.
 // - The gaps: the subheading's last line → the chart's top edge (block, 48px, or a workbench option:
 //   44, 36 or 32px), and the chart's bottom edge → "What it shows" (block), measured on the letters: the subheading ends at its
 //   baseline and the section header starts at its capitals (text-box trim), so the line height's
@@ -89,16 +91,15 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
               </ChartFigure>
             </div>
 
-            {/* The current claim's note, read out when it changes. From 640px every claim's note is
-                laid in the same grid cell and only the current one is visible, so the cell is as
-                tall as the longest note at this width (the layout measures them, again on every
-                resize and font load) and nothing moves as you step. Under 640px only the current
-                note takes room. */}
+            {/* The current claim's note, read out when it changes. Every claim's note is laid in
+                the same grid cell and only the current one is visible, so the cell is as tall as
+                the longest note at this width (the grid sizes it, again on every resize and font
+                load) and nothing moves as you step, phones included (Adi, 2026-12-02). */}
             <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid">
               {claims.map((c, i) => {
                 const isCurrent = i === index;
                 return (
-                  <div key={c.id} aria-hidden={isCurrent ? undefined : true} className={cx("col-start-1 row-start-1", !isCurrent && "invisible max-sm:hidden")}>
+                  <div key={c.id} aria-hidden={isCurrent ? undefined : true} className={cx("col-start-1 row-start-1", !isCurrent && "invisible")}>
                     <SectionHeader trim id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
                     <div className="pt-item">
                       <NoteText pair={isCurrent ? c.id : undefined}>{c.text}</NoteText>
@@ -112,11 +113,12 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
         </div>
       </div>
 
-      {/* The pager, in a bar at the bottom of the viewport at every width, like the reading's
-          action bar: the page's background, the hairline on top, the safe area under it
-          (pager-end). It's sticky, at the end of a page that fills the viewport, so it sits at the
-          viewport's bottom while the page scrolls and, at the end, under the note, never over it. */}
-      <div className="sticky bottom-0 mt-auto bg-page px-gutter pt-3 pb-pager-end hairline-above">
+      {/* The pager's bar, like the reading's action bar: the page's background, the hairline on
+          top, the safe area under it (pager-end). From 640px it's sticky, at the end of a page
+          that fills the viewport, so it sits at the viewport's bottom while the page scrolls and,
+          at the end, under the note, never over it. Under 640px it's in the flow, after the note
+          (Adi, 2026-12-02). */}
+      <div className="mt-auto bg-page px-gutter pt-3 pb-pager-end hairline-above sm:sticky sm:bottom-0">
         <div className="mx-auto w-full max-w-chart side:max-w-question">
           <MarkPager
             aria-label="Marks"
