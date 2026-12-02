@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ChartBand } from "./ChartBand";
+import { BAND_TIMING, ChartBand } from "./ChartBand";
 import { ChartFigure, ChartMark } from "./ChartFigure";
 import { MarkPairs } from "./Mark";
 import { MarkPager } from "./MarkPager";
@@ -130,4 +130,12 @@ test("markers are the pill-control size, gap-3 apart in a row that scrolls when 
   const html = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} />);
   assert.match(html, /size-pill-control[^"]*"[^>]*><span class="grid scale-108"/);
   assert.match(html, /<ol aria-label="Claims" data-fade="none" class="pager-scroll [^"]*justify-center-safe gap-3 overflow-x-auto/);
+});
+
+test("band transitions stay short, exits faster than entrances, reduced motion a plain short fade", () => {
+  for (const [name, t] of Object.entries(BAND_TIMING)) {
+    assert.ok(t.out <= t.in, `${name}: the old band leaves no slower than the new one arrives`);
+    assert.ok((t.delayIn ? t.out : 0) + t.in <= 300, `${name}: done within 300ms`);
+  }
+  assert.equal(BAND_TIMING.reduced.delayIn, false);
 });
