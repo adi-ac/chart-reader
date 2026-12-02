@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ChartBand } from "./ChartBand";
 import { ChartFigure, ChartMark } from "./ChartFigure";
 import { MarkPairs } from "./Mark";
-import { MarkPager, windowOf } from "./MarkPager";
+import { MarkPager } from "./MarkPager";
 import { ReadingHeader } from "./ReadingHeader";
 import { SectionHeader } from "./SectionHeader";
 
@@ -125,25 +125,9 @@ test("Back and Next are primary, and disabled they have no fill, at the same siz
   assert.equal(size(phone[0][1]), size(phone[1][1]));
 });
 
-test("markers are the pill-control size: the list marker scaled, and the gap is the option's", () => {
+test("markers are the pill-control size, gap-3 apart in a row that scrolls when it doesn't fit", () => {
   const steps = [{ id: "1", kind: "claim" as const }, { id: "2", kind: "claim" as const }];
   const html = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} />);
   assert.match(html, /size-pill-control[^"]*"[^>]*><span class="grid scale-108"/);
-  assert.match(html, /<ol aria-label="Claims" class="[^"]*max-sm:gap-1 sm:gap-2/);
-  const wide = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} gap="12" />);
-  assert.match(wide, /<ol aria-label="Claims" class="[^"]*gap-3/);
-});
-
-test("the nearest window keeps the current claim, with a … at each end that hides some", () => {
-  // Nine claims, seven slots.
-  assert.deepEqual(windowOf(9, 0, 7), { start: 0, end: 6 }, "at the start: six claims and a … at the end");
-  assert.deepEqual(windowOf(9, 4, 7), { start: 2, end: 7 }, "in the middle: five claims and a … at each end");
-  assert.deepEqual(windowOf(9, 8, 7), { start: 3, end: 9 }, "at the end: a … and six claims");
-  assert.deepEqual(windowOf(7, 3, 7), { start: 0, end: 7 }, "all fit: no …");
-  for (let c = 0; c < 9; c++) {
-    const w = windowOf(9, c, 7);
-    assert.ok(w.start <= c && c < w.end, `claim ${c + 1} is shown`);
-    const dots = (w.start > 0 ? 1 : 0) + (w.end < 9 ? 1 : 0);
-    assert.ok(w.end - w.start + dots <= 7, "never more than the slots");
-  }
+  assert.match(html, /<ol aria-label="Claims" data-fade="none" class="pager-scroll [^"]*justify-center-safe gap-3 overflow-x-auto/);
 });

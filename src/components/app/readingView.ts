@@ -7,22 +7,18 @@
 // The store also holds the Walkthrough's options, which only the workbench's panel changes
 // (/proto/paste, 2026-12-02): "/" always has the defaults, the current design.
 import { useSyncExternalStore } from "react";
-import type { PagerGap, PagerOverflow } from "@/components/ui/MarkPager";
 import type { ReadingIconVariant } from "@/components/ui/icons";
 
 export type ReadingViewKind = "reading" | "walkthrough";
 
 // Decided on the workbench (Adi, 2026-12-02) and no longer options: Back/Next primary, the band's
-// 4px radius and 1.33px edge, 28px markers. Still open there:
+// 4px radius and 1.33px edge, 28px markers 12px apart, a row that scrolls when it doesn't fit.
+// Still open there:
 export type WalkthroughOptions = {
-  // The space between the pager's markers (MarkPager gap): "current", 4px on phones, 8px from 640px.
-  gap: PagerGap;
-  // When the claims don't fit one row (MarkPager overflow): "wrap", today's.
-  overflow: PagerOverflow;
-  // The view switch's Reading icon (ReadingIcon variant): "article", today's.
+  // The view switch's Reading icon (ReadingIcon variant): "notes" for now.
   icon: ReadingIconVariant;
 };
-export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { gap: "current", overflow: "wrap", icon: "article" };
+export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { icon: "notes" };
 
 type State = { shown: boolean; view: ReadingViewKind; options: WalkthroughOptions };
 let state: State = { shown: false, view: "reading", options: DEFAULT_WALKTHROUGH };

@@ -114,8 +114,6 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
             steps={claims.map((c) => ({ id: c.id, kind: "claim" as const }))}
             current={index}
             onChange={go}
-            gap={options.gap}
-            overflow={options.overflow}
           />
         </div>
       </div>

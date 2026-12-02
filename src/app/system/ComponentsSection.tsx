@@ -273,14 +273,14 @@ export function ComponentsSection() {
         </Row>
         <Row>
           {READING_ICON_VARIANTS.map((v) => (
-            <Cell key={v} label={`Reading: ${v}${v === "article" ? " (today's)" : ""}`}>
+            <Cell key={v} label={`Reading: ${v}${v === "notes" ? " (the default for now)" : ""}`}>
               <IconButton icon={<ReadingIcon variant={v} />} label={`Reading, ${v}`} />
             </Cell>
           ))}
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
-          The view switch&apos;s Reading icon, for Adi to pick on the workbench (&quot;Reading icon&quot;): Article, today&apos;s, and
-          six redrawn from his references. Each is about as wide and tall as the play triangle.
+          The view switch&apos;s Reading icon, for Adi to pick on the workbench (&quot;Reading icon&quot;): Notes, after Material
+          Symbols&apos; notes, with its lines set on whole pixels at 12px; Justified; Clipboard.
         </span>
         <span className="max-w-lede text-caption text-ink-muted">
           The label is required: it is the accessible name. Selected is also exposed as aria-pressed.

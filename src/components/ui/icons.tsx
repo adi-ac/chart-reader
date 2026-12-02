@@ -122,57 +122,23 @@ export function ArrowRightIcon() {
 // The view switch's icons (2026-12-02, the Walkthrough prototype), drawn like the theme icons:
 // the 16-unit grid, the 1.75 stroke, round caps and joins, shown at 12px in the pill.
 //
-// Reading: the view switch's Reading icon. Adi turned down the first five (2026-12-02) and picked
-// five references, each redrawn here from a description, not traced: on the 16-unit grid with the
-// 1.75 stroke and round caps and joins, about as wide and tall as the play triangle (11 units). The
-// workbench's "Reading icon" control picks one; "article" is today's.
-// - article: a rounded square (rx 1.75) with three left-aligned lines, the last shorter, like
-//   Material Symbols' "article" (today's);
-// - block: after Apple's text.square.filled, flipped: a filled rounded square at the top right,
-//   about 45% of the icon across, two short lines to its left level with its top and bottom, and
-//   two full lines under them;
-// - block-outline: the same with the square outlined;
+// Reading: the view switch's Reading icon (2026-12-02). Three left for Adi to pick from on the
+// workbench ("Reading icon"), all on the 16-unit grid with the 1.75 stroke and round caps and
+// joins, about as wide and tall as the play triangle:
+// - notes (the default for now): after Material Symbols' "notes", three lines, the first two full
+//   and the third about two-thirds, left-aligned and evenly spaced. Drawn for the 12px it's shown
+//   at: there a unit is 0.75px and the stroke 1.31px, so it can't fill whole pixels; instead each
+//   line's top edge sits on a pixel boundary (centers at 3.5417, 7.5417 and 11.5417 units, 2.656,
+//   5.656 and 8.656px, 3px apart), which draws one solid row, one faint row under it and a clean
+//   row between lines on a 1x screen;
 // - justify: after Apple's text.justify.left: four lines, three full and the last about 60%;
-// - rich: after Apple's richtext.page: a portrait page with an "A" and two short lines at the top
-//   and a small picture (a mountain line and a sun) at the bottom, simplified for its size;
-// - header: after Apple's text.pad.header: a landscape pad whose top strip is a solid band, with
-//   three lines under it, the last shorter;
 // - clipboard: after Material Symbols' "content_paste": a clipboard with a rounded clip at the top.
-export type ReadingIconVariant = "article" | "block" | "block-outline" | "justify" | "rich" | "header" | "clipboard";
-const blockLines = <path d="M3.375 3.375h3M3.375 6.625h3M3.375 9.75h9.25M3.375 12.625h9.25" />;
+// (Article, the rounded square with three lines, Block, Block outline, Rich page and Header pad were
+// turned down the same day.)
+export type ReadingIconVariant = "notes" | "justify" | "clipboard";
 const readingIcons: Record<ReadingIconVariant, React.ReactNode> = {
-  article: (
-    <>
-      <rect x="2.625" y="2.625" width="10.75" height="10.75" rx="1.75" />
-      <path d="M5.5 5.25h5M5.5 8h5M5.5 10.75h3" />
-    </>
-  ),
-  block: (
-    <>
-      <rect x="9.375" y="3.375" width="3.25" height="3.25" rx=".5" fill="currentColor" />
-      {blockLines}
-    </>
-  ),
-  "block-outline": (
-    <>
-      <rect x="9.375" y="3.375" width="3.25" height="3.25" rx=".5" />
-      {blockLines}
-    </>
-  ),
+  notes: <path d="M3.375 3.5417h9.25M3.375 7.5417h9.25M3.375 11.5417h5.625" />,
   justify: <path d="M3 3.5h10M3 6.5h10M3 9.5h10M3 12.5h5.5" />,
-  rich: (
-    <>
-      <rect x="2.875" y="1.875" width="10.25" height="12.25" rx="1.5" />
-      <path d="M5.125 7 6.375 4.25 7.625 7M5.625 6h1.5M9.875 4.625h.5M9.875 6.875h.5M5.25 11.875l2-2 1.5 1.5.75-.75 1.25 1.25M10.375 9.25h0" />
-    </>
-  ),
-  header: (
-    <>
-      <rect x="1.875" y="2.375" width="12.25" height="11.25" rx="1.5" />
-      <path d="M1.875 3.875a1.5 1.5 0 0 1 1.5-1.5h9.25a1.5 1.5 0 0 1 1.5 1.5v.75H1.875Z" fill="currentColor" />
-      <path d="M4.375 7.25h7.25M4.375 9.5h7.25M4.375 11.75h4.25" />
-    </>
-  ),
   clipboard: (
     <>
       <path d="M5.75 3.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-1" />
@@ -182,7 +148,7 @@ const readingIcons: Record<ReadingIconVariant, React.ReactNode> = {
 };
 export const READING_ICON_VARIANTS = Object.keys(readingIcons) as ReadingIconVariant[];
 
-export function ReadingIcon({ variant = "article" }: { variant?: ReadingIconVariant }) {
+export function ReadingIcon({ variant = "notes" }: { variant?: ReadingIconVariant }) {
   return (
     <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
       {readingIcons[variant]}
