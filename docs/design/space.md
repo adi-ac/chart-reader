@@ -61,6 +61,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `meta` | 10px | a note → its meta row, between meta items, under a section header |
 | `inline` | 8px | small inline items: wrapped meta lines, the ActionBar's buttons |
 | `bar` | 20px | the ActionBar's padding above its buttons, inside its top line (ActionBar) |
+| `pager-end` | 12px, plus `env(safe-area-inset-bottom)` | under the Walkthrough's pager in its phone bar (a prototype, 2026-12-02). The safe area is 0 until the page sets `viewport-fit=cover` |
 | `bar-end` | 32px, plus `env(safe-area-inset-bottom)` under 640px | the ActionBar's padding under its buttons (ActionBar). The safe area is 0 until the page sets `viewport-fit=cover`, which it doesn't (2026-11-18) |
 | `control-x` | 14px | a primary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
