@@ -9,7 +9,7 @@ import { FloatingPill, IconButton, PlayIcon, ReadingIcon } from "@/components/ui
 import { type ReadingViewKind, chooseView, useReadingView } from "./readingView";
 
 export function ViewToggle() {
-  const { shown, view } = useReadingView();
+  const { shown, view, options } = useReadingView();
   if (!shown) return null;
   const VIEWS: { view: ReadingViewKind; label: string; icon: React.ReactElement }[] = [
     { view: "reading", label: "Reading", icon: <ReadingIcon /> },
@@ -18,7 +18,7 @@ export function ViewToggle() {
   return (
     <FloatingPill role="group" aria-label="View">
       {VIEWS.map((v) => (
-        <IconButton key={v.view} icon={v.icon} label={v.label} pressed={v.view === view} onClick={() => chooseView(v.view)} />
+        <IconButton key={v.view} icon={v.icon} label={v.label} show={options.viewLabels} pressed={v.view === view} onClick={() => chooseView(v.view)} />
       ))}
     </FloatingPill>
   );
