@@ -24,7 +24,7 @@
 //   lines cross-fade over 150ms. Under reduced motion it moves at once.
 //
 // Decorative (aria-hidden): the mark's words below the chart say what it's about.
-import { type CSSProperties, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInChartFigure } from "./ChartFigure";
 import { cx } from "./cx";
 import type { MarkKind } from "./Mark";
@@ -100,14 +100,21 @@ function Band({ id, kind, areas, slots }: ChartBandProps) {
   const reduced = useReducedMotion();
   const hatchId = useId();
 
-  // The chart's drawn size, so padding and corners are true pixels at any width.
+  // The chart's drawn size, so padding and corners are true pixels at any width. Measured before the
+  // first paint (a layout effect), not from the ResizeObserver's first report, which comes a frame
+  // after the chart is on screen: entering the Walkthrough, the band showed two frames late, after
+  // the chart and its active mark (2026-12-02). The observer then follows resizes.
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const observer = useRef<ResizeObserver | null>(null);
-  const measure = useCallback((el: SVGSVGElement | null) => {
-    observer.current?.disconnect();
+  const svgRef = useRef<SVGSVGElement>(null);
+  useLayoutEffect(() => {
+    const el = svgRef.current;
     if (!el) return;
-    observer.current = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
-    observer.current.observe(el);
+    const set = (w: number, h: number) => setSize((s) => (s && s.w === w && s.h === h ? s : { w, h }));
+    const r = el.getBoundingClientRect();
+    set(r.width, r.height);
+    const observer = new ResizeObserver(([entry]) => set(entry.contentRect.width, entry.contentRect.height));
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   // The slots on screen: gliding toward the targets, or at them.
@@ -115,15 +122,13 @@ function Band({ id, kind, areas, slots }: ChartBandProps) {
   const shown = useRef<Slot[] | null>(null);
   const sizeWas = useRef("");
   const key = `${id}|${JSON.stringify(areas)}|${slots}|${size?.w}x${size?.h}`;
-  useEffect(() => {
-    // Every change lands on the next frame, so nothing is set while the effect runs.
+  useLayoutEffect(() => {
+    // Placing the band, with no glide (the first band, a resize, reduced motion), happens before the
+    // paint, so it's never a frame behind the chart; only the glide between claims runs on frames.
     let raf = 0;
     const at = (slots: Slot[] | null) => {
-      raf = requestAnimationFrame(() => {
-        shown.current = slots;
-        setDrawn(slots);
-      });
-      return () => cancelAnimationFrame(raf);
+      shown.current = slots;
+      setDrawn(slots);
     };
     if (!size || !id) return at(null);
     const to = targets(areas, slots, size.w, size.h);
@@ -166,7 +171,7 @@ function Band({ id, kind, areas, slots }: ChartBandProps) {
 
   return (
     <svg
-      ref={measure}
+      ref={svgRef}
       aria-hidden="true"
       data-chart-band={drawn ? "" : undefined}
       className="chart-band clip-chart pointer-events-none absolute inset-0 size-full"

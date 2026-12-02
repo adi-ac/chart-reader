@@ -122,36 +122,18 @@ export function ArrowRightIcon() {
 // The view switch's icons (2026-12-02, the Walkthrough prototype), drawn like the theme icons:
 // the 16-unit grid, the 1.75 stroke, round caps and joins, shown at 12px in the pill.
 //
-// Reading: the view switch's Reading icon (2026-12-02). Three left for Adi to pick from on the
-// workbench ("Reading icon"), all on the 16-unit grid with the 1.75 stroke and round caps and
-// joins, about as wide and tall as the play triangle:
-// - notes (the default for now): after Material Symbols' "notes", three lines, the first two full
-//   and the third about two-thirds, left-aligned and evenly spaced. Drawn for the 12px it's shown
-//   at: there a unit is 0.75px and the stroke 1.31px, so it can't fill whole pixels; instead each
-//   line's top edge sits on a pixel boundary (centers at 3.5417, 7.5417 and 11.5417 units, 2.656,
-//   5.656 and 8.656px, 3px apart), which draws one solid row, one faint row under it and a clean
-//   row between lines on a 1x screen;
-// - justify: after Apple's text.justify.left: four lines, three full and the last about 60%;
-// - clipboard: after Material Symbols' "content_paste": a clipboard with a rounded clip at the top.
-// (Article, the rounded square with three lines, Block, Block outline, Rich page and Header pad were
-// turned down the same day.)
-export type ReadingIconVariant = "notes" | "justify" | "clipboard";
-const readingIcons: Record<ReadingIconVariant, React.ReactNode> = {
-  notes: <path d="M3.375 3.5417h9.25M3.375 7.5417h9.25M3.375 11.5417h5.625" />,
-  justify: <path d="M3 3.5h10M3 6.5h10M3 9.5h10M3 12.5h5.5" />,
-  clipboard: (
-    <>
-      <path d="M5.75 3.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-1" />
-      <rect x="5.75" y="1.875" width="4.5" height="2.75" rx=".75" />
-    </>
-  ),
-};
-export const READING_ICON_VARIANTS = Object.keys(readingIcons) as ReadingIconVariant[];
-
-export function ReadingIcon({ variant = "notes" }: { variant?: ReadingIconVariant }) {
+// Reading: the view switch's Reading icon, "Notes" (Adi, 2026-12-02): after Material Symbols'
+// "notes", three lines with round ends, left-aligned, the first two full and the third about
+// two-thirds, evenly spaced. Drawn for the 12px it's shown at: there a unit is 0.75px and the
+// stroke 1.31px, so it can't fill whole pixels; instead each line's top edge sits on a pixel
+// boundary (centers at 3.5417, 7.5417 and 11.5417 units: 2.656, 5.656 and 8.656px, 3px apart),
+// which draws one solid row, one faint row under it and a clean row between lines on a 1x screen.
+// It replaced Article, a rounded square with three lines, after eleven others were tried
+// (docs/decisions/reading.md).
+export function ReadingIcon() {
   return (
     <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
-      {readingIcons[variant]}
+      <path d="M3.375 3.5417h9.25M3.375 7.5417h9.25M3.375 11.5417h5.625" />
     </svg>
   );
 }
