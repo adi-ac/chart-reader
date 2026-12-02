@@ -657,35 +657,24 @@
 }
 
 /*
- * The Loader's status transitions (2026-12-02, CANDIDATE, Adi to pick on /proto/paste, "Status
- * transition"; Loader.tsx). How one step's words ("Finding the axes", "Reading the values",
- * "Checking for traps") give way to the next. Opacity only: no blur, movement or letters (Adi).
- * Today's ("fade") is animate-fade-in, above. The others stack the leaving and coming words in
- * one grid cell (status-swap), so the line keeps its place and height; each is an exit, an
- * entrance and a lag between them.
+ * The Loader's status transition (Adi, 2026-12-02: Overlapped fade through; Loader.tsx). How one
+ * step's words ("Finding the axes", "Reading the values", "Checking for traps") give way to the
+ * next, by opacity alone: the old words fade out over 320ms; halfway, at 160ms, the new start
+ * fading in, over 440ms; both ease-in-out (sine); 600ms in all. The leaving and coming words share
+ * one grid cell (status-swap), so the line keeps its place and height. The words' first
+ * appearance is unchanged: animate-fade-in, 300ms. Reduced motion: a plain 150ms crossfade, and
+ * the first appearance has no fade.
  */
 :root {
-  --status-slow-in: 500ms; /* slow fade in: the old words go at once */
-  --status-cross: 400ms; /* crossfade: out and in together */
-  --status-overlap-out: 320ms; /* overlapped fade through: the new start halfway through the old */
-  --status-overlap-lag: 160ms;
-  --status-overlap-in: 440ms;
-  --status-quick-out: 190ms; /* quick fade through: soft fade through at 60% */
-  --status-quick-in: 290ms;
-  --status-through-out: 320ms; /* soft fade through */
-  --status-through-in: 480ms;
-  --status-reduced: 150ms; /* reduced motion: every option is a plain crossfade this long */
-  --ease-status-gentle: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out (sine): slow fade in */
-  --ease-status-through: cubic-bezier(0.45, 0, 0.55, 1); /* ease-in-out (sine): all the others */
+  --status-out: 320ms;
+  --status-in: 440ms;
+  --status-in-lag: 160ms; /* the new words start halfway through the old ones' fade */
+  --status-reduced: 150ms;
+  --ease-status: cubic-bezier(0.45, 0, 0.55, 1); /* ease-in-out (sine) */
 }
 
 @keyframes status-fade-out {
   to {
-    opacity: 0;
-  }
-}
-@keyframes status-fade-in {
-  from {
     opacity: 0;
   }
 }
@@ -696,52 +685,25 @@
 .status-swap > * {
   grid-area: 1 / 1;
 }
-.status-swap .status-out {
-  animation: status-fade-out var(--status-out-ms) var(--status-ease) both;
+.status-out {
+  animation: status-fade-out var(--status-out) var(--ease-status) both;
 }
-.status-swap .status-in {
-  animation: status-fade-in var(--status-in-ms) var(--status-in-ease, var(--status-ease)) both;
+.status-in {
+  animation: var(--animate-fade-in);
 }
-.status-swap .status-in[data-after] {
-  animation-delay: var(--status-in-lag);
-}
-.status-swap[data-status="slow"] {
-  --status-out-ms: 0ms;
-  --status-in-ms: var(--status-slow-in);
-  --status-in-lag: 0ms;
-  --status-ease: var(--ease-status-gentle);
-}
-.status-swap[data-status="cross"] {
-  --status-out-ms: var(--status-cross);
-  --status-in-ms: var(--status-cross);
-  --status-in-lag: 0ms;
-  --status-ease: var(--ease-status-through);
-}
-.status-swap[data-status="overlap"] {
-  --status-out-ms: var(--status-overlap-out);
-  --status-in-ms: var(--status-overlap-in);
-  --status-in-lag: var(--status-overlap-lag);
-  --status-ease: var(--ease-status-through);
-}
-.status-swap[data-status="quick"] {
-  --status-out-ms: var(--status-quick-out);
-  --status-in-ms: var(--status-quick-in);
-  --status-in-lag: var(--status-quick-out);
-  --status-ease: var(--ease-status-through);
-}
-.status-swap[data-status="through"] {
-  --status-out-ms: var(--status-through-out);
-  --status-in-ms: var(--status-through-in);
-  --status-in-lag: var(--status-through-out);
-  --status-ease: var(--ease-status-through);
+.status-in[data-after] {
+  animation: fade-in var(--status-in) var(--ease-status) var(--status-in-lag) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-swap[data-status] {
-    --status-out-ms: var(--status-reduced);
-    --status-in-ms: var(--status-reduced);
-    --status-in-lag: 0ms;
-    --status-ease: var(--ease-fade);
+  .status-out {
+    animation: status-fade-out var(--status-reduced) var(--ease-fade) both;
+  }
+  .status-in {
+    animation: none;
+  }
+  .status-in[data-after] {
+    animation: fade-in var(--status-reduced) var(--ease-fade) both;
   }
 }
 
