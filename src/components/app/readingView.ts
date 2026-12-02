@@ -7,20 +7,20 @@
 // The store also holds the Walkthrough's options, which only the workbench's panel changes
 // (/proto/paste, 2026-12-02): "/" always has the defaults, the current design.
 import { useSyncExternalStore } from "react";
-import type { BandCorners, BandEdge } from "@/components/ui/ChartBand";
-import type { PagerButtons } from "@/components/ui/MarkPager";
+import type { MarkerSize } from "@/components/ui/MarkPager";
+import type { ReadingIconVariant } from "@/components/ui/icons";
 
 export type ReadingViewKind = "reading" | "walkthrough";
 
+// Decided on the workbench (Adi, 2026-12-02) and no longer options: Back/Next primary, the band's
+// 4px radius and 1.33px edge. Still open there:
 export type WalkthroughOptions = {
-  // Back and Next: "text" (the current design) or "primary", like "Download reading as image".
-  buttons: PagerButtons;
-  // The band's corners (ChartBand corners).
-  corners: BandCorners;
-  // The band's edge (ChartBand edge).
-  edge: BandEdge;
+  // The pager's markers (MarkPager markerSize): "mark", 26px, today's.
+  markerSize: MarkerSize;
+  // The view switch's Reading icon (ReadingIcon variant): "article", today's.
+  icon: ReadingIconVariant;
 };
-export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { buttons: "text", corners: "limit", edge: "none" };
+export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { markerSize: "mark", icon: "article" };
 
 type State = { shown: boolean; view: ReadingViewKind; options: WalkthroughOptions };
 let state: State = { shown: false, view: "reading", options: DEFAULT_WALKTHROUGH };

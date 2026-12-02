@@ -105,11 +105,32 @@ test("trimmed text: the header ends at the subheading's baseline, the section he
   assert.doesNotMatch(renderToStaticMarkup(<SectionHeader title="What it shows" />), /text-box/, "untrimmed by default");
 });
 
-test("Back and Next can be primary", () => {
+test("Back and Next are primary, and disabled they have no fill, at the same size", () => {
   const steps = [{ id: "1", kind: "claim" as const }, { id: "2", kind: "claim" as const }];
-  const text = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} />);
-  const primary = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} buttons="primary" />);
-  assert.match(text, /bg-transparent/);
-  assert.doesNotMatch(primary, /bg-transparent/);
-  assert.match(primary, /bg-primary/);
+  const html = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} />);
+  const buttons = [...html.matchAll(/<button type="button"[^>]*class="([^"]*)"[^>]*aria-keyshortcuts="(ArrowLeft|ArrowRight)"([^>]*)>/g)];
+  assert.equal(buttons.length, 4, "Back and Next, each as the phone's arrow and the words from the sm breakpoint");
+  for (const [, classes, key, rest] of buttons) {
+    if (key === "ArrowLeft") {
+      assert.match(rest, /disabled=""/);
+      assert.match(classes, /bg-transparent/, "disabled Back: the text variant, no fill");
+      assert.doesNotMatch(classes, /(^|\s)bg-primary(\s|$)/);
+    } else {
+      assert.match(classes, /(^|\s)bg-primary(\s|$)/, "enabled Next: primary");
+    }
+  }
+  // The same size either way: the size classes don't depend on the variant.
+  const size = (c: string) => c.split(" ").filter((t) => /size-|h-control|px-control-action/.test(t)).sort().join(" ");
+  const phone = buttons.filter(([, c]) => c.includes("size-control-action") && !c.includes("h-control-action-phone"));
+  assert.equal(size(phone[0][1]), size(phone[1][1]));
+});
+
+test("marker sizes scale the list marker", () => {
+  const steps = [{ id: "1", kind: "claim" as const }];
+  const at = (markerSize: "mark" | "pill" | "control" | "action") =>
+    renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} markerSize={markerSize} />);
+  assert.doesNotMatch(at("mark"), /scale-1\d\d/);
+  assert.match(at("pill"), /scale-108/);
+  assert.match(at("control"), /scale-123/);
+  assert.match(at("action"), /size-control-action[^"]*"[^>]*><span class="grid scale-146"/);
 });

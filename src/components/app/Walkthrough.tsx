@@ -73,7 +73,7 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
                 the same gap, block (48px). */}
             <div className="mt-block">
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
-                <ChartBand id={current.id} kind="claim" areas={current.areas} slots={slots} corners={options.corners} edge={options.edge} />
+                <ChartBand id={current.id} kind="claim" areas={current.areas} slots={slots} />
                 {claims.map((c) => (
                   <ChartMark key={c.id} id={c.id} kind="claim" x={c.mark.x} y={c.mark.y} description={c.markDescription} />
                 ))}
@@ -114,7 +114,7 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
             steps={claims.map((c) => ({ id: c.id, kind: "claim" as const }))}
             current={index}
             onChange={go}
-            buttons={options.buttons}
+            markerSize={options.markerSize}
           />
         </div>
       </div>

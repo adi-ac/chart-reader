@@ -8,14 +8,14 @@
 import { FloatingPill, IconButton, PlayIcon, ReadingIcon } from "@/components/ui";
 import { type ReadingViewKind, chooseView, useReadingView } from "./readingView";
 
-const VIEWS: { view: ReadingViewKind; label: string; icon: React.ReactElement }[] = [
-  { view: "reading", label: "Reading", icon: <ReadingIcon /> },
-  { view: "walkthrough", label: "Walkthrough", icon: <PlayIcon /> },
-];
-
 export function ViewToggle() {
-  const { shown, view } = useReadingView();
+  const { shown, view, options } = useReadingView();
   if (!shown) return null;
+  // The Reading icon is a workbench option (2026-12-02); "/" has today's.
+  const VIEWS: { view: ReadingViewKind; label: string; icon: React.ReactElement }[] = [
+    { view: "reading", label: "Reading", icon: <ReadingIcon variant={options.icon} /> },
+    { view: "walkthrough", label: "Walkthrough", icon: <PlayIcon /> },
+  ];
   return (
     <FloatingPill role="group" aria-label="View">
       {VIEWS.map((v) => (

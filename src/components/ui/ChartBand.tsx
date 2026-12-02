@@ -17,7 +17,8 @@
 //   whole-chart limit's marker (1px every 4px), in chart-edge (the chart's own faint edge: #181818
 //   at 12% on a light chart, the hairline gray on a dark one). A limit with no area covers the
 //   whole chart: only its lines do, since a hue over the whole chart would recolor every series.
-// - Each area is padded 4px, and a point is drawn at least 20px across, so it can be seen.
+// - Each area is padded 4px, and a point is drawn at least 20px across, so it can be seen. Its
+//   corners are 4px (radius-link) and a 1.33px line in its own hue runs round it (Adi, 2026-12-02).
 // - The glide: from one mark to the next, each band moves from where the last one was over 320ms,
 //   ease-in-out, as the spotlight does (something on screen moving); a claim's hue and a limit's
 //   lines cross-fade over 150ms. Under reduced motion it moves at once.
@@ -40,31 +41,13 @@ export type ChartBandProps = {
   areas: BandArea[];
   // The most areas any mark on this chart has, so a band always has one to glide from.
   slots: number;
-  // The workbench's options (2026-12-02, /proto/paste), to compare; the defaults are the design.
-  corners?: BandCorners;
-  edge?: BandEdge;
 };
 
-// The band's corners, from the radius tokens: "limit" (default), a limit mark's 7px; "tag", 6px;
-// "link", 4px; "square", none.
-export type BandCorners = "limit" | "tag" | "link" | "square";
-const cornerRadius: Record<BandCorners, string> = {
-  limit: "var(--radius-mark-limit)",
-  tag: "var(--radius-tag)",
-  link: "var(--radius-link)",
-  square: "0",
-};
-
-// A faint line round the band, in its own hue, so it's easier to see (chart-band-edge in
-// globals.css picks the hue for the chart's tone): "none" (default); "hairline", the hairline's
-// width (1px, 0.5px on a 2x screen); "mark", 1.33px, an active mark's edge; "soft", the hairline at
-// half strength, which has no token (an opacity on the hue, for the comparison only).
-export type BandEdge = "none" | "hairline" | "mark" | "soft";
-const edgeWidth: Record<Exclude<BandEdge, "none">, string> = {
-  hairline: "var(--line-hairline)",
-  mark: "var(--mark-edge-active)",
-  soft: "var(--line-hairline)",
-};
+// The band's corners and edge (Adi, 2026-12-02, picked on the workbench): a link focus ring's 4px
+// radius (radius-link), and a 1.33px line round it in its own hue, an active mark's edge
+// (mark-edge-active), so a band on a bar or a thin line can be seen.
+const CORNERS = "var(--radius-link)";
+const EDGE = "var(--mark-edge-active)";
 
 const GLIDE_MS = 320;
 const PAD = 4;
@@ -113,7 +96,7 @@ export function ChartBand(props: ChartBandProps) {
   return useInChartFigure("ChartBand") === "under" ? <Band {...props} /> : null;
 }
 
-function Band({ id, kind, areas, slots, corners = "limit", edge = "none" }: ChartBandProps) {
+function Band({ id, kind, areas, slots }: ChartBandProps) {
   const reduced = useReducedMotion();
   const hatchId = useId();
 
@@ -179,7 +162,7 @@ function Band({ id, kind, areas, slots, corners = "limit", edge = "none" }: Char
   // design-lint-allow: a list of properties to transition, not a design value
   const fadeFill = "transition-[opacity,fill] duration-150 ease-out motion-reduce:transition-none";
   const whole = areas.length === 0;
-  const rx = { rx: whole ? "0" : cornerRadius[corners] } as CSSProperties;
+  const rx = { rx: whole ? "0" : CORNERS } as CSSProperties;
 
   return (
     <svg
@@ -214,14 +197,13 @@ function Band({ id, kind, areas, slots, corners = "limit", edge = "none" }: Char
             fill={`url(#${CSS.escape(hatchId)})`}
             className={cx(fade, kind === "limit" ? "opacity-100" : "opacity-0")}
           />
-          {edge !== "none" && !whole ? (
+          {!whole ? (
             <rect
               x={r.x}
               y={r.y}
               width={r.w}
               height={r.h}
-              style={{ ...rx, strokeWidth: edgeWidth[edge] } as CSSProperties}
-              strokeOpacity={edge === "soft" ? 0.5 : undefined}
+              style={{ ...rx, strokeWidth: EDGE } as CSSProperties}
               className={cx("chart-band-edge", fadeFill)}
             />
           ) : null}

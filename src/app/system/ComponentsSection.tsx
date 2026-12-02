@@ -11,6 +11,7 @@ import {
   IconButton,
   MoonIcon,
   PlayIcon,
+  READING_ICON_VARIANTS,
   ReadingIcon,
   SunIcon,
   SystemIcon,
@@ -266,13 +267,21 @@ export function ComponentsSection() {
           <Cell label="Dark">
             <IconButton icon={<MoonIcon />} label="Dark theme" />
           </Cell>
-          <Cell label="Reading (a prototype)">
-            <IconButton icon={<ReadingIcon />} label="Reading" />
-          </Cell>
           <Cell label="Walkthrough (a prototype)">
             <IconButton icon={<PlayIcon />} label="Walkthrough" />
           </Cell>
         </Row>
+        <Row>
+          {READING_ICON_VARIANTS.map((v) => (
+            <Cell key={v} label={`Reading: ${v}${v === "article" ? " (today's)" : ""}`}>
+              <IconButton icon={<ReadingIcon variant={v} />} label={`Reading, ${v}`} />
+            </Cell>
+          ))}
+        </Row>
+        <span className="max-w-lede text-caption text-ink-muted">
+          The view switch&apos;s Reading icon, five drawings for Adi to pick from on the workbench (&quot;Reading icon&quot;): only
+          Article has an enclosing shape. Each is about as wide and tall as the play triangle.
+        </span>
         <span className="max-w-lede text-caption text-ink-muted">
           The label is required: it is the accessible name. Selected is also exposed as aria-pressed.
         </span>

@@ -82,8 +82,8 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
     - **The band has no token.** It borrows the pair's hues and blends them into the chart; in dark mode on a light chart (a real read) it takes the pair's edge hue (L 0.82), stronger than the light pastel on the same chart in light mode. A token per pair with a light-chart and a dark-chart value (`mark-pair-N-band`), and one for a limit's lines on a chart, would replace the blending rules in `globals.css` ("chart-band").
     - **Bands on bars:** an area that is exactly one bar is mostly hidden under it; only the 4px around it shows. Stacked-bar segments in dark mode show least. The workbench's Band stroke options are for this.
     - **No actions:** the Walkthrough has no action bar (Download, Read another chart); Reading has them.
-    - **The pager bar:** claims only since the second round, so a reading's markers fit one row down to 320px (up to seven there; nine wrap). Next as an arrow alone on phones is a new single-icon action.
-    - **Workbench options open:** Back/Next style, Band radius, Band stroke (`decisions/reading.md`, "Adi's second round"). The "Soft" stroke would need a token.
+    - **The pager bar:** claims only since the second round, so a reading's markers fit one row down to 320px (up to seven there; nine wrap). Next as an arrow alone on phones is a new single-icon action, now a 38px primary square (`icon-compact`).
+    - **Workbench options open:** Marker size and Reading icon (`decisions/reading.md`, "Adi's picks, and two more options"). Back/Next style, Band radius and Band stroke were decided (primary, 4px, 1.33px). A marker larger than 26px breaks the phone pager's one row.
     - **Firefox** has no `text-box`, so the Walkthrough's two gaps are 57px and 52.6px there, not 48 and 48.
     - **The header row at 320px** wraps to two rows on the reading (NavBar), the only place it does.
     - Not seen on a device: touch, the arrow keys with a screen reader, Safari.
