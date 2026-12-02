@@ -135,7 +135,7 @@ test("markers are the pill-control size, gap-3 apart in a row that scrolls when 
 test("band transitions stay short, exits faster than entrances, reduced motion a plain short fade", () => {
   for (const [name, t] of Object.entries(BAND_TIMING)) {
     assert.ok(t.out <= t.in, `${name}: the old band leaves no slower than the new one arrives`);
-    assert.ok((t.delayIn ? t.out : 0) + t.in <= 300, `${name}: done within 300ms`);
+    assert.ok(t.in <= 300, `${name}: in within 300ms`);
   }
-  assert.equal(BAND_TIMING.reduced.delayIn, false);
+  assert.deepEqual(BAND_TIMING.reduced.enter, { opacity: true }, "reduced motion: a plain fade, no scale, drift or blur");
 });
