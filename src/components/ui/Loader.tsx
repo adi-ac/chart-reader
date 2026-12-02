@@ -24,8 +24,25 @@
 //   text animation, kept when the line was dropped (2026-11-26).
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
 //   bar holds at its resting height. The words appear without the fade.
+// - CANDIDATE (2026-12-02, Adi to pick on /proto/paste, "Status transition"): how one step's
+//   words give way to the next. "fade", today's and the default: the new words fade in (300ms,
+//   ease-fade) and the old ones go at once. The four others keep the old words, aria-hidden, in
+//   the same grid cell until they've left, so the line keeps its place and height and nothing
+//   under it moves; their timings are tokens in globals.css ("The Loader's status transitions"):
+//   - "blur": the old words fade out blurring, the new fade in from a blur to sharp, together.
+//   - "rise": the old words rise and fade out, the new rise from below and fade in, a beat
+//     later, clipped to the line's box.
+//   - "letters": the old words fade out, then the new words' letters fade in and rise, one after
+//     another.
+//   - "through": the old words fade out, then the new fade in, slower and gentler.
+//   The live region holds only the current words, whole (letters are aria-hidden beside an
+//   sr-only copy), so a screen reader hears one announcement per change, never a letter.
+//   Reduced motion: all four are the same plain 150ms crossfade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { cx } from "./cx";
+
+export type StatusTransition = "fade" | "blur" | "rise" | "letters" | "through";
 
 export type LoaderProps = {
   // The words under the bars: what's happening, e.g. "Putting your reading together".
@@ -33,6 +50,8 @@ export type LoaderProps = {
   // Lands on the Loader's root, which can take focus (tabindex -1, no ring), so focus has
   // somewhere to be while the page between two screens shows only this.
   ref?: Ref<HTMLDivElement>;
+  // CANDIDATE: how changed words come in (above). Left out, "fade", today's.
+  transition?: StatusTransition;
 };
 
 // One cycle, and when the last bar starts: two loops end at 2 × 1500 + 300 = 3300ms.
@@ -49,7 +68,7 @@ const BARS = [
 ];
 const SPLINE = ".75 .06 .38 .99";
 
-export function Loader({ children, ref }: LoaderProps) {
+export function Loader({ children, ref, transition = "fade" }: LoaderProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [said, setSaid] = useState(false);
 
@@ -93,10 +112,61 @@ export function Loader({ children, ref }: LoaderProps) {
           </rect>
         ))}
       </svg>
-      <p role="status" className="min-h-lh text-center text-note text-ink-muted">
+      {transition === "fade" || typeof children !== "string" ? (
+        <p role="status" className="min-h-lh text-center text-note text-ink-muted">
+          {said ? (
+            <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
+              {children}
+            </span>
+          ) : null}
+        </p>
+      ) : (
+        <StatusSwap words={children} transition={transition} said={said} />
+      )}
+    </div>
+  );
+}
+
+// The words that are leaving, and the ones coming in (after: whether they wait for the old to go).
+type Leaving = { text: string; n: number };
+type Coming = { text: string; after: boolean };
+
+function StatusSwap({ words, transition, said }: { words: string; transition: Exclude<StatusTransition, "fade">; said: boolean }) {
+  const [coming, setComing] = useState<Coming>({ text: words, after: false });
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  if (words !== coming.text) {
+    setLeaving({ text: coming.text, n: (leaving?.n ?? 0) + 1 });
+    setComing({ text: words, after: true });
+  }
+  const line = "min-h-lh text-center text-note text-ink-muted";
+  return (
+    <div className="status-swap" data-status={transition}>
+      {leaving ? (
+        <p key={leaving.n} aria-hidden="true" className={cx(line, "status-out")} onAnimationEnd={(e) => e.target === e.currentTarget && setLeaving(null)}>
+          {leaving.text}
+        </p>
+      ) : null}
+      <p role="status" className={line}>
         {said ? (
-          <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
-            {children}
+          <span key={coming.text} className="status-in" data-after={coming.after ? "" : undefined}>
+            {transition === "letters" ? (
+              <>
+                <span className="sr-only">{coming.text}</span>
+                <span aria-hidden="true">
+                  {[...coming.text].map((ch, i) =>
+                    ch === " " ? (
+                      " "
+                    ) : (
+                      <span key={i} className="status-letter" style={{ "--i": i } as CSSProperties}>
+                        {ch}
+                      </span>
+                    ),
+                  )}
+                </span>
+              </>
+            ) : (
+              coming.text
+            )}
           </span>
         ) : null}
       </p>
