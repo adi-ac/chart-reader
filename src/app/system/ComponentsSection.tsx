@@ -279,8 +279,8 @@ export function ComponentsSection() {
           ))}
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
-          The view switch&apos;s Reading icon, five drawings for Adi to pick from on the workbench (&quot;Reading icon&quot;): only
-          Article has an enclosing shape. Each is about as wide and tall as the play triangle.
+          The view switch&apos;s Reading icon, for Adi to pick on the workbench (&quot;Reading icon&quot;): Article, today&apos;s, and
+          six redrawn from his references. Each is about as wide and tall as the play triangle.
         </span>
         <span className="max-w-lede text-caption text-ink-muted">
           The label is required: it is the accessible name. Selected is also exposed as aria-pressed.

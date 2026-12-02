@@ -985,6 +985,27 @@
  * text-box-start starts the first line at its capitals (the section header's overline under the
  * chart). Browsers without text-box (Firefox) keep the full line boxes.
  */
+/*
+ * pager-scroll (2026-12-02, a workbench option for the Walkthrough's pager): a row of markers that
+ * scrolls sideways when they don't fit, with no scrollbar, and a soft fade, 24px (spacing-6), at
+ * each edge that hides markers (MarkPager sets data-fade: start, end or both).
+ */
+@utility pager-scroll {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &[data-fade="start"] {
+    mask-image: linear-gradient(to right, transparent, black var(--spacing-6));
+  }
+  &[data-fade="end"] {
+    mask-image: linear-gradient(to left, transparent, black var(--spacing-6));
+  }
+  &[data-fade="both"] {
+    mask-image: linear-gradient(to right, transparent, black var(--spacing-6), black calc(100% - var(--spacing-6)), transparent);
+  }
+}
+
 @utility text-box-end {
   text-box: trim-end cap alphabetic;
 }
