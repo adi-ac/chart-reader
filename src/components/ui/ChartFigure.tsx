@@ -30,7 +30,9 @@ import { pastelFor } from "./pastel";
 // renders its children once per layer; each part draws only its layer's share: ChartMark its
 // outline in "outlines" and its button in "marks", ChartSpotlight only in "marks". So a mark
 // always covers any outline, at rest, hovered, focused, pinned or active, on every chart.
-export type ChartLayer = "outlines" | "marks";
+// A third layer, "under", comes first (2026-12-02): the Walkthrough's band (ChartBand), under every
+// outline and mark.
+export type ChartLayer = "under" | "outlines" | "marks";
 const FigureContext = createContext<ChartLayer | null>(null);
 
 // For parts drawn on the chart (ChartMark, ChartSpotlight): they're placed by fractions of the
@@ -92,6 +94,7 @@ export function ChartFigure({ image, alt, caption, layout = "stacked", imageTone
           className="chart-edge block h-auto w-full rounded-chart"
           priority
         />
+        <FigureContext.Provider value="under">{children}</FigureContext.Provider>
         <FigureContext.Provider value="outlines">{children}</FigureContext.Provider>
         <FigureContext.Provider value="marks">{children}</FigureContext.Provider>
       </div>
@@ -126,6 +129,7 @@ export type ChartMarkProps = {
 export function ChartMark({ id, kind, x, y, description, range }: ChartMarkProps) {
   const layer = useInChartFigure("ChartMark");
   const pair = useMarkPair(id);
+  if (layer === "under") return null;
   if (layer === "outlines") {
     return range ? (
       <span

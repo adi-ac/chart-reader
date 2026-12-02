@@ -78,3 +78,9 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
       - Open: the 65 s is from the eval runs. Set it from real reads' times once they're in Vercel's logs (`src/lib/paste/countdown.ts`).
 
 47. **Closed (2026-11-30): the three headline lines shipped.** The live read's prompt (6742e0a) keeps a claim's own units, computes no number the claims don't state, and compares only what a claim compares. Tested on the full set (39 of 39, no silent misses, the three slip types gone) and that run is the official link-1 result (`decisions/reading.md`, "the three headline lines ship"). Left over: the headline check reads "2012" as missing when the reading prints "'12".
+48. **The Walkthrough: a prototype, open (2026-12-02; Adi to decide).** A second view of the final reading, picked by a view switch left of the theme switch, on the branch only (`decisions/reading.md`, "The Walkthrough prototype"). Open:
+    - **The band has no token.** It borrows the pair's hues and blends them into the chart; in dark mode on a light chart (a real read) it takes the pair's edge hue (L 0.82), stronger than the light pastel on the same chart in light mode. A token per pair with a light-chart and a dark-chart value (`mark-pair-N-band`), and one for a limit's lines on a chart, would replace the blending rules in `globals.css` ("chart-band").
+    - **Bands on bars:** an area that is exactly one bar is mostly hidden under it; only the 4px around it shows. Stacked-bar segments in dark mode show least.
+    - **No actions:** the Walkthrough has no action bar (Download, Read another chart); Reading has them.
+    - **The header row at 320px** wraps to two rows on the reading (NavBar), the only place it does.
+    - Not seen on a device: touch, the arrow keys with a screen reader, Safari.

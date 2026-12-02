@@ -36,6 +36,7 @@ import {
   type Pastel,
 } from "@/components/ui";
 import chart from "@/app/test-screen/sample-chart.svg";
+import { MarkPagerDemo } from "./MarkPagerDemo";
 import { SpotlightDemo } from "./SpotlightDemo";
 
 function Block({ id, title, count, children }: { id: string; title: string; count: string; children: ReactNode }) {
@@ -211,6 +212,14 @@ export function ComponentsSection() {
           </Cell>
           <Cell label="Two questions, the second open">
             <Stepper aria-label="Questions" current={1} steps={[{ label: "Question 1", answer: "The right axis, $2.00 to $3.50" }, { label: "Question 2" }]} />
+          </Cell>
+        </div>
+      </Block>
+
+      <Block id="mark-pager" title="MarkPager" count="live, a prototype">
+        <div className="max-w-question">
+          <Cell label="The Walkthrough's steps: Back, a marker per mark (current one active), Next; Back is disabled on the first, Next on the last">
+            <MarkPagerDemo />
           </Cell>
         </div>
       </Block>

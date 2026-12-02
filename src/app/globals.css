@@ -886,6 +886,41 @@
 }
 
 /*
+ * chart-band: the Walkthrough's band (ChartBand, 2026-12-02, a prototype; docs/decisions/reading.md).
+ * It has no token of its own: it is the current pair's own hues, which ChartBand sets as --band
+ * (mark-pair-N, the active mark's pastel) and --band-edge (mark-pair-N-edge), blended into the
+ * chart so its bars and lines show through unchanged in shape:
+ * - on a light chart, multiplied: on the chart's white the band is exactly the pastel;
+ * - in dark mode on a light chart (a real read has no dark version), the dark pastel would darken
+ *   the chart, so it takes the edge hue, L 0.82, multiplied;
+ * - on a dark chart (dark-chart), the dark pastel, screened: it lifts the chart's near-black.
+ * A limit's lines (chart-band-hatch) are chart-edge, the chart's own faint edge: #181818 at 12% on a
+ * light chart in both modes, and line, the hairline gray, on a dark chart (dark-chart).
+ */
+.chart-band {
+  mix-blend-mode: multiply;
+  --band-fill: var(--band);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chart-band {
+    --band-fill: var(--band-edge);
+  }
+}
+:root[data-theme="dark"] .chart-band {
+  --band-fill: var(--band-edge);
+}
+.dark-chart .chart-band.chart-band {
+  mix-blend-mode: screen;
+  --band-fill: var(--band);
+}
+.chart-band-fill {
+  fill: var(--band-fill);
+}
+.chart-band-hatch {
+  fill: var(--color-chart-edge);
+}
+
+/*
  * focus-target: an element that only script focuses (tabindex -1) so a screen reader lands on
  * it, never a control: the question's heading on /test-questions, the Loader, the reading's
  * header after the handoff. It shows no ring, because nothing on it can be pressed and the

@@ -29,7 +29,8 @@ import type { ReadingScreen, ScreenClaim, ScreenLimit } from "@/lib/reading/scre
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-function Meta({ note }: { note: ScreenClaim | ScreenLimit }) {
+// A note's meta row: its tag, its range and its status. The Walkthrough shows the same row.
+export function Meta({ note }: { note: ScreenClaim | ScreenLimit }) {
   return (
     <NoteMeta>
       <Tag kind={note.tag} />
