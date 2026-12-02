@@ -40,6 +40,30 @@ export type ChartBandProps = {
   areas: BandArea[];
   // The most areas any mark on this chart has, so a band always has one to glide from.
   slots: number;
+  // The workbench's options (2026-12-02, /proto/paste), to compare; the defaults are the design.
+  corners?: BandCorners;
+  edge?: BandEdge;
+};
+
+// The band's corners, from the radius tokens: "limit" (default), a limit mark's 7px; "tag", 6px;
+// "link", 4px; "square", none.
+export type BandCorners = "limit" | "tag" | "link" | "square";
+const cornerRadius: Record<BandCorners, string> = {
+  limit: "var(--radius-mark-limit)",
+  tag: "var(--radius-tag)",
+  link: "var(--radius-link)",
+  square: "0",
+};
+
+// A faint line round the band, in its own hue, so it's easier to see (chart-band-edge in
+// globals.css picks the hue for the chart's tone): "none" (default); "hairline", the hairline's
+// width (1px, 0.5px on a 2x screen); "mark", 1.33px, an active mark's edge; "soft", the hairline at
+// half strength, which has no token (an opacity on the hue, for the comparison only).
+export type BandEdge = "none" | "hairline" | "mark" | "soft";
+const edgeWidth: Record<Exclude<BandEdge, "none">, string> = {
+  hairline: "var(--line-hairline)",
+  mark: "var(--mark-edge-active)",
+  soft: "var(--line-hairline)",
 };
 
 const GLIDE_MS = 320;
@@ -48,8 +72,6 @@ const MIN = 20;
 // mark-stripes' lines: 1px every 4px (--mark-stripe-width, --mark-stripe-period).
 const STRIPE = 1;
 const PERIOD = 4;
-// radius-mark-limit, the corners of a limit's mark.
-const RADIUS = 7;
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const subscribeReduced = (cb: () => void) => {
@@ -91,7 +113,7 @@ export function ChartBand(props: ChartBandProps) {
   return useInChartFigure("ChartBand") === "under" ? <Band {...props} /> : null;
 }
 
-function Band({ id, kind, areas, slots }: ChartBandProps) {
+function Band({ id, kind, areas, slots, corners = "limit", edge = "none" }: ChartBandProps) {
   const reduced = useReducedMotion();
   const hatchId = useId();
 
@@ -157,7 +179,7 @@ function Band({ id, kind, areas, slots }: ChartBandProps) {
   // design-lint-allow: a list of properties to transition, not a design value
   const fadeFill = "transition-[opacity,fill] duration-150 ease-out motion-reduce:transition-none";
   const whole = areas.length === 0;
-  const radius = whole ? 0 : RADIUS;
+  const rx = { rx: whole ? "0" : cornerRadius[corners] } as CSSProperties;
 
   return (
     <svg
@@ -180,7 +202,7 @@ function Band({ id, kind, areas, slots }: ChartBandProps) {
             y={r.y}
             width={r.w}
             height={r.h}
-            rx={radius}
+            style={rx}
             className={cx("chart-band-fill", fadeFill, kind === "claim" || !whole ? "opacity-100" : "opacity-0")}
           />
           <rect
@@ -188,10 +210,21 @@ function Band({ id, kind, areas, slots }: ChartBandProps) {
             y={r.y}
             width={r.w}
             height={r.h}
-            rx={radius}
+            style={rx}
             fill={`url(#${CSS.escape(hatchId)})`}
             className={cx(fade, kind === "limit" ? "opacity-100" : "opacity-0")}
           />
+          {edge !== "none" && !whole ? (
+            <rect
+              x={r.x}
+              y={r.y}
+              width={r.w}
+              height={r.h}
+              style={{ ...rx, strokeWidth: edgeWidth[edge] } as CSSProperties}
+              strokeOpacity={edge === "soft" ? 0.5 : undefined}
+              className={cx("chart-band-edge", fadeFill)}
+            />
+          ) : null}
         </g>
       ))}
     </svg>

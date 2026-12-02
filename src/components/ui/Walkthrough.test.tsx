@@ -7,6 +7,8 @@ import { ChartBand } from "./ChartBand";
 import { ChartFigure, ChartMark } from "./ChartFigure";
 import { MarkPairs } from "./Mark";
 import { MarkPager } from "./MarkPager";
+import { ReadingHeader } from "./ReadingHeader";
+import { SectionHeader } from "./SectionHeader";
 
 const image = { src: "/chart.png", width: 560, height: 400 };
 
@@ -90,4 +92,24 @@ test("claims on the top row and limits on the bottom row; one row when there are
   assert.ok(two.indexOf('aria-label="Limit A"') > limits && two.indexOf('aria-label="Claim 2"') < limits);
   const one = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={[{ id: "1", kind: "claim" }]} current={0} onChange={() => {}} />);
   assert.doesNotMatch(one, /aria-label="Limits"/);
+});
+
+test("trimmed text: the header ends at the subheading's baseline, the section header starts at its capitals", () => {
+  const header = renderToStaticMarkup(<ReadingHeader trim overline="Bar chart" headline="One." subheading="Two." />);
+  assert.match(header, /<p class="[^"]*text-box-end[^"]*">Two\.<\/p>/);
+  assert.doesNotMatch(header, /<h1[^>]*text-box-end/, "with a subheading, the headline isn't trimmed");
+  const bare = renderToStaticMarkup(<ReadingHeader trim overline="Bar chart" headline="One." />);
+  assert.match(bare, /<h1[^>]*text-box-end/, "without one, the headline ends the header");
+  const section = renderToStaticMarkup(<SectionHeader trim title="What it shows" count="Claim 1 of 8" />);
+  assert.equal([...section.matchAll(/text-box-start/g)].length, 2, "both overlines start at their capitals");
+  assert.doesNotMatch(renderToStaticMarkup(<SectionHeader title="What it shows" />), /text-box/, "untrimmed by default");
+});
+
+test("Back and Next can be primary", () => {
+  const steps = [{ id: "1", kind: "claim" as const }, { id: "2", kind: "claim" as const }];
+  const text = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} />);
+  const primary = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} buttons="primary" />);
+  assert.match(text, /bg-transparent/);
+  assert.doesNotMatch(primary, /bg-transparent/);
+  assert.match(primary, /bg-primary/);
 });

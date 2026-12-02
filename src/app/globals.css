@@ -901,21 +901,32 @@
 .chart-band {
   mix-blend-mode: multiply;
   --band-fill: var(--band);
+  --band-line: var(--band-edge);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .chart-band {
     --band-fill: var(--band-edge);
+    --band-line: var(--band);
   }
 }
 :root[data-theme="dark"] .chart-band {
   --band-fill: var(--band-edge);
+  --band-line: var(--band);
 }
 .dark-chart .chart-band.chart-band {
   mix-blend-mode: screen;
   --band-fill: var(--band);
+  --band-line: var(--band-edge);
 }
 .chart-band-fill {
   fill: var(--band-fill);
+}
+/* The band's edge (a workbench option, 2026-12-02): the pair's edge hue (L 0.45) on a light chart,
+   L 0.82 screened on a dark one; in dark mode on a light chart, where the fill already takes the
+   edge hue, the dark pastel (L 0.36), multiplied. */
+.chart-band-edge {
+  fill: none;
+  stroke: var(--band-line);
 }
 .chart-band-hatch {
   fill: var(--color-chart-edge);
@@ -965,6 +976,20 @@
  */
 @utility text-box-cap {
   text-box: trim-both cap alphabetic;
+}
+
+/*
+ * text-box-end and text-box-start (2026-12-02, the Walkthrough prototype): trim only one end of a
+ * block's lines, so space set against it is the space you see. text-box-end ends the last line at
+ * its baseline (the subheading over the chart: its line height adds leading under the letters);
+ * text-box-start starts the first line at its capitals (the section header's overline under the
+ * chart). Browsers without text-box (Firefox) keep the full line boxes.
+ */
+@utility text-box-end {
+  text-box: trim-end cap alphabetic;
+}
+@utility text-box-start {
+  text-box: trim-start cap alphabetic;
 }
 
 /*

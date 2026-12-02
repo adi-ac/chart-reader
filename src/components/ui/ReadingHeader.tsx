@@ -37,6 +37,10 @@ export type ReadingHeaderProps = {
   headline: ReactNode;
   subheading?: ReactNode;
   layout?: ReadingHeaderLayout;
+  // Ends the header at its last line's baseline (text-box-end), so the space set under it is the
+  // space you see (the Walkthrough, 2026-12-02): the subheading's line height adds leading under
+  // its letters.
+  trim?: boolean;
 };
 
 const headlineWidth: Record<ReadingHeaderLayout, string> = {
@@ -49,14 +53,14 @@ const subheadingWidth: Record<ReadingHeaderLayout, string> = {
   side: "",
 };
 
-export function ReadingHeader({ overline, headline, subheading, layout = "stacked" }: ReadingHeaderProps) {
+export function ReadingHeader({ overline, headline, subheading, layout = "stacked", trim }: ReadingHeaderProps) {
   return (
     <header className="flex flex-col gap-header">
       <Overline>{overline}</Overline>
-      <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink")}>
+      <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink", trim && !subheading && "text-box-end")}>
         {typeof headline === "string" ? dropFinalPeriod(headline) : headline}
       </h1>
-      {subheading ? <p className={cx(subheadingWidth[layout], "text-pretty text-lede text-ink-muted")}>{subheading}</p> : null}
+      {subheading ? <p className={cx(subheadingWidth[layout], "text-pretty text-lede text-ink-muted", trim && "text-box-end")}>{subheading}</p> : null}
     </header>
   );
 }
