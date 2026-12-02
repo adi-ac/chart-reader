@@ -83,7 +83,7 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
     - **Bands on bars:** an area that is exactly one bar is mostly hidden under it; only the 4px around it shows. Stacked-bar segments in dark mode show least. The workbench's Band stroke options are for this.
     - **No actions:** the Walkthrough has no action bar (Download, Read another chart); Reading has them.
     - **The pager bar:** claims only, one row that scrolls when it doesn't fit (nine claims at 390 and 320, seven at 320). Next as an arrow alone on phones is a new single-icon action, now a 38px primary square (`icon-compact`).
-    - **Workbench option open:** the subheading → chart gap (48, 44, 40, 36, 32px). Decided: primary Back/Next, the band's 4px and 1.33px, 28px markers 12px apart, a row that scrolls when it doesn't fit, the Notes icon (`decisions/reading.md`, "Notes, a subheading gap option, and the band's flicker"). A 44, 40 or 36px gap would need its own spacing token (40px has none: `--spacing-10` and a role, `decisions/reading.md`).
+    - **Workbench option open:** the subheading → chart gap (48, 44, 36, 32px). Decided: primary Back/Next, the band's 4px and 1.33px, 28px markers 12px apart, a row that scrolls when it doesn't fit, the Notes icon (`decisions/reading.md`, "Notes, a subheading gap option, and the band's flicker"). A 44px or 36px gap would need its own spacing role.
     - **Firefox** has no `text-box`, so the Walkthrough's two gaps are 57px and 52.6px there, not 48 and 48.
     - **The header row at 320px** wraps to two rows on the reading (NavBar), the only place it does.
     - Not seen on a device: touch, the arrow keys with a screen reader, Safari.

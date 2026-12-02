@@ -14,8 +14,8 @@ export type ReadingViewKind = "reading" | "walkthrough";
 // Notes icon. Still open there:
 export type WalkthroughOptions = {
   // The visible gap from the subheading's baseline to the chart: "48" (block, today's, the same as
-  // the chart → the note), "44", "40", "36" or "32" (Walkthrough.tsx).
-  headGap: "48" | "44" | "40" | "36" | "32";
+  // the chart → the note), "44", "36" or "32" (Walkthrough.tsx).
+  headGap: "48" | "44" | "36" | "32";
 };
 export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { headGap: "48" };
 

@@ -16,13 +16,13 @@
 //   row and the bar, and the note's room is the reading's longest note, so nothing moves as you
 //   step; phones keep them at the top.
 // - The gaps: the subheading's last line → the chart's top edge (block, 48px, or a workbench option:
-//   44, 40, 36 or 32px), and the chart's bottom edge → "What it shows" (block), measured on the letters: the subheading ends at its
+//   44, 36 or 32px), and the chart's bottom edge → "What it shows" (block), measured on the letters: the subheading ends at its
 //   baseline and the section header starts at its capitals (text-box trim), so the line height's
 //   leading doesn't add to one gap and not the other.
 // The left and right arrow keys step too, wherever focus is but in a field (they're not character
 // keys, and nothing else on this page uses them). A screen reader hears each new note (aria-live).
 import type { StaticImageData } from "next/image";
-import { type CSSProperties, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChartBand, ChartFigure, ChartMark, MarkPager, MarkPairs, NoteText, ReadingHeader, SectionHeader } from "@/components/ui";
 import type { ReadingScreen } from "@/lib/reading/screen";
 import { cx } from "@/components/ui/cx";
@@ -30,16 +30,8 @@ import { Meta } from "./ReadingView";
 import { type WalkthroughOptions, useReadingView } from "./readingView";
 
 // The subheading → the chart (a workbench option, 2026-12-02). 44px and 36px borrow size tokens
-// (hit, pill-height): there's no 44, 40 or 36 among the spacing steps. 40px has no token at all,
-// so on the workbench it's block less spacing-2 (48 − 8), in a calc of the two tokens; if Adi picks
-// it, it wants a spacing token of its own (globals.css).
-const HEAD_GAP: Record<WalkthroughOptions["headGap"], { className?: string; style?: CSSProperties }> = {
-  "48": { className: "mt-block" },
-  "44": { className: "mt-hit" },
-  "40": { style: { marginTop: "calc(var(--spacing-block) - var(--spacing-2))" } },
-  "36": { className: "mt-pill-height" },
-  "32": { className: "mt-8" },
-};
+// (hit, pill-height): there's no 40, 36 or 44 among the spacing steps.
+const HEAD_GAP: Record<WalkthroughOptions["headGap"], string> = { "48": "mt-block", "44": "mt-hit", "36": "mt-pill-height", "32": "mt-8" };
 
 export type WalkthroughProps = {
   reading: ReadingScreen<StaticImageData>;
@@ -83,7 +75,7 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
           <MarkPairs active={current.id} onSelect={select}>
             {/* The subheading's baseline → the chart: block (48px), or a workbench option (Adi,
                 2026-12-02: 44, 36 or 32px). The chart → "What it shows"'s capitals stays block. */}
-            <div {...HEAD_GAP[options.headGap]}>
+            <div className={HEAD_GAP[options.headGap]}>
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
                 <ChartBand id={current.id} kind="claim" areas={current.areas} slots={slots} />
                 {claims.map((c) => (
