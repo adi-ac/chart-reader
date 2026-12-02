@@ -19,6 +19,7 @@ const SOURCES: Record<string, string | null> = {
   "unreadable-photo": null,
   "multi-chart": "eval/results/2026-11-15T20-22-15-324Z/runs/multi-chart_0283.jpg__1.json",
   "polar-area": "eval/results/2026-11-15T17-09-29-608Z-holdout/runs/holdout__holdout-rose_34852.jpg__1.json",
+  "not-a-chart": null,
 };
 
 for (const [name, source] of Object.entries(SOURCES)) {
@@ -28,6 +29,12 @@ for (const [name, source] of Object.entries(SOURCES)) {
   if (source) {
     test(`${name}: keeps its stored run's text exactly`, () => {
       assert.equal(words(load(name)), words(run(source)));
+    });
+  } else if (name === "not-a-chart") {
+    test(`${name}: is hand-written, not supported, not a chart`, () => {
+      const r = load(name);
+      assert.equal(r.path, "not_supported");
+      if (r.path === "not_supported") assert.equal(r.detectedType, "abstract illustration");
     });
   } else {
     test(`${name}: is hand-written, can't read it at all: no chart, no claims, no limits`, () => {

@@ -1,0 +1,16 @@
+{
+ "reading": {
+  "path": "not_supported",
+  "detectedType": "abstract illustration",
+  "message": "Not supported yet.",
+  "supported": [
+   "line",
+   "bar",
+   "area",
+   "donut",
+   "histogram",
+   "scatter"
+  ]
+ },
+ "note": "Hand-written (2026-12-02): what the read answered for a picture that isn't a chart, an abstract illustration, as Adi saw it. Its image, not-a-chart.png, is a picture of our own like his."
+}
