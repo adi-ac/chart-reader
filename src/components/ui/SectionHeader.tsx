@@ -10,16 +10,19 @@ export type SectionHeaderProps = {
   // The heading's id, so the section can point aria-labelledby at it.
   id?: string;
   as?: "h2" | "h3";
+  // Starts at the overline's capitals (Overline trim="start"), so the space above the header is
+  // the space you see (the Walkthrough, 2026-12-02).
+  trim?: boolean;
 };
 
-export function SectionHeader({ title, count, id, as = "h2" }: SectionHeaderProps) {
+export function SectionHeader({ title, count, id, as = "h2", trim }: SectionHeaderProps) {
   return (
     <header className="hairline flex items-baseline justify-between gap-3 pb-meta">
-      <Overline as={as} tone="ink" id={id}>
+      <Overline as={as} tone="ink" id={id} trim={trim ? "start" : undefined}>
         {title}
       </Overline>
       {count ? (
-        <Overline as="span" tone="muted">
+        <Overline as="span" tone="muted" trim={trim ? "start" : undefined}>
           {count}
         </Overline>
       ) : null}

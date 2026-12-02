@@ -122,14 +122,16 @@ export function ArrowRightIcon() {
 // The view switch's icons (2026-12-02, the Walkthrough prototype), drawn like the theme icons:
 // the 16-unit grid, the 1.75 stroke, round caps and joins, shown at 12px in the pill.
 //
-// Reading: a document, a portrait page with rounded corners (rx 1.5, as SystemIcon's screen) and
-// three lines of text inside it, the last one shorter (2026-12-02, Adi; it replaced a redrawn
-// Material "newsmode", page and image block, the same day).
+// Reading: an article, a rounded square (rx 1.75) with three lines of text inside it, left-aligned,
+// the last one shorter, like Material Symbols' "article" redrawn on this grid (Adi, 2026-12-02;
+// it replaced a portrait page, which read narrow beside the play icon, and a redrawn "newsmode"
+// before that). Its square is 12.5 units across outside its stroke, a little smaller than the
+// grid, so it holds the same optical size as the play triangle.
 export function ReadingIcon() {
   return (
     <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
-      <rect x="3" y="1.875" width="10" height="12.25" rx="1.5" />
-      <path d="M5.875 5.125h4.25M5.875 8h4.25M5.875 10.875h2.25" />
+      <rect x="2.625" y="2.625" width="10.75" height="10.75" rx="1.75" />
+      <path d="M5.5 5.25h5M5.5 8h5M5.5 10.75h3" />
     </svg>
   );
 }

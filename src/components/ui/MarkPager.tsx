@@ -45,7 +45,12 @@ export type MarkPagerProps = {
   onChange: (index: number) => void;
   // Names the navigation: "Marks".
   "aria-label": string;
+  // Back and Next: "text" (default), or "primary", the pale blue fill of "Download reading as
+  // image" (a workbench option, 2026-12-02, /proto/paste).
+  buttons?: PagerButtons;
 };
+
+export type PagerButtons = "text" | "primary";
 
 const name = (s: MarkPagerStep) => `${s.kind === "claim" ? "Claim" : "Limit"} ${s.id}${s.wholeChart ? ", the whole chart" : ""}`;
 
@@ -55,7 +60,7 @@ const row = "flex flex-wrap justify-center max-sm:gap-1 sm:gap-2 sm:pointer-coar
 const marker =
   "grid cursor-pointer place-items-center tap-highlight-none max-sm:h-pill-height sm:pointer-coarse:h-hit sm:pointer-coarse:w-control-action";
 
-export function MarkPager({ steps, current, onChange, "aria-label": label }: MarkPagerProps) {
+export function MarkPager({ steps, current, onChange, "aria-label": label, buttons = "text" }: MarkPagerProps) {
   const markers = useRef<(HTMLButtonElement | null)[]>([]);
   const nav = useRef<HTMLElement>(null);
   const last = steps.length - 1;
@@ -76,6 +81,7 @@ export function MarkPager({ steps, current, onChange, "aria-label": label }: Mar
     if (!el || el === document.body || el.disabled) markers.current[current]?.focus();
   }, [current]);
 
+  const variant = buttons === "text" ? ({ variant: "text" } as const) : ({} as const);
   const back = { "aria-keyshortcuts": "ArrowLeft", disabled: current <= 0, onClick: () => onChange(current - 1) } as const;
   const next = { "aria-keyshortcuts": "ArrowRight", disabled: current >= last, onClick: () => onChange(current + 1) } as const;
 
@@ -106,14 +112,15 @@ export function MarkPager({ steps, current, onChange, "aria-label": label }: Mar
     <nav ref={nav} aria-label={label} onFocus={onFocus} onBlur={onBlur} className="flex items-center justify-between gap-2">
       <div className="shrink-0">
         {/* Pulled out so the arrow's tip is at the column's edge, as Back is on the questions page
-            (a 14px arrow is 17px into the 48px button; the phone gutter is 16px): the markers get the width. */}
-        <div className="-ms-4 sm:hidden">
-          <Button variant="text" size="icon" aria-label="Back" {...back}>
+            (a 14px arrow is 17px into the 48px button; the phone gutter is 16px): the markers get
+            the width. A primary button isn't: its fill would meet the screen's edge. */}
+        <div className={cx("sm:hidden", buttons === "text" && "-ms-4")}>
+          <Button {...variant} size="icon" aria-label="Back" {...back}>
             <ArrowLeftIcon />
           </Button>
         </div>
         <div className="max-sm:hidden">
-          <Button variant="text" size="action" {...back}>
+          <Button {...variant} size="action" {...back}>
             <ArrowLeftIcon />
             Back
           </Button>
@@ -130,13 +137,13 @@ export function MarkPager({ steps, current, onChange, "aria-label": label }: Mar
         ) : null}
       </div>
       <div className="shrink-0">
-        <div className="-me-4 sm:hidden">
-          <Button variant="text" size="icon" aria-label="Next" {...next}>
+        <div className={cx("sm:hidden", buttons === "text" && "-me-4")}>
+          <Button {...variant} size="icon" aria-label="Next" {...next}>
             <ArrowRightIcon />
           </Button>
         </div>
         <div className="max-sm:hidden">
-          <Button variant="text" size="action" {...next}>
+          <Button {...variant} size="action" {...next}>
             Next
             <ArrowRightIcon />
           </Button>

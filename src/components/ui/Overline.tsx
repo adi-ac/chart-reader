@@ -7,12 +7,14 @@ export type OverlineProps = {
   as?: "p" | "span" | "h2" | "h3";
   tone?: "muted" | "ink";
   id?: string;
+  // "start": its line starts at its capitals (text-box-start), so space above it is what shows.
+  trim?: "start";
   children: ReactNode;
 };
 
-export function Overline({ as: Tag = "p", tone = "muted", id, children }: OverlineProps) {
+export function Overline({ as: Tag = "p", tone = "muted", id, trim, children }: OverlineProps) {
   return (
-    <Tag id={id} className={cx("overline", tone === "muted" ? "text-ink-muted" : "text-ink")}>
+    <Tag id={id} className={cx("overline", tone === "muted" ? "text-ink-muted" : "text-ink", trim === "start" && "text-box-start")}>
       {children}
     </Tag>
   );
