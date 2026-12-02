@@ -19,13 +19,21 @@
 //   One full loop, the last bar included, is LOADER_LOOP_MS + LOADER_STAGGER_MS.
 // - The words: text-note in ink-muted (Adi, 2026-11-29: was text-ui), centered, with no ellipsis (the pen's animated one was
 //   dropped on 2026-11-23, the static "…" on 2026-11-26: the bars already say it's working). In a role="status", filled a frame after it mounts, so a screen reader
-//   announces them. They fade in as they appear and again each time they change
-//   (animate-fade-in, keyed on the words when they're a string): the read's progress line's
-//   text animation, kept when the line was dropped (2026-11-26).
+//   announces them. They fade in as they appear (animate-fade-in, 300ms): the read's progress
+//   line's text animation, kept when the line was dropped (2026-11-26). When they change, the
+//   old give way to the new (below).
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
 //   bar holds at its resting height. The words appear without the fade.
+// - From one step's words to the next (Adi, 2026-12-02: Overlapped fade through, picked on the
+//   workbench over today's fade-in, a slow fade in, a crossfade and three fades through): the
+//   old words fade out over 320ms; halfway, at 160ms, the new start fading in, over 440ms; both
+//   ease-in-out (sine), 600ms in all, opacity only. The old words stay, aria-hidden, in the same
+//   grid cell until they've faded (status-swap, globals.css), so the line keeps its place and
+//   height and nothing under it moves. The live region holds only the current words, so a screen
+//   reader hears one announcement per change. Reduced motion: a plain 150ms crossfade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { cx } from "./cx";
 
 export type LoaderProps = {
   // The words under the bars: what's happening, e.g. "Putting your reading together".
@@ -93,10 +101,40 @@ export function Loader({ children, ref }: LoaderProps) {
           </rect>
         ))}
       </svg>
-      <p role="status" className="min-h-lh text-center text-note text-ink-muted">
+      {typeof children === "string" ? (
+        <StatusSwap words={children} said={said} />
+      ) : (
+        <p role="status" className="min-h-lh text-center text-note text-ink-muted">
+          {said ? <span className="animate-fade-in motion-reduce:animate-none">{children}</span> : null}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// The words that are leaving, and the ones coming in (after: whether they wait for the old to go).
+type Leaving = { text: string; n: number };
+type Coming = { text: string; after: boolean };
+
+function StatusSwap({ words, said }: { words: string; said: boolean }) {
+  const [coming, setComing] = useState<Coming>({ text: words, after: false });
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  if (words !== coming.text) {
+    setLeaving({ text: coming.text, n: (leaving?.n ?? 0) + 1 });
+    setComing({ text: words, after: true });
+  }
+  const line = "min-h-lh text-center text-note text-ink-muted";
+  return (
+    <div className="status-swap">
+      {leaving ? (
+        <p key={leaving.n} aria-hidden="true" className={cx(line, "status-out")} onAnimationEnd={(e) => e.target === e.currentTarget && setLeaving(null)}>
+          {leaving.text}
+        </p>
+      ) : null}
+      <p role="status" className={line}>
         {said ? (
-          <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
-            {children}
+          <span key={coming.text} className="status-in" data-after={coming.after ? "" : undefined}>
+            {coming.text}
           </span>
         ) : null}
       </p>

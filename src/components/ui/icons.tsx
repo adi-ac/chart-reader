@@ -109,3 +109,41 @@ export function ArrowLeftIcon() {
     </svg>
   );
 }
+
+// A right arrow, for going forward a step: ArrowLeftIcon mirrored.
+export function ArrowRightIcon() {
+  return (
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0">
+      <path d="M3 8h10M8.5 3.5L13 8l-4.5 4.5" />
+    </svg>
+  );
+}
+
+// The view switch's icons (2026-12-02, the Walkthrough prototype), drawn like the theme icons:
+// the 16-unit grid, the 1.75 stroke, round caps and joins, shown at 12px in the pill.
+//
+// Reading: the view switch's Reading icon, "Notes" (Adi, 2026-12-02): after Material Symbols'
+// "notes", three lines with round ends, left-aligned, the first two full and the third about
+// two-thirds, evenly spaced. Drawn for the 12px it's shown at: there a unit is 0.75px and the
+// stroke 1.31px, so it can't fill whole pixels; instead each line's top edge sits on a pixel
+// boundary (centers at 3.5417, 7.5417 and 11.5417 units: 2.656, 5.656 and 8.656px, 3px apart),
+// which draws one solid row, one faint row under it and a clean row between lines on a 1x screen.
+// It replaced Article, a rounded square with three lines, after eleven others were tried
+// (docs/decisions/reading.md).
+export function ReadingIcon() {
+  return (
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
+      <path d="M3.375 3.5417h9.25M3.375 7.5417h9.25M3.375 11.5417h5.625" />
+    </svg>
+  );
+}
+
+// Walkthrough: a play triangle, outlined, its corners rounded by the round joins, set a little
+// right of center so it looks centered.
+export function PlayIcon() {
+  return (
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
+      <path d="M4.5 3.15v9.7a.75.75 0 0 0 1.15.63l7.6-4.85a.75.75 0 0 0 0-1.26l-7.6-4.85a.75.75 0 0 0-1.15.63Z" />
+    </svg>
+  );
+}

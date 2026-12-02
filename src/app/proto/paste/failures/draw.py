@@ -259,8 +259,34 @@ def stored_as_is():
     write("polar-area", stored("rose"), f"Stored run {RUNS['rose']}, unchanged. Its image is test-set/holdout/holdout-rose_34852.jpg (Statista 34852, YouGov; CC BY-ND), shown unmodified.")
 
 
+# ---- 6. Not a chart: an abstract illustration, and a hand-written answer ---------------------------
+# Adi uploaded a picture that isn't a chart and was told it was "an abstract illustration chart"
+# (2026-12-02). This is a picture of our own like it, with the answer the read gave him: not
+# supported, detectedType "abstract illustration". No stored run has it.
+def not_a_chart():
+    from PIL import ImageDraw
+    W, H = 1200, 900
+    img = Image.new("RGB", (W, H), (246, 241, 232))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse((-160, 380, 560, 1100), fill=(233, 148, 104, 235))
+    d.ellipse((420, -220, 1060, 420), fill=(92, 140, 178, 220))
+    d.rectangle((700, 360, 1010, 980), fill=(244, 202, 88, 225))
+    d.polygon([(180, 120), (520, 520), (60, 640)], fill=(66, 96, 82, 210))
+    d.ellipse((820, 120, 960, 260), fill=(250, 250, 246, 255))
+    for i in range(7):
+        y = 560 + i * 34
+        d.arc((380, y - 260, 900, y + 260), 200, 250, fill=(40, 40, 40, 200), width=6)
+    img.filter(ImageFilter.GaussianBlur(1)).save(os.path.join(HERE, "not-a-chart.png"), optimize=True)
+    write(
+        "not-a-chart",
+        {"path": "not_supported", "detectedType": "abstract illustration", "message": "Not supported yet.", "supported": ["line", "bar", "area", "donut", "histogram", "scatter"]},
+        "Hand-written (2026-12-02): what the read answered for a picture that isn't a chart, an abstract illustration, as Adi saw it. Its image, not-a-chart.png, is a picture of our own like his.",
+    )
+
+
 if __name__ == "__main__":
     legend()
     blurry()
     stored_as_is()
+    not_a_chart()
     print("drew the failure set")

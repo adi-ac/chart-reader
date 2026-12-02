@@ -21,6 +21,8 @@ import { cx } from "@/components/ui/cx";
 import type { ChartReading } from "@/lib/reading/contract";
 import { type Answer, type Answers, type MarkAvoid, chartAlt, chipWords, toQuestionScreens, toReadingScreen } from "@/lib/reading/screen";
 import { ReadingView } from "./ReadingView";
+import { Walkthrough } from "./Walkthrough";
+import { showReading, useReadingView } from "./readingView";
 import { DownloadReading } from "./DownloadReading";
 import { renderReadingImage } from "@/lib/reading/image/render";
 import { imageContent } from "@/lib/reading/image/select";
@@ -109,6 +111,14 @@ export function Questions({
   const readingRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const focusTo = useRef<"choice" | "heading">("heading");
+
+  // The view switch in the header row shows while the reading is on screen (readingView.ts).
+  const { view } = useReadingView();
+  useEffect(() => {
+    if (phase !== "reading") return;
+    showReading(true);
+    return () => showReading(false);
+  }, [phase]);
 
   const answered = questions.filter((q) => q.id in answers).length;
   const done = answered === questions.length;
@@ -225,6 +235,10 @@ export function Questions({
       });
     main = (
       <div className={cx(fadeIn, "flex flex-1 flex-col")}>
+        {/* The Walkthrough (a prototype, 2026-12-02) replaces the reading while it's chosen. The
+            reading stays mounted, hidden, so switching back shows it exactly as it was left. */}
+        {view === "walkthrough" ? <Walkthrough reading={result.screen} imageTone={imageTone} /> : null}
+        <div hidden={view === "walkthrough"} className="contents">
         <ReadingView
           reading={result.screen}
           headerRef={readingRef}
@@ -247,6 +261,7 @@ export function Questions({
             </>
           }
         />
+        </div>
       </div>
     );
   } else {

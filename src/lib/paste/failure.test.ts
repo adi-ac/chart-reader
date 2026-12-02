@@ -1,10 +1,10 @@
-// The failure messages (failure.ts): fixed wording, one sentence per reason, and a chart type
-// named with the right article and no doubled "chart".
+// The failure messages (failure.ts): fixed wording, one sentence per reason, and a type named with
+// the right article, no doubled "chart", and the not-a-chart wording for what isn't a chart.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { type Reading, UNREADABLE_REASONS } from "@/lib/reading/contract";
-import { CROP_MESSAGE, REASON_SENTENCES, article, cantReadMessage, chartTypeName, failureMessage, notSupportedMessage } from "./failure";
+import { CROP_MESSAGE, REASON_SENTENCES, article, cantReadMessage, chartTypeName, failureMessage, isChartType, notSupportedMessage } from "./failure";
 
 const failures = (name: string) =>
   JSON.parse(readFileSync(`src/app/proto/paste/failures/${name}.reading.json`, "utf8")).reading as Reading;
@@ -43,6 +43,38 @@ test("not supported: the stored polar-area answer", () => {
   );
 });
 
+const ASK = "Please upload a bar, histogram, area, line, donut, or scatter plot chart.";
+
+test("not supported, not a chart: the type alone, no “chart” after it, no “at this time”", () => {
+  assert.equal(
+    failureMessage(failures("not-a-chart")),
+    `This looks like an abstract illustration, which is not supported by ChartReader. ${ASK}`,
+  );
+  assert.equal(notSupportedMessage({ detectedType: "Abstract Illustration" }), `This looks like an abstract illustration, which is not supported by ChartReader. ${ASK}`);
+  assert.equal(notSupportedMessage({ detectedType: "photo" }), `This looks like a photo, which is not supported by ChartReader. ${ASK}`);
+  for (const t of ["abstract illustration", "photo", "photograph of a cat", "logo", "screenshot of a website", "text document", "line drawing", "meme", "handwritten note"]) {
+    assert.equal(isChartType(t), false, t);
+    assert.doesNotMatch(notSupportedMessage({ detectedType: t }), /chart,|at this time/, t);
+  }
+});
+
+test("not supported, a chart: “a <type> chart … at this time”", () => {
+  assert.equal(notSupportedMessage({ detectedType: "map" }), `This looks like a map chart, which is not supported by ChartReader at this time. ${ASK}`);
+  assert.equal(notSupportedMessage({ detectedType: "treemap" }), `This looks like a treemap chart, which is not supported by ChartReader at this time. ${ASK}`);
+  assert.equal(notSupportedMessage({ detectedType: "table / checkmark matrix" }), `This looks like a table chart, which is not supported by ChartReader at this time. ${ASK}`);
+  // Every not-supported answer in the eval's results (eval/results), all charts.
+  for (const t of [
+    "sunburst chart", "polar area chart", "dot plot", "dot plot (dumbbell chart)", "choropleth map", "ranked list", "ranked list infographic",
+    "ranked list infographic (timeline-style ranking)", "ranked list infographic (vertical ranking timeline)", "ranking diagram", "ranking infographic",
+    "checkmark matrix table", "checkmark table", "table", "table (yes/no checkmark matrix)", "table / checkmark matrix", "yes/no table",
+    "map", "treemap", "heatmap", "word cloud", "organizational chart",
+  ]) {
+    assert.equal(isChartType(t), true, t);
+    assert.match(notSupportedMessage({ detectedType: t }), / chart, which is not supported by ChartReader at this time\. /, t);
+  }
+  assert.equal(notSupportedMessage({ detectedType: "" }), `This looks like a chart, which is not supported by ChartReader at this time. ${ASK}`);
+});
+
 test("not supported: no doubled “chart”", () => {
   for (const t of ["polar area chart", "Sunburst Chart", "sunburst charts", "dot plot (dumbbell chart)", "radar chart (spider)"]) {
     assert.doesNotMatch(notSupportedMessage({ detectedType: t }), /chart\W+chart/i, t);
@@ -72,7 +104,7 @@ test("a reading that is a reading has no failure message", () => {
 });
 
 test("every Failures tile has its message", () => {
-  for (const name of ["legend-missing", "blurry-photo", "unreadable-photo", "multi-chart", "polar-area"]) {
+  for (const name of ["legend-missing", "blurry-photo", "unreadable-photo", "multi-chart", "polar-area", "not-a-chart"]) {
     assert.ok(failureMessage(failures(name)), name);
   }
   assert.match(failureMessage(failures("unreadable-photo"))!, /The image is too blurry to read\./);

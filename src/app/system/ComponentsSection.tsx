@@ -10,6 +10,8 @@ import {
   FloatingPill,
   IconButton,
   MoonIcon,
+  PlayIcon,
+  ReadingIcon,
   SunIcon,
   SystemIcon,
   ChartFigure,
@@ -36,6 +38,7 @@ import {
   type Pastel,
 } from "@/components/ui";
 import chart from "@/app/test-screen/sample-chart.svg";
+import { MarkPagerDemo } from "./MarkPagerDemo";
 import { SpotlightDemo } from "./SpotlightDemo";
 
 function Block({ id, title, count, children }: { id: string; title: string; count: string; children: ReactNode }) {
@@ -215,6 +218,14 @@ export function ComponentsSection() {
         </div>
       </Block>
 
+      <Block id="mark-pager" title="MarkPager" count="live, a prototype">
+        <div className="max-w-question">
+          <Cell label="The Walkthrough's steps: Back, a marker per mark (current one active), Next; Back is disabled on the first, Next on the last">
+            <MarkPagerDemo />
+          </Cell>
+        </div>
+      </Block>
+
       <Block id="spotlight" title="ChartSpotlight" count="live">
         <SpotlightDemo />
       </Block>
@@ -255,7 +266,19 @@ export function ComponentsSection() {
           <Cell label="Dark">
             <IconButton icon={<MoonIcon />} label="Dark theme" />
           </Cell>
+          <Cell label="Walkthrough (a prototype)">
+            <IconButton icon={<PlayIcon />} label="Walkthrough" />
+          </Cell>
         </Row>
+        <Row>
+          <Cell label="Reading (Notes)">
+            <IconButton icon={<ReadingIcon />} label="Reading" />
+          </Cell>
+        </Row>
+        <span className="max-w-lede text-caption text-ink-muted">
+          The view switch&apos;s Reading icon, Notes (Adi, 2026-12-02): three lines, after Material Symbols&apos; notes, with each
+          line&apos;s top edge on a pixel boundary at 12px, so it stays crisp on a 1x screen.
+        </span>
         <span className="max-w-lede text-caption text-ink-muted">
           The label is required: it is the accessible name. Selected is also exposed as aria-pressed.
         </span>
@@ -268,6 +291,12 @@ export function ComponentsSection() {
               <IconButton icon={<SystemIcon />} label="System theme" pressed />
               <IconButton icon={<SunIcon />} label="Light theme" data-preview="hover" tabIndex={-1} />
               <IconButton icon={<MoonIcon />} label="Dark theme" data-preview="active" tabIndex={-1} />
+            </FloatingPill>
+          </Cell>
+          <Cell label="the view switch (a prototype): Reading selected, Walkthrough hovered">
+            <FloatingPill role="group" aria-label="Example view switch">
+              <IconButton icon={<ReadingIcon />} label="Reading" pressed />
+              <IconButton icon={<PlayIcon />} label="Walkthrough" data-preview="hover" tabIndex={-1} />
             </FloatingPill>
           </Cell>
           <Cell label="group: focus">
