@@ -1331,3 +1331,21 @@ Adi kept Glide (still the default) and Crossfade, and asked for more in Crossfad
 - **At a real read's pace** (Wait 60 s): every option changes at 20 s and 40 s with the countdown at 40 and 20 seconds left, and the read ends at 60 s. Watched frame by frame (the animations paused and stepped) at 1440 light and 390 dark.
 - **Timings are tokens** (`--status-*` and `--ease-status-*` in `globals.css`, CANDIDATE), so the picked one can keep its numbers and the rest go.
 
+### 2026-12-02: Status transition, opacity only (still on the branch)
+
+- **Kept** (Adi): Today's fade, still the default, and Soft fade through. **Removed:** Blur crossfade, Rise and Letter stagger, from the control and the code (their tokens, keyframes and Loader's letter spans).
+- **Added:** four more in the same family, opacity only, no blur, movement or letters. Every option is now one rule (`status-swap`, `globals.css`): an exit, an entrance and the lag between them, set per option from `--status-*` tokens.
+
+| Option | The old words | The new words | Whole change | Line near empty (both under 10%) |
+| --- | --- | --- | --- | --- |
+| Today's fade (default) | go at once | fade in, 300ms, `ease-fade` `cubic-bezier(0.32, 0.72, 0, 1)`; at 90% by 110ms | 300ms | none |
+| Slow fade in | go at once | fade in, 500ms, a gentle ease-out (sine) `cubic-bezier(0.61, 1, 0.88, 1)`; at 90% by 360ms | 500ms | about 30ms |
+| Crossfade | fade out, 400ms | fade in, 400ms, at the same time; both ease-in-out (sine) `cubic-bezier(0.45, 0, 0.55, 1)` | 400ms | none; both legible at once for about 70ms |
+| Quick fade through | fade out, 190ms | then fade in, 290ms; ease-in-out | 480ms | about 110ms |
+| Overlapped fade through | fade out, 320ms | from halfway (160ms), fade in, 440ms; ease-in-out | 600ms | none; a faint overlap |
+| Soft fade through | fade out, 320ms | then fade in, 480ms; ease-in-out | 800ms | about 180ms |
+
+- **Dropped: Fade through with a breath** (out 320ms, 120ms empty, in 460ms, 900ms). Soft fade through's curves already leave the line near empty for about 180ms; the breath stretched that same pause to about 300ms and ended 105ms later, the same move a little slower.
+- **Slow fade in** has no leaving words (they go at once, as today's), so only one line is ever in the cell.
+- **Checked** as before, at 1440 and 390, light and dark, through Wait 40 s: the line's top and height, the countdown and the note moved 0px in every option, and each change was announced once ("status: Reading the values"). Watched frame by frame (paused and stepped) at 1440 light and 390 dark. At a real read's pace (Wait 60 s) every option changes at 20 s and 40 s and ends at 60 s. Under reduced motion every option but today's is a plain 150ms fade (Slow fade in: the new words only; the others: a crossfade); today's still changes without a fade.
+
