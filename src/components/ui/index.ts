@@ -15,7 +15,17 @@ export { ChartBand, type BandArea, type ChartBandProps } from "./ChartBand";
 export { ChartSpotlight, type ChartSpotlightProps, type SpotlightRegion } from "./ChartSpotlight";
 export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
-export { ArrowLeftIcon, ArrowRightIcon, MoonIcon, PlayIcon, ReadingIcon, SunIcon, SystemIcon } from "./icons";
+export {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  MoonIcon,
+  PlayIcon,
+  READING_ICON_VARIANTS,
+  ReadingIcon,
+  SunIcon,
+  SystemIcon,
+  type ReadingIconVariant,
+} from "./icons";
 export { Link, type LinkProps } from "./Link";
 export { LOADER_LOOP_MS, LOADER_STAGGER_MS, Loader, type LoaderProps } from "./Loader";
 export { Mark, MarkPairs, useMarkPair, type MarkKind, type MarkPairsProps, type MarkPlacement, type MarkProps } from "./Mark";

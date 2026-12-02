@@ -122,16 +122,37 @@ export function ArrowRightIcon() {
 // The view switch's icons (2026-12-02, the Walkthrough prototype), drawn like the theme icons:
 // the 16-unit grid, the 1.75 stroke, round caps and joins, shown at 12px in the pill.
 //
-// Reading: an article, a rounded square (rx 1.75) with three lines of text inside it, left-aligned,
-// the last one shorter, like Material Symbols' "article" redrawn on this grid (Adi, 2026-12-02;
-// it replaced a portrait page, which read narrow beside the play icon, and a redrawn "newsmode"
-// before that). Its square is 12.5 units across outside its stroke, a little smaller than the
-// grid, so it holds the same optical size as the play triangle.
-export function ReadingIcon() {
-  return (
-    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
+// Reading: the view switch's Reading icon, in five drawings for Adi to pick from on the workbench
+// (2026-12-02, "Reading icon"); "article" is the current one. All on the 16-unit grid with the
+// 1.75 stroke and round caps and joins, about as wide and tall as the play triangle (11 units), so
+// the two look the same size. Only "article" has an enclosing shape; the others have none (Adi
+// didn't like the article's thick square outline).
+// - article: a rounded square (rx 1.75) with three left-aligned lines, the last shorter, like
+//   Material Symbols' "article";
+// - lines: four lines of text, left-aligned, of varied length;
+// - heading: a short heading line over three body lines, the last shorter;
+// - list: three dots with a line beside each, the last shorter (a dot is a zero-length line, so it
+//   is the stroke's round cap);
+// - book: open book pages, with no frame round them.
+export type ReadingIconVariant = "article" | "lines" | "heading" | "list" | "book";
+const readingIcons: Record<ReadingIconVariant, React.ReactNode> = {
+  article: (
+    <>
       <rect x="2.625" y="2.625" width="10.75" height="10.75" rx="1.75" />
       <path d="M5.5 5.25h5M5.5 8h5M5.5 10.75h3" />
+    </>
+  ),
+  lines: <path d="M3 3.5h10M3 6.5h7.5M3 9.5h10M3 12.5h5.5" />,
+  heading: <path d="M3 3.25h5.5M3 7.25h10M3 10h10M3 12.75h7" />,
+  list: <path d="M3.25 4h0M3.25 8h0M3.25 12h0M6.5 4h6.5M6.5 8h6.5M6.5 12h4.5" />,
+  book: <path d="M8 4.6C6.6 3.6 4.7 3.2 2.5 3.4v8.85c2.2-.2 4.1.2 5.5 1.25 1.4-1.05 3.3-1.45 5.5-1.25V3.4C11.3 3.2 9.4 3.6 8 4.6Zm0 0v8.9" />,
+};
+export const READING_ICON_VARIANTS = Object.keys(readingIcons) as ReadingIconVariant[];
+
+export function ReadingIcon({ variant = "article" }: { variant?: ReadingIconVariant }) {
+  return (
+    <svg {...frame} strokeLinecap="round" strokeLinejoin="round" className="size-3 shrink-0">
+      {readingIcons[variant]}
     </svg>
   );
 }

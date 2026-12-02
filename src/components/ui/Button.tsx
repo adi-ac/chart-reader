@@ -32,7 +32,10 @@ export type ButtonWidth = "auto" | "full" | "full-on-phone";
 // 44px circle (size-hit) takes the tap where the button is 38px. For a single icon action
 // whose icon is a convention, like Back's arrow beside the stepper (2026-11-22,
 // docs/decisions/reading.md); anything else gets words.
-export type ButtonSize = "default" | "action" | "icon";
+// "icon-compact" (2026-12-02, the Walkthrough's pager on phones): the icon size at 38px at every
+// width (control-action), with the same 44px touch circle, where a row needs the room: the pager's
+// Back and Next beside nine claim markers at 390px.
+export type ButtonSize = "default" | "action" | "icon" | "icon-compact";
 
 // size="icon" needs an aria-label and one icon as its child; Button throws without the label.
 export type ButtonProps = Native & { width?: ButtonWidth; size?: ButtonSize } &
@@ -61,10 +64,8 @@ const widths: Record<ButtonWidth, string> = {
 const sizes: Record<ButtonSize, string> = {
   default: "h-control",
   action: "h-control-action-phone sm:h-control-action px-control-action-x",
-  icon: cx(
-    "size-control-action-phone sm:size-control-action",
-    "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-button",
-  ),
+  icon: cx("size-control-action-phone sm:size-control-action", "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-button"),
+  "icon-compact": cx("size-control-action", "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-hit pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:rounded-button"),
 };
 
 // Side padding at the default size: 14px, or 10px on text, which widened shifts its
@@ -90,7 +91,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   // An icon has no visible name, so the button must carry one.
-  if (size === "icon" && !props["aria-label"]) throw new Error('Button size="icon" needs an aria-label');
+  if ((size === "icon" || size === "icon-compact") && !props["aria-label"]) throw new Error(`Button size="${size}" needs an aria-label`);
   // A loading button keeps its color and stays focusable, but ignores clicks, so a
   // second press can't send the request twice.
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
