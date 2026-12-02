@@ -20,11 +20,9 @@ export {
   ArrowRightIcon,
   MoonIcon,
   PlayIcon,
-  READING_ICON_VARIANTS,
   ReadingIcon,
   SunIcon,
   SystemIcon,
-  type ReadingIconVariant,
 } from "./icons";
 export { Link, type LinkProps } from "./Link";
 export { LOADER_LOOP_MS, LOADER_STAGGER_MS, Loader, type LoaderProps } from "./Loader";

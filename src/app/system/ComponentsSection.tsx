@@ -11,7 +11,6 @@ import {
   IconButton,
   MoonIcon,
   PlayIcon,
-  READING_ICON_VARIANTS,
   ReadingIcon,
   SunIcon,
   SystemIcon,
@@ -272,15 +271,13 @@ export function ComponentsSection() {
           </Cell>
         </Row>
         <Row>
-          {READING_ICON_VARIANTS.map((v) => (
-            <Cell key={v} label={`Reading: ${v}${v === "notes" ? " (the default for now)" : ""}`}>
-              <IconButton icon={<ReadingIcon variant={v} />} label={`Reading, ${v}`} />
-            </Cell>
-          ))}
+          <Cell label="Reading (Notes)">
+            <IconButton icon={<ReadingIcon />} label="Reading" />
+          </Cell>
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
-          The view switch&apos;s Reading icon, for Adi to pick on the workbench (&quot;Reading icon&quot;): Notes, after Material
-          Symbols&apos; notes, with its lines set on whole pixels at 12px; Justified; Clipboard.
+          The view switch&apos;s Reading icon, Notes (Adi, 2026-12-02): three lines, after Material Symbols&apos; notes, with each
+          line&apos;s top edge on a pixel boundary at 12px, so it stays crisp on a 1x screen.
         </span>
         <span className="max-w-lede text-caption text-ink-muted">
           The label is required: it is the accessible name. Selected is also exposed as aria-pressed.

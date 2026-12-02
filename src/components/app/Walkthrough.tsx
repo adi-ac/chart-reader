@@ -15,8 +15,8 @@
 //   marker per claim, Next. From 640px the header, chart and note are centered between the header
 //   row and the bar, and the note's room is the reading's longest note, so nothing moves as you
 //   step; phones keep them at the top.
-// - The gaps: the subheading's last line → the chart's top edge, and the chart's bottom edge →
-//   "What it shows", are both block (48px), measured on the letters: the subheading ends at its
+// - The gaps: the subheading's last line → the chart's top edge (block, 48px, or a workbench option:
+//   44, 36 or 32px), and the chart's bottom edge → "What it shows" (block), measured on the letters: the subheading ends at its
 //   baseline and the section header starts at its capitals (text-box trim), so the line height's
 //   leading doesn't add to one gap and not the other.
 // The left and right arrow keys step too, wherever focus is but in a field (they're not character
@@ -27,7 +27,11 @@ import { ChartBand, ChartFigure, ChartMark, MarkPager, MarkPairs, NoteText, Read
 import type { ReadingScreen } from "@/lib/reading/screen";
 import { cx } from "@/components/ui/cx";
 import { Meta } from "./ReadingView";
-import { useReadingView } from "./readingView";
+import { type WalkthroughOptions, useReadingView } from "./readingView";
+
+// The subheading → the chart (a workbench option, 2026-12-02). 44px and 36px borrow size tokens
+// (hit, pill-height): there's no 40, 36 or 44 among the spacing steps.
+const HEAD_GAP: Record<WalkthroughOptions["headGap"], string> = { "48": "mt-block", "44": "mt-hit", "36": "mt-pill-height", "32": "mt-8" };
 
 export type WalkthroughProps = {
   reading: ReadingScreen<StaticImageData>;
@@ -69,9 +73,9 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
         <div className="mx-auto w-full max-w-chart side:max-w-question">
           <ReadingHeader trim overline={reading.overline} headline={reading.headline} subheading={reading.subheading ?? undefined} />
           <MarkPairs active={current.id} onSelect={select}>
-            {/* The subheading's baseline → the chart, and the chart → "What it shows"'s capitals:
-                the same gap, block (48px). */}
-            <div className="mt-block">
+            {/* The subheading's baseline → the chart: block (48px), or a workbench option (Adi,
+                2026-12-02: 44, 36 or 32px). The chart → "What it shows"'s capitals stays block. */}
+            <div className={HEAD_GAP[options.headGap]}>
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
                 <ChartBand id={current.id} kind="claim" areas={current.areas} slots={slots} />
                 {claims.map((c) => (
