@@ -986,9 +986,9 @@
  * chart). Browsers without text-box (Firefox) keep the full line boxes.
  */
 /*
- * pager-scroll (2026-12-02, a workbench option for the Walkthrough's pager): a row of markers that
- * scrolls sideways when they don't fit, with no scrollbar, and a soft fade, 24px (spacing-6), at
- * each edge that hides markers (MarkPager sets data-fade: start, end or both).
+ * pager-scroll (2026-12-02, Adi's pick for the Walkthrough's pager): a row of markers that scrolls
+ * sideways when they don't fit, with no scrollbar, and a soft fade, 24px (spacing-6), at each edge
+ * that hides markers (MarkPager sets data-fade: start, end or both).
  */
 @utility pager-scroll {
   scrollbar-width: none;
