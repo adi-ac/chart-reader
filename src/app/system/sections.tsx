@@ -3,6 +3,7 @@
 // from it. Swatches and bars show the real tokens through var(--…) in a style; the light and dark
 // panels set data-theme on themselves, which the color tokens follow (globals.css), so both
 // themes show side by side whatever the page's own theme.
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Overline, SectionHeader } from "@/components/ui";
 import { NEED, contrast, tokens as colorTokens, type Result } from "@/lib/color/palette";
@@ -311,3 +312,62 @@ export function SurfacesSection() {
     </div>
   );
 }
+
+// ---- Icons ----
+
+export const iconsIntro =
+  "The site's icon and share image, as the browser and a share card get them. Phosphor's presentation-chart (Regular, MIT) in Deep blue: the dark primary fill and label, a tile with rounded corners for tabs and a full-bleed square for iOS, which rounds it itself.";
+
+// The sizes a tab and a home screen show, drawn from the files Next serves (src/app). next/image
+// with unoptimized: they're shown as they are, not resized by the image service.
+const TAB_SIZES = [16, 32, 48] as const;
+
+function IconTile({ src, size, label }: { src: string; size: number; label: string }) {
+  return (
+    <li className="flex flex-col items-start gap-2">
+      <Image src={src} width={size} height={size} alt="" unoptimized />
+      <span className="text-caption text-ink-muted">{label}</span>
+    </li>
+  );
+}
+
+export function IconsSection() {
+  return (
+    <div className="flex flex-col gap-block">
+      <Sub id="icons-tab" title="In a tab" count="icon.svg, favicon.ico">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {(["light", "dark"] as const).map((theme) => (
+            <div key={theme} data-theme={theme} className="flex flex-col gap-4 rounded-chart bg-page p-4">
+              <Overline>{theme}</Overline>
+              <ul className="flex flex-wrap items-end gap-6">
+                {TAB_SIZES.map((s) => (
+                  <IconTile key={`svg-${s}`} src="/icon.svg" size={s} label={`icon.svg, ${s}`} />
+                ))}
+                {TAB_SIZES.slice(0, 2).map((s) => (
+                  <IconTile key={`ico-${s}`} src="/favicon.ico" size={s} label={`favicon.ico, ${s}`} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <Note>
+          Sizes in CSS pixels. The tile is #0b243b (oklch 0.255 0.053 249, primary in dark mode) and the glyph #9dccfc (oklch 0.83 0.084
+          249, on-primary in dark mode), at 72% of the tile. At 16 the Regular weight&apos;s strokes are about a pixel and read faint: Adi&apos;s
+          choice.
+        </Note>
+      </Sub>
+      <Sub id="icons-touch" title="On a home screen" count="apple-icon.png, 180 × 180">
+        <ul className="flex flex-wrap items-end gap-6">
+          <IconTile src="/apple-icon.png" size={180} label="apple-icon.png, full bleed: iOS rounds it" />
+        </ul>
+      </Sub>
+      <Sub id="icons-share" title="Share image" count="opengraph-image.jpg, 1200 × 630">
+        <Image src="/opengraph-image.jpg" width={1200} height={630} alt={SHARE_ALT} unoptimized className="h-auto w-full max-w-chart rounded-chart" />
+        <Note>Alt text: {SHARE_ALT}</Note>
+      </Sub>
+    </div>
+  );
+}
+
+const SHARE_ALT =
+  "ChartReader reading a BLS labor productivity chart: a headline and subheading beside the chart with numbered marks, and the reading's claims and limits below.";
