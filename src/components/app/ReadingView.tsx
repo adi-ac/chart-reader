@@ -29,7 +29,8 @@ import type { ReadingScreen, ScreenClaim, ScreenLimit } from "@/lib/reading/scre
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-function Meta({ note }: { note: ScreenClaim | ScreenLimit }) {
+// A note's meta row: its tag, its range and its status. The Walkthrough shows the same row.
+export function Meta({ note }: { note: ScreenClaim | ScreenLimit }) {
   return (
     <NoteMeta>
       <Tag kind={note.tag} />
@@ -75,8 +76,11 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
                 at 1024, 602px from 1300), its edges on "What it can't tell you" below. */}
             <div className="flex flex-col gap-block side:grid side:grid-cols-2 side:items-start side:gap-x-column">
               <div ref={headerRef} tabIndex={headerRef ? -1 : undefined} data-reading-header className="focus-target min-w-0">
+                {/* On phones it ends at the subheading's baseline (trim), so the 48px under it is
+                    the gap you see, as in the Walkthrough (Adi, 2026-12-02; it was 57px). */}
                 <ReadingHeader
                   layout="side"
+                  trim="phone"
                   overline={reading.overline}
                   headline={reading.headline}
                   subheading={reading.subheading ?? undefined}

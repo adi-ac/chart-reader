@@ -22,7 +22,7 @@
 // questions page takes it.
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Reading } from "@/lib/reading/contract";
@@ -89,12 +89,14 @@ export type Settings = {
   // How a stored reading is played (2026-11-28, docs/decisions/reading.md, "Where a read's time
   // goes"): "quick", over readMs; "today", at a real read's pace (timing.ts), the Loader's words
   // moving on every 20 s as a real read's do. ("Streamed" was tried and dropped: Adi,
-  // 2026-11-29, nothing shows until the reading is done.) "40", "65" and "90" (2026-11-29): a
+  // 2026-11-29, nothing shows until the reading is done.) "40", "60" and "90" (2026-11-29; "65" until the estimate became 60 s, 2026-12-02): a
   // simulated real read of that many seconds, through the real read's loader and countdown, to
   // preview a read that ends early, on time and late without paying for one.
-  wait: "quick" | "today" | "40" | "65" | "90";
+  wait: "quick" | "today" | "40" | "60" | "90";
 };
 export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
+// The drop box's heading → its formats line: 8px, spacing-2 (Adi, 2026-12-02; was 4px).
+const DROP_LINE_GAP = "mt-2";
 
 // What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
@@ -113,7 +115,8 @@ const REJECTION = "drop-rejection";
 const PROGRESS = "read-progress";
 const EXIT_MS = 210; // as the handoff into the reading: out at 0.7 of the 300ms fade in
 // A real read takes about a minute (live.ts): its Loader's words move on a third of the estimate
-// each (about 22 s), in step with the countdown, then hold on the last (2026-11-29; was 20 s).
+// each (20 s, of 60 s; 2026-12-02, they were about 22 s of 65 s), in step with the countdown, then
+// hold on the last.
 const LIVE_STEP_MS = READ_ESTIMATE_MS / 3;
 
 const fadeOut = "transition-opacity duration-210 ease-fade motion-reduce:transition-none";
@@ -292,7 +295,7 @@ export function PasteFlow({
       }
       const chart: Chart = { image: { src, ...size }, imageDark: sample.imageDark, avoid: sample.avoid, reading: sample.reading };
       // The workbench's Wait: a quick read over the panel's length, or a real read's length (its
-      // stored tokens' time, or a set 40, 65 or 90 s), through the real read's loader: its steps'
+      // stored tokens' time, or a set 40, 60 or 90 s), through the real read's loader: its steps'
       // pace and the countdown. "/" always reads a sample quickly, with no countdown.
       const quick = settings.wait === "quick";
       setMessage(null);
@@ -317,9 +320,15 @@ export function PasteFlow({
     [samples, standIn, settings.readMs, settings.wait, reduced, onPasted],
   );
 
+  // Where the page was when a file came in, and how tall the drop box's message was then, so the
+  // page stays where it was when a message appears (below).
+  const scrolledTo = useRef(0);
+  const messageHeight = useRef(0);
   const take = useCallback(
     (v: Verdict, sampleId?: string) => {
       if (!ready) return;
+      scrolledTo.current = window.scrollY;
+      messageHeight.current = dropMessageHeight();
       if (v.ok) void start(v.file, sampleId);
       else refuse(v.message);
     },
@@ -382,17 +391,33 @@ export function PasteFlow({
     };
   }, [ready, take]);
 
+  // A message never moves the page (Adi, 2026-12-02): what was on screen when the file came in is
+  // where it was, whether the message came straight away (a refused file) or after a read (the
+  // read's screen takes the page to the top, so it's put back). Only when the message lands above
+  // the screen, the page was scrolled past the drop box, does scrollY change, by the message's
+  // height, so what's on screen doesn't move down (as the browser's scroll anchoring does, where
+  // there is any: Safari has none). Nothing scrolls to the message; its role="alert" is heard.
+  useLayoutEffect(() => {
+    if (stage.kind !== "empty" || !message) return;
+    const box = document.getElementById(REJECTION);
+    if (!box) return;
+    const top = box.getBoundingClientRect().top + window.scrollY;
+    const grew = dropMessageHeight() - messageHeight.current;
+    const to = scrolledTo.current + (top < scrolledTo.current ? grew : 0);
+    if (Math.abs(window.scrollY - to) >= 1) window.scrollTo({ top: to, behavior: "instant" });
+    messageHeight.current = dropMessageHeight();
+  }, [stage.kind, message]);
+
   // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
-  // while the read runs. Back from a read with a rejection (a failure path, or a HEIC that
-  // couldn't be converted), the rejection takes focus and is scrolled to the middle of the
-  // viewport, so it's on screen and heard however far down the page the sample was.
-  useEffect(() => {
+  // while the read runs. Back from a read with a message (a failure path, a limit, a HEIC that
+  // couldn't be converted), the message takes focus without scrolling (Adi, 2026-12-02: it used to
+  // be scrolled to the middle of the viewport, which moved the page); the effect above has put
+  // the page back. A layout effect, so the page never shows a frame at the top first.
+  useLayoutEffect(() => {
     if (stage.kind === "empty") {
       const rejection = message ? document.getElementById(REJECTION) : null;
-      if (rejection) {
-        rejection.focus({ preventScroll: true });
-        rejection.scrollIntoView({ block: "center" });
-      } else document.getElementById(HEADING)?.focus({ preventScroll: true });
+      if (rejection) rejection.focus({ preventScroll: true });
+      else document.getElementById(HEADING)?.focus({ preventScroll: true });
     }
     if (stage.kind === "reading" && stage.step === 0) {
       window.scrollTo({ top: 0 });
@@ -537,6 +562,12 @@ type DropMessageProps = {
   kind: "file" | "read";
 };
 
+/** The drop box's message's height with its margin: 0 when there's none. */
+function dropMessageHeight() {
+  const box = document.getElementById(REJECTION);
+  return box ? box.offsetHeight + parseFloat(getComputedStyle(box).marginTop) : 0;
+}
+
 /** The drop box's one message. Both kinds are alike but for the width (above). Empty, it takes
  *  no room, so the box's padding stays even. role="alert" is always there, so a message is heard
  *  when it lands; back from a read it also takes focus (a focus-target: no ring). Red (error,
@@ -648,7 +679,7 @@ function Samples(p: ScreenProps) {
               <ByPointer touch={p.touch} fine="Drop a chart image here" coarse="Choose a chart image" />
             )}
           </p>
-          <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
+          <p id="drop-formats" className={cx(DROP_LINE_GAP, "text-caption text-ink-muted")}>
             {FORMATS}
           </p>
           <div className={DROP_GAP} data-choose-file>

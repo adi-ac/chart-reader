@@ -661,7 +661,7 @@ An iPhone saves photos as HEIC, and a phone photo of a chart is a way in (PRODUC
 Decided by Adi on `/proto/paste`, against the three directions each failure path had on the panel (Reading layout, Problem first and On the chart; Reading layout, Centered and Back to the box; Reading layout, Centered and Try a supported one). He took none of them. Closes the failure paths in [gaps](../design/gaps.md) (items 12 and 35).
 
 - **One mechanism for all three paths.** Can't read reliably (with "can't read it at all", a can't-read with no chart), crop to a single chart and not supported give no screen of their own. The read runs under the Loader as any read does; then the person is back on the paste screen with the drop box in its rejected state, as a refused file leaves it: the red alert icon and text under Choose file, `DROP_GAP` above it, centered, in the box's `role="alert"`. No image, no thumbnail. Dropping, pasting or choosing a new chart clears it.
-- **In view and heard.** Back from the read, the message takes focus (a `focus-target`, no ring) and is scrolled to the middle of the viewport, so a read started from a sample far down the page still lands on it. A HEIC that can't be converted, which also returns from the Loader, does the same.
+- **In view and heard.** Back from the read, the message takes focus (a `focus-target`, no ring) and is scrolled to the middle of the viewport, so a read started from a sample far down the page still lands on it. (Replaced 2026-12-02: the page now stays where it was, and nothing scrolls to the message; below, "the page stays put".) A HEIC that can't be converted, which also returns from the Loader, does the same.
 - **Fixed wording** (`src/lib/paste/failure.ts`, tested in `failure.test.ts`):
   - **Can't read reliably:** "ChartReader is unable to reliably read this chart. {reason}. Please upload a clearer chart to get a more accurate reading." The reason is one fixed sentence per `UnreadableReason`, from the first reason when there are several. The read's own free-text message is never shown.
   - **Crop to a single chart:** "This image appears to contain multiple charts. Please crop to one chart that you’d like to analyze."
@@ -1174,3 +1174,248 @@ The prompt with the three pending lines (6742e0a: keep a claim's own units; don'
 - **The official link-1 result for it:** the 2026-11-29T23-27-26-201Z run, promoted as the 2026-11-29 headline-prompt run was: the folder renamed from `…-variant-headline-lines`, and its `report.json` and `report.md` rebuilt from its own records without the comparison label, with the `promoted` note. Nothing was read again or re-scored by the API. 39 of 39, no silent misses, $6.74; headlines 32 of 33 within the rules. `latestOfficialLink1Report()` returns it, so the holdout follows it. The 2026-11-29T22-42-33-765Z run stays as the result for the prompt before the three lines.
 - **Kept as a record, not a result:** the first attempt, `2026-11-29T23-16-38-539Z-variant-headline-lines`, INCOMPLETE at 16 of 51 (the workspace's API limit).
 - **Still open, small:** the headline check reads a headline's "2012" as missing when the reading prints "'12"; it could accept a two-digit year.
+
+## 2026-12-02: The Walkthrough prototype (on the branch, not decided)
+
+Adi asked for a second view of the final reading, the Walkthrough, beside the reading as it is, to judge on a preview. Nothing here is decided; the reading is unchanged, and switching back shows it exactly as it was left (it stays mounted, hidden, so a pinned pair is still pinned).
+
+- **The view switch:** Reading (a document, `ReadingIcon`, below; at first Material Symbols' "newsmode", flipped and redrawn) and Walkthrough (an outlined play triangle, `PlayIcon`), as a `FloatingPill` of `IconButton`s labelled "View", immediately left of the theme switch, only while a reading is on screen (`src/components/app/ViewToggle.tsx`, `readingView.ts`). Like the theme switch, its buttons have accessible names and no tooltip (IconButton's tooltip was removed in 3d49d1b). Every new reading opens on Reading. At 320px the header row wraps (NavBar, [pills](../design/pills.md)).
+- **The layout** follows the questions page's centered column (560px, 618px from 1024px): the overline, headline and subheading (centered at first; left-aligned since Adi's changes, below); the chart and its marks; the current mark's note under the section it belongs to ("What it shows", "Claim 2 of 8") with its tag, range and status, and no actions; then `MarkPager`.
+- **The chart:** the current mark is active and the rest at rest (`MarkPairs` controlled). The band (`ChartBand`) is drawn from the regions the reading already has, which `toReadingScreen` now passes as each note's `areas`: a claim's evidence regions, a limit's anchor, none for a whole-chart limit. A claim gets its pair's hue; a limit the same hue under the limit's 45° lines (a whole-chart limit only the lines, over the whole chart). Each area is padded 4px and at least 20px across. The range outlines are left off in the Walkthrough: the band shows the current claim's span. A click or tap on a chart mark goes to it.
+- **The band's color uses existing tokens only:** the pair's pastel multiplied into a light chart (on its white it is exactly the pastel), the dark pastel screened into a dark chart, and in dark mode on a light chart the pair's edge hue (L 0.82) multiplied, since the dark pastel would darken the chart. The limit's lines are `chart-edge`. A token of its own is open ([gaps](../design/gaps.md), item 48).
+- **Motion:** the band glides from one mark's areas to the next over 320ms, ease-in-out, like the spotlight; hues cross-fade over 150ms. Under reduced motion it moves at once.
+- **Keys:** Left and Right step wherever focus is, except in a text field. Back is disabled on the first mark and Next on the last; when a step disables the button focus was on, focus moves to the current marker.
+
+### 2026-12-02: Adi's changes to the Walkthrough (still on the branch)
+
+- **The header is left-aligned** in the same column: the overline, headline and subheading start at the chart's left edge. `ReadingHeader`'s `align` option, added for the centered header, is gone.
+- **Equal gaps:** the subheading → the chart and the chart → the note ("What it shows…") are both `block`, 48px.
+- **Nothing jumps.** From 640px every note of the reading sits in the same grid cell and only the current one is visible (the others are `invisible`, out of the accessibility tree), so the cell is as tall as the longest note at the current width; the browser's layout measures them again on every resize and font load. The pager under it stays put through every step (checked on four readings at 1440, 768 and 640: one position each). Under 640px only the current note takes room, and the pager is in a bar at the bottom of the viewport like the action bar: the page's background, the hairline on top, 12px above and under the pager, plus the safe area (`pager-end`, a new spacing token). The bar is sticky at the end of a page that fills the viewport, so it stays at the viewport's bottom while the page scrolls and, at the end, sits under the note: its last line never lies under the bar.
+- **Two rows in the pager:** numbered claims on top, lettered limits under them, each centered; one row with no limits. Back and Next stay at the left and right. Under 640px they're arrows only ("Back", "Next" as their names; a single-icon Back already exists on the questions page, Next is new), pulled to the column's edges so nine claims fit one row at 390px; at 320px more than seven wrap.
+- **A new Reading icon:** a document, a portrait page with rounded corners (rx 1.5, as the System icon's screen) and three lines of text, the last shorter, on the 16-unit grid with the 1.75 stroke and round caps and joins, so it pairs with the play icon. No image block. On `/system` with the IconButtons and as a view switch in the FloatingPill block.
+
+### 2026-12-02: Adi's second round on the Walkthrough (still on the branch)
+
+- **Claims only.** The Walkthrough steps through the claims; the limits ("What it can't tell you") are no longer steps, and their marks are left off its chart, since nothing steps to them. The pager is one row. The Reading view is unchanged, limits and all.
+- **The pager is in a bar at the bottom at every width:** the page's background, the hairline on top, 12px above and under the pager plus the safe area (`pager-end`). Sticky at the end of a page that fills the viewport, so at the end of a scroll the note sits above it, never under it.
+- **Centered from 640px.** The header, chart and note are centered between the header row and the bar (with `page-start` above and below at least); taller than that room, they start at the top and the page scrolls. Phones keep them at the top. The note's room is still the reading's longest claim, so nothing moves between steps. Measured: 137px above and 137px below at 1440 × 1300; 33 and 33 at 768 × 1024.
+- **Equal gaps you can see.** Both gaps were `block` (48px) between boxes, but the subheading's line height puts 9px of leading under its last baseline and the overline's line box 4.6px above its capitals, so the visible gaps were 57px and 52.6px. Now the subheading ends at its baseline (`ReadingHeader trim`, `text-box-end`) and the section header starts at its capitals (`SectionHeader trim`, `text-box-start`), and both visible gaps are 48px: measured in the layout, and in screenshots 48px from the baseline to the chart and 47–48px from the chart to the overline's first row of ink (anti-aliasing), at 1440, 768, 390 and 320. Firefox has no `text-box` yet and keeps the full line boxes, so there the gaps are as they were.
+- **A square Reading icon:** an article, a rounded square (rx 1.75, 12.5 units across outside its stroke) with three left-aligned lines, the last shorter, like Material Symbols' "article", on the 16-unit grid with the 1.75 stroke and round caps and joins. It replaces the portrait page, which looked narrow beside the play icon. On `/system` with the IconButtons and in the view switch.
+- **Options on the workbench (`/proto/paste`), for Adi to pick;** the first of each is the current design and "/"'s, and each is kept in the URL:
+  - **Back/Next style** (`nav=`): Current (text buttons) or Primary (the pale blue fill of "Download reading as image"; on phones primary arrows aren't pulled to the column's edge, so their fill doesn't meet the screen's).
+  - **Band radius** (`corners=`): 7px (`radius-mark-limit`, current), 6px (`radius-tag`), 4px (`radius-link`), Square.
+  - **Band stroke** (`edge=`): None (current), Hairline (`line-hairline`: 1px, 0.5px on a 2x screen), 1.33px (`mark-edge-active`, an active mark's edge), Soft (the hairline at half strength). The stroke is in the band's own hue: the pair's edge hue (L 0.45) on a light chart, L 0.82 screened on a dark chart, and the dark pastel (L 0.36) in dark mode on a light chart, where the fill already takes the edge hue. **Soft has no token:** it's an opacity on the hue, for the comparison only; if Adi picks it, it needs one (`mark-pair-N-band-edge`, light- and dark-chart values).
+
+### 2026-12-02: Adi's picks, and two more options (still on the branch)
+
+- **Decided, now the design on "/" and the workbench:**
+  - **Back and Next are primary,** the pale blue fill of "Download reading as image". Disabled (Back on the first claim, Next on the last) they have no fill: they take the text variant's disabled look, the muted label and arrow, at the same size and place, so nothing shifts.
+  - **The band's corners are 4px** (`radius-link`), and **a 1.33px line in its own hue** runs round it (`mark-edge-active`, an active mark's edge; the hue is the pair's edge hue on a light chart, L 0.82 screened on a dark chart, the dark pastel in dark mode on a light chart). Both are existing tokens, so the "Soft" stroke and the token it would have needed are gone, with the other radius and stroke options and the Back/Next style control.
+- **Phones:** a primary button can't be pulled to the screen's edge as the text arrows were, so Back and Next are now 38px squares there (`Button size="icon-compact"`, new: the icon size at 38px at every width, with the 44px touch circle), pulled 4px into the gutter, their fill 12px from the screen's edge. With them, nine 26px claim markers still fit one row at 390px and seven at 320px.
+- **Option: Marker size** (workbench, `markers=`): 26px (`mark`, today's), 28px (`pill-control`), 32px (`control`), 38px (`control-action`, exactly the height of Back and Next at every width). A larger marker is the 26px list marker scaled (`scale-108`, `scale-123`, `scale-146`), so its numeral stays centered; its edge scales with it (1.46px at 38px). No new token. **Measured fit:** at 1440 all four fit nine claims on one row. At 390 only 26px fits nine (28px misses by 2px; 32 and 38 wrap); at 320 only 26px fits seven (28, 32 and 38 wrap). So any larger size needs the phone pager to change (a smaller gap, smaller Back and Next, or two rows) or to stay 26px there.
+- **Option: Reading icon** (workbench, `icon=`): Article (today's, the rounded square), Lines (four lines of varied length), Heading (a short line over three body lines), List (three dots with lines) and Book (open pages, no frame). Only Article has an enclosing shape. All on the 16-unit grid with the 1.75 stroke and round caps and joins, about 11 units wide and tall like the play triangle. On `/system` with the IconButtons.
+
+### 2026-12-02: 28px markers, gap and overflow options, new Reading icons (still on the branch)
+
+- **Decided: the markers are 28px** (`pill-control`), the 26px list marker scaled (`scale-108`). The Marker size control is gone.
+- **Option: Marker gap** (workbench, `gap=`): Current (4px under 640px, 8px from it), 8px, 12px, 16px, from the spacing tokens. **Which need overflow** (measured, wrap mode; the row's room is 429px at 1440, 371px at 768, 282px at 390, 212px at 320):
+  - 1440: every gap fits nine and seven claims.
+  - 768: every gap fits seven; nine fit up to 12px and wrap at 16px.
+  - 390: nine wrap at every gap, even today's 4px (28px markers need 284px); seven fit up to 12px and wrap at 16px.
+  - 320: nine and seven wrap at every gap.
+- **Option: Phone overflow** (workbench, `overflow=`), for a claims' row that doesn't fit, at any width: Wrap (today's: onto more centered rows; the bar grows a row); Scroll (one row that scrolls sideways with no scrollbar, keeping the current marker and a neighbour each side in view, with a 24px fade, `spacing-6`, at each edge that hides markers: `pager-scroll`); Nearest (one row of the markers nearest the current claim, as many as fit, with a "…" marker at each end that hides some; it's a button that steps to the nearest hidden claim, named "Earlier claims, 1 to 3" or "Later claims, 9 to 9"). Only the claims' row overflows these ways.
+- **Option: Reading icon** (workbench, `icon=`): Article (today's), and six drawn fresh from Adi's references, described rather than traced: Block (Apple's text.square.filled, flipped: a filled rounded square at the top right, two short lines beside it, two full lines below), Block outline (the same, the square outlined), Justified (text.justify.left: three full lines and one at 60%), Rich page (richtext.page: a portrait page with an "A", two short lines and a small mountain-and-sun picture), Header pad (text.pad.header: a landscape pad with a solid header band and three lines) and Clipboard (Material Symbols' content_paste). All on `/system`. **Checked at 12px, the pill's size, and 16px, at 1x and 2x in light and dark:** Block and Clipboard are clean everywhere. At 12px on a 1x screen Justified's four lines (under a pixel apart) read as gray stripes, Block outline's square fills in, and Header pad's band and lines run together; all three are crisp at 2x. Rich page crowds at both densities: its letter, lines and picture smear at 12px and are tight at 16px.
+
+### 2026-12-02: 12px gaps, a scrolling row, and the Notes icon (still on the branch)
+
+- **Decided: the markers are 12px apart at every width** (`gap-3`), **and a row that doesn't fit scrolls** (Adi). One row that scrolls sideways with no scrollbar, keeping the current claim and a neighbour each side in view, with a 24px fade at each edge that hides markers (`pager-scroll`). Wrap and Nearest, and the Marker gap and Phone overflow controls, are gone. Measured on the nine-claim and seven-claim readings, stepping to the first, middle and last claim: one row everywhere; it scrolls only for nine claims at 390 and 320 and seven at 320; at 768 nine claims fit one row (348px of 371) and don't scroll. The current claim and both neighbours were in view every time, and the page never scrolls sideways.
+- **Reading icon: three left on the workbench** ("Reading icon"): **Notes** (the default for now), Justified and Clipboard. Article, Block, Block outline, Rich page and Header pad are gone, from the code and `/system`.
+- **Notes** is after Material Symbols' "notes": three lines with round ends, left-aligned, the first two full and the third about two-thirds, evenly spaced, on the 16-unit grid with the 1.75 stroke. At 12px, its size in the view switch, a unit is 0.75px and the stroke 1.31px, so a line can't fill whole pixels; it's set so each line's top edge falls on a pixel boundary (centers at 3.5417, 7.5417 and 11.5417 units, 3px apart). **Measured at 12px on a 1x screen, in the view switch itself**, a column down the lines reads 100% ink, 25%, then 0 between lines, three times over, in light and dark; Justified reads 100, 25, 75, 51, 51, 75, 25, 100, so its middle lines blur into a gray block. At 16px Notes reads 25/100/50 with clean rows between lines. At 2x all three are crisp. Material's own spacing (lines 2.5px apart at 12px) was tried and leaves the middle line across two 75% rows, so the spacing is 3px instead.
+
+### 2026-12-02: Notes, a subheading gap option, and the band's flicker (still on the branch)
+
+- **Decided: the Reading icon is Notes** (Adi): three lines after Material Symbols' "notes", each line's top edge on a pixel boundary at 12px. Justified and Clipboard are gone, with the panel's Reading icon control; `/system` shows Notes alone. Twelve drawings were tried before it: newsmode, a portrait page, Article, Lines, Heading, List, Book, Block, Block outline, Justified, Rich page, Header pad and Clipboard.
+- **Option: Subheading gap** (workbench, `headgap=`): the visible gap from the subheading's trimmed baseline to the chart, 48px (`block`, today's), 44px (`hit`), 36px (`pill-height`) or 32px (`spacing-8`). The chart → note gap stays 48px. There's no 40px spacing step, and 44px and 36px borrow size tokens, so picking one of those would want a spacing role of its own. Measured: each option gives exactly its gap, the chart → note gap stays 48, and from 640px the content stays centered with the new height (1440 × 1300: 101, 103, 107 and 109px above and the same below; 768 × 1100: 32, 34, 38 and 40).
+- **The band's flicker on entering the Walkthrough, fixed.** Recorded frame by frame (the band's SVG, its rects, opacities and fill on every animation frame, and the screen's frames) right after switching from Reading, in light and dark, on a light chart, a dark chart and a light chart in dark mode, at 1440 and 390: for two frames the chart and its active mark were on screen with no band, then the band appeared at its place at full strength. It didn't glide, fade, change hue or blend mode, and the chart didn't move. **The cause:** ChartBand learned the chart's size from a ResizeObserver, whose first report comes a frame after the chart is painted, and then placed the band in an animation frame, one more. **The fix:** it measures the chart and places the band in layout effects, before the paint; only the glide between claims runs on animation frames. After it the band is in place from the Walkthrough's first frame and doesn't change, on a first and a second entry, in every context above, and on a new reading (Read another chart, another sample, Walkthrough). The glide between claims is as it was (mid-glide at 120ms, at once under reduced motion).
+
+### 2026-12-02: Band transition options (still on the branch)
+
+Adi doesn't like how the band morphs from one claim to the next. A workbench control, **Band transition** (`band=`), compares five, Glide first (today's, "/"'s). Durations and easing from the animations guidance: fades of 100–240ms, the old band leaving faster than the new one arrives, entrances on a strong ease-out (`cubic-bezier(0.32, 0.72, 0, 1)`), exits on ease-in (`cubic-bezier(0.4, 0, 1, 1)`); only Glide moves something on screen, so only it eases in and out.
+
+| Option | The old band | The new band | Done by |
+| --- | --- | --- | --- |
+| Glide (today's) | moves and resizes into the new one, 320ms ease-in-out; the hue cross-fades over 150ms ease-out | | 320ms |
+| Crossfade | fades out where it is, 140ms ease-in | fades in where it belongs, 200ms ease-out, at the same time | 200ms |
+| Fade through | fades out, 100ms ease-in | then fades in, 140ms ease-out | 240ms |
+| Reveal | fades out, 140ms ease-in | wipes in along its own extent, 240ms ease-out: left to right on Next, right to left on Back | 240ms |
+| Cut | | appears at once | 0 |
+
+- **Quick steps:** every option starts from where the band is. Glide glides on from its current place; the fading options are Web Animations, and a band that's leaving fades from its current opacity (and keeps its wipe where it got to), in the share of its fade it has left; a new band waits for that in Fade through. On each step the most visible band before it fades out as usual, the next most visible fades fast (60ms), and any fainter one is dropped, so bands never stack up: at most three, the third only for those 60ms. (Keeping only the newest old band first dropped a band still at 97% when a quick step came before the newer one had faded in; keeping only the most visible one still cut a band 41% wiped in, in Reveal.) Measured on production builds, bursts of five steps 35ms apart, repeated: no band showing more than 30% vanished from one frame to the next; at most two bands in Crossfade, one in Fade through, three for 60ms in Reveal.
+- **Reduced motion:** Glide and Cut are instant; Crossfade, Fade through and Reveal are a plain 120ms crossfade, no wipe.
+- **Entering the Walkthrough** the band is in place at once in every option (the first-frame fix): measured on every frame of a first and a second entry. In development React runs effects twice on mount, which first added a second, fading copy of the band; the layer for a claim already newest is now skipped.
+- **The active mark's own change** is as it was (150ms).
+- **Seen while checking:** in Crossfade and Reveal, where the old and new bands overlap (the same bar in both claims), their two hues multiply mid-transition into a darker, muddier patch for about 100ms; Fade through doesn't, since the two never overlap. And the keys: on the workbench, ←/→ with focus on the page switched sample sets instead of stepping, because the workbench's picker hears them first; the Walkthrough now takes them in the capture phase and marks them handled.
+- **Code:** `ChartBand transition` and `direction` (the step's direction, for Reveal); each claim's layer carries its own hue (`chart-band-hues` in globals.css, moved from the band as a whole).
+
+### 2026-12-02: Band transition, the crossfade family (still on the branch)
+
+Adi kept Glide (still the default) and Crossfade, and asked for more in Crossfade's family: the old band fades out where it is and the new one fades in where it belongs, with no travel across the chart. Fade through, Reveal and Cut are gone, from the control and the code. Timing and easing from the animations guidance; the strong ease-out is `cubic-bezier(0.32, 0.72, 0, 1)`, the ease-in `cubic-bezier(0.4, 0, 1, 1)`, "ease" `cubic-bezier(0.25, 0.1, 0.25, 1)`.
+
+| Option | The old band | The new band | Done by |
+| --- | --- | --- | --- |
+| Glide (default) | moves and resizes into the new one, 320ms ease-in-out; hue 150ms ease-out | | 320ms |
+| Crossfade | fades out, 140ms ease-in | fades in, 200ms ease-out | 200ms |
+| Clean overlap | fades out, 140ms ease-in, masked out where the new band is | fades in, 200ms ease-out; where it covers the old band it shows at full at once | 200ms |
+| Soft scale | fades out, 140ms ease-in | fades in, 220ms ease-out, each area scaling from 97% about its own center | 220ms |
+| Drift | fades out, 140ms ease-in | fades in, 220ms ease-out, each area settling 5px the way you step (from the left on Next, the right on Back) | 220ms |
+| Blur in | fades out, 140ms ease-in | fades in, 220ms ease-out, from a 3px blur | 220ms |
+| Slow crossfade | fades out, 240ms ease | fades in, 300ms ease | 300ms |
+
+- **Clean overlap works.** The muddy patch wasn't the two bands multiplying into the chart: the band's layers are composited together first and only the result is multiplied in. It's the old and new hues (teal and coral, say) mixing halfway through the fade. With Clean overlap the old band is masked out where the new one is, and the new one is at full strength there from the first frame, so the shared area changes hue at once instead of passing through the mix; the rest crossfades. Seen on the real chart's Sep bar (in claims 1 and 2): maroon then muddy with Crossfade, coral from the first frame with Clean overlap. **It should apply to the whole family:** the same mix shows in Soft scale, Drift, Blur in and, longest, Slow crossfade. Not applied to them yet, so they can be compared as asked.
+- **Soft scale and Drift move each area about its own box,** not the claim as a whole: scaling a claim with far-apart areas (EIA claim 7: 1950 and 2025) about its overall center would have pulled each about 8px toward the middle. Measured: each area's center holds (457.3 against 457.4px) while it scales.
+- **Blur in holds 60fps** in Chromium: at normal speed every option, blur included, ran every frame at 16.7ms with none over 25ms; with the CPU throttled 4× every option, Crossfade too, misses one frame per step (the step's own re-render), blur no more than the rest. Headless Chromium rasterizes in software and frame timing doesn't see GPU raster cost, and Safari is known to be slower with blur, so it wants a look on a device.
+- **Quick steps:** each starts from where the band is. On a step the most visible old band fades out as usual and the next most visible fades fast (60ms); the new band waits for that before it fades in, so at most two bands show at once (above 2%), and no band showing more than 30% vanishes from one frame to the next (three bursts of five steps 35ms apart per option). Glide glides on from where it is.
+- **Reduced motion:** Glide is instant; every other option is a plain 120ms crossfade, no scale, drift, blur or overlap masking.
+- **Entering** the band is in place at once in every option, first and second entry.
+
+### 2026-12-02: Clean overlap decided, its stutter fixed, and view switch labels (still on the branch)
+
+- **Decided: Clean overlap** (Adi) is how the band goes from one claim to the next, on "/" and the workbench. The Band transition control is gone, and with it Glide and the other options' code (ChartBand is the crossfade layers alone; its `slots`, `transition` and `direction` props are gone).
+- **A stutter in it, found and fixed.** Adi saw it on the Pew watchdog chart, stepping back 8 → 7 → 6 → 5 at about 1392px. A per-frame log of every band layer (its strength, its colour, the shared spot) on 8 ↔ 7 ↔ 6 ↔ 5, single steps and fast, showed:
+  - **Before, 8 → 7:** claim 7's box is wholly inside claim 8's band, so the "shared spot" was all of claim 7, shown at full in claim 7's hue in the first frame: a pop. Claim 8 stayed at full for three frames and its 140ms ease-in then barely moved (0.97, 0.91) and dropped late (0.25, 0.08, 0): pop, hold, drop. **7 → 6** (no overlap) only faded, so it read smoother, but the old band lagged the same way. Every step also sat still for a frame or two before anything moved, and one frame ran 33ms. Nothing remounted: the chart image and the band's SVG were the same elements throughout.
+  - **The fix:** the shared spot is held at full but starts in the old band's colour and turns to the new one over the same 200ms (the browser interpolates it in Oklab, so it never passes through a darker mix); only the old band's fill is masked there, its outline fades like the rest; the old band fades out on easeOutCubic (`cubic-bezier(0.33, 1, 0.68, 1)`, 180ms), so it starts leaving at once; the new band fades in on the same curve (200ms); and every part of a step is given the same start time, the step's frame.
+  - **After, 8 → 7:** frame 0 shows claim 7's box in claim 8's colour (nothing pops); then claim 8 0.75, 0.54, 0.38, 0.25, 0.16… while claim 7 0.23, 0.42, 0.58, 0.70, 0.80… and the shared spot's hue goes 60 → 45 → 18 → 343 → 319 → 306 → … → 292, all on the same frames. **7 → 6:** the same curves. On production builds, five runs of the whole sequence (45 runs of steps): every single step ran each frame at 17ms, a repeat 8 → 7 too; one 33ms frame, once, in a fast burst; fast steps (three, 40ms apart, Back and Next) showed at most two bands and nothing showing vanished. One 67ms frame on a first run's first step didn't come back in the five after it (a warm-up, not the band).
+  - **EIA 1 → 2, 2 → 3, 7 → 8,** light and dark: the same curves; on 7 → 8 the shared spot starts in claim 7's lavender and turns to claim 8's apricot. Entering, the band is still in place at once; under reduced motion the same, at 120ms.
+- **Option: View switch** (workbench, `viewlabels=`), from 640px: Icon only (today's), Icon and label, Label only ("Reading", "Walkthrough"), in `text-label`, the type of status chips and tags (`IconButton show`). Phones keep the icons; the pill stays 36px tall with its edge, the buttons 28px, the selected state as it was; the theme switch stays icon only. The header row fits one row at 640 and 768 with each: Icon and label makes the view switch 213px wide (157px to spare at 640), Label only 177px (193px). On the workbench its sample-set picker, floating at the top center, covers part of the wider switch at 640–768; "/" has no picker.
+
+### 2026-12-02: An icon-only view switch, and a drop line gap option (still on the branch)
+
+- **Decided: the view switch stays icon only** (Adi). The View switch control is gone, and with it the label options' code: IconButton's `show` option (only the view switch used it), its `/system` examples and its test. IconButton is as it was.
+- **Option: Drop line gap** (workbench, `dropgap=`), the paste screen's drop box: the margin between its heading ("Drop a chart image here", "Choose a chart image" on a touch screen) and its formats line ("PNG, JPEG, WebP, or HEIC, up to 7 MB"). 4px (`spacing-1`, `mt-1`, today's), 6px (`spacing-1.5`), 8px (`spacing-2`) or 10px (`spacing-2.5`): all existing spacing steps, so no new token. **The visible gap,** from the heading's last baseline to the top of the formats line's capitals (the two line boxes add about 9.3px between them): 13.3, 15.3, 17.3 and 19.3px, the same at 1440 and 390, in light and dark. The gap from the formats line to Choose file stays 24px.
+
+### 2026-12-02: An 8px drop line gap, two not-supported wordings, the page stays put under a message, and a 60 s estimate (still on the branch)
+
+- **Decided: the drop line gap is 8px** (Adi): `spacing-2`, `mt-2`, between the drop box's heading and its formats line, on "/" and the workbench (it was 4px). The visible gap, the heading's last baseline to the top of the formats line's capitals, is 17.3px. The Drop line gap control is gone, with its `dropgap=` parameter and the setting.
+- **Not supported, in two wordings** (Adi; `notSupportedMessage`, `src/lib/paste/failure.ts`). He uploaded an image that isn't a chart and was told "This looks like an abstract illustration chart, which is not supported by ChartReader at this time."
+  - **Not a chart:** "This looks like an abstract illustration, which is not supported by ChartReader. Please upload a bar, histogram, area, line, donut, or scatter plot chart." No "chart" after the type, no "at this time".
+  - **A chart ChartReader doesn't read** (a map, a table, a treemap): "This looks like a polar area chart, which is not supported by ChartReader at this time. Please upload …", as before.
+  - Both keep "a" or "an" by the sound of the type, and never double "chart".
+  - **How it tells them apart: from the words.** The read reports only `detectedType`, "a word or two" (the contract has no is-a-chart field). A type that says chart, graph, plot or diagram is a chart. Otherwise one that says picture (photo, illustration, drawing, logo, screenshot, text…) isn't. Otherwise one that names a kind of data graphic (map, table, matrix, treemap, heatmap, infographic, ranking, word cloud…) is a chart, and anything else isn't (`isChartType`).
+  - **Every not-supported case in the eval's answer key reads as a chart**, as it should. The key has four (`test-set/answer-keys.json`: a map, a table, a dot plot, a ranked diagram), and the holdout two (a sunburst, a polar area). Every type the read has given them in `eval/results`: sunburst chart, polar area chart, dot plot, choropleth map, ranked list (and its infographic variants), ranking diagram, ranking infographic, checkmark matrix table, checkmark table, table, yes/no table. `failure.test.ts` holds each, with not-a-chart cases (abstract illustration, photo, logo, screenshot of a website, text document, line drawing, meme, handwritten note).
+  - **"x / y" types** are named by the first: "table / checkmark matrix" → "a table chart".
+  - **A sure answer would need the read to say it.** That's a field on the not-supported answer (say `isChart`) in the contract, the schema and the validation, and one line in the prompt's not-supported path, which is step 1 of the tested link-1 prompt (`src/lib/read/prompt.ts`). Any change there means running link 1 again (the full set was $6.74 on 2026-11-29) and the not-supported group, to show nothing else moved. Not done; the word test is what ships for now ([gaps](../design/gaps.md), item 49).
+  - **The workbench's Failures set has a sixth tile, Not a chart:** an illustration of our own (`failures/not-a-chart.png`, drawn by `draw.py`) with a hand-written answer, not supported, `detectedType` "abstract illustration", the read's fixed message "Not supported yet." No stored run has one.
+- **The page stays put when a message appears** (Adi). He was at the top of the paste page when he uploaded; when the message came back, the page scrolled down a bit: back from a read, the message was scrolled to the middle of the viewport (`scrollIntoView`).
+  - **Now nothing scrolls to the message.** Back from a read (a failure path, a limit, a time-out, a HEIC that can't be opened), the page goes back to where it was when the file came in, before the first frame is drawn. The message takes focus with `preventScroll`. It's `role="alert"` either way, so a screen reader hears it.
+  - **When the message lands above the screen** (the page was scrolled past the drop box, as at 390 from 700px down), scrollY grows by the message's height, so what's on screen doesn't move down. Chromium's scroll anchoring does this for a refused file; the page now does it itself for every message, so a read's message matches it, and Safari, which has no scroll anchoring, does the same. Anywhere else, scrollY doesn't change.
+  - **Checked** on a production build, by drop, file picker and paste, at 1440 and 390, from the top and partway down (450px at 1440, 700px at 390), for every message: PDF, another type, too big, pasted text, a HEIC that can't be opened, reads off, not supported (both wordings), can't read reliably, crop to one chart, the daily limit, the monthly cap, a time-out, a failed read and unavailable (the read's answers mocked; nothing was spent). 172 cases. Nothing on screen moved in any of them. scrollY was unchanged in the 129 where the message was on screen or below it, and grew by the message's height (72–119px) in the 43 where it landed above the screen. The same with scroll anchoring turned off, and with one message replacing another.
+- **The read's estimate is 60 s** (Adi; `READ_ESTIMATE_MS`, `src/lib/paste/countdown.ts`; it was 65 s). The countdown starts at "Estimated time remaining: 60 seconds". The Loader's words move on every third of it, 20 s each, so "Checking for traps" arrives at 40 s. "Almost done" comes at 60 s, and "Taking longer than usual" 30 s past, at 90 s. The workbench's Wait preview "65 s" is now "60 s" (`wait=60`), a read that ends on the estimate.
+
+### 2026-12-02: The word-based chart check stays, and status transition options (still on the branch)
+
+- **Decided: the not-supported wording keeps the word-based chart check** (Adi): no prompt or schema change, no paid run. [Gaps](../design/gaps.md) item 49 stays open as it is.
+- **Option: Status transition** (workbench, `status=`): how the Loader's words change from one step to the next ("Finding the axes" → "Reading the values" → "Checking for traps"). Adi likes today's and wants to compare smoother ones. A `transition` prop on Loader (CANDIDATE), passed by PasteFlow's settings; "/" uses today's.
+
+| Option | The old words | The new words | Whole change |
+| --- | --- | --- | --- |
+| Today's fade (default) | go at once | fade in, 300ms, `ease-fade` `cubic-bezier(0.32, 0.72, 0, 1)` | 300ms |
+| Blur crossfade | fade out, blurring to 4px, 180ms ease-in `cubic-bezier(0.4, 0, 1, 1)` | fade in from a 4px blur to sharp, 280ms ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, at once | 280ms |
+| Rise | rise 6px and fade out, 160ms ease-out `cubic-bezier(0.23, 1, 0.32, 1)` | 90ms later, come up 6px and fade in, 300ms, the same ease-out; clipped to the line's box | 390ms |
+| Letter stagger | fade out, 150ms ease-in | then each letter fades in and rises 3px, 260ms ease-out, 16ms after the one before ("Checking for traps": the last letter starts 272ms in) | about 680ms |
+| Soft fade through | fade out, 320ms ease-in-out `cubic-bezier(0.45, 0, 0.55, 1)` | then fade in, 480ms, the same ease-in-out | 800ms |
+
+- **The line keeps its place and height.** The four new options stack the leaving words, `aria-hidden`, in the same grid cell as the live region until their exit ends (`status-swap`, `globals.css`). Measured every frame through the change, at 1440 and 390, light and dark: the line's top and height, the countdown and the note moved 0px in every option.
+- **Rise's exit is an ease-out**, not the ease-in the other exits use: with an ease-in the old words lingered at half strength while the new ones rose into them, and the two lines collided for about 100ms (the first try: 180ms ease-in out, the new 60ms later).
+- **Screen readers:** the live region (`role="status"`) holds only the current words, whole. Letter stagger's letters are `aria-hidden` beside an `sr-only` copy. Each change was announced once, "Finding the axes" then "Reading the values", never per letter or twice; the accessibility tree shows "status: Reading the values".
+- **Reduced motion:** the four new options are the same plain crossfade, 150ms both ways (`ease-fade`), with no blur, rise or letters. Today's keeps its own rule: the words change without a fade.
+- **At a real read's pace** (Wait 60 s): every option changes at 20 s and 40 s with the countdown at 40 and 20 seconds left, and the read ends at 60 s. Watched frame by frame (the animations paused and stepped) at 1440 light and 390 dark.
+- **Timings are tokens** (`--status-*` and `--ease-status-*` in `globals.css`, CANDIDATE), so the picked one can keep its numbers and the rest go.
+
+### 2026-12-02: Status transition, opacity only (still on the branch)
+
+- **Kept** (Adi): Today's fade, still the default, and Soft fade through. **Removed:** Blur crossfade, Rise and Letter stagger, from the control and the code (their tokens, keyframes and Loader's letter spans).
+- **Added:** four more in the same family, opacity only, no blur, movement or letters. Every option is now one rule (`status-swap`, `globals.css`): an exit, an entrance and the lag between them, set per option from `--status-*` tokens.
+
+| Option | The old words | The new words | Whole change | Line near empty (both under 10%) |
+| --- | --- | --- | --- | --- |
+| Today's fade (default) | go at once | fade in, 300ms, `ease-fade` `cubic-bezier(0.32, 0.72, 0, 1)`; at 90% by 110ms | 300ms | none |
+| Slow fade in | go at once | fade in, 500ms, a gentle ease-out (sine) `cubic-bezier(0.61, 1, 0.88, 1)`; at 90% by 360ms | 500ms | about 30ms |
+| Crossfade | fade out, 400ms | fade in, 400ms, at the same time; both ease-in-out (sine) `cubic-bezier(0.45, 0, 0.55, 1)` | 400ms | none; both legible at once for about 70ms |
+| Quick fade through | fade out, 190ms | then fade in, 290ms; ease-in-out | 480ms | about 110ms |
+| Overlapped fade through | fade out, 320ms | from halfway (160ms), fade in, 440ms; ease-in-out | 600ms | none; a faint overlap |
+| Soft fade through | fade out, 320ms | then fade in, 480ms; ease-in-out | 800ms | about 180ms |
+
+- **Dropped: Fade through with a breath** (out 320ms, 120ms empty, in 460ms, 900ms). Soft fade through's curves already leave the line near empty for about 180ms; the breath stretched that same pause to about 300ms and ended 105ms later, the same move a little slower.
+- **Slow fade in** has no leaving words (they go at once, as today's), so only one line is ever in the cell.
+- **Checked** as before, at 1440 and 390, light and dark, through Wait 40 s: the line's top and height, the countdown and the note moved 0px in every option, and each change was announced once ("status: Reading the values"). Watched frame by frame (paused and stepped) at 1440 light and 390 dark. At a real read's pace (Wait 60 s) every option changes at 20 s and 40 s and ends at 60 s. Under reduced motion every option but today's is a plain 150ms fade (Slow fade in: the new words only; the others: a crossfade); today's still changes without a fade.
+
+### 2026-12-02: The status words: Overlapped fade through, decided (still on the branch)
+
+- **Decided** (Adi): **Overlapped fade through** is how the Loader's words change from one step to the next ("Finding the axes" → "Reading the values" → "Checking for traps"), on "/" and the workbench, wherever the Loader's words change.
+  - **The old words** fade out over **320ms**.
+  - **The new words** start fading in **halfway through, at 160ms**, over **440ms**.
+  - Both **ease-in-out (sine), `cubic-bezier(0.45, 0, 0.55, 1)`**, opacity only. **600ms in all.**
+  - **Reduced motion:** a plain **150ms** crossfade (`ease-fade`).
+  - **The words' first appearance is unchanged:** a 300ms fade-in (`animate-fade-in`), and none under reduced motion. The decision is about one step's words giving way to the next.
+- **How:** the leaving words stay, `aria-hidden`, in the same grid cell as the live region until they've faded (`status-swap`), so the line keeps its place and height. The tokens are `--status-out`, `--status-in`, `--status-in-lag`, `--status-reduced` and `--ease-status` (`globals.css`). The live region holds only the current words.
+- **Removed:** the Status transition control (`status=`), Loader's `transition` prop, and the other options' code and tokens: Today's fade (as a change), Slow fade in, Crossfade, Quick fade through and Soft fade through.
+- **Checked** on a production build:
+  - at 1440 and 390, light and dark: the line's top and height, the countdown and the note moved 0px through a change, and each change was announced once ("status: Reading the values");
+  - at a real read's pace (Wait 60 s): changes at 20 s and 40 s with the countdown at 40 and 20 seconds left, and the end at 60 s;
+  - on "/": the browser runs exactly 320ms out, and 440ms in after 160ms, both on `cubic-bezier(0.45, 0, 0.55, 1)`;
+  - under reduced motion: 150ms out and 150ms in.
+
+### 2026-12-02: On phones, the Walkthrough's pager in the flow, and one subheading → chart gap (still on the branch)
+
+Two phone changes (under 640px) from Adi. Desktop and tablet are unchanged.
+
+**The Walkthrough's pager on phones.**
+- **In the page's flow,** at the end, after the note, so you scroll down to reach it, like the reading's action bar: the page's background, the 1px hairline on top, the safe area at the very bottom (`pager-end`). From 640px it's still sticky at the viewport's bottom, with the content centered between it and the header row.
+- **The note's room is reserved on phones too:** every claim's note sits in the same grid cell, only the current one visible, so the cell is the longest note at this width, as on tablets and desktops. Stepping while scrolled to the bottom, Back and Next don't move.
+- **No clearance padding to remove.** The bar was sticky, not fixed, so nothing padded the note for it. The 48px (`block`) between the note and the bar is the page's end gap, the same as the reading's between its notes and its action bar, and it stays.
+- **Checked:**
+  - **What:** the nine samples and a real read (a stored link-1 run's reading, mocked; nothing spent), light and dark, at 390 and 320.
+  - **Results:**
+    - the bar is in the flow, below the fold at the top, and 48px under the note;
+    - stepping through every claim and back at the bottom moved Next 0px and the page's height 0px;
+    - the current marker stayed in view in the scrolling row every time;
+    - on "/" the bar's bottom meets the screen's bottom at the end (the workbench adds 72px under it for its own panel).
+  - **768 and 1440:** the bar is sticky, its bottom on the viewport's.
+- **The empty space** under a short note, at most (the longest note's height minus the shortest's):
+
+| Sample | 390 | 320 |
+| --- | --- | --- |
+| BLS productivity | 150px | 176px |
+| BLS earnings and CPI | 55px | 28px |
+| BLS CPI categories | 56px | 84px |
+| EIA electricity losses | 28px | 74px |
+| Pew tax frustrations | 111px | 139px |
+| Pew news watchdog | 195px | 223px |
+| OWID China income | 84px | 111px |
+| OWID poverty lines | 74px | 46px |
+| OWID tobacco use | 84px | 140px |
+| A real read (9 claims) | 49px | 66px |
+
+  Pew watchdog is the one that shows: its claim 8 is 324px at 390 (380px at 320), more than twice its short notes, so claims 2–5 have a visible empty band of about 200px above the pager. BLS productivity is next. The others leave under about 140px.
+
+**One subheading → chart gap on phones.**
+- Measured from the subheading's last baseline to the chart's top edge, on all nine samples:
+
+| | Walkthrough | Reading, before | Reading, after |
+| --- | --- | --- | --- |
+| 390 | 48px | 57px | 48px |
+| 320 | 48px | 57px | 48px |
+| 768 | 48px | 57px | 57px (unchanged) |
+| 1440 | 48px | beside the chart (no such gap) | unchanged |
+
+- **How:** the reading's header is trimmed at the subheading's baseline on phones only (`ReadingHeader trim="phone"`, `max-sm:text-box-end`), so its `block` (48px) gap is the gap you see. The 9px was the subheading's leading under its letters.
+- **Tablets (640–1023px)** still measure 57px in the reading against the Walkthrough's 48px, as before; they stay as they are.
+
+### 2026-12-02: Merged into main (Adi: "Merge it")
+
+Adi approved merging the branch into main. Three things decided with it:
+
+- **The subheading → chart gap is 48px** in the Walkthrough: `block`, measured from the subheading's last baseline (the header is trimmed, `text-box-end`) to the chart's top edge, the same as the chart → "What it shows". 44, 36 and 32px weren't taken. The Subheading gap control (`headgap=`) and the Walkthrough's options in the view store (`readingView.ts`) are gone; the Walkthrough has no workbench options left.
+- **Phones' Back and Next are filled, arrow-only buttons** (Adi signs off by approving this merge): primary 38px squares (`Button size="icon-compact"`), named "Back" and "Next", with the 44px touch circle, pulled 4px into the gutter. From 640px they keep their words. It's the second single-icon action after the questions page's Back (`DESIGN.md`, "Choosing between look-alikes").
+- **The phone note area stays reserved at the longest note's height** (Adi's decision), so Back and Next don't move as you step while scrolled to the bottom, though it leaves an empty band under a short note on Pew watchdog (up to 195px at 390, 223px at 320) and BLS productivity (150px, 176px).
+

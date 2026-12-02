@@ -2,8 +2,8 @@
 // The read's progress, alone in the middle of the screen while the chart
 // is read: the Loader (Loading Segments) with the step's words as its line. Adi's pick
 // (2026-11-26, docs/decisions/reading.md, "The read's progress"): the Loader, with the
-// progress line's text animation, so each step's words fade in as it starts (the Loader does
-// that for any words that change). The line, three segments filling under the image, is gone.
+// progress line's text animation, so each step's words fade in as it starts; since 2026-12-02 the
+// old words fade out as the new fade in, halfway through (Loader.tsx). The line, three segments filling under the image, is gone.
 // Reduced motion: the bars hold still and the words appear without the fade (Loader's own rules).
 // The words have no trailing ellipsis (Adi, 2026-11-26): the bars already say it's working.
 //
@@ -12,7 +12,7 @@
 // before.
 //
 // A real read (2026-11-29, Adi) also counts down, on a second line under the status: "Estimated
-// time remaining: 65 seconds", once a second, then "Almost done" past the estimate (countdown.ts).
+// time remaining: 60 seconds", once a second, then "Almost done" past the estimate (countdown.ts).
 // Adi's picks (2026-11-29): the status line's own type role in ink-muted, right under it (no gap:
 // at text-note's 1.75 the two line boxes already hold about 11px between the lines' ink), tabular
 // figures so it doesn't jitter, centered. The status line, the countdown and the note are all

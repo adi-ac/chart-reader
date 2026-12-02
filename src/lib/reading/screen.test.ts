@@ -249,3 +249,14 @@ test("a reading that asks nothing, or isn't a read, has no questions", () => {
   assert.deepEqual(toQuestionScreens({ ...ferryReading, questions: [] }), []);
   assert.deepEqual(toQuestionScreens({ path: "crop_to_single_chart", message: "Crop to one chart." }), []);
 });
+
+// The Walkthrough's band (2026-12-02): each note says what it's about on the chart.
+test("each note carries its areas: a claim's evidence regions, a limit's anchor, none for the whole chart", () => {
+  const { screen: s } = screen(ferryReading, ferryAnswers);
+  if (ferryReading.path !== "read") throw new Error("the ferry is a read");
+  s.claims.forEach((c, i) => assert.deepEqual(c.areas, ferryReading.claims[i].evidence.map((e) => e.region)));
+  for (const l of s.limits) {
+    if (l.mark) assert.equal(l.areas.length, 1, `limit ${l.id} points somewhere, so it has one area`);
+    else assert.deepEqual(l.areas, [], `limit ${l.id} covers the whole chart`);
+  }
+});

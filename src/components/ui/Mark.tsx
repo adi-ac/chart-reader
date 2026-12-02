@@ -152,13 +152,29 @@ type PairContextValue = {
 
 const PairContext = createContext<PairContextValue | null>(null);
 
+export type MarkPairsProps = {
+  children: ReactNode;
+  // Controlled (the Walkthrough, 2026-12-02): the one pair that's active, whatever is hovered or
+  // focused. Hover and focus light nothing else, and a click or tap on a mark selects it
+  // (onSelect) instead of pinning it. Left out, MarkPairs runs its own rules (./pairState).
+  active?: string | null;
+  onSelect?: (id: string) => void;
+};
+
 // Wrap a chart and its note lists. Hover (mouse or pen) or focus lights a pair; a click or
 // tap on a mark, a list marker or (on touch) a note's text pins it, until clicked or tapped
 // again, which also clears it. The rules are in ./pairState.
-export function MarkPairs({ children }: { children: ReactNode }) {
-  const [state, send] = useReducer(pairReducer, initialPairState);
+export function MarkPairs({ children, active, onSelect }: MarkPairsProps) {
+  const [state, dispatch] = useReducer(pairReducer, initialPairState);
   const idPrefix = useId();
-  const value = useMemo(() => ({ active: activePair(state), pinned: state.pinned, send, idPrefix }), [state, idPrefix]);
+  const controlled = active !== undefined;
+  const value = useMemo(() => {
+    if (!controlled) return { active: activePair(state), pinned: state.pinned, send: dispatch, idPrefix };
+    const send = (event: PairEvent) => {
+      if (event.type === "toggle") onSelect?.(event.id);
+    };
+    return { active: active ?? null, pinned: active ?? null, send, idPrefix };
+  }, [controlled, active, onSelect, state, idPrefix]);
   return <PairContext.Provider value={value}>{children}</PairContext.Provider>;
 }
 

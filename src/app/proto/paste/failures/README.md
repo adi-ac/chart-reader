@@ -12,6 +12,7 @@ box's rejection: the path's fixed message (`../failure.ts`), in red under Choose
 | Can't read at all | can't read reliably, no chart | **Hand-written** (no stored run reads a chart as unreadable throughout) | `unreadable-photo.jpg`, the blurry stand-in made far blurrier |
 | Four charts | crop to a single chart | Stored run, `eval/results/2026-11-15T20-22-15-324Z/runs/multi-chart_0283.jpg__1.json`, unchanged | `test-set/multi-chart_0283.jpg` (Statista, CC BY-ND), unmodified |
 | Polar area | not supported | Stored run, `eval/results/2026-11-15T17-09-29-608Z-holdout/runs/holdout__holdout-rose_34852.jpg__1.json`, unchanged | `test-set/holdout/holdout-rose_34852.jpg` (Statista 34852, YouGov; CC BY-ND), unmodified |
+| Not a chart | not supported, not a chart | **Hand-written** (2026-12-02): the answer Adi got for a picture that isn't a chart, `detectedType` "abstract illustration" | `not-a-chart.png`, an illustration of our own drawn by `draw.py` |
 
 ## Why stand-ins
 

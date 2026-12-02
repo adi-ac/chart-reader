@@ -38,6 +38,8 @@ import blurryPhotoRead from "./failures/blurry-photo.reading.json";
 import legendMissingImage from "./failures/legend-missing.svg";
 import legendMissingRead from "./failures/legend-missing.reading.json";
 import multiChartRead from "./failures/multi-chart.reading.json";
+import notAChartImage from "./failures/not-a-chart.png";
+import notAChartRead from "./failures/not-a-chart.reading.json";
 import polarAreaRead from "./failures/polar-area.reading.json";
 import unreadablePhotoImage from "./failures/unreadable-photo.jpg";
 import unreadablePhotoRead from "./failures/unreadable-photo.reading.json";
@@ -134,7 +136,7 @@ const recreated = RECREATED_SAMPLES.map((s) => ({ ...s, tokens: grid.find((g) =>
 // Failures (2026-11-27, failures/README.md): one chart for each failure path, each of which comes
 // back to the drop box as its rejection (failure.ts). The two "can't read reliably" charts are stand-ins drawn here, with their
 // stored readings' text (the edited test charts they were read from may not be published); "can't
-// read it at all" is hand-written; the crop and not-supported answers are stored runs on the real
+// read it at all" and "not a chart" (an illustration of our own) are hand-written; the crop and not-supported answers are stored runs on the real
 // test charts, Statista's, shown unmodified with credit (CC BY-ND).
 const failed = (read: { reading: unknown }) => read.reading as Reading;
 const STAND_IN = "A stand-in chart drawn for ChartReader";
@@ -144,6 +146,7 @@ const failures: Sample[] = [
   { id: "fail-unreadable", name: "Can’t read at all", note: "hand-written", image: unreadablePhotoImage, reading: failed(unreadablePhotoRead), tokens: tokens(unreadablePhotoRead), credit: STAND_IN },
   { id: "fail-multi", name: "Four charts", note: "crop to one", image: multiChartImage, reading: failed(multiChartRead), tokens: tokens(multiChartRead), credit: "Statista, CC BY-ND" },
   { id: "fail-polar", name: "Polar area", note: "not supported", image: polarAreaImage, reading: failed(polarAreaRead), tokens: tokens(polarAreaRead), credit: "Statista and YouGov, CC BY-ND" },
+  { id: "fail-not-chart", name: "Not a chart", note: "not supported", image: notAChartImage, reading: failed(notAChartRead), tokens: tokens(notAChartRead), credit: "An illustration drawn for ChartReader" },
 ];
 
 const ferry: Sample = { id: "ferry", name: "Ferry riders", note: "drawn, 2q", image: ferryImage, reading: ferryReading };

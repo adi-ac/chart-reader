@@ -41,6 +41,10 @@ type Note<Tag> = {
   mark: Point | null;
   /** The span outlined on the chart (ChartMark's range variant). Claims only. */
   span?: Region;
+  /** What the note is about on the chart, for the Walkthrough's band (2026-12-02): a claim's
+   *  evidence regions, in order; a limit's anchor (its trap's first evidence region, else its
+   *  question's spotlight). Empty for a limit that covers the whole chart. */
+  areas: Region[];
   /** What a screen reader hears on the chart mark, or on a limit with no mark. */
   markDescription: string;
 };
@@ -159,6 +163,7 @@ export function toReadingScreen<I extends ChartImage>(
       status: claimStatus(c, state),
       mark: placed[i] ?? { x: 0.5, y: 0.5 },
       ...(span ? { span } : {}),
+      areas: c.evidence.map((e) => e.region),
       markDescription: range ? `Claim ${id}: ${range}` : `Claim ${id}`,
     };
   });
@@ -174,6 +179,7 @@ export function toReadingScreen<I extends ChartImage>(
       range: mark ? null : "Whole chart",
       status: limitStatus(l, state),
       mark,
+      areas: mark && limitAnchors[i] ? [limitAnchors[i]!] : [],
       markDescription: mark ? `Limit ${id}` : `Limit ${id} covers the whole chart`,
     };
   });

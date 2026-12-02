@@ -137,9 +137,10 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
 }
 
 // The note. Its id lets the chart mark point aria-describedby at it, so a screen reader
-// hears the whole note on the mark.
-export function NoteText({ children }: { children: ReactNode }) {
-  const itemId = useContext(ItemContext);
+// hears the whole note on the mark. Outside a NoteItem (the Walkthrough's one note, 2026-12-02),
+// `pair` names the mark it belongs to.
+export function NoteText({ children, pair: pairId }: { children: ReactNode; pair?: string }) {
+  const itemId = useContext(ItemContext) ?? pairId ?? null;
   const pair = useMarkPair(itemId ?? "");
   return (
     <p id={itemId ? pair.textId : undefined} className="text-body text-ink">

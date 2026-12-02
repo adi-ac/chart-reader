@@ -603,6 +603,7 @@
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
   --spacing-bar: var(--spacing-5); /* 20px: the action bar's padding above its buttons, inside its top hairline */
   --spacing-bar-end: var(--spacing-8); /* 32px: the action bar's padding under its buttons; plus the safe area on phones (below) */
+  --spacing-pager-end: calc(var(--spacing-3) + env(safe-area-inset-bottom, 0rem)); /* the Walkthrough's phone bar (a prototype, 2026-12-02): 12px under its pager, plus the safe area (0 until the page sets viewport-fit=cover) */
 
   /* Heights and sizes. */
   --spacing-nav-height: 2.75rem; /* 44px: the header row (NavBar) */
@@ -652,6 +653,57 @@
     from {
       opacity: 0;
     }
+  }
+}
+
+/*
+ * The Loader's status transition (Adi, 2026-12-02: Overlapped fade through; Loader.tsx). How one
+ * step's words ("Finding the axes", "Reading the values", "Checking for traps") give way to the
+ * next, by opacity alone: the old words fade out over 320ms; halfway, at 160ms, the new start
+ * fading in, over 440ms; both ease-in-out (sine); 600ms in all. The leaving and coming words share
+ * one grid cell (status-swap), so the line keeps its place and height. The words' first
+ * appearance is unchanged: animate-fade-in, 300ms. Reduced motion: a plain 150ms crossfade, and
+ * the first appearance has no fade.
+ */
+:root {
+  --status-out: 320ms;
+  --status-in: 440ms;
+  --status-in-lag: 160ms; /* the new words start halfway through the old ones' fade */
+  --status-reduced: 150ms;
+  --ease-status: cubic-bezier(0.45, 0, 0.55, 1); /* ease-in-out (sine) */
+}
+
+@keyframes status-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.status-swap {
+  display: grid;
+}
+.status-swap > * {
+  grid-area: 1 / 1;
+}
+.status-out {
+  animation: status-fade-out var(--status-out) var(--ease-status) both;
+}
+.status-in {
+  animation: var(--animate-fade-in);
+}
+.status-in[data-after] {
+  animation: fade-in var(--status-in) var(--ease-status) var(--status-in-lag) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-out {
+    animation: status-fade-out var(--status-reduced) var(--ease-fade) both;
+  }
+  .status-in {
+    animation: none;
+  }
+  .status-in[data-after] {
+    animation: fade-in var(--status-reduced) var(--ease-fade) both;
   }
 }
 
@@ -886,6 +938,59 @@
 }
 
 /*
+ * chart-band: the Walkthrough's band (ChartBand, 2026-12-02, a prototype; docs/decisions/reading.md).
+ * It has no token of its own: it is the current pair's own hues, which ChartBand sets as --band
+ * (mark-pair-N, the active mark's pastel) and --band-edge (mark-pair-N-edge), blended into the
+ * chart so its bars and lines show through unchanged in shape:
+ * - on a light chart, multiplied: on the chart's white the band is exactly the pastel;
+ * - in dark mode on a light chart (a real read has no dark version), the dark pastel would darken
+ *   the chart, so it takes the edge hue, L 0.82, multiplied;
+ * - on a dark chart (dark-chart), the dark pastel, screened: it lifts the chart's near-black.
+ * A limit's lines (chart-band-hatch) are chart-edge, the chart's own faint edge: #181818 at 12% on a
+ * light chart in both modes, and line, the hairline gray, on a dark chart (dark-chart).
+ */
+.chart-band {
+  mix-blend-mode: multiply;
+}
+.dark-chart .chart-band.chart-band {
+  mix-blend-mode: screen;
+}
+/* Which of the pair's hues fills the band and draws its edge, resolved where the pair's --band and
+   --band-edge are set: the whole band, or, for the workbench's fading transitions (2026-12-02), each
+   claim's layer, so an old and a new band can each keep their own hue. */
+.chart-band-hues {
+  --band-fill: var(--band);
+  --band-line: var(--band-edge);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chart-band-hues {
+    --band-fill: var(--band-edge);
+    --band-line: var(--band);
+  }
+}
+:root[data-theme="dark"] .chart-band-hues {
+  --band-fill: var(--band-edge);
+  --band-line: var(--band);
+}
+.dark-chart .chart-band-hues.chart-band-hues {
+  --band-fill: var(--band);
+  --band-line: var(--band-edge);
+}
+.chart-band-fill {
+  fill: var(--band-fill);
+}
+/* The band's edge (a workbench option, 2026-12-02): the pair's edge hue (L 0.45) on a light chart,
+   L 0.82 screened on a dark one; in dark mode on a light chart, where the fill already takes the
+   edge hue, the dark pastel (L 0.36), multiplied. */
+.chart-band-edge {
+  fill: none;
+  stroke: var(--band-line);
+}
+.chart-band-hatch {
+  fill: var(--color-chart-edge);
+}
+
+/*
  * focus-target: an element that only script focuses (tabindex -1) so a screen reader lands on
  * it, never a control: the question's heading on /test-questions, the Loader, the reading's
  * header after the handoff. It shows no ring, because nothing on it can be pressed and the
@@ -929,6 +1034,41 @@
  */
 @utility text-box-cap {
   text-box: trim-both cap alphabetic;
+}
+
+/*
+ * text-box-end and text-box-start (2026-12-02, the Walkthrough prototype): trim only one end of a
+ * block's lines, so space set against it is the space you see. text-box-end ends the last line at
+ * its baseline (the subheading over the chart: its line height adds leading under the letters);
+ * text-box-start starts the first line at its capitals (the section header's overline under the
+ * chart). Browsers without text-box (Firefox) keep the full line boxes.
+ */
+/*
+ * pager-scroll (2026-12-02, Adi's pick for the Walkthrough's pager): a row of markers that scrolls
+ * sideways when they don't fit, with no scrollbar, and a soft fade, 24px (spacing-6), at each edge
+ * that hides markers (MarkPager sets data-fade: start, end or both).
+ */
+@utility pager-scroll {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &[data-fade="start"] {
+    mask-image: linear-gradient(to right, transparent, black var(--spacing-6));
+  }
+  &[data-fade="end"] {
+    mask-image: linear-gradient(to left, transparent, black var(--spacing-6));
+  }
+  &[data-fade="both"] {
+    mask-image: linear-gradient(to right, transparent, black var(--spacing-6), black calc(100% - var(--spacing-6)), transparent);
+  }
+}
+
+@utility text-box-end {
+  text-box: trim-end cap alphabetic;
+}
+@utility text-box-start {
+  text-box: trim-start cap alphabetic;
 }
 
 /*
