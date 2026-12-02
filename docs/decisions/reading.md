@@ -1349,3 +1349,19 @@ Adi kept Glide (still the default) and Crossfade, and asked for more in Crossfad
 - **Slow fade in** has no leaving words (they go at once, as today's), so only one line is ever in the cell.
 - **Checked** as before, at 1440 and 390, light and dark, through Wait 40 s: the line's top and height, the countdown and the note moved 0px in every option, and each change was announced once ("status: Reading the values"). Watched frame by frame (paused and stepped) at 1440 light and 390 dark. At a real read's pace (Wait 60 s) every option changes at 20 s and 40 s and ends at 60 s. Under reduced motion every option but today's is a plain 150ms fade (Slow fade in: the new words only; the others: a crossfade); today's still changes without a fade.
 
+### 2026-12-02: The status words: Overlapped fade through, decided (still on the branch)
+
+- **Decided** (Adi): **Overlapped fade through** is how the Loader's words change from one step to the next ("Finding the axes" → "Reading the values" → "Checking for traps"), on "/" and the workbench, wherever the Loader's words change.
+  - **The old words** fade out over **320ms**.
+  - **The new words** start fading in **halfway through, at 160ms**, over **440ms**.
+  - Both **ease-in-out (sine), `cubic-bezier(0.45, 0, 0.55, 1)`**, opacity only. **600ms in all.**
+  - **Reduced motion:** a plain **150ms** crossfade (`ease-fade`).
+  - **The words' first appearance is unchanged:** a 300ms fade-in (`animate-fade-in`), and none under reduced motion. The decision is about one step's words giving way to the next.
+- **How:** the leaving words stay, `aria-hidden`, in the same grid cell as the live region until they've faded (`status-swap`), so the line keeps its place and height. The tokens are `--status-out`, `--status-in`, `--status-in-lag`, `--status-reduced` and `--ease-status` (`globals.css`). The live region holds only the current words.
+- **Removed:** the Status transition control (`status=`), Loader's `transition` prop, and the other options' code and tokens: Today's fade (as a change), Slow fade in, Crossfade, Quick fade through and Soft fade through.
+- **Checked** on a production build:
+  - at 1440 and 390, light and dark: the line's top and height, the countdown and the note moved 0px through a change, and each change was announced once ("status: Reading the values");
+  - at a real read's pace (Wait 60 s): changes at 20 s and 40 s with the countdown at 40 and 20 seconds left, and the end at 60 s;
+  - on "/": the browser runs exactly 320ms out, and 440ms in after 160ms, both on `cubic-bezier(0.45, 0, 0.55, 1)`;
+  - under reduced motion: 150ms out and 150ms in.
+

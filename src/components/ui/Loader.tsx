@@ -19,29 +19,21 @@
 //   One full loop, the last bar included, is LOADER_LOOP_MS + LOADER_STAGGER_MS.
 // - The words: text-note in ink-muted (Adi, 2026-11-29: was text-ui), centered, with no ellipsis (the pen's animated one was
 //   dropped on 2026-11-23, the static "…" on 2026-11-26: the bars already say it's working). In a role="status", filled a frame after it mounts, so a screen reader
-//   announces them. They fade in as they appear and again each time they change
-//   (animate-fade-in, keyed on the words when they're a string): the read's progress line's
-//   text animation, kept when the line was dropped (2026-11-26).
+//   announces them. They fade in as they appear (animate-fade-in, 300ms): the read's progress
+//   line's text animation, kept when the line was dropped (2026-11-26). When they change, the
+//   old give way to the new (below).
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
 //   bar holds at its resting height. The words appear without the fade.
-// - CANDIDATE (2026-12-02, Adi to pick on /proto/paste, "Status transition"): how one step's
-//   words give way to the next, by opacity alone (Adi: no blur, movement or letters). "fade",
-//   today's and the default: the new words fade in (300ms, ease-fade) and the old ones go at once.
-//   The others keep the old words, aria-hidden, in the same grid cell until they've faded, so the
-//   line keeps its place and height and nothing under it moves; their timings are tokens in
-//   globals.css ("The Loader's status transitions"):
-//   - "slow": like today's, the old words go at once, and the new fade in slower and gentler.
-//   - "cross": the old fade out while the new fade in, together.
-//   - "overlap": the new start fading in halfway through the old fading out.
-//   - "quick": the old fade out, then the new fade in: "through" at about 60%.
-//   - "through" (soft fade through): the old fade out, then the new fade in, slow and gentle.
-//   The live region holds only the current words, so a screen reader hears one announcement per
-//   change. Reduced motion: all but today's are the same plain 150ms crossfade.
+// - From one step's words to the next (Adi, 2026-12-02: Overlapped fade through, picked on the
+//   workbench over today's fade-in, a slow fade in, a crossfade and three fades through): the
+//   old words fade out over 320ms; halfway, at 160ms, the new start fading in, over 440ms; both
+//   ease-in-out (sine), 600ms in all, opacity only. The old words stay, aria-hidden, in the same
+//   grid cell until they've faded (status-swap, globals.css), so the line keeps its place and
+//   height and nothing under it moves. The live region holds only the current words, so a screen
+//   reader hears one announcement per change. Reduced motion: a plain 150ms crossfade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { cx } from "./cx";
-
-export type StatusTransition = "fade" | "slow" | "cross" | "overlap" | "quick" | "through";
 
 export type LoaderProps = {
   // The words under the bars: what's happening, e.g. "Putting your reading together".
@@ -49,8 +41,6 @@ export type LoaderProps = {
   // Lands on the Loader's root, which can take focus (tabindex -1, no ring), so focus has
   // somewhere to be while the page between two screens shows only this.
   ref?: Ref<HTMLDivElement>;
-  // CANDIDATE: how changed words come in (above). Left out, "fade", today's.
-  transition?: StatusTransition;
 };
 
 // One cycle, and when the last bar starts: two loops end at 2 × 1500 + 300 = 3300ms.
@@ -67,7 +57,7 @@ const BARS = [
 ];
 const SPLINE = ".75 .06 .38 .99";
 
-export function Loader({ children, ref, transition = "fade" }: LoaderProps) {
+export function Loader({ children, ref }: LoaderProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [said, setSaid] = useState(false);
 
@@ -111,16 +101,12 @@ export function Loader({ children, ref, transition = "fade" }: LoaderProps) {
           </rect>
         ))}
       </svg>
-      {transition === "fade" || typeof children !== "string" ? (
-        <p role="status" className="min-h-lh text-center text-note text-ink-muted">
-          {said ? (
-            <span key={typeof children === "string" ? children : undefined} className="animate-fade-in motion-reduce:animate-none">
-              {children}
-            </span>
-          ) : null}
-        </p>
+      {typeof children === "string" ? (
+        <StatusSwap words={children} said={said} />
       ) : (
-        <StatusSwap words={children} transition={transition} said={said} />
+        <p role="status" className="min-h-lh text-center text-note text-ink-muted">
+          {said ? <span className="animate-fade-in motion-reduce:animate-none">{children}</span> : null}
+        </p>
       )}
     </div>
   );
@@ -130,17 +116,16 @@ export function Loader({ children, ref, transition = "fade" }: LoaderProps) {
 type Leaving = { text: string; n: number };
 type Coming = { text: string; after: boolean };
 
-function StatusSwap({ words, transition, said }: { words: string; transition: Exclude<StatusTransition, "fade">; said: boolean }) {
+function StatusSwap({ words, said }: { words: string; said: boolean }) {
   const [coming, setComing] = useState<Coming>({ text: words, after: false });
   const [leaving, setLeaving] = useState<Leaving | null>(null);
   if (words !== coming.text) {
-    // "slow" lets the old words go at once, as today's does.
-    setLeaving(transition === "slow" ? null : { text: coming.text, n: (leaving?.n ?? 0) + 1 });
+    setLeaving({ text: coming.text, n: (leaving?.n ?? 0) + 1 });
     setComing({ text: words, after: true });
   }
   const line = "min-h-lh text-center text-note text-ink-muted";
   return (
-    <div className="status-swap" data-status={transition}>
+    <div className="status-swap">
       {leaving ? (
         <p key={leaving.n} aria-hidden="true" className={cx(line, "status-out")} onAnimationEnd={(e) => e.target === e.currentTarget && setLeaving(null)}>
           {leaving.text}

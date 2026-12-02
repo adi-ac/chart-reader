@@ -2,8 +2,8 @@
 // The read's progress, alone in the middle of the screen while the chart
 // is read: the Loader (Loading Segments) with the step's words as its line. Adi's pick
 // (2026-11-26, docs/decisions/reading.md, "The read's progress"): the Loader, with the
-// progress line's text animation, so each step's words fade in as it starts (the Loader does
-// that for any words that change). The line, three segments filling under the image, is gone.
+// progress line's text animation, so each step's words fade in as it starts; since 2026-12-02 the
+// old words fade out as the new fade in, halfway through (Loader.tsx). The line, three segments filling under the image, is gone.
 // Reduced motion: the bars hold still and the words appear without the fade (Loader's own rules).
 // The words have no trailing ellipsis (Adi, 2026-11-26): the bars already say it's working.
 //
@@ -38,7 +38,7 @@
 // a screen reader reads it once, not on every step. data-read-note lets the workbench lift it over
 // its panel (proto/paste/panel.css).
 import { useEffect, useState } from "react";
-import { Loader, type StatusTransition } from "@/components/ui";
+import { Loader } from "@/components/ui";
 import { countdownWords } from "@/lib/paste/countdown";
 
 // What each step says. The read is two calls (structure, then details: readChart.ts), so the
@@ -52,11 +52,8 @@ export const READ_NOTE =
 export function ReadProgress({
   step,
   countdown,
-  transition,
 }: {
   step: number;
-  /** CANDIDATE: how the words change from step to step (Loader); left out, today's fade. */
-  transition?: StatusTransition;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
   countdown?: { startedAt: number; estimateMs: number };
 }) {
@@ -65,7 +62,7 @@ export function ReadProgress({
   const loader = (
     <div className="flex flex-col items-center">
       <span className="sr-only">{`Step ${at + 1} of ${STEPS.length}.`}</span>
-      <Loader transition={transition}>{words}</Loader>
+      <Loader>{words}</Loader>
       {countdown ? <Countdown {...countdown} /> : null}
     </div>
   );

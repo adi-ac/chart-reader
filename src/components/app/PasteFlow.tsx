@@ -23,7 +23,7 @@
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, Overline, type StatusTransition } from "@/components/ui";
+import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
@@ -93,11 +93,8 @@ export type Settings = {
   // simulated real read of that many seconds, through the real read's loader and countdown, to
   // preview a read that ends early, on time and late without paying for one.
   wait: "quick" | "today" | "40" | "60" | "90";
-  // CANDIDATE (2026-12-02, Adi to pick): how the Loader's status words change from one step to
-  // the next (Loader.tsx). "fade" is today's.
-  status: StatusTransition;
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", status: "fade" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
 // The drop box's heading → its formats line: 8px, spacing-2 (Adi, 2026-12-02; was 4px).
 const DROP_LINE_GAP = "mt-2";
 
@@ -467,7 +464,6 @@ export function PasteFlow({
     message: messageShown,
     touch,
     logos,
-    status: settings.status,
     samples,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
@@ -482,8 +478,6 @@ type ScreenProps = {
   // Forced by the workbench; else the pointer decides, in CSS (ByPointer).
   touch: boolean;
   logos: boolean;
-  // The Loader's status transition (Settings.status).
-  status: StatusTransition;
   samples: Sample[];
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
@@ -505,10 +499,10 @@ function ByPointer({ touch, fine, coarse }: { touch: boolean; fine: string; coar
 }
 
 /** The read's progress, focused while it runs (a focus-target: no ring). */
-function Progress({ stage, status }: { stage: Extract<Stage, { kind: "reading" }>; status: StatusTransition }) {
+function Progress({ stage }: { stage: Extract<Stage, { kind: "reading" }> }) {
   return (
     <div id={PROGRESS} tabIndex={-1} className="focus-target h-full w-full">
-      <ReadProgress step={stage.step} countdown={stage.countdown} transition={status} />
+      <ReadProgress step={stage.step} countdown={stage.countdown} />
     </div>
   );
 }
@@ -615,7 +609,7 @@ function Samples(p: ScreenProps) {
         )}
       >
         <div className={cx(fadeIn, "h-full w-full")}>
-          <Progress stage={reading} status={p.status} />
+          <Progress stage={reading} />
         </div>
       </main>
     );
