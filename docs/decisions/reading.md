@@ -1257,3 +1257,24 @@ Adi doesn't like how the band morphs from one claim to the next. A workbench con
 - **Seen while checking:** in Crossfade and Reveal, where the old and new bands overlap (the same bar in both claims), their two hues multiply mid-transition into a darker, muddier patch for about 100ms; Fade through doesn't, since the two never overlap. And the keys: on the workbench, ←/→ with focus on the page switched sample sets instead of stepping, because the workbench's picker hears them first; the Walkthrough now takes them in the capture phase and marks them handled.
 - **Code:** `ChartBand transition` and `direction` (the step's direction, for Reveal); each claim's layer carries its own hue (`chart-band-hues` in globals.css, moved from the band as a whole).
 
+### 2026-12-02: Band transition, the crossfade family (still on the branch)
+
+Adi kept Glide (still the default) and Crossfade, and asked for more in Crossfade's family: the old band fades out where it is and the new one fades in where it belongs, with no travel across the chart. Fade through, Reveal and Cut are gone, from the control and the code. Timing and easing from the animations guidance; the strong ease-out is `cubic-bezier(0.32, 0.72, 0, 1)`, the ease-in `cubic-bezier(0.4, 0, 1, 1)`, "ease" `cubic-bezier(0.25, 0.1, 0.25, 1)`.
+
+| Option | The old band | The new band | Done by |
+| --- | --- | --- | --- |
+| Glide (default) | moves and resizes into the new one, 320ms ease-in-out; hue 150ms ease-out | | 320ms |
+| Crossfade | fades out, 140ms ease-in | fades in, 200ms ease-out | 200ms |
+| Clean overlap | fades out, 140ms ease-in, masked out where the new band is | fades in, 200ms ease-out; where it covers the old band it shows at full at once | 200ms |
+| Soft scale | fades out, 140ms ease-in | fades in, 220ms ease-out, each area scaling from 97% about its own center | 220ms |
+| Drift | fades out, 140ms ease-in | fades in, 220ms ease-out, each area settling 5px the way you step (from the left on Next, the right on Back) | 220ms |
+| Blur in | fades out, 140ms ease-in | fades in, 220ms ease-out, from a 3px blur | 220ms |
+| Slow crossfade | fades out, 240ms ease | fades in, 300ms ease | 300ms |
+
+- **Clean overlap works.** The muddy patch wasn't the two bands multiplying into the chart: the band's layers are composited together first and only the result is multiplied in. It's the old and new hues (teal and coral, say) mixing halfway through the fade. With Clean overlap the old band is masked out where the new one is, and the new one is at full strength there from the first frame, so the shared area changes hue at once instead of passing through the mix; the rest crossfades. Seen on the real chart's Sep bar (in claims 1 and 2): maroon then muddy with Crossfade, coral from the first frame with Clean overlap. **It should apply to the whole family:** the same mix shows in Soft scale, Drift, Blur in and, longest, Slow crossfade. Not applied to them yet, so they can be compared as asked.
+- **Soft scale and Drift move each area about its own box,** not the claim as a whole: scaling a claim with far-apart areas (EIA claim 7: 1950 and 2025) about its overall center would have pulled each about 8px toward the middle. Measured: each area's center holds (457.3 against 457.4px) while it scales.
+- **Blur in holds 60fps** in Chromium: at normal speed every option, blur included, ran every frame at 16.7ms with none over 25ms; with the CPU throttled 4× every option, Crossfade too, misses one frame per step (the step's own re-render), blur no more than the rest. Headless Chromium rasterizes in software and frame timing doesn't see GPU raster cost, and Safari is known to be slower with blur, so it wants a look on a device.
+- **Quick steps:** each starts from where the band is. On a step the most visible old band fades out as usual and the next most visible fades fast (60ms); the new band waits for that before it fades in, so at most two bands show at once (above 2%), and no band showing more than 30% vanishes from one frame to the next (three bursts of five steps 35ms apart per option). Glide glides on from where it is.
+- **Reduced motion:** Glide is instant; every other option is a plain 120ms crossfade, no scale, drift, blur or overlap masking.
+- **Entering** the band is in place at once in every option, first and second entry.
+
