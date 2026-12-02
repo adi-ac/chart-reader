@@ -7,6 +7,8 @@
 // The store also holds the Walkthrough's options, which only the workbench's panel changes
 // (/proto/paste, 2026-12-02): "/" always has the defaults, the current design.
 import { useSyncExternalStore } from "react";
+import type { BandTransition } from "@/components/ui/ChartBand";
+
 export type ReadingViewKind = "reading" | "walkthrough";
 
 // Decided on the workbench (Adi, 2026-12-02) and no longer options: Back/Next primary, the band's
@@ -16,8 +18,10 @@ export type WalkthroughOptions = {
   // The visible gap from the subheading's baseline to the chart: "48" (block, today's, the same as
   // the chart → the note), "44", "36" or "32" (Walkthrough.tsx).
   headGap: "48" | "44" | "36" | "32";
+  // How the band goes from one claim to the next (ChartBand transition): "glide", today's.
+  bandTransition: BandTransition;
 };
-export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { headGap: "48" };
+export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { headGap: "48", bandTransition: "glide" };
 
 type State = { shown: boolean; view: ReadingViewKind; options: WalkthroughOptions };
 let state: State = { shown: false, view: "reading", options: DEFAULT_WALKTHROUGH };
