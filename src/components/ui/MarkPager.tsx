@@ -21,16 +21,21 @@
 // - From 640px they have their words (size="action", 38px). Under 640px they're arrows only, 38px
 //   squares (size="icon-compact", with the 44px touch circle), named "Back" and "Next", pulled 4px
 //   into the gutter, so their fill is 12px from the screen's edge and the markers get the width.
-// - The markers' size (markerSize, a workbench option, 2026-12-02): "mark", 26px, the list
-//   marker's own size (the default); "pill", 28px; "control", 32px; "action", 38px, the height of
-//   Back and Next. A larger marker is the list marker scaled up, numeral, edge and all, so its
-//   numeral stays centered. They're 8px apart from 640px, 4px under it; on a touch screen from
-//   640px each is a button at least 38 × 44px with no gap between them.
+// - The markers are 28px (pill-control; Adi, 2026-12-02): the 26px list marker scaled (scale-108),
+//   numeral, edge and all, so its numeral stays centered. On a phone each is a 28 × 36px button,
+//   and on a touch screen from 640px 28 × 44px.
+// - gap (a workbench option): the space between markers. "current", 4px under 640px and 8px from
+//   it (the default); "8", "12" or "16", at every width.
+// - overflow (a workbench option), when the claims don't fit one row: "wrap" (the default), onto
+//   more rows, centered; "scroll", one row that scrolls sideways, keeping the current marker in
+//   view, with a soft fade at each edge that hides markers; "window", one row of the markers nearest
+//   the current one, with a "…" marker at each end that hides some, which steps to the nearest
+//   hidden one. Only the claims' row overflows these ways; a limits' row wraps.
 // - Back is disabled on the first mark and Next on the last. When the step that got there (a press
 //   or an arrow key) disables the button focus was on, focus moves to the current marker, so it's
 //   never lost.
 // - The arrow keys are the page's (Walkthrough.tsx); Back and Next say so (aria-keyshortcuts).
-import { type FocusEvent, useEffect, useRef } from "react";
+import { type FocusEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./Button";
 import { cx } from "./cx";
 import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
@@ -45,7 +50,8 @@ export type MarkPagerStep = {
   wholeChart?: boolean;
 };
 
-export type MarkerSize = "mark" | "pill" | "control" | "action";
+export type PagerGap = "current" | "8" | "12" | "16";
+export type PagerOverflow = "wrap" | "scroll" | "window";
 
 export type MarkPagerProps = {
   // In the reading's order: the claims, then the limits.
@@ -54,27 +60,50 @@ export type MarkPagerProps = {
   onChange: (index: number) => void;
   // Names the navigation: "Marks".
   "aria-label": string;
-  // The markers' size (above). Default "mark", 26px.
-  markerSize?: MarkerSize;
+  gap?: PagerGap;
+  overflow?: PagerOverflow;
 };
 
 const name = (s: MarkPagerStep) => `${s.kind === "claim" ? "Claim" : "Limit"} ${s.id}${s.wholeChart ? ", the whole chart" : ""}`;
 
-// A row of markers: 8px apart from 640px, 4px under it, and none on a touch screen from 640px.
-const row = "flex flex-wrap justify-center max-sm:gap-1 sm:gap-2 sm:pointer-coarse:gap-0";
-const markerBase = "grid cursor-pointer place-items-center tap-highlight-none";
-// Each size's button (the marker's box, at least 36px tall on a phone and 38 × 44px on a touch
-// screen from 640px) and the scale that takes the 26px list marker to it.
-const sizes: Record<MarkerSize, { box: string; scale: string }> = {
-  mark: { box: "size-mark max-sm:h-pill-height sm:pointer-coarse:h-hit sm:pointer-coarse:w-control-action", scale: "" },
-  pill: { box: "size-pill-control max-sm:h-pill-height sm:pointer-coarse:h-hit sm:pointer-coarse:w-control-action", scale: "scale-108" },
-  control: { box: "size-control max-sm:h-pill-height sm:pointer-coarse:h-hit sm:pointer-coarse:w-control-action", scale: "scale-123" },
-  action: { box: "size-control-action sm:pointer-coarse:h-hit sm:pointer-coarse:w-hit", scale: "scale-146" },
+const gaps: Record<PagerGap, string> = {
+  current: "max-sm:gap-1 sm:gap-2",
+  "8": "gap-2",
+  "12": "gap-3",
+  "16": "gap-4",
 };
+// The marker's box: 28px, 36px tall on a phone and 44px on a touch screen from 640px.
+const markerBox =
+  "grid shrink-0 cursor-pointer place-items-center tap-highlight-none size-pill-control max-sm:h-pill-height sm:pointer-coarse:h-hit";
 
-export function MarkPager({ steps, current, onChange, "aria-label": label, markerSize = "mark" }: MarkPagerProps) {
+// The 26px list marker at 28px.
+function Marker({ kind, label, active, wholeChart }: { kind: MarkKind; label: string; active: boolean; wholeChart?: boolean }) {
+  return (
+    <span className="grid scale-108">
+      <Mark kind={kind} placement="list" label={label} pastel={pastelFor(label)} active={active} wholeChart={wholeChart && !active} />
+    </span>
+  );
+}
+
+// Which claims a "window" row shows: as many as fit in `slots`, around the current one, with a "…"
+// at each end that hides some (each "…" takes a slot).
+export function windowOf(count: number, current: number, slots: number): { start: number; end: number } {
+  if (count <= slots) return { start: 0, end: count };
+  const fit = (k: number) => {
+    const start = Math.max(0, Math.min(count - k, current - Math.floor((k - 1) / 2)));
+    return { start, end: start + k };
+  };
+  let w = fit(Math.max(1, slots - 2));
+  if (w.start === 0) w = fit(Math.max(1, slots - 1));
+  else if (w.end === count) w = fit(Math.max(1, slots - 1));
+  return w;
+}
+
+export function MarkPager({ steps, current, onChange, "aria-label": label, gap = "current", overflow = "wrap" }: MarkPagerProps) {
   const markers = useRef<(HTMLButtonElement | null)[]>([]);
   const nav = useRef<HTMLElement>(null);
+  const rowRef = useRef<HTMLOListElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
   const last = steps.length - 1;
 
   // Whether focus is in the pager (Back, Next or a marker), so that if a step disables the button
@@ -93,17 +122,61 @@ export function MarkPager({ steps, current, onChange, "aria-label": label, marke
     if (!el || el === document.body || el.disabled) markers.current[current]?.focus();
   }, [current]);
 
+  // How many markers fit the row ("window"), measured: the room's width and the row's gap.
+  const [slots, setSlots] = useState<number | null>(null);
+  const measure = useCallback(() => {
+    const room = roomRef.current;
+    const row = rowRef.current;
+    const box = row?.querySelector("button");
+    if (!room || !row || !box) return;
+    const g = parseFloat(getComputedStyle(row).columnGap) || 0;
+    setSlots(Math.max(3, Math.floor((room.clientWidth + g) / (box.getBoundingClientRect().width + g))));
+  }, []);
+  useLayoutEffect(() => {
+    if (overflow !== "window" || !roomRef.current) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(roomRef.current);
+    return () => observer.disconnect();
+  }, [overflow, measure]);
+
+  // "scroll": keep the current marker and one neighbour each side in view, and fade an edge that
+  // hides markers.
+  const [fade, setFade] = useState<"none" | "start" | "end" | "both">("none");
+  const updateFade = useCallback(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const start = row.scrollLeft > 1;
+    const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+    setFade(start && end ? "both" : start ? "start" : end ? "end" : "none");
+  }, []);
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (overflow !== "scroll" || !row) return;
+    const el = markers.current[current];
+    if (el) {
+      const li = el.parentElement as HTMLElement;
+      const room = li.offsetWidth * 1.5;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (li.offsetLeft - room < row.scrollLeft) row.scrollTo({ left: li.offsetLeft - room, behavior: reduced ? "auto" : "smooth" });
+      else if (li.offsetLeft + li.offsetWidth + room > row.scrollLeft + row.clientWidth)
+        row.scrollTo({ left: li.offsetLeft + li.offsetWidth + room - row.clientWidth, behavior: reduced ? "auto" : "smooth" });
+    }
+    updateFade();
+    const observer = new ResizeObserver(updateFade);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [overflow, current, updateFade]);
+
   // Primary, or, disabled, the text variant: no fill, the muted label and arrow, the same size.
   const look = (disabled: boolean) => (disabled ? ({ variant: "text" } as const) : ({ variant: "primary" } as const));
   const back = { ...look(current <= 0), "aria-keyshortcuts": "ArrowLeft", disabled: current <= 0, onClick: () => onChange(current - 1) } as const;
   const next = { ...look(current >= last), "aria-keyshortcuts": "ArrowRight", disabled: current >= last, onClick: () => onChange(current + 1) } as const;
 
-  const size = sizes[markerSize];
   const markerFor = (s: MarkPagerStep) => {
     const i = steps.indexOf(s);
     const isCurrent = i === current;
     return (
-      <li key={s.id} className="flex">
+      <li key={s.id} className="flex shrink-0">
         <button
           ref={(el) => {
             markers.current[i] = el;
@@ -112,17 +185,26 @@ export function MarkPager({ steps, current, onChange, "aria-label": label, marke
           aria-label={name(s)}
           aria-current={isCurrent ? "step" : undefined}
           onClick={() => onChange(i)}
-          className={cx(markerBase, size.box, "focus-visible:outline-offset-(--focus-ring-offset-mark)", s.kind === "claim" ? "rounded-mark" : "rounded-mark-limit")}
+          className={cx(markerBox, "focus-visible:outline-offset-(--focus-ring-offset-mark)", s.kind === "claim" ? "rounded-mark" : "rounded-mark-limit")}
         >
-          <span className={cx("grid", size.scale)}>
-            <Mark kind={s.kind} placement="list" label={s.id} pastel={pastelFor(s.id)} active={isCurrent} wholeChart={s.wholeChart && !isCurrent} />
-          </span>
+          <Marker kind={s.kind} label={s.id} active={isCurrent} wholeChart={s.wholeChart} />
         </button>
       </li>
     );
   };
+  // A "…" at an end of a "window" row: it steps to the nearest claim it hides.
+  const more = (key: string, to: number, words: string): ReactNode => (
+    <li key={key} className="flex shrink-0">
+      <button type="button" aria-label={words} onClick={() => onChange(to)} className={cx(markerBox, "rounded-mark focus-visible:outline-offset-(--focus-ring-offset-mark)")}>
+        <Marker kind="claim" label="…" active={false} />
+      </button>
+    </li>
+  );
+
   const claims = steps.filter((s) => s.kind === "claim");
   const limits = steps.filter((s) => s.kind === "limit");
+  const shown = overflow === "window" && slots !== null && current < claims.length ? windowOf(claims.length, current, slots) : { start: 0, end: claims.length };
+  const row = cx("flex justify-center", gaps[gap]);
 
   return (
     <nav ref={nav} aria-label={label} onFocus={onFocus} onBlur={onBlur} className="flex items-center justify-between max-sm:gap-1 sm:gap-2">
@@ -140,12 +222,25 @@ export function MarkPager({ steps, current, onChange, "aria-label": label, marke
           </Button>
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-center sm:gap-2 sm:pointer-coarse:gap-0">
-        <ol aria-label="Claims" className={row}>
-          {claims.map(markerFor)}
+      <div ref={roomRef} className="flex min-w-0 flex-1 flex-col items-center sm:gap-2 sm:pointer-coarse:gap-0">
+        <ol
+          ref={rowRef}
+          aria-label="Claims"
+          onScroll={overflow === "scroll" ? updateFade : undefined}
+          data-fade={overflow === "scroll" ? fade : undefined}
+          className={cx(
+            row,
+            overflow === "wrap" && "flex-wrap",
+            overflow === "scroll" && "pager-scroll relative -my-1 max-w-full justify-center-safe overflow-x-auto p-1",
+            overflow === "window" && "max-w-full",
+          )}
+        >
+          {shown.start > 0 ? more("before", shown.start - 1, `Earlier claims, 1 to ${claims[shown.start - 1].id}`) : null}
+          {claims.slice(shown.start, shown.end).map(markerFor)}
+          {shown.end < claims.length ? more("after", shown.end, `Later claims, ${claims[shown.end].id} to ${claims[claims.length - 1].id}`) : null}
         </ol>
         {limits.length > 0 ? (
-          <ul aria-label="Limits" className={row}>
+          <ul aria-label="Limits" className={cx(row, "flex-wrap")}>
             {limits.map(markerFor)}
           </ul>
         ) : null}

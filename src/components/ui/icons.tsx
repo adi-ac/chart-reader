@@ -122,19 +122,24 @@ export function ArrowRightIcon() {
 // The view switch's icons (2026-12-02, the Walkthrough prototype), drawn like the theme icons:
 // the 16-unit grid, the 1.75 stroke, round caps and joins, shown at 12px in the pill.
 //
-// Reading: the view switch's Reading icon, in five drawings for Adi to pick from on the workbench
-// (2026-12-02, "Reading icon"); "article" is the current one. All on the 16-unit grid with the
-// 1.75 stroke and round caps and joins, about as wide and tall as the play triangle (11 units), so
-// the two look the same size. Only "article" has an enclosing shape; the others have none (Adi
-// didn't like the article's thick square outline).
+// Reading: the view switch's Reading icon. Adi turned down the first five (2026-12-02) and picked
+// five references, each redrawn here from a description, not traced: on the 16-unit grid with the
+// 1.75 stroke and round caps and joins, about as wide and tall as the play triangle (11 units). The
+// workbench's "Reading icon" control picks one; "article" is today's.
 // - article: a rounded square (rx 1.75) with three left-aligned lines, the last shorter, like
-//   Material Symbols' "article";
-// - lines: four lines of text, left-aligned, of varied length;
-// - heading: a short heading line over three body lines, the last shorter;
-// - list: three dots with a line beside each, the last shorter (a dot is a zero-length line, so it
-//   is the stroke's round cap);
-// - book: open book pages, with no frame round them.
-export type ReadingIconVariant = "article" | "lines" | "heading" | "list" | "book";
+//   Material Symbols' "article" (today's);
+// - block: after Apple's text.square.filled, flipped: a filled rounded square at the top right,
+//   about 45% of the icon across, two short lines to its left level with its top and bottom, and
+//   two full lines under them;
+// - block-outline: the same with the square outlined;
+// - justify: after Apple's text.justify.left: four lines, three full and the last about 60%;
+// - rich: after Apple's richtext.page: a portrait page with an "A" and two short lines at the top
+//   and a small picture (a mountain line and a sun) at the bottom, simplified for its size;
+// - header: after Apple's text.pad.header: a landscape pad whose top strip is a solid band, with
+//   three lines under it, the last shorter;
+// - clipboard: after Material Symbols' "content_paste": a clipboard with a rounded clip at the top.
+export type ReadingIconVariant = "article" | "block" | "block-outline" | "justify" | "rich" | "header" | "clipboard";
+const blockLines = <path d="M3.375 3.375h3M3.375 6.625h3M3.375 9.75h9.25M3.375 12.625h9.25" />;
 const readingIcons: Record<ReadingIconVariant, React.ReactNode> = {
   article: (
     <>
@@ -142,10 +147,38 @@ const readingIcons: Record<ReadingIconVariant, React.ReactNode> = {
       <path d="M5.5 5.25h5M5.5 8h5M5.5 10.75h3" />
     </>
   ),
-  lines: <path d="M3 3.5h10M3 6.5h7.5M3 9.5h10M3 12.5h5.5" />,
-  heading: <path d="M3 3.25h5.5M3 7.25h10M3 10h10M3 12.75h7" />,
-  list: <path d="M3.25 4h0M3.25 8h0M3.25 12h0M6.5 4h6.5M6.5 8h6.5M6.5 12h4.5" />,
-  book: <path d="M8 4.6C6.6 3.6 4.7 3.2 2.5 3.4v8.85c2.2-.2 4.1.2 5.5 1.25 1.4-1.05 3.3-1.45 5.5-1.25V3.4C11.3 3.2 9.4 3.6 8 4.6Zm0 0v8.9" />,
+  block: (
+    <>
+      <rect x="9.375" y="3.375" width="3.25" height="3.25" rx=".5" fill="currentColor" />
+      {blockLines}
+    </>
+  ),
+  "block-outline": (
+    <>
+      <rect x="9.375" y="3.375" width="3.25" height="3.25" rx=".5" />
+      {blockLines}
+    </>
+  ),
+  justify: <path d="M3 3.5h10M3 6.5h10M3 9.5h10M3 12.5h5.5" />,
+  rich: (
+    <>
+      <rect x="2.875" y="1.875" width="10.25" height="12.25" rx="1.5" />
+      <path d="M5.125 7 6.375 4.25 7.625 7M5.625 6h1.5M9.875 4.625h.5M9.875 6.875h.5M5.25 11.875l2-2 1.5 1.5.75-.75 1.25 1.25M10.375 9.25h0" />
+    </>
+  ),
+  header: (
+    <>
+      <rect x="1.875" y="2.375" width="12.25" height="11.25" rx="1.5" />
+      <path d="M1.875 3.875a1.5 1.5 0 0 1 1.5-1.5h9.25a1.5 1.5 0 0 1 1.5 1.5v.75H1.875Z" fill="currentColor" />
+      <path d="M4.375 7.25h7.25M4.375 9.5h7.25M4.375 11.75h4.25" />
+    </>
+  ),
+  clipboard: (
+    <>
+      <path d="M5.75 3.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-1" />
+      <rect x="5.75" y="1.875" width="4.5" height="2.75" rx=".75" />
+    </>
+  ),
 };
 export const READING_ICON_VARIANTS = Object.keys(readingIcons) as ReadingIconVariant[];
 
