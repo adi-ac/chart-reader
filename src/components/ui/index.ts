@@ -25,7 +25,7 @@ export {
   SystemIcon,
 } from "./icons";
 export { Link, type LinkProps } from "./Link";
-export { LOADER_LOOP_MS, LOADER_STAGGER_MS, Loader, type LoaderProps } from "./Loader";
+export { LOADER_LOOP_MS, LOADER_STAGGER_MS, Loader, type LoaderProps, type StatusTransition } from "./Loader";
 export { Mark, MarkPairs, useMarkPair, type MarkKind, type MarkPairsProps, type MarkPlacement, type MarkProps } from "./Mark";
 export { pastelFor, type Pastel } from "./pastel";
 export { MarkPager, type MarkPagerProps, type MarkPagerStep } from "./MarkPager";

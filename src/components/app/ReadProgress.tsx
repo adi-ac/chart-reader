@@ -38,7 +38,7 @@
 // a screen reader reads it once, not on every step. data-read-note lets the workbench lift it over
 // its panel (proto/paste/panel.css).
 import { useEffect, useState } from "react";
-import { Loader } from "@/components/ui";
+import { Loader, type StatusTransition } from "@/components/ui";
 import { countdownWords } from "@/lib/paste/countdown";
 
 // What each step says. The read is two calls (structure, then details: readChart.ts), so the
@@ -52,8 +52,11 @@ export const READ_NOTE =
 export function ReadProgress({
   step,
   countdown,
+  transition,
 }: {
   step: number;
+  /** CANDIDATE: how the words change from step to step (Loader); left out, today's fade. */
+  transition?: StatusTransition;
   /** A real read's start (Date.now()), and its estimate; left out for a sample's read. */
   countdown?: { startedAt: number; estimateMs: number };
 }) {
@@ -62,7 +65,7 @@ export function ReadProgress({
   const loader = (
     <div className="flex flex-col items-center">
       <span className="sr-only">{`Step ${at + 1} of ${STEPS.length}.`}</span>
-      <Loader>{words}</Loader>
+      <Loader transition={transition}>{words}</Loader>
       {countdown ? <Countdown {...countdown} /> : null}
     </div>
   );

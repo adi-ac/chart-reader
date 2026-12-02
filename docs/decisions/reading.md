@@ -1311,3 +1311,23 @@ Adi kept Glide (still the default) and Crossfade, and asked for more in Crossfad
   - **Checked** on a production build, by drop, file picker and paste, at 1440 and 390, from the top and partway down (450px at 1440, 700px at 390), for every message: PDF, another type, too big, pasted text, a HEIC that can't be opened, reads off, not supported (both wordings), can't read reliably, crop to one chart, the daily limit, the monthly cap, a time-out, a failed read and unavailable (the read's answers mocked; nothing was spent). 172 cases. Nothing on screen moved in any of them. scrollY was unchanged in the 129 where the message was on screen or below it, and grew by the message's height (72–119px) in the 43 where it landed above the screen. The same with scroll anchoring turned off, and with one message replacing another.
 - **The read's estimate is 60 s** (Adi; `READ_ESTIMATE_MS`, `src/lib/paste/countdown.ts`; it was 65 s). The countdown starts at "Estimated time remaining: 60 seconds". The Loader's words move on every third of it, 20 s each, so "Checking for traps" arrives at 40 s. "Almost done" comes at 60 s, and "Taking longer than usual" 30 s past, at 90 s. The workbench's Wait preview "65 s" is now "60 s" (`wait=60`), a read that ends on the estimate.
 
+### 2026-12-02: The word-based chart check stays, and status transition options (still on the branch)
+
+- **Decided: the not-supported wording keeps the word-based chart check** (Adi): no prompt or schema change, no paid run. [Gaps](../design/gaps.md) item 49 stays open as it is.
+- **Option: Status transition** (workbench, `status=`): how the Loader's words change from one step to the next ("Finding the axes" → "Reading the values" → "Checking for traps"). Adi likes today's and wants to compare smoother ones. A `transition` prop on Loader (CANDIDATE), passed by PasteFlow's settings; "/" uses today's.
+
+| Option | The old words | The new words | Whole change |
+| --- | --- | --- | --- |
+| Today's fade (default) | go at once | fade in, 300ms, `ease-fade` `cubic-bezier(0.32, 0.72, 0, 1)` | 300ms |
+| Blur crossfade | fade out, blurring to 4px, 180ms ease-in `cubic-bezier(0.4, 0, 1, 1)` | fade in from a 4px blur to sharp, 280ms ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, at once | 280ms |
+| Rise | rise 6px and fade out, 160ms ease-out `cubic-bezier(0.23, 1, 0.32, 1)` | 90ms later, come up 6px and fade in, 300ms, the same ease-out; clipped to the line's box | 390ms |
+| Letter stagger | fade out, 150ms ease-in | then each letter fades in and rises 3px, 260ms ease-out, 16ms after the one before ("Checking for traps": the last letter starts 272ms in) | about 680ms |
+| Soft fade through | fade out, 320ms ease-in-out `cubic-bezier(0.45, 0, 0.55, 1)` | then fade in, 480ms, the same ease-in-out | 800ms |
+
+- **The line keeps its place and height.** The four new options stack the leaving words, `aria-hidden`, in the same grid cell as the live region until their exit ends (`status-swap`, `globals.css`). Measured every frame through the change, at 1440 and 390, light and dark: the line's top and height, the countdown and the note moved 0px in every option.
+- **Rise's exit is an ease-out**, not the ease-in the other exits use: with an ease-in the old words lingered at half strength while the new ones rose into them, and the two lines collided for about 100ms (the first try: 180ms ease-in out, the new 60ms later).
+- **Screen readers:** the live region (`role="status"`) holds only the current words, whole. Letter stagger's letters are `aria-hidden` beside an `sr-only` copy. Each change was announced once, "Finding the axes" then "Reading the values", never per letter or twice; the accessibility tree shows "status: Reading the values".
+- **Reduced motion:** the four new options are the same plain crossfade, 150ms both ways (`ease-fade`), with no blur, rise or letters. Today's keeps its own rule: the words change without a fade.
+- **At a real read's pace** (Wait 60 s): every option changes at 20 s and 40 s with the countdown at 40 and 20 seconds left, and the read ends at 60 s. Watched frame by frame (the animations paused and stepped) at 1440 light and 390 dark.
+- **Timings are tokens** (`--status-*` and `--ease-status-*` in `globals.css`, CANDIDATE), so the picked one can keep its numbers and the rest go.
+
