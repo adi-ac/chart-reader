@@ -20,15 +20,10 @@ export type IconButtonProps = Omit<
   icon: ReactElement;
   label: string;
   pressed?: boolean;
-  // From 640px, what it shows (2026-12-02, the view switch, a workbench option): "icon" (default),
-  // "icon-label" (the icon, then its label) or "label" (the label alone). The label is text-label,
-  // as on status chips and tags, and widens the button, 10px each side; the button stays 28px tall.
-  // Under 640px it's always the icon alone.
-  show?: "icon" | "icon-label" | "label";
 };
 
 const base =
-  "inline-flex shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed focus-visible:outline-offset-(--focus-ring-offset-pill) data-[preview=focus]:outline-offset-(--focus-ring-offset-pill) disabled:text-on-disabled-quiet";
+  "inline-flex size-pill-control shrink-0 select-none items-center justify-center rounded-button transition-colors duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed focus-visible:outline-offset-(--focus-ring-offset-pill) data-[preview=focus]:outline-offset-(--focus-ring-offset-pill) disabled:text-on-disabled-quiet";
 
 const tone = {
   pressed:
@@ -37,7 +32,7 @@ const tone = {
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon, label, pressed, show = "icon", type = "button", ...props },
+  { icon, label, pressed, type = "button", ...props },
   ref,
 ) {
   return (
@@ -47,10 +42,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       type={type}
       aria-label={label}
       aria-pressed={pressed}
-      className={cx(base, show === "icon" ? "size-pill-control" : "h-pill-control max-sm:w-pill-control sm:gap-1.5 sm:px-2.5", pressed ? tone.pressed : tone.rest)}
+      className={cx(base, pressed ? tone.pressed : tone.rest)}
     >
-      {show === "label" ? <span className="contents sm:hidden">{icon}</span> : icon}
-      {show !== "icon" ? <span className="text-label max-sm:hidden">{label}</span> : null}
+      {icon}
     </button>
   );
 });

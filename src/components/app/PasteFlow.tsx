@@ -93,8 +93,13 @@ export type Settings = {
   // simulated real read of that many seconds, through the real read's loader and countdown, to
   // preview a read that ends early, on time and late without paying for one.
   wait: "quick" | "today" | "40" | "65" | "90";
+  // The drop box's heading → its formats line (2026-12-02, Adi to pick): "4" (spacing-1, today's),
+  // "6" (spacing-1.5), "8" (spacing-2), "10" (spacing-2.5).
+  dropGap: DropGap;
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
+export type DropGap = "4" | "6" | "8" | "10";
+const DROP_LINE_GAP: Record<DropGap, string> = { "4": "mt-1", "6": "mt-1.5", "8": "mt-2", "10": "mt-2.5" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", dropGap: "4" };
 
 // What the workbench hears about a paste, for the panel's note.
 // live: the image was read for real by the API (live.ts), not by a stored reading.
@@ -439,6 +444,7 @@ export function PasteFlow({
     message: messageShown,
     touch,
     logos,
+    dropGap: settings.dropGap,
     samples,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
@@ -453,6 +459,8 @@ type ScreenProps = {
   // Forced by the workbench; else the pointer decides, in CSS (ByPointer).
   touch: boolean;
   logos: boolean;
+  // The heading → the formats line (Settings.dropGap).
+  dropGap: DropGap;
   samples: Sample[];
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
@@ -648,7 +656,7 @@ function Samples(p: ScreenProps) {
               <ByPointer touch={p.touch} fine="Drop a chart image here" coarse="Choose a chart image" />
             )}
           </p>
-          <p id="drop-formats" className="mt-1 text-caption text-ink-muted">
+          <p id="drop-formats" className={cx(DROP_LINE_GAP[p.dropGap], "text-caption text-ink-muted")}>
             {FORMATS}
           </p>
           <div className={DROP_GAP} data-choose-file>
