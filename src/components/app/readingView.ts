@@ -4,23 +4,15 @@
 // shows the reading (PasteFlow → Questions), so the two share this small store rather than props.
 // The switch shows only while a reading is on screen; every new reading opens on "reading".
 //
-// The store also holds the Walkthrough's options, which only the workbench's panel changes
-// (/proto/paste, 2026-12-02): "/" always has the defaults, the current design.
+// The Walkthrough has no workbench options left: the last, the subheading → chart gap, was decided
+// at 48px (Adi, 2026-12-02), as were Back/Next primary, the band's 4px radius and 1.33px edge, 28px
+// markers 12px apart, a row that scrolls when it doesn't fit, the Notes icon, Clean overlap between
+// claims and an icon-only view switch.
 import { useSyncExternalStore } from "react";
 export type ReadingViewKind = "reading" | "walkthrough";
 
-// Decided on the workbench (Adi, 2026-12-02) and no longer options: Back/Next primary, the band's
-// 4px radius and 1.33px edge, 28px markers 12px apart, a row that scrolls when it doesn't fit, the
-// Notes icon, Clean overlap between claims, an icon-only view switch. Still open there:
-export type WalkthroughOptions = {
-  // The visible gap from the subheading's baseline to the chart: "48" (block, today's, the same as
-  // the chart → the note), "44", "36" or "32" (Walkthrough.tsx).
-  headGap: "48" | "44" | "36" | "32";
-};
-export const DEFAULT_WALKTHROUGH: WalkthroughOptions = { headGap: "48" };
-
-type State = { shown: boolean; view: ReadingViewKind; options: WalkthroughOptions };
-let state: State = { shown: false, view: "reading", options: DEFAULT_WALKTHROUGH };
+type State = { shown: boolean; view: ReadingViewKind };
+let state: State = { shown: false, view: "reading" };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -30,12 +22,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-const server: State = { shown: false, view: "reading", options: DEFAULT_WALKTHROUGH };
+const server: State = { shown: false, view: "reading" };
 
 export const useReadingView = () => useSyncExternalStore(subscribe, () => state, () => server);
 export const chooseView = (view: ReadingViewKind) => set({ view });
 /** The reading calls this when it appears (true) and when it goes (false). Either way the view
  *  goes back to the default, so the next reading opens as the reading. */
 export const showReading = (shown: boolean) => set({ shown, view: "reading" });
-/** The workbench's panel. */
-export const setWalkthroughOptions = (options: Partial<WalkthroughOptions>) => set({ options: { ...state.options, ...options } });
