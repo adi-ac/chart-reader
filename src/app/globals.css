@@ -659,29 +659,24 @@
 /*
  * The Loader's status transitions (2026-12-02, CANDIDATE, Adi to pick on /proto/paste, "Status
  * transition"; Loader.tsx). How one step's words ("Finding the axes", "Reading the values",
- * "Checking for traps") give way to the next. Today's ("fade") is animate-fade-in, above. The
- * other four stack the leaving and coming words in one grid cell (status-swap), so the line keeps
- * its place and height. Exits are ease-in and shorter; entrances ease-out, or ease-in-out for the
- * soft fade through (Rise's exit is an ease-out, below). Only opacity, transform (translate) and a small blur move.
+ * "Checking for traps") give way to the next. Opacity only: no blur, movement or letters (Adi).
+ * Today's ("fade") is animate-fade-in, above. The others stack the leaving and coming words in
+ * one grid cell (status-swap), so the line keeps its place and height; each is an exit, an
+ * entrance and a lag between them.
  */
 :root {
-  --status-blur: 4px; /* blur crossfade: the old words blur to it, the new start from it */
-  --status-rise: 6px; /* rise: how far each line travels */
-  --status-letter-rise: 3px; /* letter stagger: how far each letter rises */
-  --status-blur-out: 180ms;
-  --status-blur-in: 280ms;
-  --status-rise-out: 160ms;
-  --status-rise-in: 300ms;
-  --status-rise-lag: 90ms; /* rise: the new line starts this long after the old one */
-  --status-letters-out: 150ms; /* letter stagger: the old line fades out first */
-  --status-letter-in: 260ms; /* each letter */
-  --status-letter-stagger: 16ms; /* between one letter and the next */
-  --status-through-out: 320ms;
+  --status-slow-in: 500ms; /* slow fade in: the old words go at once */
+  --status-cross: 400ms; /* crossfade: out and in together */
+  --status-overlap-out: 320ms; /* overlapped fade through: the new start halfway through the old */
+  --status-overlap-lag: 160ms;
+  --status-overlap-in: 440ms;
+  --status-quick-out: 190ms; /* quick fade through: soft fade through at 60% */
+  --status-quick-in: 290ms;
+  --status-through-out: 320ms; /* soft fade through */
   --status-through-in: 480ms;
   --status-reduced: 150ms; /* reduced motion: every option is a plain crossfade this long */
-  --ease-status-out: cubic-bezier(0.4, 0, 1, 1); /* ease-in: exits */
-  --ease-status-in: cubic-bezier(0.23, 1, 0.32, 1); /* a strong ease-out: entrances */
-  --ease-status-through: cubic-bezier(0.45, 0, 0.55, 1); /* ease-in-out (sine): the soft fade through */
+  --ease-status-gentle: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out (sine): slow fade in */
+  --ease-status-through: cubic-bezier(0.45, 0, 0.55, 1); /* ease-in-out (sine): all the others */
 }
 
 @keyframes status-fade-out {
@@ -694,36 +689,6 @@
     opacity: 0;
   }
 }
-@keyframes status-blur-out {
-  to {
-    opacity: 0;
-    filter: blur(var(--status-blur));
-  }
-}
-@keyframes status-blur-in {
-  from {
-    opacity: 0;
-    filter: blur(var(--status-blur));
-  }
-}
-@keyframes status-rise-out {
-  to {
-    opacity: 0;
-    translate: 0 calc(var(--status-rise) * -1);
-  }
-}
-@keyframes status-rise-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--status-rise);
-  }
-}
-@keyframes status-letter-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--status-letter-rise);
-  }
-}
 
 .status-swap {
   display: grid;
@@ -731,64 +696,52 @@
 .status-swap > * {
   grid-area: 1 / 1;
 }
-.status-swap[data-status="rise"] {
-  overflow: clip;
+.status-swap .status-out {
+  animation: status-fade-out var(--status-out-ms) var(--status-ease) both;
 }
-
-.status-swap[data-status="blur"] .status-out {
-  animation: status-blur-out var(--status-blur-out) var(--ease-status-out) both;
+.status-swap .status-in {
+  animation: status-fade-in var(--status-in-ms) var(--status-in-ease, var(--status-ease)) both;
 }
-.status-swap[data-status="blur"] .status-in {
-  display: inline-block;
-  animation: status-blur-in var(--status-blur-in) var(--ease-status-in) both;
+.status-swap .status-in[data-after] {
+  animation-delay: var(--status-in-lag);
 }
-
-/* Rise's exit is an ease-out, not an ease-in: an ease-in holds the old words while the new ones
-   rise into them, and the two lines collide for a moment. */
-.status-swap[data-status="rise"] .status-out {
-  animation: status-rise-out var(--status-rise-out) var(--ease-status-in) both;
+.status-swap[data-status="slow"] {
+  --status-out-ms: 0ms;
+  --status-in-ms: var(--status-slow-in);
+  --status-in-lag: 0ms;
+  --status-ease: var(--ease-status-gentle);
 }
-.status-swap[data-status="rise"] .status-in {
-  display: inline-block;
-  animation: status-rise-in var(--status-rise-in) var(--ease-status-in) both;
+.status-swap[data-status="cross"] {
+  --status-out-ms: var(--status-cross);
+  --status-in-ms: var(--status-cross);
+  --status-in-lag: 0ms;
+  --status-ease: var(--ease-status-through);
 }
-.status-swap[data-status="rise"] .status-in[data-after] {
-  animation-delay: var(--status-rise-lag);
+.status-swap[data-status="overlap"] {
+  --status-out-ms: var(--status-overlap-out);
+  --status-in-ms: var(--status-overlap-in);
+  --status-in-lag: var(--status-overlap-lag);
+  --status-ease: var(--ease-status-through);
 }
-
-.status-swap[data-status="letters"] .status-out {
-  animation: status-fade-out var(--status-letters-out) var(--ease-status-out) both;
+.status-swap[data-status="quick"] {
+  --status-out-ms: var(--status-quick-out);
+  --status-in-ms: var(--status-quick-in);
+  --status-in-lag: var(--status-quick-out);
+  --status-ease: var(--ease-status-through);
 }
-.status-swap[data-status="letters"] .status-letter {
-  display: inline-block;
-  animation: status-letter-in var(--status-letter-in) var(--ease-status-in) both;
-  animation-delay: calc(var(--i) * var(--status-letter-stagger));
-}
-.status-swap[data-status="letters"] .status-in[data-after] .status-letter {
-  animation-delay: calc(var(--status-letters-out) + var(--i) * var(--status-letter-stagger));
-}
-
-.status-swap[data-status="through"] .status-out {
-  animation: status-fade-out var(--status-through-out) var(--ease-status-through) both;
-}
-.status-swap[data-status="through"] .status-in {
-  animation: status-fade-in var(--status-through-in) var(--ease-status-through) both;
-}
-.status-swap[data-status="through"] .status-in[data-after] {
-  animation-delay: var(--status-through-out);
+.status-swap[data-status="through"] {
+  --status-out-ms: var(--status-through-out);
+  --status-in-ms: var(--status-through-in);
+  --status-in-lag: var(--status-through-out);
+  --status-ease: var(--ease-status-through);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-swap[data-status] .status-out {
-    animation: status-fade-out var(--status-reduced) var(--ease-fade) both;
-  }
-  .status-swap[data-status] .status-in,
-  .status-swap[data-status] .status-in[data-after] {
-    animation: status-fade-in var(--status-reduced) var(--ease-fade) both;
-  }
-  .status-swap[data-status] .status-in .status-letter,
-  .status-swap[data-status] .status-in[data-after] .status-letter {
-    animation: none;
+  .status-swap[data-status] {
+    --status-out-ms: var(--status-reduced);
+    --status-in-ms: var(--status-reduced);
+    --status-in-lag: 0ms;
+    --status-ease: var(--ease-fade);
   }
 }
 

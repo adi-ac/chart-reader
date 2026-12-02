@@ -25,24 +25,23 @@
 // - Reduced motion: SMIL ignores the media query, so the SVG's clock is paused at 0 and every
 //   bar holds at its resting height. The words appear without the fade.
 // - CANDIDATE (2026-12-02, Adi to pick on /proto/paste, "Status transition"): how one step's
-//   words give way to the next. "fade", today's and the default: the new words fade in (300ms,
-//   ease-fade) and the old ones go at once. The four others keep the old words, aria-hidden, in
-//   the same grid cell until they've left, so the line keeps its place and height and nothing
-//   under it moves; their timings are tokens in globals.css ("The Loader's status transitions"):
-//   - "blur": the old words fade out blurring, the new fade in from a blur to sharp, together.
-//   - "rise": the old words rise and fade out, the new rise from below and fade in, a beat
-//     later, clipped to the line's box.
-//   - "letters": the old words fade out, then the new words' letters fade in and rise, one after
-//     another.
-//   - "through": the old words fade out, then the new fade in, slower and gentler.
-//   The live region holds only the current words, whole (letters are aria-hidden beside an
-//   sr-only copy), so a screen reader hears one announcement per change, never a letter.
-//   Reduced motion: all four are the same plain 150ms crossfade.
+//   words give way to the next, by opacity alone (Adi: no blur, movement or letters). "fade",
+//   today's and the default: the new words fade in (300ms, ease-fade) and the old ones go at once.
+//   The others keep the old words, aria-hidden, in the same grid cell until they've faded, so the
+//   line keeps its place and height and nothing under it moves; their timings are tokens in
+//   globals.css ("The Loader's status transitions"):
+//   - "slow": like today's, the old words go at once, and the new fade in slower and gentler.
+//   - "cross": the old fade out while the new fade in, together.
+//   - "overlap": the new start fading in halfway through the old fading out.
+//   - "quick": the old fade out, then the new fade in: "through" at about 60%.
+//   - "through" (soft fade through): the old fade out, then the new fade in, slow and gentle.
+//   The live region holds only the current words, so a screen reader hears one announcement per
+//   change. Reduced motion: all but today's are the same plain 150ms crossfade.
 // The SVG's clock starts when the Loader mounts, so the bars begin as it appears.
-import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { cx } from "./cx";
 
-export type StatusTransition = "fade" | "blur" | "rise" | "letters" | "through";
+export type StatusTransition = "fade" | "slow" | "cross" | "overlap" | "quick" | "through";
 
 export type LoaderProps = {
   // The words under the bars: what's happening, e.g. "Putting your reading together".
@@ -135,7 +134,8 @@ function StatusSwap({ words, transition, said }: { words: string; transition: Ex
   const [coming, setComing] = useState<Coming>({ text: words, after: false });
   const [leaving, setLeaving] = useState<Leaving | null>(null);
   if (words !== coming.text) {
-    setLeaving({ text: coming.text, n: (leaving?.n ?? 0) + 1 });
+    // "slow" lets the old words go at once, as today's does.
+    setLeaving(transition === "slow" ? null : { text: coming.text, n: (leaving?.n ?? 0) + 1 });
     setComing({ text: words, after: true });
   }
   const line = "min-h-lh text-center text-note text-ink-muted";
@@ -149,24 +149,7 @@ function StatusSwap({ words, transition, said }: { words: string; transition: Ex
       <p role="status" className={line}>
         {said ? (
           <span key={coming.text} className="status-in" data-after={coming.after ? "" : undefined}>
-            {transition === "letters" ? (
-              <>
-                <span className="sr-only">{coming.text}</span>
-                <span aria-hidden="true">
-                  {[...coming.text].map((ch, i) =>
-                    ch === " " ? (
-                      " "
-                    ) : (
-                      <span key={i} className="status-letter" style={{ "--i": i } as CSSProperties}>
-                        {ch}
-                      </span>
-                    ),
-                  )}
-                </span>
-              </>
-            ) : (
-              coming.text
-            )}
+            {coming.text}
           </span>
         ) : null}
       </p>
