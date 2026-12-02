@@ -14,7 +14,7 @@ A page that isn't a reading has no header component. Its design is open, so don'
 | `headline` | ReactNode, required | the reading's main claim, as one sentence. Pass a string: a one-sentence headline loses its final period (`dropFinalPeriod`, `src/components/ui/headline.ts`), so "…before its 2020 drop." shows as "…before its 2020 drop". A headline of two or more sentences keeps its punctuation, and "?" and "!" always stay. Other nodes render as given. |
 | `subheading` | ReactNode | the next most important point, plus any caveat about the whole reading |
 | `layout` | `"stacked"` (default), `"side"` | `stacked` holds the headline to 900px and the subheading to 620px. `side` is for the reading's header: the headline and subheading set no width and fill the space they're in, the content width under 1024px and, beside the chart from 1024px, the left of the notes' two columns, as wide as "What it shows". The type never changes. Pair it with ChartFigure's `layout="side"` ([layout](layout.md)). |
-| `trim` | boolean | Ends the header at its last line's baseline (`text-box-end`), so the space set under it is the space you see: the subheading's line height adds 9px of leading under its letters. The Walkthrough uses it (2026-12-02); Firefox ignores it. |
+| `trim` | boolean \| `"phone"` | Ends the header at its last line's baseline (`text-box-end`), so the space set under it is the space you see: the subheading's line height adds 9px of leading under its letters. The Walkthrough uses it (2026-12-02); Firefox ignores it. `"phone"` trims only under 640px: the reading uses it, so its subheading → chart gap on phones is the Walkthrough's 48px (2026-12-02). |
 
 ```tsx
 // Correct

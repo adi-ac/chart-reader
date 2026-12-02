@@ -104,6 +104,12 @@ test("trimmed text: the header ends at the subheading's baseline, the section he
   assert.doesNotMatch(renderToStaticMarkup(<SectionHeader title="What it shows" />), /text-box/, "untrimmed by default");
 });
 
+test("the reading's header is trimmed on phones only, so its subheading → chart gap matches the Walkthrough's", () => {
+  const header = renderToStaticMarkup(<ReadingHeader trim="phone" layout="side" overline="Bar chart" headline="One." subheading="Two." />);
+  assert.match(header, /<p class="[^"]*max-sm:text-box-end[^"]*">Two\.<\/p>/);
+  assert.doesNotMatch(header, /(?<!max-sm:)text-box-end/, "untrimmed from the sm breakpoint");
+});
+
 test("Back and Next are primary, and disabled they have no fill, at the same size", () => {
   const steps = [{ id: "1", kind: "claim" as const }, { id: "2", kind: "claim" as const }];
   const html = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={steps} current={0} onChange={() => {}} />);
