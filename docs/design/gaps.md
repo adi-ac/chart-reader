@@ -82,5 +82,6 @@ Code that contradicts a decision record is listed at the end of [DESIGN.md](../.
     - **The band has no token.** It borrows the pair's hues and blends them into the chart; in dark mode on a light chart (a real read) it takes the pair's edge hue (L 0.82), stronger than the light pastel on the same chart in light mode. A token per pair with a light-chart and a dark-chart value (`mark-pair-N-band`), and one for a limit's lines on a chart, would replace the blending rules in `globals.css` ("chart-band").
     - **Bands on bars:** an area that is exactly one bar is mostly hidden under it; only the 4px around it shows. Stacked-bar segments in dark mode show least.
     - **No actions:** the Walkthrough has no action bar (Download, Read another chart); Reading has them.
+    - **The phone bar is tall on long readings:** at 320px a nine-claim reading wraps its claims to two rows, and the bar takes about a quarter of a 568px screen. Next as an arrow alone is a new single-icon action.
     - **The header row at 320px** wraps to two rows on the reading (NavBar), the only place it does.
     - Not seen on a device: touch, the arrow keys with a screen reader, Safari.

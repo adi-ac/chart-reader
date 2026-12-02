@@ -74,3 +74,20 @@ test("on the last step Next is disabled and a whole-chart limit's marker is acti
   assert.doesNotMatch(html, /mark-stripes/);
   assert.match(html, /bg-mark-pair-3/, "limit A takes lavender, its pair's pastel");
 });
+
+test("claims on the top row and limits on the bottom row; one row when there are no limits", () => {
+  const two = renderToStaticMarkup(
+    <MarkPager
+      aria-label="Marks"
+      steps={[{ id: "1", kind: "claim" }, { id: "2", kind: "claim" }, { id: "A", kind: "limit" }]}
+      current={0}
+      onChange={() => {}}
+    />,
+  );
+  const claims = two.indexOf('<ol aria-label="Claims"');
+  const limits = two.indexOf('<ul aria-label="Limits"');
+  assert.ok(claims >= 0 && limits > claims, "the claims' row comes first, then the limits'");
+  assert.ok(two.indexOf('aria-label="Limit A"') > limits && two.indexOf('aria-label="Claim 2"') < limits);
+  const one = renderToStaticMarkup(<MarkPager aria-label="Marks" steps={[{ id: "1", kind: "claim" }]} current={0} onChange={() => {}} />);
+  assert.doesNotMatch(one, /aria-label="Limits"/);
+});

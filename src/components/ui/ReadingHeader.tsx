@@ -37,9 +37,6 @@ export type ReadingHeaderProps = {
   headline: ReactNode;
   subheading?: ReactNode;
   layout?: ReadingHeaderLayout;
-  // "center": the Walkthrough's header (2026-12-02, a prototype), centered over the chart, as the
-  // questions page centers its question. Default "start".
-  align?: "start" | "center";
 };
 
 const headlineWidth: Record<ReadingHeaderLayout, string> = {
@@ -52,9 +49,9 @@ const subheadingWidth: Record<ReadingHeaderLayout, string> = {
   side: "",
 };
 
-export function ReadingHeader({ overline, headline, subheading, layout = "stacked", align = "start" }: ReadingHeaderProps) {
+export function ReadingHeader({ overline, headline, subheading, layout = "stacked" }: ReadingHeaderProps) {
   return (
-    <header className={cx("flex flex-col gap-header", align === "center" && "items-center text-center")}>
+    <header className="flex flex-col gap-header">
       <Overline>{overline}</Overline>
       <h1 className={cx(headlineWidth[layout], "text-pretty text-display text-ink")}>
         {typeof headline === "string" ? dropFinalPeriod(headline) : headline}

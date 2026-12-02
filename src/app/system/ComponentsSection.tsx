@@ -10,6 +10,8 @@ import {
   FloatingPill,
   IconButton,
   MoonIcon,
+  PlayIcon,
+  ReadingIcon,
   SunIcon,
   SystemIcon,
   ChartFigure,
@@ -264,6 +266,12 @@ export function ComponentsSection() {
           <Cell label="Dark">
             <IconButton icon={<MoonIcon />} label="Dark theme" />
           </Cell>
+          <Cell label="Reading (a prototype)">
+            <IconButton icon={<ReadingIcon />} label="Reading" />
+          </Cell>
+          <Cell label="Walkthrough (a prototype)">
+            <IconButton icon={<PlayIcon />} label="Walkthrough" />
+          </Cell>
         </Row>
         <span className="max-w-lede text-caption text-ink-muted">
           The label is required: it is the accessible name. Selected is also exposed as aria-pressed.
@@ -277,6 +285,12 @@ export function ComponentsSection() {
               <IconButton icon={<SystemIcon />} label="System theme" pressed />
               <IconButton icon={<SunIcon />} label="Light theme" data-preview="hover" tabIndex={-1} />
               <IconButton icon={<MoonIcon />} label="Dark theme" data-preview="active" tabIndex={-1} />
+            </FloatingPill>
+          </Cell>
+          <Cell label="the view switch (a prototype): Reading selected, Walkthrough hovered">
+            <FloatingPill role="group" aria-label="Example view switch">
+              <IconButton icon={<ReadingIcon />} label="Reading" pressed />
+              <IconButton icon={<PlayIcon />} label="Walkthrough" data-preview="hover" tabIndex={-1} />
             </FloatingPill>
           </Cell>
           <Cell label="group: focus">

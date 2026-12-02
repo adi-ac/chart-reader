@@ -603,6 +603,7 @@
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
   --spacing-bar: var(--spacing-5); /* 20px: the action bar's padding above its buttons, inside its top hairline */
   --spacing-bar-end: var(--spacing-8); /* 32px: the action bar's padding under its buttons; plus the safe area on phones (below) */
+  --spacing-pager-end: calc(var(--spacing-3) + env(safe-area-inset-bottom, 0rem)); /* the Walkthrough's phone bar (a prototype, 2026-12-02): 12px under its pager, plus the safe area (0 until the page sets viewport-fit=cover) */
 
   /* Heights and sizes. */
   --spacing-nav-height: 2.75rem; /* 44px: the header row (NavBar) */
