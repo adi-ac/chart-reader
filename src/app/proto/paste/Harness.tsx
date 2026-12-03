@@ -99,6 +99,14 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
+// The numeral "1"'s optical nudge in a mark (Adi, 2026-12-03; --mark-one-nudge, globals.css).
+const ONE_NUDGE: Option<"0" | "0.25" | "0.4" | "0.5">[] = [
+  { value: "0", label: "None" },
+  { value: "0.25", label: "0.25" },
+  { value: "0.4", label: "0.4" },
+  { value: "0.5", label: "0.5" },
+];
+
 function Seg<T extends string | number>({
   label,
   options,
@@ -152,6 +160,14 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
+  const [oneNudge, setOneNudge] = useState<(typeof ONE_NUDGE)[number]["value"]>("0");
+  // The nudge is a data attribute on the root, which picks --mark-one-nudge (globals.css).
+  useEffect(() => {
+    document.documentElement.dataset.markOneNudge = oneNudge;
+    return () => {
+      delete document.documentElement.dataset.markOneNudge;
+    };
+  }, [oneNudge]);
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -165,6 +181,7 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
+    setOneNudge(pick(ONE_NUDGE, p.get("one"), "0"));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -251,6 +268,20 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="The read takes" options={READ} value={settings.readMs} onChange={(v) => set("readMs", "read", v)} />
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
+          <Seg
+            label="Nudge the 1 in a mark right (px)"
+            options={ONE_NUDGE}
+            value={oneNudge}
+            onChange={(v) => {
+              setOneNudge(v);
+              setParam("one", v);
+            }}
+            readout={
+              oneNudge === "0"
+                ? "Today's: the 1's outline is centred, so its ink, with the flag and foot to the left, sits about 0.4 left of centre."
+                : "In the chart's marks and the notes' markers, at rest and active. Download reading as image follows once one is picked."
+            }
+          />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
               <span>Paste a sample</span>
