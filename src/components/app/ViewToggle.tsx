@@ -6,19 +6,19 @@
 // desktop, show them in a Tooltip under the switch on hover and keyboard focus (Adi, 2026-12-03;
 // the workbench's "Switch tooltips" turns them off to compare). The theme switch has none. It sits
 // immediately left of the theme switch, and only while a reading is on screen (readingView.ts).
-import { FloatingPill, IconButton, PlayIcon, ReadingIcon, Tooltip, TooltipGroup, type TooltipVariant, type TooltipWeight } from "@/components/ui";
+import { FloatingPill, IconButton, PlayIcon, ReadingIcon, Tooltip, TooltipGroup, type TooltipTracking, type TooltipVariant } from "@/components/ui";
 import { type ReadingViewKind, chooseView, useReadingView } from "./readingView";
 
 // tooltipStyle: the workbench's "Tooltip style" (2026-12-03): Inverted, Adi's pick and the default,
-// or the pill or Soft. tooltipWeight: its "Tooltip weight", caption's 360 by default.
+// or the pill or Soft. tooltipTracking: its "Tooltip tracking", caption's +0.005em by default.
 export function ViewToggle({
   tooltips = true,
   tooltipStyle = "inverted",
-  tooltipWeight = "360",
+  tooltipTracking = "0.005",
 }: {
   tooltips?: boolean;
   tooltipStyle?: TooltipVariant;
-  tooltipWeight?: TooltipWeight;
+  tooltipTracking?: TooltipTracking;
 }) {
   const { shown, view } = useReadingView();
   if (!shown) return null;
@@ -32,7 +32,7 @@ export function ViewToggle({
         {VIEWS.map((v) => {
           const button = <IconButton key={v.view} icon={v.icon} label={v.label} pressed={v.view === view} onClick={() => chooseView(v.view)} />;
           return tooltips ? (
-            <Tooltip key={v.view} label={v.label} variant={tooltipStyle} weight={tooltipWeight}>
+            <Tooltip key={v.view} label={v.label} variant={tooltipStyle} tracking={tooltipTracking}>
               {button}
             </Tooltip>
           ) : (
