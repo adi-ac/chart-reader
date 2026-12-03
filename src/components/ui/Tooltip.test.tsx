@@ -23,7 +23,7 @@ test("the label is aria-hidden, so the button's own name is heard once", () => {
 
 test("a floating pill's look: surface, a one-pixel nav-edge ring, the pill's radius, text-caption in ink, no shadow", () => {
   const tip = html(true).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1];
-  for (const token of ["bg-surface", "ring-1", "ring-nav-edge", "rounded-nav", "text-caption", "text-ink", "mt-2", "top-full"]) assert.ok(tip.split(" ").includes(token), token);
+  for (const token of ["bg-surface", "ring-1", "ring-nav-edge", "rounded-nav", "text-caption-450", "text-ink", "mt-2", "top-full"]) assert.ok(tip.split(" ").includes(token), token);
   assert.doesNotMatch(tip, /shadow/);
 });
 
@@ -40,7 +40,7 @@ test("Soft (a candidate): tag-radius corners, no edge, its own fill and soft sha
       <IconButton icon={<PlayIcon />} label="Walkthrough" />
     </Tooltip>,
   ).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1].split(" ");
-  for (const token of ["rounded-tag", "bg-surface-soft", "shadow-tooltip-soft", "text-caption", "text-ink", "mt-2"]) assert.ok(soft.includes(token), token);
+  for (const token of ["rounded-tag", "bg-surface-soft", "shadow-tooltip-soft", "text-caption-450", "text-ink", "mt-2"]) assert.ok(soft.includes(token), token);
   for (const token of ["ring-1", "ring-nav-edge", "rounded-nav", "bg-surface"]) assert.ok(!soft.includes(token), token);
 });
 
@@ -50,20 +50,19 @@ test("Inverted (a candidate): the ink as the fill, the page color as the text, S
       <IconButton icon={<PlayIcon />} label="Walkthrough" />
     </Tooltip>,
   ).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1].split(" ");
-  for (const token of ["rounded-tag", "bg-tooltip-inverted", "text-page", "shadow-tooltip-soft", "text-caption", "mt-2"]) assert.ok(inverted.includes(token), token);
+  for (const token of ["rounded-tag", "bg-tooltip-inverted", "text-page", "shadow-tooltip-soft", "text-caption-450", "mt-2"]) assert.ok(inverted.includes(token), token);
   for (const token of ["ring-1", "text-ink", "bg-surface"]) assert.ok(!inverted.includes(token), token);
 });
 
-test("weight (a candidate): caption by default, or a caption role at 450 to 550", () => {
-  const cls = (weight?: "450" | "475" | "500" | "525" | "550") =>
+test("the text is caption at 450, text-caption-450; tracking (a candidate) swaps in a tighter role", () => {
+  const cls = (tracking?: "0" | "-0.025") =>
     renderToStaticMarkup(
-      <Tooltip label="Walkthrough" open variant="inverted" weight={weight}>
+      <Tooltip label="Walkthrough" open variant="inverted" tracking={tracking}>
         <IconButton icon={<PlayIcon />} label="Walkthrough" />
       </Tooltip>,
     ).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1].split(" ");
-  assert.ok(cls().includes("text-caption"));
-  for (const w of ["450", "475", "500", "525", "550"] as const) {
-    assert.ok(cls(w).includes(`text-caption-${w}`), w);
-    assert.ok(!cls(w).includes("text-caption"), `${w}: one type role`);
-  }
+  assert.ok(cls().includes("text-caption-450"));
+  assert.ok(cls("0").includes("text-caption-450-track-0"));
+  assert.ok(cls("-0.025").includes("text-caption-450-track-n025"));
+  assert.ok(!cls("-0.025").includes("text-caption-450"), "one type role");
 });

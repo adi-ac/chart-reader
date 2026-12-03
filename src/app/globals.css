@@ -98,29 +98,38 @@
   --text-caption--line-height: 1.45;
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
-  /* CANDIDATE (2026-12-03, Adi to pick on /proto/paste, "Tooltip weight"): the tooltip's text
-     heavier, caption in every way but the weight, 450 to 550 in steps of 25 on Stack Sans Text's
-     variable weight axis (200 to 700). Only the Tooltip uses them. */
+  /* The tooltip's text (Adi, 2026-12-03): caption at weight 450, on Stack Sans Text's variable
+     weight axis (200 to 700). Only the Tooltip uses it. */
   --text-caption-450: 0.8125rem;
   --text-caption-450--line-height: 1.45;
   --text-caption-450--letter-spacing: 0.005em;
   --text-caption-450--font-weight: 450;
-  --text-caption-475: 0.8125rem;
-  --text-caption-475--line-height: 1.45;
-  --text-caption-475--letter-spacing: 0.005em;
-  --text-caption-475--font-weight: 475;
-  --text-caption-500: 0.8125rem;
-  --text-caption-500--line-height: 1.45;
-  --text-caption-500--letter-spacing: 0.005em;
-  --text-caption-500--font-weight: 500;
-  --text-caption-525: 0.8125rem;
-  --text-caption-525--line-height: 1.45;
-  --text-caption-525--letter-spacing: 0.005em;
-  --text-caption-525--font-weight: 525;
-  --text-caption-550: 0.8125rem;
-  --text-caption-550--line-height: 1.45;
-  --text-caption-550--letter-spacing: 0.005em;
-  --text-caption-550--font-weight: 550;
+  /* CANDIDATE (2026-12-03, Adi to pick on /proto/paste, "Tooltip tracking"): the same, with the
+     tracking tighter than caption's +0.005em in steps of 0.005em, to -0.025em. */
+  --text-caption-450-track-0: 0.8125rem;
+  --text-caption-450-track-0--line-height: 1.45;
+  --text-caption-450-track-0--letter-spacing: 0em;
+  --text-caption-450-track-0--font-weight: 450;
+  --text-caption-450-track-n005: 0.8125rem;
+  --text-caption-450-track-n005--line-height: 1.45;
+  --text-caption-450-track-n005--letter-spacing: -0.005em;
+  --text-caption-450-track-n005--font-weight: 450;
+  --text-caption-450-track-n010: 0.8125rem;
+  --text-caption-450-track-n010--line-height: 1.45;
+  --text-caption-450-track-n010--letter-spacing: -0.01em;
+  --text-caption-450-track-n010--font-weight: 450;
+  --text-caption-450-track-n015: 0.8125rem;
+  --text-caption-450-track-n015--line-height: 1.45;
+  --text-caption-450-track-n015--letter-spacing: -0.015em;
+  --text-caption-450-track-n015--font-weight: 450;
+  --text-caption-450-track-n020: 0.8125rem;
+  --text-caption-450-track-n020--line-height: 1.45;
+  --text-caption-450-track-n020--letter-spacing: -0.02em;
+  --text-caption-450-track-n020--font-weight: 450;
+  --text-caption-450-track-n025: 0.8125rem;
+  --text-caption-450-track-n025--line-height: 1.45;
+  --text-caption-450-track-n025--letter-spacing: -0.025em;
+  --text-caption-450-track-n025--font-weight: 450;
 
   /* note: the loader's words: every Loader's status line, a real read's countdown under it and the
      paragraph at the foot of a real read's loader (READ_NOTE). 14.5px at 1.75 (25.375px), tracking
