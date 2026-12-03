@@ -1772,3 +1772,48 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **Fit in 1440 × 900:** with every option the drop box is fully in view, and the samples' first row begins above the fold, partly visible.
 - **The workbench only:** its floating sample picker sits at the top center, over the gap, so with the smaller gaps the illustration comes up close under it (at 16px the picker ends about 12px above the drawing). "/" has no picker.
 
+### 2026-12-03: Top gap, 48 to 36 only; the workbench's picker at the bottom left (still on the branch)
+
+**Top gap (workbench, `topgap=`), from 1024px:** Adi wants options between 48 and 36 only. 32, 24, 16 and 12 are gone.
+
+- **The options:** 48px (today's `page-start`, the default), 44, 40 and 36px.
+- **No token for them:** the spacing steps jump from 32 to 48, so the workbench builds them from existing tokens, through one variable that only `side:pt-(--top-gap)` reads:
+  - 44 is `var(--spacing-hit)` (a size token);
+  - 40 is `calc(var(--spacing-block) - var(--spacing-2))`;
+  - 36 is `var(--spacing-pill-height)` (a size token).
+- **If Adi picks one,** it needs a spacing step and a role for this gap, since `page-start` is shared with the other screens:
+  - 44 → `--spacing-11: 2.75rem`;
+  - 40 → `--spacing-10: 2.5rem`;
+  - 36 → `--spacing-9: 2.25rem`;
+  - plus a role such as `--spacing-paste-start` (24px under 1024px, the step from 1024px), used as `pt-paste-start`.
+
+**Measured** at 1440 × 900, the same at 1024 for the gap, and identical in light and dark. The visible gap runs from the switchers' pills (52px) to the illustration's top.
+
+| Option | Visible gap | Illustration's top | Drop box starts | Samples start (first tiles) |
+| --- | --- | --- | --- | --- |
+| 48px (today) | 52 | 104 | 469 | 768 (812) |
+| 44px | 48 | 100 | 465 | 764 (808) |
+| 40px | 44 | 96 | 461 | 760 (804) |
+| 36px | 40 | 92 | 457 | 756 (800) |
+
+- **At 1024** everything from the heading down sits 11px higher, since the lede wraps differently.
+- **Nothing else moves** except by the change in gap.
+- **At 768 and 390** all four measure the same as today.
+
+**The sample-set picker moved to the bottom left** (workbench only; `picker.css`, `panel.css`). It covered the top gap Adi is judging. Its look and behavior are unchanged.
+
+- **From 768px:** 16px from the left and the bottom, the panel's own distance from the right and the bottom.
+- **While the Walkthrough is on screen:** its pager bar is held at the bottom (63px), so the picker sits 16px above it (80px up). At the page's end the bar rests on the panel's room, which grows to 136px then, so the picker is clear of the bar there too.
+- **Under 768px:** the panel is a bar across the bottom, so the picker sits on it, 8px from the left and 8px above the closed bar (64px up). It steps aside while the bar is open. The page's room at the end grows to 120px, and the real read's note's margin with it.
+
+**Checked** at 1440 × 900, 1024 × 768, 768 × 1024, 640 × 900 and 390 × 844, on the paste screen and the Walkthrough:
+
+- the picker never overlaps the panel, closed or open;
+- it doesn't cover the drop box;
+- it doesn't cover the Walkthrough's pager at the top of the page or at its end;
+- it still switches sets.
+
+**Exception:** on a short phone (360 × 640) it covers the drop box's bottom edge until you scroll.
+
+**Unchanged:** on tablets (640 to 767px) the panel's bar sits over the Walkthrough's pinned pager, as it did before the picker moved.
+

@@ -22,7 +22,7 @@
 // questions page takes it.
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Overline } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Reading } from "@/lib/reading/contract";
@@ -98,12 +98,21 @@ export type Settings = {
   // preview a read that ends early, on time and late without paying for one.
   wait: "quick" | "today" | "40" | "60" | "90";
   // CANDIDATE (2026-12-03, Adi to pick): the paste screen's top gap from 1024px, the header row →
-  // the illustration. "48" is today's (page-start, block from 1024px); the rest are spacing steps.
+  // the illustration. "48" is today's (page-start, block from 1024px).
   topGap: TopGap;
 };
-export type TopGap = "48" | "32" | "24" | "16" | "12";
-// The paste screen's top padding from 1024px (side:); under 1024px it's page-start, unchanged.
-const TOP_GAP: Record<TopGap, string | undefined> = { "48": undefined, "32": "side:pt-8", "24": "side:pt-6", "16": "side:pt-4", "12": "side:pt-3" };
+export type TopGap = "48" | "44" | "40" | "36";
+// The paste screen's top padding from 1024px, read by side:pt-(--top-gap); under 1024px it's
+// page-start, unchanged. The spacing steps jump from 32 to 48, so the options are built from
+// existing tokens for the workbench only: 44 is the hit size, 36 the pill-height size, and 40 has
+// no token at all (block less spacing-2). Whichever Adi picks needs a spacing step of its own
+// (spacing-11, -10 or -9) and a role for this gap (docs/decisions/reading.md).
+const TOP_GAP: Record<TopGap, string | undefined> = {
+  "48": undefined,
+  "44": "var(--spacing-hit)",
+  "40": "calc(var(--spacing-block) - var(--spacing-2))",
+  "36": "var(--spacing-pill-height)",
+};
 export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", topGap: "48" };
 // The drop box's heading → its formats line: 8px, spacing-2 (Adi, 2026-12-02; was 4px).
 const DROP_LINE_GAP = "mt-2";
@@ -657,7 +666,10 @@ function Samples(p: ScreenProps) {
 
   return (
     <main className="flex w-full flex-col">
-      <div className={cx("mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section", TOP_GAP[p.topGap])}>
+      <div
+        className={cx("mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section", TOP_GAP[p.topGap] && "side:pt-(--top-gap)")}
+        style={TOP_GAP[p.topGap] ? ({ "--top-gap": TOP_GAP[p.topGap] } as CSSProperties) : undefined}
+      >
         {/* The illustration and the heading. The grid is as wide as the heading: the
             illustration's box is w-0 min-w-full, so it adds nothing to that width and then fills
             it, and the illustration is 67% of it, centered. */}
