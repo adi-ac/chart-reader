@@ -1,7 +1,8 @@
-// The site's icons from src/app/icon.svg (Adi, 2026-12-02; docs/decisions/reading.md, "The site's
-// icons and share metadata"): favicon.ico at 16, 32 and 48px, and apple-icon.png at 180 × 180,
-// the same tile and glyph full bleed with no rounded corners (iOS rounds it). Chromium draws each
-// size from the SVG, so the small sizes are rasterized at their own size, not scaled down.
+// The site's icons from Adi's mark, "Even rise" (2026-12-03; docs/decisions/reading.md, "ChartReader's
+// mark"), in design/brand: favicon.ico at 16, 32 and 48px from chartreader-mark.svg (the same file
+// as src/app/icon.svg), and apple-icon.png at 180 × 180 from chartreader-mark-square.svg, the mark
+// on a full-bleed tile (iOS rounds it). Chromium draws each size from the SVG, so the small sizes
+// are rasterized at their own size, not scaled down.
 //
 //   node scripts/icons.mjs
 //
@@ -15,9 +16,9 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const APP = new URL("../src/app/", import.meta.url);
-const svg = readFileSync(new URL("icon.svg", APP), "utf8");
-// The touch icon: the same tile without its rounded corners.
-const square = svg.replace(' rx="48"', "");
+const BRAND = new URL("../design/brand/", import.meta.url);
+const svg = readFileSync(new URL("chartreader-mark.svg", BRAND), "utf8");
+const square = readFileSync(new URL("chartreader-mark-square.svg", BRAND), "utf8");
 
 async function render(page, source, size) {
   await page.setViewportSize({ width: size, height: size });
@@ -60,4 +61,4 @@ writeFileSync(apple, await render(page, square, 180));
 await browser.close();
 // No alpha channel: the tile is full bleed, so this only drops the channel, not any pixels.
 execFileSync("python3", ["-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1], optimize=True)", apple.pathname]);
-console.log(`favicon.ico (${sizes.join(", ")}px) and apple-icon.png (180px) from icon.svg`);
+console.log(`favicon.ico (${sizes.join(", ")}px) and apple-icon.png (180px) from design/brand`);

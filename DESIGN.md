@@ -55,6 +55,15 @@ Does it do something on this page?                   → Button
 - Don't put a mark on what it points at: place it beside the value, label or line, at least 44px from the next mark at 320px ([reading](docs/design/reading.md)), or 28px inside a tight cluster (claims whose points are closer together than a mark is wide) when 44px can't seat each beside its own point (2026-11-28). Never put it on another claim's region (stacked rows are closer together than a mark is wide: "just below" one row is the next row); on its own bar's body is fine when nothing beside it is clear (2026-11-28). In a stacked bar chart a segment's mark sits inside its own segment, since beside it is the next segment (2026-11-28).
 - Don't add a page-wide single-key shortcut. A character key acts only while focus is on its control ([accessibility](docs/design/accessibility.md)).
 
+## The mark
+
+ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle and two bars rising on one baseline, on a dark blue tile. It's the site's icon (`src/app/icon.svg`, the same file as `chartreader-mark.svg`), favicon and touch icon (`chartreader-mark-square.svg`, full bleed; iOS rounds it). One version for light and dark: it doesn't switch by color scheme (Adi's choice).
+
+- **Geometry, on an 80 grid:** each shape is 13.6 wide; the heights rise 13.6 (the circle), 20.4 and 30.6; the bars are 3.4 apart; the circle sits 2.8 from the middle bar, optically matched, and overshoots by 2% (r 6.94); the group is centered on the tile.
+- **Colors:** the tile `#09426f` (oklch 0.370 0.095 249), the circle and middle bar `#578bbd` (oklch 0.621 0.094 249), the tall bar `#bfdbf8` (oklch 0.880 0.050 249): the primary's hue, 249.
+- **Corners:** 60% corner smoothing (squircle-like), the tile at r 15 and the bars at r 3.4.
+- Don't redraw it, recolor it or put it on another tile: use the files in `design/brand/`. `scripts/icons.mjs` makes `favicon.ico` and `apple-icon.png` from them. The reasons are in `docs/decisions/reading.md`, "ChartReader's mark".
+
 ## Topic files
 
 | File | What's in it |

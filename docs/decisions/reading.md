@@ -1423,19 +1423,7 @@ Adi approved merging the branch into main. Three things decided with it:
 
 Adi's icon and share card. Favicon and touch icon only: no web manifest or Android icons (Adi's choice).
 
-- **The icon:** Phosphor's "presentation-chart", Regular weight, from `@phosphor-icons/core` 2.1.1 (`assets/regular/presentation-chart.svg`, a 256 grid). **Phosphor Icons, MIT License, © 2023 Phosphor Icons.** In "Deep blue":
-  - the tile is the dark primary fill, `oklch(0.255 0.053 249)` = **#0b243b**;
-  - the glyph is the dark primary label, `oklch(0.83 0.084 249)` = **#9dccfc**;
-  - both are in sRGB's gamut, so the hex values are exact conversions, not clipped. The files carry the hex.
-  - The glyph sits at 72% of the tile: `translate(36 34) scale(0.72)` in the 256 grid.
-- **The files** (`src/app`, which Next turns into tags):
-  - `icon.svg`: the tile with rounded corners (`rx` 48 of 256) and the glyph, the same in light and dark tabs.
-  - `favicon.ico`: 16, 32 and 48px, each drawn by Chromium from `icon.svg` at its own size (`scripts/icons.mjs`), not scaled down.
-  - `apple-icon.png`: 180 × 180, the full-bleed square tile with no rounded corners and no alpha channel (iOS rounds it), the glyph placed the same way.
-- **At 16px the Regular weight goes faint**, as expected and as Adi chose. Checked on mock light and dark tab bars at 1× and 2×:
-  - at 1×, the board's outline reads, but its 1.2px strokes blur and the three bars and the legs become a soft blue smudge;
-  - at 2× (16px on a retina screen) and at 32px it's crisp.
-  - On a dark tab bar the navy tile is close to the strip's own dark, so the light-blue glyph carries it.
+- **The icon** was Phosphor's "presentation-chart" in the dark primary colors for a day; it's replaced by Adi's own mark (below, "ChartReader's mark"), and Phosphor's icon and its credit are gone with it. Phosphor isn't used anywhere else.
 - **Share metadata** (`layout.tsx`):
   - Open Graph: title "ChartReader", the description, `siteName`, type `website`, url "/".
   - The Twitter card is `summary_large_image`.
@@ -1446,4 +1434,41 @@ Adi's icon and share card. Favicon and touch icon only: no web manifest or Andro
 - **Theme color** (`viewport` in `layout.tsx`): the page's color by the device's setting, light #fcfcfc (`oklch(0.99 0 0)`) and dark #131313 (`oklch(0.185 0 0)`), as two `theme-color` tags with `prefers-color-scheme` media. The in-app theme switch can't reach them.
 - **robots.txt** (`robots.ts`): allows "/", and disallows `/proto`, `/system`, `/test-screen` and `/test-questions`, which are noindex already. No sitemap for one page.
 - **`/system`** has an Icons section: the icon at 16, 32 and 48 and the favicon at 16 and 32 on light and dark, the touch icon at 180, and the share image with its alt text.
+
+### 2026-12-03: ChartReader's mark, "Even rise" (on the branch)
+
+Adi's own mark replaces the Phosphor icon as the site's icon. The sources are his, in `design/brand/`:
+
+- `chartreader-mark.svg`: the favicon, the tile with smoothed corners. `src/app/icon.svg` is this file, byte for byte.
+- `chartreader-mark-square.svg`: the same mark on a full-bleed square tile, the source for the touch icon (iOS rounds it).
+
+**The mark, on an 80 grid** (checked against the files):
+
+- **Shapes:** a circle, a middle bar and a tall bar, rising left to right on one baseline (y 55.3).
+- **Width:** each is 13.6 wide.
+- **Heights:** 13.6 (the circle), 20.4 and 30.6.
+- **Gaps:** the bars are 3.4 apart (x 32.9–46.5, then 49.9–63.5). The circle sits 2.8 from the middle bar, optically matched, measured from its nominal 13.6 size.
+- **Overshoot:** the circle is 2% larger than nominal (r 6.94 for 6.8), so it reads as tall as a 13.6 bar.
+- **Centering:** the group runs 16.5–63.5 nominal, centered on the tile's 40, and spans y 24.7–55.3, centered at 40.
+- **Colors** (all hue 249, the primary's):
+  - the tile `#09426f`, oklch(0.370 0.095 249);
+  - the circle and the middle bar `#578bbd`, oklch(0.621 0.094 249);
+  - the tall bar `#bfdbf8`, oklch(0.880 0.050 249).
+- **Corners:** 60% corner smoothing, the tile at r 15 and the bars at r 3.4, drawn as paths (arcs joined by curves), not `rx`.
+- **One version for both themes:** Adi chose not to switch it by color scheme.
+
+**The files:**
+
+- `scripts/icons.mjs` now reads the two `design/brand` files. Chromium draws each size from the SVG: `favicon.ico` at 16, 32 and 48px from the mark, and `apple-icon.png`, 180 × 180, opaque RGB, from the square.
+- **Checked:** a fresh, separate render of the sources pixel-matches every one of them, with a maximum channel difference of 0.
+
+**Seen** at 16, 32 and 48 on mock light and dark tab bars (at 1× and 2×), and at 180, rounded as iOS would and square:
+
+- **Nothing looks off.** At every size the circle and two rising bars read as a chart.
+- **At 16px on a 1× screen** it still reads, with two things to know:
+  - the circle is a dot of about 3px, and the shapes' edges are soft, because they fall between pixels (a 13.6 width is 2.7px);
+  - the circle and the middle bar are 2.9:1 against the tile and the tall bar 7.3:1, so the tall bar leads, as drawn.
+- **At 2×, 32 and 48** it's crisp.
+- **On a dark tab bar** the tile (#09426f) stands clear of the strip, where the Phosphor icon's navy tile almost vanished.
+- **At 180** the mark sits centered.
 
