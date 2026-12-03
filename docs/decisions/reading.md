@@ -1531,3 +1531,40 @@ Adi's own mark replaces the Phosphor icon as the site's icon. The sources are hi
 
 **Not checked: Safari.** The average sits between the first tile, which got the plate (1.59:1), and the last, which Adi didn't report a plate for (3.44:1), so whether Safari plates this one is for Adi to confirm on his Mac.
 
+### 2026-12-03: The mark's gradient top at L 0.57 (on the branch)
+
+**Adi's try** (`design/brand/`, 75437c1). Geometry and the 60% corner smoothing are unchanged.
+
+- **The tile** is a gradient from top to bottom:
+  - top: `#3b7bb7`, oklch(0.569 0.114 249), L 0.57 (it was `#2869a4`, L 0.509);
+  - bottom: `#195e98`, oklch(0.471 0.115 249), unchanged.
+- **The circle and the middle bar:** `#7ba9d8`, oklch(0.720 0.085 250) (were `#72a0ce`).
+- **The tall bar:** `#e5f2ff`, oklch(0.955 0.022 248), unchanged.
+
+**The files.** `src/app/icon.svg` is `chartreader-mark.svg`, byte for byte. `favicon.ico` (16, 32, 48) and `apple-icon.png` (180, opaque RGB, from the square) were made again with `scripts/icons.mjs`.
+
+**Checked.**
+
+- **Pixels:** all four match a fresh render with a maximum channel difference of 0.
+- **The gradient is drawn:** 77 distinct colors down the touch icon's left edge, `#3a7ab6` → `#2a6ca7` → `#195e98`.
+
+**Contrast**, WCAG ratios:
+
+| | L 0.57 (this) | L 0.51 | L 0.63 |
+| --- | --- | --- | --- |
+| The tile's average against #1f1f1f | **2.99:1** (`#2a6ca8`, oklch 0.519 0.116 249) | 2.62:1 | 3.44:1 |
+| Its top against #1f1f1f | 3.69:1 | 2.86:1 | 4.75:1 |
+| Its bottom against #1f1f1f | 2.43:1 | 2.43:1 | 2.43:1 |
+| The circle and the middle bar against the tile behind them | 2.18–2.44:1 (2.23:1 against the average) | 2.26–2.36:1 | 2.1–2.5:1 |
+| The tall bar against the tile behind it | 4.45–5.30:1 (4.85:1 against the average) | 5.30–5.71:1 | 3.8–4.9:1 |
+
+The first `#09426f` tile, which Safari put a plate behind, was 1.59:1.
+
+**Seen** at 16, 32 and 48 on mock light and dark tab bars (1× and 2×), and at 180, rounded as iOS would and square:
+
+- **Nothing looks off.** The tile stands apart from both bars.
+- **The gradient** shows at 48 and 180 and is faint at 16 and 32.
+- **At 16px on a 1× screen** the circle and the middle bar stay soft and the tall bar leads, as in the earlier versions.
+
+**Not checked: Safari.** Whether it plates this tile is for Adi to confirm on his Mac.
+
