@@ -780,11 +780,11 @@
     --mark-stripe-width: 1px;
     --mark-stripe-period: 4px;
 
-    /* An optical nudge for the numeral "1" in a mark (Adi, 2026-12-03, picked over 0.25 and
-       0.5px): its flag and foot reach further left of its stem than right, so its ink sat about
-       0.36px left of a notes marker's centre although its outline is centred. Mark moves a "1"
-       right by this much, and so does Download reading as image. */
-    --mark-one-nudge: 0.4px;
+    /* An optical nudge for the numeral "1" in a mark (Adi, 2026-12-03: 0.25px, picked over 0.4
+       and 0.5px): its flag and foot reach further left of its stem than right, so its ink sat
+       about 0.36px left of a notes marker's centre (0.17px in a chart mark) although its outline
+       is centred. Mark moves a "1" right by this much, and so does Download reading as image. */
+    --mark-one-nudge: 0.25px;
   }
 
   @media (min-resolution: 2dppx) {
