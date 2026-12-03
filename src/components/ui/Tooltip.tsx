@@ -68,9 +68,16 @@ const LOOK: Record<TooltipVariant, string> = {
 };
 
 // CANDIDATE (2026-12-03, Adi to pick): the text's weight. "360" is caption's own; the others are
-// caption roles 25, 50 and 75 heavier (text-caption-385, -410, -435 in globals.css).
-export type TooltipWeight = "360" | "385" | "410" | "435";
-const TYPE: Record<TooltipWeight, string> = { "360": "text-caption", "385": "text-caption-385", "410": "text-caption-410", "435": "text-caption-435" };
+// caption roles at 450 to 550 (text-caption-450 … -550 in globals.css).
+export type TooltipWeight = "360" | "450" | "475" | "500" | "525" | "550";
+const TYPE: Record<TooltipWeight, string> = {
+  "360": "text-caption",
+  "450": "text-caption-450",
+  "475": "text-caption-475",
+  "500": "text-caption-500",
+  "525": "text-caption-525",
+  "550": "text-caption-550",
+};
 
 export type TooltipProps = {
   // The words, the same as the control's accessible name.
