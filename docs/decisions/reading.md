@@ -1750,3 +1750,87 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **Under reduced motion:** one jump.
 - **After a read:** the loading screen has already put the page at the top, so it comes back there with the message, with nothing to animate.
 
+### 2026-12-03: Option: the paste screen's top gap on desktops (workbench, still on the branch)
+
+- **The option:** Top gap (workbench, `topgap=`), from 1024px only. It's the paste screen's padding between the header row and the illustration.
+  - **The values:** today's 48px (`page-start`, which is `block` from 1024px) is first and the default; then 32px (`spacing-8`), 24px (`spacing-6`), 16px (`spacing-4`) and 12px (`spacing-3`). All existing steps, so no new token.
+  - **How:** a `side:pt-*` class on the screen's first block (`PasteFlow.tsx`, CANDIDATE), so tablets and phones keep `page-start` (24px) and can't change.
+- **The bar's edge:** the header row has no fill or line, so what reads as its bottom edge is the switchers' pills, at 52px (36px pills centered in the 44px row, which ends at 56). The illustration's drawing starts at its box's top edge.
+
+**The visible gap** at 1440 and 1024, the same in light and dark: from the pills' bottom (and from the header row's) to the illustration's top.
+
+| Option | From the pills | From the row | Illustration's top | Drop box starts | Samples start (first tiles) |
+| --- | --- | --- | --- | --- | --- |
+| 48px (today) | 52 | 48 | 104 | 469 | 768 (812) |
+| 32px | 36 | 32 | 88 | 453 | 752 (796) |
+| 24px | 28 | 24 | 80 | 445 | 744 (788) |
+| 16px | 20 | 16 | 72 | 437 | 736 (780) |
+| 12px | 16 | 12 | 68 | 433 | 732 (776) |
+
+- **The page positions** are at 1440 × 900. At 1024 everything is 11px higher from the heading down, since the lede wraps differently.
+- **Nothing else moves** except by the change in gap: the heading, the drop box and the samples move up by exactly that much, in light and dark. At 768 and 390 every option measures the same as today.
+- **Fit in 1440 × 900:** with every option the drop box is fully in view, and the samples' first row begins above the fold, partly visible.
+- **The workbench only:** its floating sample picker sits at the top center, over the gap, so with the smaller gaps the illustration comes up close under it (at 16px the picker ends about 12px above the drawing). "/" has no picker.
+
+### 2026-12-03: Top gap, 48 to 36 only; the workbench's picker at the bottom left (still on the branch)
+
+**Top gap (workbench, `topgap=`), from 1024px:** Adi wants options between 48 and 36 only. 32, 24, 16 and 12 are gone.
+
+- **The options:** 48px (today's `page-start`, the default), 44, 40 and 36px.
+- **No token for them:** the spacing steps jump from 32 to 48, so the workbench builds them from existing tokens, through one variable that only `side:pt-(--top-gap)` reads:
+  - 44 is `var(--spacing-hit)` (a size token);
+  - 40 is `calc(var(--spacing-block) - var(--spacing-2))`;
+  - 36 is `var(--spacing-pill-height)` (a size token).
+- **If Adi picks one,** it needs a spacing step and a role for this gap, since `page-start` is shared with the other screens:
+  - 44 → `--spacing-11: 2.75rem`;
+  - 40 → `--spacing-10: 2.5rem`;
+  - 36 → `--spacing-9: 2.25rem`;
+  - plus a role such as `--spacing-paste-start` (24px under 1024px, the step from 1024px), used as `pt-paste-start`.
+
+**Measured** at 1440 × 900, the same at 1024 for the gap, and identical in light and dark. The visible gap runs from the switchers' pills (52px) to the illustration's top.
+
+| Option | Visible gap | Illustration's top | Drop box starts | Samples start (first tiles) |
+| --- | --- | --- | --- | --- |
+| 48px (today) | 52 | 104 | 469 | 768 (812) |
+| 44px | 48 | 100 | 465 | 764 (808) |
+| 40px | 44 | 96 | 461 | 760 (804) |
+| 36px | 40 | 92 | 457 | 756 (800) |
+
+- **At 1024** everything from the heading down sits 11px higher, since the lede wraps differently.
+- **Nothing else moves** except by the change in gap.
+- **At 768 and 390** all four measure the same as today.
+
+**The sample-set picker moved to the bottom left** (workbench only; `picker.css`, `panel.css`). It covered the top gap Adi is judging. Its look and behavior are unchanged.
+
+- **From 768px:** 16px from the left and the bottom, the panel's own distance from the right and the bottom.
+- **While the Walkthrough is on screen:** its pager bar is held at the bottom (63px), so the picker sits 16px above it (80px up). At the page's end the bar rests on the panel's room, which grows to 136px then, so the picker is clear of the bar there too.
+- **Under 768px:** the panel is a bar across the bottom, so the picker sits on it, 8px from the left and 8px above the closed bar (64px up). It steps aside while the bar is open. The page's room at the end grows to 120px, and the real read's note's margin with it.
+
+**Checked** at 1440 × 900, 1024 × 768, 768 × 1024, 640 × 900 and 390 × 844, on the paste screen and the Walkthrough:
+
+- the picker never overlaps the panel, closed or open;
+- it doesn't cover the drop box;
+- it doesn't cover the Walkthrough's pager at the top of the page or at its end;
+- it still switches sets.
+
+**Exception:** on a short phone (360 × 640) it covers the drop box's bottom edge until you scroll.
+
+**Unchanged:** on tablets (640 to 767px) the panel's bar sits over the Walkthrough's pinned pager, as it did before the picker moved.
+
+### 2026-12-03: The paste screen's top gap is 36px from 1024px (decided)
+
+**Adi picked 36px** for the Top gap, from the workbench's 48, 44, 40 and 36. The header row → the paste screen's illustration is now 36px from 1024px.
+
+- **New spacing step:** `--spacing-9: 2.25rem` (36px). The steps went 32 → 48 with nothing between, and borrowing the `pill-height` size token for a gap would have tied two unrelated things.
+- **New role:** `--spacing-paste-start`, used as `pt-paste-start` on the paste screen's first block (`PasteFlow.tsx`). It's `page-start` (24px) under 1024px, and `spacing-9` from 1024px (`@variant side`, beside `page-start`'s own switch).
+- **Unchanged:** `page-start` itself and every other screen (the questions page, the reading, the Walkthrough, `/system`) keep their 48px from 1024px. Tablets and phones keep 24px.
+- **Removed:** the Top gap control and its `topgap=` parameter, with the options' code and the workbench's calc stand-ins.
+- **Kept:** the workbench's picker stays at the bottom left (above).
+
+**Checked** on a production build:
+
+- **At 1440 and 1024, light and dark:** the visible gap from the switchers' pills to the illustration is 40px (36 + the pills' 4px inset in the 44px row).
+- **At 1440 × 900:** the illustration starts at 92, the drop box at 457 and the samples at 756 (the first tiles at 800).
+- **At 768 and 390:** as before (the illustration at 80, the drop box at 423 and 434).
+- **`/system`** lists `spacing-9` in the scale and `paste-start` among the roles, read from `globals.css`.
+

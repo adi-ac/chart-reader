@@ -648,7 +648,9 @@ function Samples(p: ScreenProps) {
 
   return (
     <main className="flex w-full flex-col">
-      <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section">
+      {/* paste-start: the header row → the illustration, page-start under 1024px and 36px from
+          1024px, a little higher than the other screens' 48 (Adi, 2026-12-03). */}
+      <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-paste-start pb-section">
         {/* The illustration and the heading. The grid is as wide as the heading: the
             illustration's box is w-0 min-w-full, so it adds nothing to that width and then fills
             it, and the illustration is 67% of it, centered. */}

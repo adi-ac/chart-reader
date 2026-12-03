@@ -74,7 +74,7 @@ ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle 
 | --- | --- |
 | [color](docs/design/color.md) | every color token, what it's for, where it must not go |
 | [type](docs/design/type.md) | faces, the role scale, floors, numbers |
-| [space](docs/design/space.md) | surfaces, radii, spacing roles, sizes, widths, breakpoints |
+| [space](docs/design/space.md) | surfaces, radii, spacing roles (the paste screen starts at `paste-start`, the other screens at `page-start`), sizes, widths, breakpoints |
 | [layout](docs/design/layout.md) | the reading screen from Harbor 3 |
 | [actions](docs/design/actions.md) | Button (its sizes, including the square icon size, and width), ActionBar, IconButton, Link |
 | [pills](docs/design/pills.md) | NavBar (the header row), FloatingPill |
