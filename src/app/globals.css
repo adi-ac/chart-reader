@@ -170,6 +170,8 @@
   --color-link-hover: oklch(0.44 0.115 249); /* link text, hovered */
   --color-focus: oklch(0.5 0.131 249); /* focus ring */
   --color-nav-edge: oklch(0 0 0 / 0.05); /* a floating pill's 1px ring, its only edge */
+  --color-surface-soft: oklch(1 0 0); /* the Soft tooltip's fill: white, a step above the page in dark mode (a candidate) */
+  --color-shadow-soft: oklch(0.21 0 0 / 0.1); /* the Soft tooltip's shadow: ink at 10%, none in dark mode (a candidate) */
   --color-control-edge: oklch(0.62 0 0); /* an input's edge: 3:1, so the field reads as a field */
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
@@ -244,6 +246,8 @@
     --color-link-hover: oklch(0.44 0.115 249);
     --color-focus: oklch(0.5 0.131 249);
     --color-nav-edge: oklch(0 0 0 / 0.05);
+    --color-surface-soft: oklch(1 0 0);
+    --color-shadow-soft: oklch(0.21 0 0 / 0.1);
     --color-control-edge: oklch(0.62 0 0);
     --color-disabled: oklch(0.93 0 0);
     --color-on-disabled: oklch(0.62 0 0);
@@ -313,6 +317,8 @@
     --color-link-hover: oklch(0.835 0.081 249);
     --color-focus: oklch(0.8 0.1 249);
     --color-nav-edge: oklch(1 0 0 / 0.1);
+    --color-surface-soft: oklch(0.27 0 0);
+    --color-shadow-soft: oklch(0 0 0 / 0);
     --color-control-edge: oklch(0.69 0 0);
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
@@ -374,6 +380,8 @@
       --color-link-hover: oklch(0.835 0.081 249);
       --color-focus: oklch(0.8 0.1 249);
       --color-nav-edge: oklch(1 0 0 / 0.1);
+      --color-surface-soft: oklch(0.27 0 0);
+      --color-shadow-soft: oklch(0 0 0 / 0);
       --color-control-edge: oklch(0.69 0 0);
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
@@ -707,6 +715,16 @@
   .status-in[data-after] {
     animation: fade-in var(--status-reduced) var(--ease-fade) both;
   }
+}
+
+/*
+ * CANDIDATE (2026-12-03, Adi to compare on /proto/paste, "Tooltip style"): the Soft tooltip's
+ * shadow, the one exception to "nothing is elevated" if Adi picks it. Low opacity, tinted toward
+ * the ink (shadow-soft: ink at 10%), a 2px drop and a 10px blur. Its color is transparent in dark
+ * mode, so there it draws nothing.
+ */
+@theme {
+  --shadow-tooltip-soft: 0 2px 10px var(--color-shadow-soft);
 }
 
 /*

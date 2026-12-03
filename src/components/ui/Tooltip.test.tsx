@@ -33,3 +33,13 @@ test("closed unless open: invisible and transparent, and it never takes the poin
   const open = html(true).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1];
   assert.ok(open.includes("visible") && open.includes("opacity-100"));
 });
+
+test("Soft (a candidate): tag-radius corners, no edge, its own fill and soft shadow", () => {
+  const soft = renderToStaticMarkup(
+    <Tooltip label="Walkthrough" open variant="soft">
+      <IconButton icon={<PlayIcon />} label="Walkthrough" />
+    </Tooltip>,
+  ).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1].split(" ");
+  for (const token of ["rounded-tag", "bg-surface-soft", "shadow-tooltip-soft", "text-caption", "text-ink", "mt-2"]) assert.ok(soft.includes(token), token);
+  for (const token of ["ring-1", "ring-nav-edge", "rounded-nav", "bg-surface"]) assert.ok(!soft.includes(token), token);
+});
