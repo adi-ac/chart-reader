@@ -1935,3 +1935,9 @@ Adi picked **Off**: the reading no longer draws the dashed outlines round each c
 ### 2026-12-03: The Walkthrough on phones and tablets only
 
 Adi asked to hide the Walkthrough on desktops and keep it on phones and tablets. From 1024px (side) the view switch is hidden (`side:hidden` round ViewToggle's pill) and the view is always the reading: a window widened past 1024px while the Walkthrough is on goes back to the reading, since there'd be no switch to leave it by, and narrowing it again shows the switch with Reading chosen. Under 1024px nothing changed. The Walkthrough's desktop layout (Top, decided today) stays in the code, unused at those widths. The view switch's tooltips only ever showed on a mouse or trackpad, so they now show only on a tablet with one. The README says the Walkthrough is for phones and tablets.
+
+### 2026-12-03: Option: an optical nudge for the "1" in a mark (workbench)
+
+Adi saw the "1" in the marks sitting a little left of centre, at rest and active. Measured at 8× in Chromium: its outline is centred (within 0.1px), but Stack Sans Text's tabular one (`one.tf`) has a flag and a foot that reach further left of the stem than right, so its ink weighs about 0.36px left of centre in a notes marker and 0.17px in a chart mark (which sits at a fractional position on the chart). Every other numeral and letter is within about ±0.3px. The font has no plain alternate.
+
+A workbench control, "Nudge the 1 in a mark right (px)" (`one=`): None (today), 0.25, 0.4, 0.5. Mark wraps a "1" in a span moved by `--mark-one-nudge` (globals.css; 0 by default, set from a data attribute on the root), a translate, so the mark's size and layout don't change. Ink weight after the nudge, notes marker / chart mark: 0.25 → −0.11 / +0.08px, 0.4 → +0.05 / +0.20px, 0.5 → +0.14 / +0.33px. Download reading as image follows once one is picked.
