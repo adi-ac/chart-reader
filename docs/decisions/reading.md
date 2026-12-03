@@ -1646,3 +1646,36 @@ Adi's answer, and one more tablet change (640 to 1023px). Phones and desktops ar
 - At 640 the workbench's floating sample picker covers part of the view switch, so a scripted click scrolls the page 20px to reach it. Clicked through the DOM, the page stays at 0. `/` has no picker.
 - On the workbench the bar sits above the panel's own 72px of room at the scroll's end.
 
+### 2026-12-03: On tablets, the Walkthrough's vertical spacing is the reading's (on the branch)
+
+Adi's change, 640 to 1023px only. Switching views now moves nothing vertically either: the overline, the chart's top and bottom, and the "What it shows" row sit at the same y in both views.
+
+**Subheading → chart.** The reading's header isn't trimmed on tablets (`trim="phone"`), so its `block` (48px) runs from the subheading's line box, and the chart starts about 9px lower than the Walkthrough's trimmed 48px. Adi saw about 7px at 826px. The Walkthrough now does the same on tablets:
+
+- the header is untrimmed there, with `block` to the chart;
+- `ReadingHeader trim="not-tablet"` means trimmed on phones and from 1024px.
+
+**Chart → "What it shows".** Under its chart the reading has its caption ("Hover or focus a mark…", `mt-3` and one `text-caption` line), then `mt-section` (64px) to an untrimmed section header. On tablets the Walkthrough holds the same room without the caption:
+
+- an empty, `aria-hidden` block, `mt-3` and one `text-caption` line tall (`h-lh`);
+- then `mt-section` to the section header, untrimmed on tablets (`SectionHeader trim="not-tablet"`, through `Overline trim="start-not-tablet"`);
+- the caption is one line at every tablet width, mouse or touch, so the empty line matches it.
+
+**Unchanged:**
+
+- **Phones and from 1024px:** the Walkthrough keeps its equal 48 / 48 gaps from the trimmed text, and its centering from 1024px. Measured 48 / 48 at 390, 1024 and 1440, light and dark.
+- **The reserved note height** is the grid cell, so it sizes itself.
+
+**Measured** on a production build: 640, 768, 834 and 1023, light and dark, the nine samples and a real read (mocked; nothing spent). The four y positions (page px from the top) match in both views in all 80 views:
+
+| Width | Overline | Chart top | Chart bottom | "What it shows" | Readings |
+| --- | --- | --- | --- | --- | --- |
+| 640 | 80 | 319.4 to 352.5 | 719.4 to 752.5 | 814.2 to 847.3 | by headline length; the real read 324.5 / 744.5 / 839.3 |
+| 768 | 80 | 293.6 or 327.8 | 693.6 or 727.8 | 788.5 or 822.7 | the real read 293.6 / 713.6 / 808.5 |
+| 834 | 80 | 294.8 or 329.6 | 694.8 or 729.6 | 789.6 or 824.4 | the real read 294.8 / 714.8 / 809.6 |
+| 1023 | 80 | 298 | 698 | 792.8 | the real read 298 / 718 / 812.8 |
+
+- **The chart's bottom → "What it shows"** is 94.8px in both views: the caption's 12 + 18.85, then 64.
+- **The pager** didn't move over every step.
+- **At the scroll's end** the note sits at least 24px above the bar.
+

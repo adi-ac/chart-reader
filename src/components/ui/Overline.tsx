@@ -8,13 +8,15 @@ export type OverlineProps = {
   tone?: "muted" | "ink";
   id?: string;
   // "start": its line starts at its capitals (text-box-start), so space above it is what shows.
-  trim?: "start";
+  // "start": starts at the capitals (text-box-start). "start-not-tablet": the same on phones and
+  // from 1024px, untrimmed from 640 to 1023px (the Walkthrough on tablets, 2026-12-03).
+  trim?: "start" | "start-not-tablet";
   children: ReactNode;
 };
 
 export function Overline({ as: Tag = "p", tone = "muted", id, trim, children }: OverlineProps) {
   return (
-    <Tag id={id} className={cx("overline", tone === "muted" ? "text-ink-muted" : "text-ink", trim === "start" && "text-box-start")}>
+    <Tag id={id} className={cx("overline", tone === "muted" ? "text-ink-muted" : "text-ink", trim === "start" && "text-box-start", trim === "start-not-tablet" && "max-sm:text-box-start side:text-box-start")}>
       {children}
     </Tag>
   );

@@ -22,7 +22,10 @@
 // - The gaps: the subheading's last line → the chart's top edge (block, 48px; Adi, 2026-12-02, over
 //   44, 36 and 32px), and the chart's bottom edge → "What it shows" (block), measured on the letters: the subheading ends at its
 //   baseline and the section header starts at its capitals (text-box trim), so the line height's
-//   leading doesn't add to one gap and not the other.
+//   leading doesn't add to one gap and not the other. On tablets (640–1023px) the spacing is the
+//   reading's instead (Adi, 2026-12-03), so switching views moves nothing: the header and the
+//   section header untrimmed, block between them and the chart, and the reading's caption room
+//   and section gap under it.
 // The left and right arrow keys step too, wherever focus is but in a field (they're not character
 // keys, and nothing else on this page uses them). A screen reader hears each new note (aria-live).
 import type { StaticImageData } from "next/image";
@@ -78,10 +81,11 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
             the gutter (max-w-page), so switching views doesn't re-wrap the text (Adi, 2026-12-03);
             560px on phones, where that's the full width anyway, and 618px from 1024px. */}
         <div className="mx-auto w-full max-w-chart sm:max-w-page side:max-w-question">
-          <ReadingHeader trim layout="side" overline={reading.overline} headline={reading.headline} subheading={reading.subheading ?? undefined} />
+          <ReadingHeader trim="not-tablet" layout="side" overline={reading.overline} headline={reading.headline} subheading={reading.subheading ?? undefined} />
           <MarkPairs active={current.id} onSelect={select}>
             {/* The subheading's baseline → the chart: block (48px, Adi, 2026-12-02), the same as
-                the chart → "What it shows"'s capitals. The chart keeps its size on tablets: 560px
+                the chart → "What it shows"'s capitals. On tablets the header isn't trimmed, as in
+                the reading, so it's the reading's block from its line box. The chart keeps its size on tablets: 560px
                 (max-w-chart), centered in the wider text column; from 1024px the column's 618px. */}
             <div className="mx-auto mt-block w-full max-w-chart side:max-w-none">
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
@@ -91,6 +95,11 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
                 ))}
               </ChartFigure>
             </div>
+            {/* On tablets the note starts where the reading's "What it shows" does: under the
+                chart, the reading has its caption (mt-3 and one text-caption line), then
+                mt-section. This holds that room with the same tokens, empty, so switching views
+                moves nothing (Adi, 2026-12-03). Phones and desktops keep the 48px from the chart. */}
+            <div aria-hidden="true" className="mt-3 hidden h-lh text-caption sm:block side:hidden" />
 
             {/* The current claim's note, read out when it changes. Every claim's note is laid in
                 the same grid cell and only the current one is visible, so the cell is as tall as
@@ -98,12 +107,12 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
                 load) and nothing moves as you step, phones included (Adi, 2026-12-02). On tablets
                 it spans the text column, as the header does, with no list marker (Adi,
                 2026-12-03). */}
-            <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid">
+            <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid sm:mt-section side:mt-block">
               {claims.map((c, i) => {
                 const isCurrent = i === index;
                 return (
                   <div key={c.id} aria-hidden={isCurrent ? undefined : true} className={cx("col-start-1 row-start-1", !isCurrent && "invisible")}>
-                    <SectionHeader trim id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
+                    <SectionHeader trim="not-tablet" id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
                     <div className="pt-item">
                       <NoteText pair={isCurrent ? c.id : undefined}>{c.text}</NoteText>
                       <Meta note={c} />
