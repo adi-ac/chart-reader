@@ -12,17 +12,19 @@ export type SectionHeaderProps = {
   as?: "h2" | "h3";
   // Starts at the overline's capitals (Overline trim="start"), so the space above the header is
   // the space you see (the Walkthrough, 2026-12-02).
-  trim?: boolean;
+  // "not-tablet": trimmed on phones and from 1024px, not from 640 to 1023px, where the Walkthrough
+  // lays its note out as the reading does (2026-12-03).
+  trim?: boolean | "not-tablet";
 };
 
 export function SectionHeader({ title, count, id, as = "h2", trim }: SectionHeaderProps) {
   return (
     <header className="hairline flex items-baseline justify-between gap-3 pb-meta">
-      <Overline as={as} tone="ink" id={id} trim={trim ? "start" : undefined}>
+      <Overline as={as} tone="ink" id={id} trim={trim === "not-tablet" ? "start-not-tablet" : trim ? "start" : undefined}>
         {title}
       </Overline>
       {count ? (
-        <Overline as="span" tone="muted" trim={trim ? "start" : undefined}>
+        <Overline as="span" tone="muted" trim={trim === "not-tablet" ? "start-not-tablet" : trim ? "start" : undefined}>
           {count}
         </Overline>
       ) : null}

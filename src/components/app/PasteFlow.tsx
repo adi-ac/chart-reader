@@ -59,6 +59,10 @@ export type Sample = {
   reading: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
+  // The workbench's Failures set (2026-12-03): the server refuses the read instead, as a real read
+  // past its daily limit is refused, so it comes back with that message (live.ts). Its reading is
+  // never shown.
+  refusal?: "daily_limit";
   // The workbench's "Wait" (2026-11-28): the output tokens of the read that made this reading, per
   // call, so it can be played at a real read's pace (timing.ts). Left out, the eval's medians.
   tokens?: ReadTokens;
@@ -303,7 +307,10 @@ export function PasteFlow({
 
       // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
       // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
-      const failed = failureMessage(chart.reading);
+      // A refusal stand-in (the workbench's daily limit) comes back with the live read's message,
+      // as a refused file's: its reset time is four hours on.
+      const refused = sample.refusal ? liveMessage({ ok: false, code: sample.refusal, retryAt: Date.now() + 4 * 3600_000 }) : null;
+      const failed = refused ?? failureMessage(chart.reading);
       const loaderMs = quick ? settings.readMs : settings.wait === "today" ? readDuration(chart.reading, sample.tokens) : Number(settings.wait) * 1000;
       // The Loader's words: spread over a quick read; at a real read's pace otherwise.
       const stepMs = quick ? loaderMs / STEPS.length : LIVE_STEP_MS;
@@ -313,7 +320,7 @@ export function PasteFlow({
       at(loaderMs + out, () => {
         if (failed) {
           setStage({ kind: "empty" });
-          setMessage({ text: failed, kind: "read" });
+          setMessage({ text: failed, kind: refused ? "file" : "read" });
         } else setStage({ kind: "questions", chart });
       });
     },
@@ -391,21 +398,33 @@ export function PasteFlow({
     };
   }, [ready, take]);
 
-  // A message never moves the page (Adi, 2026-12-02): what was on screen when the file came in is
-  // where it was, whether the message came straight away (a refused file) or after a read (the
-  // read's screen takes the page to the top, so it's put back). Only when the message lands above
-  // the screen, the page was scrolled past the drop box, does scrollY change, by the message's
-  // height, so what's on screen doesn't move down (as the browser's scroll anchoring does, where
-  // there is any: Safari has none). Nothing scrolls to the message; its role="alert" is heard.
+  // Where the page goes when a message appears (Adi, 2026-12-02 and 2026-12-03), wherever it came
+  // from: a paste, a drop, the file picker, or a read that came back without a reading.
+  // - If any of the message is on screen, the page stays where it was when the file came in (a
+  //   read's screen takes the page to the top, so it's put back). Only when the message lands
+  //   above what's on screen does scrollY change, by the message's height, so what's on screen
+  //   doesn't move down (as the browser's scroll anchoring does, where there is any: Safari has
+  //   none).
+  // - If the message would be out of view above the viewport (its box's bottom edge above the top
+  //   of the viewport, below the top bar when the bar is pinned), the visitor has scrolled past
+  //   the drop box: the page scrolls to the top, smoothly (at once under reduced motion), so they
+  //   see the drop box and the message.
+  // Either way its role="alert" is heard once, and focus, when it moves, doesn't scroll.
   useLayoutEffect(() => {
     if (stage.kind !== "empty" || !message) return;
     const box = document.getElementById(REJECTION);
     if (!box) return;
-    const top = box.getBoundingClientRect().top + window.scrollY;
+    const rect = box.getBoundingClientRect();
+    const top = rect.top + window.scrollY;
     const grew = dropMessageHeight() - messageHeight.current;
     const to = scrolledTo.current + (top < scrolledTo.current ? grew : 0);
-    if (Math.abs(window.scrollY - to) >= 1) window.scrollTo({ top: to, behavior: "instant" });
     messageHeight.current = dropMessageHeight();
+    if (rect.bottom + window.scrollY <= to + topBarInset()) {
+      window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+      return;
+    }
+    if (Math.abs(window.scrollY - to) >= 1) window.scrollTo({ top: to, behavior: "instant" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage.kind, message]);
 
   // Focus: the heading on load (a screen reader reads the invitation; no ring), the progress
@@ -561,6 +580,15 @@ type DropMessageProps = {
   // (max-w-failure) from 640px (Adi, 2026-11-27).
   kind: "file" | "read";
 };
+
+/** How much of the top of the viewport the header row covers: its bottom edge if it's pinned
+ *  (fixed or sticky), else 0, since it scrolls away with the page. */
+function topBarInset() {
+  const bar = document.querySelector("body > header, header");
+  if (!bar) return 0;
+  const position = getComputedStyle(bar).position;
+  return position === "fixed" || position === "sticky" ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+}
 
 /** The drop box's message's height with its margin: 0 when there's none. */
 function dropMessageHeight() {

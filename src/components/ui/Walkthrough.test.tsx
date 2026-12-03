@@ -104,6 +104,14 @@ test("trimmed text: the header ends at the subheading's baseline, the section he
   assert.doesNotMatch(renderToStaticMarkup(<SectionHeader title="What it shows" />), /text-box/, "untrimmed by default");
 });
 
+test("the Walkthrough's header and section header aren't trimmed on tablets, as the reading's aren't", () => {
+  const header = renderToStaticMarkup(<ReadingHeader trim="not-tablet" layout="side" overline="Bar chart" headline="One." subheading="Two." />);
+  assert.match(header, /<p class="[^"]*max-sm:text-box-end side:text-box-end[^"]*">Two\.<\/p>/);
+  assert.doesNotMatch(header, /(?<![:-])text-box-end/, "untrimmed from the sm breakpoint to side");
+  const section = renderToStaticMarkup(<SectionHeader trim="not-tablet" title="What it shows" count="Claim 1 of 8" />);
+  assert.equal([...section.matchAll(/max-sm:text-box-start side:text-box-start/g)].length, 2, "both overlines, phones and desktops only");
+});
+
 test("the reading's header is trimmed on phones only, so its subheading → chart gap matches the Walkthrough's", () => {
   const header = renderToStaticMarkup(<ReadingHeader trim="phone" layout="side" overline="Bar chart" headline="One." subheading="Two." />);
   assert.match(header, /<p class="[^"]*max-sm:text-box-end[^"]*">Two\.<\/p>/);

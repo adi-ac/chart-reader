@@ -2,15 +2,23 @@
 // (2026-11-28), exactly, with curly apostrophes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DAILY_READS } from "@/lib/read/live/limits";
 import { liveMessage } from "./live";
 
 const now = new Date(2026, 10, 28, 15, 0).getTime();
 const december1 = new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric" }).format(new Date(2026, 11, 1));
 const at = (t: number) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(t);
 
-test("daily limit: unchanged, with the time the next read frees up", () => {
+test("daily limit: Adi's wording (2026-12-03), with the limit and the time the next read frees up", () => {
   const retryAt = now + 3 * 3600_000;
-  assert.equal(liveMessage({ ok: false, code: "daily_limit", retryAt }, now), `You’ve used today’s 5 chart reads. You can read another after ${at(retryAt)}, or try a sample below.`);
+  assert.equal(
+    liveMessage({ ok: false, code: "daily_limit", retryAt }, now),
+    `You’ve reached today’s limit of 5 reads. ChartReader is free, but every read costs a little to run, so a daily limit keeps it free for everyone. You can read another chart after ${at(retryAt)}, or try a sample below.`,
+  );
+  // The number is the limit itself, not a copy of it.
+  assert.equal(DAILY_READS, 5);
+  assert.match(liveMessage({ ok: false, code: "daily_limit", retryAt }, now), new RegExp(`limit of ${DAILY_READS} reads`));
+  assert.doesNotMatch(liveMessage({ ok: false, code: "daily_limit", retryAt }, now), /'/, "curly apostrophes only");
 });
 
 test("monthly cap: Adi's wording, until the first of next month", () => {

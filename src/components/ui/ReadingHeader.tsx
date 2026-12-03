@@ -41,7 +41,9 @@ export type ReadingHeaderProps = {
   // space you see (the Walkthrough, 2026-12-02): the subheading's line height adds leading under
   // its letters. "phone": only under 640px (the reading, 2026-12-02, so its subheading → chart
   // gap matches the Walkthrough's there).
-  trim?: boolean | "phone";
+  // "not-tablet": on phones and from 1024px, not from 640 to 1023px, where the Walkthrough sets its
+  // header as the reading does (2026-12-03).
+  trim?: boolean | "phone" | "not-tablet";
 };
 
 const headlineWidth: Record<ReadingHeaderLayout, string> = {
@@ -55,7 +57,8 @@ const subheadingWidth: Record<ReadingHeaderLayout, string> = {
 };
 
 export function ReadingHeader({ overline, headline, subheading, layout = "stacked", trim }: ReadingHeaderProps) {
-  const trimmed = trim === "phone" ? "max-sm:text-box-end" : trim ? "text-box-end" : undefined;
+  const trimmed =
+    trim === "phone" ? "max-sm:text-box-end" : trim === "not-tablet" ? "max-sm:text-box-end side:text-box-end" : trim ? "text-box-end" : undefined;
   return (
     <header className="flex flex-col gap-header">
       <Overline>{overline}</Overline>

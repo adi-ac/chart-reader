@@ -1,7 +1,8 @@
 "use client";
 // Walkthrough: the final reading one mark at a time (2026-12-02, a prototype for Adi, beside the
 // reading as it is; the view switch in the header row picks it). Laid out like the questions page,
-// in its centered column (560px, 618px from 1024px):
+// in its centered column (560px on phones; on tablets, 640–1023px, the reading's own text column,
+// with the chart at 560px centered in it; 618px from 1024px):
 // - the overline, the headline and the subheading, left-aligned in that column (Adi, 2026-12-02);
 // - the chart with its claims' marks. The Walkthrough steps through the claims only (Adi,
 //   2026-12-02): the limits ("What it can't tell you") aren't steps, and their marks are left off
@@ -12,7 +13,8 @@
 // - the current claim's note, under "What it shows · Claim 2 of 8", with its tag, range and status
 //   as the reading shows them. No actions;
 // - MarkPager in a bar: Back, a marker per claim, Next. From 640px it's held at the bottom of the
-//   viewport, and the header, chart and note are centered between the header row and the bar.
+//   viewport. From 1024px the header, chart and note are centered between the header row and the
+//   bar; on tablets (640–1023px) they start at the top, as the reading does (Adi, 2026-12-03).
 //   Under 640px (Adi, 2026-12-02) it's in the page's flow at the end, after the note, like the
 //   reading's action bar, so you scroll down to it; phones keep the content at the top. At every
 //   width the note's room is the reading's longest note, so nothing moves as you step: on a phone,
@@ -20,7 +22,10 @@
 // - The gaps: the subheading's last line → the chart's top edge (block, 48px; Adi, 2026-12-02, over
 //   44, 36 and 32px), and the chart's bottom edge → "What it shows" (block), measured on the letters: the subheading ends at its
 //   baseline and the section header starts at its capitals (text-box trim), so the line height's
-//   leading doesn't add to one gap and not the other.
+//   leading doesn't add to one gap and not the other. On tablets (640–1023px) the spacing is the
+//   reading's instead (Adi, 2026-12-03), so switching views moves nothing: the header and the
+//   section header untrimmed, block between them and the chart, and the reading's caption room
+//   and section gap under it.
 // The left and right arrow keys step too, wherever focus is but in a field (they're not character
 // keys, and nothing else on this page uses them). A screen reader hears each new note (aria-live).
 import type { StaticImageData } from "next/image";
@@ -67,16 +72,22 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
 
   return (
     <main className="flex w-full flex-1 flex-col">
-      {/* From 640px the content is centered in the room between the header row and the bar; when
+      {/* From 1024px the content is centered in the room between the header row and the bar; when
           it's taller than that room, the room grows with it, so it starts at the top and scrolls,
-          never under either bar. */}
-      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block sm:justify-center sm:pb-page-start">
-        <div className="mx-auto w-full max-w-chart side:max-w-question">
-          <ReadingHeader trim overline={reading.overline} headline={reading.headline} subheading={reading.subheading ?? undefined} />
+          never under either bar. Phones and tablets start at the top, page-start under the header
+          row, as the reading does (tablets: Adi, 2026-12-03). */}
+      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block side:justify-center sm:pb-page-start">
+        {/* The text column: on tablets (640–1023px) the reading's own, the content column inside
+            the gutter (max-w-page), so switching views doesn't re-wrap the text (Adi, 2026-12-03);
+            560px on phones, where that's the full width anyway, and 618px from 1024px. */}
+        <div className="mx-auto w-full max-w-chart sm:max-w-page side:max-w-question">
+          <ReadingHeader trim="not-tablet" layout="side" overline={reading.overline} headline={reading.headline} subheading={reading.subheading ?? undefined} />
           <MarkPairs active={current.id} onSelect={select}>
             {/* The subheading's baseline → the chart: block (48px, Adi, 2026-12-02), the same as
-                the chart → "What it shows"'s capitals. */}
-            <div className="mt-block">
+                the chart → "What it shows"'s capitals. On tablets the header isn't trimmed, as in
+                the reading, so it's the reading's block from its line box. The chart keeps its size on tablets: 560px
+                (max-w-chart), centered in the wider text column; from 1024px the column's 618px. */}
+            <div className="mx-auto mt-block w-full max-w-chart side:max-w-none">
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
                 <ChartBand id={current.id} kind="claim" areas={current.areas} />
                 {claims.map((c) => (
@@ -84,17 +95,24 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
                 ))}
               </ChartFigure>
             </div>
+            {/* On tablets the note starts where the reading's "What it shows" does: under the
+                chart, the reading has its caption (mt-3 and one text-caption line), then
+                mt-section. This holds that room with the same tokens, empty, so switching views
+                moves nothing (Adi, 2026-12-03). Phones and desktops keep the 48px from the chart. */}
+            <div aria-hidden="true" className="mt-3 hidden h-lh text-caption sm:block side:hidden" />
 
             {/* The current claim's note, read out when it changes. Every claim's note is laid in
                 the same grid cell and only the current one is visible, so the cell is as tall as
                 the longest note at this width (the grid sizes it, again on every resize and font
-                load) and nothing moves as you step, phones included (Adi, 2026-12-02). */}
-            <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid">
+                load) and nothing moves as you step, phones included (Adi, 2026-12-02). On tablets
+                it spans the text column, as the header does, with no list marker (Adi,
+                2026-12-03). */}
+            <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid sm:mt-section side:mt-block">
               {claims.map((c, i) => {
                 const isCurrent = i === index;
                 return (
                   <div key={c.id} aria-hidden={isCurrent ? undefined : true} className={cx("col-start-1 row-start-1", !isCurrent && "invisible")}>
-                    <SectionHeader trim id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
+                    <SectionHeader trim="not-tablet" id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
                     <div className="pt-item">
                       <NoteText pair={isCurrent ? c.id : undefined}>{c.text}</NoteText>
                       <Meta note={c} />
@@ -113,7 +131,10 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
           at the end, under the note, never over it. Under 640px it's in the flow, after the note
           (Adi, 2026-12-02). */}
       <div className="mt-auto bg-page px-gutter pt-3 pb-pager-end hairline-above sm:sticky sm:bottom-0">
-        <div className="mx-auto w-full max-w-chart side:max-w-question">
+        {/* As wide as the text column: 560px on phones, the reading's content column on tablets
+            (max-w-page, so Back and Next sit on its edges, 24px in from the window's; Adi,
+            2026-12-03) and 618px from 1024px. */}
+        <div className="mx-auto w-full max-w-chart sm:max-w-page side:max-w-question">
           <MarkPager
             aria-label="Marks"
             steps={claims.map((c) => ({ id: c.id, kind: "claim" as const }))}
