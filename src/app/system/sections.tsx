@@ -351,8 +351,8 @@ export function IconsSection() {
           ))}
         </div>
         <Note>
-          Sizes in CSS pixels. On an 80 grid: the tile ChartReader&apos;s blue, a top-to-bottom gradient from #2869a4 (oklch 0.509 0.114 249)
-          to #195e98 (oklch 0.471 0.115 249), corner radius 15 with 60% smoothing; a circle and the middle bar #72a0ce (oklch 0.691 0.084 249);
+          Sizes in CSS pixels. On an 80 grid: the tile ChartReader&apos;s blue, a top-to-bottom gradient from #3b7bb7 (oklch 0.569 0.114 249)
+          to #195e98 (oklch 0.471 0.115 249), corner radius 15 with 60% smoothing; a circle and the middle bar #7ba9d8 (oklch 0.720 0.085 250);
           the tall bar #e5f2ff (oklch 0.955 0.022 248). Lighter than the first #09426f tile, which Safari put a plate behind in a dark tab bar
           (2026-12-03). Each shape is 13.6 wide; the heights rise
           13.6, 20.4, 30.6; the bars are 3.4 apart (radius 3.4, 60% smoothing), the circle 2.8 from the middle bar, optically matched, with 2%
