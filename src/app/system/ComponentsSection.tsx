@@ -238,11 +238,11 @@ export function ComponentsSection() {
         </Cell>
       </Block>
 
-      <Block id="tooltip" title="Tooltip" count="2 styles: closed, open, live">
-        {(["pill", "soft"] as const).map((variant) => (
+      <Block id="tooltip" title="Tooltip" count="3 styles: closed, open, live">
+        {(["pill", "soft", "inverted"] as const).map((variant) => (
           <Row key={variant}>
             {(["light", "dark"] as const).map((theme) => (
-              <Cell key={theme} label={`${variant === "pill" ? "Pill (today's)" : "Soft (a candidate)"}, ${theme}, open`}>
+              <Cell key={theme} label={`${variant === "pill" ? "Pill (today's)" : variant === "soft" ? "Soft (a candidate)" : "Inverted (a candidate)"}, ${theme}, open`}>
                 <div data-theme={theme} className="flex flex-col items-start rounded-chart bg-page p-4 pb-12">
                   <FloatingPill role="group" aria-label={`View, ${variant}, ${theme}`}>
                     <TooltipGroup>
@@ -257,7 +257,7 @@ export function ComponentsSection() {
                 </div>
               </Cell>
             ))}
-            <Cell label={`${variant === "pill" ? "Pill" : "Soft"}, live: hover (450ms, then at once between them) or tab to a button; Escape hides it`}>
+            <Cell label={`${variant === "pill" ? "Pill" : variant === "soft" ? "Soft" : "Inverted"}, live: hover (450ms, then at once between them) or tab to a button; Escape hides it`}>
               <div className="pb-8">
                 <FloatingPill role="group" aria-label={`View, ${variant}, live`}>
                   <TooltipGroup>

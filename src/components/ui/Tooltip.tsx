@@ -56,11 +56,15 @@ if (typeof window !== "undefined") {
 
 // "pill" (2026-12-03): the floating pill's look. "soft" (CANDIDATE, Adi to compare): 6px corners
 // (radius-tag), no edge; in light mode the white surface over a soft shadow (shadow-tooltip-soft),
-// in dark mode no shadow and a fill a step above the page (surface-soft, L 0.27).
-export type TooltipVariant = "pill" | "soft";
+// in dark mode no shadow and a fill a step above the page (surface-soft, L 0.27). "inverted"
+// (CANDIDATE, Adi to compare): Soft's corners and shadow, with the colors turned around: the ink
+// as the fill and the page color as the text in light mode; in dark mode a soft light gray
+// (tooltip-inverted, L 0.86) with the dark page color as text, and no shadow.
+export type TooltipVariant = "pill" | "soft" | "inverted";
 const LOOK: Record<TooltipVariant, string> = {
-  pill: "rounded-nav bg-surface ring-1 ring-nav-edge",
-  soft: "rounded-tag bg-surface-soft shadow-tooltip-soft",
+  pill: "rounded-nav bg-surface text-ink ring-1 ring-nav-edge",
+  soft: "rounded-tag bg-surface-soft text-ink shadow-tooltip-soft",
+  inverted: "rounded-tag bg-tooltip-inverted text-page shadow-tooltip-soft",
 };
 
 export type TooltipProps = {
@@ -153,7 +157,7 @@ export function Tooltip({ label, children, open: held, variant = "pill" }: Toolt
         data-open={open || undefined}
         style={shift ? { marginLeft: shift } : undefined}
         className={cx(
-          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 text-caption text-ink",
+          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 text-caption",
           LOOK[variant],
           open ? "visible opacity-100" : "invisible opacity-0",
           open && !instant && !held && "transition-opacity duration-150 ease-out motion-reduce:transition-none",
