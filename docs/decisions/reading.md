@@ -710,7 +710,7 @@ Adi's decisions: real reads are open to anyone, **5 per visitor per day** and a 
 - **Duration:** about 6,000 output tokens over two calls, plus each call's time to first token. Estimated at 1.5 to 3 minutes (roughly 40 to 80 tokens a second), a retried read twice that. **Measured once (2026-11-28):** the first real read, on the preview from a browser (BLS productivity's PNG through Choose file), took 50.5 s in `/api/read` and cost $0.20 (the workspace's usage), and gave a full reading (9 claims, 5 limits). That fits Hobby's 300 s with room to spare, even for a retried read; one read isn't a distribution, so a slow chart or a slow hour could still be longer. The route sets `maxDuration` to 300 s, the most Vercel's Hobby plan allows with Fluid compute (Pro allows up to 800 s); the read stops at 280 s and answers `timeout`. Not streamed to the page: the page waits with the Loader, whose words move on every 20 s and hold on the last. If real reads often time out on Hobby, the options are Pro with a longer `maxDuration`, or a lower effort.
 - **Results:** a reading goes through the existing flow (the questions, then the reading screen; a different answer still shows "needs a re-read"), with the pasted image on `ChartFigure`, which now takes a runtime image (`ChartImageSource`: `src`, `width`, `height`; a `blob:` or `data:` URL isn't optimized). A failure path goes to the drop box message already built (`failure.ts`, kind `read`).
 - **When there's no reading** (`live.ts`, shown as a file message; Adi's wording, 2026-11-28, where it changed the proposal):
-  - daily limit: "You’ve used today’s 5 chart reads. You can read another after {time}, or try a sample below."
+  - daily limit: "You’ve used today’s 5 chart reads. You can read another after {time}, or try a sample below." (Replaced 2026-12-03 by Adi's wording, below.)
   - monthly cap: "ChartReader has reached this month’s reading limit, so new charts can’t be read until {December 1}. You can still try a sample below." (the first of next month, in the reader's locale)
   - time-out: "Reading this chart took too long. Please try again, or upload a simpler chart."
   - the read gave no usable reading (a refusal, cut off, broke the contract twice): "ChartReader couldn’t finish reading this chart. Please try again, or upload a clearer chart."
@@ -1574,4 +1574,179 @@ The first `#09426f` tile, which Safari put a plate behind, was 1.59:1.
 - the share image and its metadata;
 - the theme color;
 - `robots.txt`.
+
+### 2026-12-03: On tablets, the Walkthrough's text column is the reading's (on the branch)
+
+**Adi's change.** On tablets, 640px up to where the reading goes to its desktop layout (`side`, 1024px), the Walkthrough's text is as wide as the reading's at the same width, so switching views doesn't re-wrap it or move its left edge. That covers the overline, the headline, the subheading, and the note's column with its label row.
+
+**How**, with the reading's own tokens, no new values:
+
+- **The text column:** `max-w-page` inside `px-gutter` on tablets (`sm:max-w-page`). It stays `max-w-chart` on phones, where both views are already the full width inside the gutter, and `max-w-question` from 1024px.
+- **The header:** the Walkthrough now uses `layout="side"`, as the reading does. The default `stacked` layout capped the subheading at 620px (`max-w-lede`), which would still have re-wrapped it at 768. On phones and desktops the column is narrower than either cap, so nothing changes there.
+- **The chart keeps its size:** 560px (`max-w-chart`), centered in the wider column. From 1024px it's the column's 618px as before (`side:max-w-none`).
+- **From 900 to 1023px** the reading's notes are two columns, so the note takes the left one, as wide as "What it shows" there. That's NoteColumns' own grid: `reading:grid-cols-2`, `gap-x-column`.
+- **Unchanged:** the 48px gaps from the trimmed text, vertical centering, the sticky bar and its pager (still 560px wide on tablets), and the reserved note height. The note height re-measures itself: it's a grid cell sized by the longest note at the new width.
+
+**Measured** on a production build: the text column's left edge + width, in px.
+
+| Width | Reading | Walkthrough, before | Walkthrough, now |
+| --- | --- | --- | --- |
+| 390 | 16 + 358 | 16 + 358 | 16 + 358 (unchanged) |
+| 640 | 24 + 592 | 40 + 560 | 24 + 592 |
+| 768 | 24 + 720 | 104 + 560 | 24 + 720 |
+| 834 | 24 + 786 | 137 + 560 | 24 + 786 |
+| 900 (header / note) | 24 + 852 / 24 + 402 | 170 + 560 | 24 + 852 / 24 + 402 |
+| 1000 (header / note) | 24 + 952 / 24 + 452 | 220 + 560 | 24 + 952 / 24 + 452 |
+| 1024 | 24 + 464, beside the chart | 203 + 618 | 203 + 618 (unchanged: desktop) |
+| 1440 | 94 + 602, beside the chart | 411 + 618 | 411 + 618 (unchanged) |
+
+- **Matrix:** 640, 768 and 834, light and dark, the nine samples and a real read (mocked; nothing spent).
+- **Identical in both views:** the header, the headline and the subheading, the label row and the note's column, in left edge, width and line count.
+- **Gaps:** both 48px.
+- **Pager:** it didn't move over every step.
+- **The chart is unchanged:** 560 × 400 (560 × 420 for the real read) at 40, 104 and 137px from the left, as before.
+- **At 1024px and up** the views differ, as before. That's the desktop layout, which stays as it is.
+
+**Still different: the claim's text itself.** In the reading a note sits beside its 26px list marker, so its text starts 40px in. At 768 it's 64 + 680 against the Walkthrough's 24 + 720, and the same at every width (phones 56 + 318 against 16 + 358). So a claim's sentence can still wrap differently between the views. Indenting the Walkthrough's note by the marker's column would match it; that's for Adi to decide.
+
+### 2026-12-03: On tablets, the claim fills the width and the Walkthrough starts at the top (on the branch)
+
+Adi's answer, and one more tablet change (640 to 1023px). Phones and desktops are unchanged.
+
+- **The claim fills the width.** The note spans the full text column, as the header does: the "What it shows · Claim n of m" row, its rule, the claim's text and its tag row. That's 24 + 592 at 640, 24 + 720 at 768, 24 + 786 at 834 and 24 + 975 at 1023.
+  - There's no list marker and no indent: Adi's answer to the question above.
+  - The reading's left notes column from 900px is no longer used.
+  - The reserved note height is the grid cell, so it sizes itself to the longest note at the new width.
+- **Top-aligned, not centered,** on tablets. The content starts `page-start` (24px) under the header row, as the reading does, so the overline is 80px from the top in both views.
+  - The vertical centering is now from 1024px only (`side:justify-center`); phones were already top-aligned.
+  - The sticky bar and its pager are unchanged, and the content never sits under either bar.
+- **Unchanged:** the chart, 560px and centered, and the 48px gaps.
+
+**Measured** on a production build at 640, 768, 834 and 1023, light and dark, the nine samples and a real read (mocked; nothing spent):
+
+- **Text column:** the header is the same left edge and width in both views.
+- **The note** is 24 + 592, 24 + 720, 24 + 786 and 24 + 975, the header's width.
+- **The overline's top** is 80px in both views.
+- **Gaps:** 48 / 48.
+- **The pager** didn't move over every step.
+- **At the scroll's end** the note sits 24px or more above the bar.
+- **The chart** is unchanged: 560 wide, at 40, 104, 137 and 231.5px from the left.
+
+**Centering, in tall windows,** measured as the space above the header against the space below the note:
+
+| Width | Above | Below |
+| --- | --- | --- |
+| 768 | 24 | 303 (top-aligned) |
+| 1024 | 118 | 118 (centered, as before) |
+| 1440 | 115 | 115 (centered, as before) |
+| 390 | 24 | 48 (as before) |
+
+**Two test artifacts, not changes:**
+
+- At 640 the workbench's floating sample picker covers part of the view switch, so a scripted click scrolls the page 20px to reach it. Clicked through the DOM, the page stays at 0. `/` has no picker.
+- On the workbench the bar sits above the panel's own 72px of room at the scroll's end.
+
+### 2026-12-03: On tablets, the Walkthrough's vertical spacing is the reading's (on the branch)
+
+Adi's change, 640 to 1023px only. Switching views now moves nothing vertically either: the overline, the chart's top and bottom, and the "What it shows" row sit at the same y in both views.
+
+**Subheading → chart.** The reading's header isn't trimmed on tablets (`trim="phone"`), so its `block` (48px) runs from the subheading's line box, and the chart starts about 9px lower than the Walkthrough's trimmed 48px. Adi saw about 7px at 826px. The Walkthrough now does the same on tablets:
+
+- the header is untrimmed there, with `block` to the chart;
+- `ReadingHeader trim="not-tablet"` means trimmed on phones and from 1024px.
+
+**Chart → "What it shows".** Under its chart the reading has its caption ("Hover or focus a mark…", `mt-3` and one `text-caption` line), then `mt-section` (64px) to an untrimmed section header. On tablets the Walkthrough holds the same room without the caption:
+
+- an empty, `aria-hidden` block, `mt-3` and one `text-caption` line tall (`h-lh`);
+- then `mt-section` to the section header, untrimmed on tablets (`SectionHeader trim="not-tablet"`, through `Overline trim="start-not-tablet"`);
+- the caption is one line at every tablet width, mouse or touch, so the empty line matches it.
+
+**Unchanged:**
+
+- **Phones and from 1024px:** the Walkthrough keeps its equal 48 / 48 gaps from the trimmed text, and its centering from 1024px. Measured 48 / 48 at 390, 1024 and 1440, light and dark.
+- **The reserved note height** is the grid cell, so it sizes itself.
+
+**Measured** on a production build: 640, 768, 834 and 1023, light and dark, the nine samples and a real read (mocked; nothing spent). The four y positions (page px from the top) match in both views in all 80 views:
+
+| Width | Overline | Chart top | Chart bottom | "What it shows" | Readings |
+| --- | --- | --- | --- | --- | --- |
+| 640 | 80 | 319.4 to 352.5 | 719.4 to 752.5 | 814.2 to 847.3 | by headline length; the real read 324.5 / 744.5 / 839.3 |
+| 768 | 80 | 293.6 or 327.8 | 693.6 or 727.8 | 788.5 or 822.7 | the real read 293.6 / 713.6 / 808.5 |
+| 834 | 80 | 294.8 or 329.6 | 694.8 or 729.6 | 789.6 or 824.4 | the real read 294.8 / 714.8 / 809.6 |
+| 1023 | 80 | 298 | 698 | 792.8 | the real read 298 / 718 / 812.8 |
+
+- **The chart's bottom → "What it shows"** is 94.8px in both views: the caption's 12 + 18.85, then 64.
+- **The pager** didn't move over every step.
+- **At the scroll's end** the note sits at least 24px above the bar.
+
+### 2026-12-03: On tablets, Back and Next on the text column's edges (on the branch)
+
+**Adi's change, 640 to 1023px only.**
+
+- **The change:** the pager bar's inner column is the text column, the reading's `max-w-page` inside the gutter (`sm:max-w-page`). So Back's left edge is the column's left edge and Next's right edge is its right edge, 24px in from the window's.
+- **The markers** stay centered between them, on one row.
+- **Unchanged:** the buttons' style (primary, no fill when disabled) and size (`action`, 38px); the bar's hairline, background and safe area; phones (Back and Next pulled 4px into the gutter, a scrolling row at nine claims) and desktops (618px).
+
+**Measured** on a production build at 640, 768, 834 and 1023, light and dark, with seven claims (BLS earnings and CPI) and nine (BLS CPI categories, and a real read):
+
+| Width | Back's left | Next's right | The text column | Before |
+| --- | --- | --- | --- | --- |
+| 640 | 24 | 616 | 24 to 616 | 40 to 600 |
+| 768 | 24 | 744 | 24 to 744 | 104 to 664 |
+| 834 | 24 | 810 | 24 to 810 | 137 to 697 |
+| 1023 | 24 | 999 | 24 to 999 | 231.5 to 791.5 |
+
+- **The markers** are on one row and don't scroll at any tablet width, as before.
+- **Centering:** the markers' middle is within 1px of the bar's, at every step. The 1px is "Back" and "Next" being slightly different widths, and it's the same on desktops.
+- **Phones** (390) and **desktops** (1024, 1440) measure the same before and after.
+
+### 2026-12-03: The daily limit's message, in Adi's words (on the branch)
+
+**The message** a visitor sees when they've used today's reads (`liveMessage`, `src/lib/paste/live.ts`), exactly:
+
+> You’ve reached today’s limit of 5 reads. ChartReader is free, but every read costs a little to run, so a daily limit keeps it free for everyone. You can read another chart after {time}, or try a sample below.
+
+- **The 5** is `DAILY_READS` (`src/lib/read/live/limits.ts`), the limit the server enforces, not a copy. That module imports only a type, so the client can use it.
+- **{time}** is the same reset time as before (the server's `retryAt`), in the same format ("3:08 PM").
+- **Apostrophes are curly**, as elsewhere.
+- **Only this message changed.** The monthly cap's and the others are as they were.
+
+**The workbench's Failures set** has a seventh tile, **Daily limit**:
+
+- It's the BLS productivity chart, marked `refusal: "daily_limit"`.
+- It runs the loader, then comes back with this message, as a real refused read does (a refused file's width), its reset time four hours on.
+- It's a stand-in: the daily limit is the server refusing a read, not a reading, so there was no stored answer to show.
+
+**Checked** on a production build:
+
+- **Wrapping:** 3 lines at 1440 and 768, 620px wide (`max-w-lede`), and 5 lines at 390, in light and dark.
+- **The page stays put:** 18 cases per theme, at 1440, 768 and 390, from the top and partway down, by drop, file picker and paste. Nothing on screen moved.
+  - scrollY is unchanged except at 390 scrolled past the drop box: there it grows by the message's height (143px), so what's on screen stays still.
+
+### 2026-12-03: A message out of view takes the page to the top (on the branch)
+
+**Adi's note.** When a message appears in the drop box (any of them: a refused file, not supported, can't read, crop, the daily limit, the monthly cap, a failed or timed-out read, reads off), where the page goes depends on where the visitor is:
+
+- **The message would be out of view above the viewport.** The visitor has scrolled past the drop box, so the page scrolls all the way to the top (scrollY 0) and they see the drop box and its message.
+  - It's smooth, or a jump under reduced motion.
+  - "Out of view" is the message's own box after it renders: its bottom edge above the top of the viewport (below the header row when that's pinned; it isn't, it scrolls away), at the scroll position that keeps what's on screen still.
+- **Any part of it is on screen:** as before (2026-12-02). The page stays where it was, and scrollY shifts by the message's height only when it lands above what's on screen, so nothing on screen moves.
+- **Unchanged:** focus moves to the message only back from a read, with `preventScroll`, and its `role="alert"` is heard once.
+- **Where:** paste, drop and the file picker, and after a read returns (`PasteFlow.tsx`, one layout effect for all of them).
+
+**Checked** on a production build: every message type (15), at 1440, 768 and 390, from the top, partway (the message lands about 150px below the top of the screen) and past the drop box (250px below where it lands), in light and dark, input rotating through drop, picker and paste. 270 cases. Every message arrived with `role="alert"` and was on screen afterwards.
+
+| Width | Top | Partway | Past the drop box |
+| --- | --- | --- | --- |
+| 1440 | 0 → 0 | 521 → 521 | 632 → 632* |
+| 768 | 0 → 0 | 475 → 475 | 872 → 0 |
+| 390 | 0 → 0 | 485 → 485 | 885 → 0 |
+
+\* At 1440 the page can scroll only 632px, which isn't far enough to put the message out of view, so it lands on screen and the page stays put, as it should.
+
+**Motion:**
+
+- **A refused file, past the drop box at 390:** the page glides to 0 over about 0.5s (24 intermediate positions).
+- **Under reduced motion:** one jump.
+- **After a read:** the loading screen has already put the page at the top, so it comes back there with the message, with nothing to animate.
 
