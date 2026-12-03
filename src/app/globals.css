@@ -98,21 +98,29 @@
   --text-caption--line-height: 1.45;
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
-  /* CANDIDATE (2026-12-03, Adi to pick on /proto/paste, "Tooltip weight"): the tooltip's text a
-     little heavier, caption in every way but the weight, in steps of 25 on Stack Sans Text's
+  /* CANDIDATE (2026-12-03, Adi to pick on /proto/paste, "Tooltip weight"): the tooltip's text
+     heavier, caption in every way but the weight, 450 to 550 in steps of 25 on Stack Sans Text's
      variable weight axis (200 to 700). Only the Tooltip uses them. */
-  --text-caption-385: 0.8125rem;
-  --text-caption-385--line-height: 1.45;
-  --text-caption-385--letter-spacing: 0.005em;
-  --text-caption-385--font-weight: 385;
-  --text-caption-410: 0.8125rem;
-  --text-caption-410--line-height: 1.45;
-  --text-caption-410--letter-spacing: 0.005em;
-  --text-caption-410--font-weight: 410;
-  --text-caption-435: 0.8125rem;
-  --text-caption-435--line-height: 1.45;
-  --text-caption-435--letter-spacing: 0.005em;
-  --text-caption-435--font-weight: 435;
+  --text-caption-450: 0.8125rem;
+  --text-caption-450--line-height: 1.45;
+  --text-caption-450--letter-spacing: 0.005em;
+  --text-caption-450--font-weight: 450;
+  --text-caption-475: 0.8125rem;
+  --text-caption-475--line-height: 1.45;
+  --text-caption-475--letter-spacing: 0.005em;
+  --text-caption-475--font-weight: 475;
+  --text-caption-500: 0.8125rem;
+  --text-caption-500--line-height: 1.45;
+  --text-caption-500--letter-spacing: 0.005em;
+  --text-caption-500--font-weight: 500;
+  --text-caption-525: 0.8125rem;
+  --text-caption-525--line-height: 1.45;
+  --text-caption-525--letter-spacing: 0.005em;
+  --text-caption-525--font-weight: 525;
+  --text-caption-550: 0.8125rem;
+  --text-caption-550--line-height: 1.45;
+  --text-caption-550--letter-spacing: 0.005em;
+  --text-caption-550--font-weight: 550;
 
   /* note: the loader's words: every Loader's status line, a real read's countdown under it and the
      paragraph at the foot of a real read's loader (READ_NOTE). 14.5px at 1.75 (25.375px), tracking
