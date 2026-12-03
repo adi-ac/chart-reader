@@ -13,8 +13,9 @@
 // - the current claim's note, under "What it shows · Claim 2 of 8", with its tag, range and status
 //   as the reading shows them. No actions;
 // - MarkPager in a bar: Back, a marker per claim, Next. From 640px it's held at the bottom of the
-//   viewport. From 1024px the header, chart and note are centered between the header row and the
-//   bar; on tablets (640–1023px) they start at the top, as the reading does (Adi, 2026-12-03).
+//   viewport. At every width the header, chart and note start at the top, page-start under the
+//   header row, as the reading does (tablets and desktops: Adi, 2026-12-03; desktops were centered
+//   between the header row and the bar until then).
 //   Under 640px (Adi, 2026-12-02) it's in the page's flow at the end, after the note, like the
 //   reading's action bar, so you scroll down to it; phones keep the content at the top. At every
 //   width the note's room is the reading's longest note, so nothing moves as you step: on a phone,
@@ -72,11 +73,11 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
 
   return (
     <main className="flex w-full flex-1 flex-col">
-      {/* From 1024px the content is centered in the room between the header row and the bar; when
-          it's taller than that room, the room grows with it, so it starts at the top and scrolls,
-          never under either bar. Phones and tablets start at the top, page-start under the header
-          row, as the reading does (tablets: Adi, 2026-12-03). */}
-      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block side:justify-center sm:pb-page-start">
+      {/* The content starts at the top, page-start under the header row, as the reading does, at
+          every width (Adi, 2026-12-03: desktops were centered between the header row and the bar,
+          and Top was picked on the workbench over Centered, Side by side and Claim beside chart).
+          It scrolls when it's taller than the room, never under either bar. */}
+      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block sm:pb-page-start">
         {/* The text column: on tablets (640–1023px) the reading's own, the content column inside
             the gutter (max-w-page), so switching views doesn't re-wrap the text (Adi, 2026-12-03);
             560px on phones, where that's the full width anyway, and 618px from 1024px. */}
