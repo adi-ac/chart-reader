@@ -23,7 +23,9 @@
 //   is and the new one fades in where it belongs, with no travel. Where they cover the same spot,
 //   the new band is there at full strength, starting in the old band's colour and changing to its
 //   own over the same time, so the two hues never mix into a muddy patch (LayerBand, below).
-// - Entering, the band is simply there, in the first frame.
+// - Entering, the band is simply there, in the first frame (the Walkthrough, where a band is always
+//   on). With fade (the reading, 2026-12-03, where a band shows only while a pair is active), it
+//   fades in from nothing and back out to nothing, at the same timings as a step.
 //
 // Decorative (aria-hidden): the mark's words below the chart say what it's about.
 import { type CSSProperties, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -40,6 +42,9 @@ export type ChartBandProps = {
   kind: MarkKind;
   // What it's about on the chart. Empty: the whole chart (a limit with no chart mark).
   areas: BandArea[];
+  // Fade in from nothing and out to nothing (the reading, where id goes null whenever no pair is
+  // active). Left out, the first band is there at once and null clears it (the Walkthrough).
+  fade?: boolean;
 };
 
 
@@ -166,11 +171,19 @@ type Layer = {
   kind: MarkKind;
   areas: BandArea[];
   first: boolean;
+  // Fading out with nothing after it (fade, when id goes null).
+  leaving?: boolean;
   // A band that's leaving, but not the most visible of those before the new one: it fades fast.
   quick?: boolean;
   // The band it replaced: its areas (where this one shows at full at once) and its key (whose
   // colour that spot starts in).
   hold?: { areas: BandArea[]; from: number };
+};
+
+// The band that's showing or coming: the newest, unless it's leaving (fade, nothing active).
+const newestOf = (layers: Layer[]) => {
+  const last = layers[layers.length - 1];
+  return last && !last.leaving ? last : undefined;
 };
 
 // How much of a layer shows: its own opacity times its entrance's.
@@ -179,7 +192,7 @@ function visibility(g: SVGGElement) {
   return (parseFloat(getComputedStyle(g).opacity) || 0) * (enter ? parseFloat(getComputedStyle(enter).opacity) || 0 : 1);
 }
 
-function LayerBand({ id, kind, areas }: ChartBandProps) {
+function LayerBand({ id, kind, areas, fade = false }: ChartBandProps) {
   const reduced = useReducedMotion();
   const hatchId = useId();
   const defsId = useId();
@@ -193,19 +206,22 @@ function LayerBand({ id, kind, areas }: ChartBandProps) {
   const claimKey = `${id}|${JSON.stringify(areas)}`;
   useLayoutEffect(() => {
     if (!id) {
+      // With fade, every band fades out from where it is; without, they go at once.
       // eslint-disable-next-line react-hooks/set-state-in-effect -- before the paint, so a band is never a frame late
-      setLayers([]);
+      setLayers((prev) => (fade ? prev.map((l) => (l.leaving ? l : { ...l, leaving: true })) : []));
       return;
     }
     const key = ++next.current;
     const seen = new Map([...groups.current].map(([k, g]) => [k, visibility(g)]));
     setLayers((prev) => {
       // Already the newest (an effect run twice, as React's development mode does on mount).
-      if (prev[prev.length - 1]?.claim === claimKey) return prev;
+      const last = prev[prev.length - 1];
+      if (last?.claim === claimKey && !last.leaving) return prev;
       const old = [...prev].sort((a, b) => (seen.get(b.key) ?? 0) - (seen.get(a.key) ?? 0)).slice(0, 2);
       const kept = prev.filter((l) => old.includes(l)).map((l) => (l === old[1] ? { ...l, quick: true } : l));
       const hold = old[0] ? { areas: old[0].areas, from: old[0].key } : undefined;
-      return [...kept, { key, claim: claimKey, id, kind, areas, first: prev.length === 0, hold }];
+      // With fade, a band after none fades in rather than being there at once.
+      return [...kept, { key, claim: claimKey, id, kind, areas, first: prev.length === 0 && !fade, hold }];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [claimKey]);
@@ -220,7 +236,7 @@ function LayerBand({ id, kind, areas }: ChartBandProps) {
       a.startTime = now;
       return a;
     };
-    const current = layers[layers.length - 1];
+    const current = newestOf(layers);
     let wait = 0;
     for (const layer of layers) {
       const g = groups.current.get(layer.key);
@@ -258,7 +274,7 @@ function LayerBand({ id, kind, areas }: ChartBandProps) {
     });
   }, [layers, reduced]);
 
-  const current = layers[layers.length - 1];
+  const current = newestOf(layers);
   const newest = current && size ? rectsOf(current.areas, size.w, size.h) : [];
   const ref = (key: number) => `${defsId}${key}`;
   return (

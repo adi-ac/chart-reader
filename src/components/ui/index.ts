@@ -27,7 +27,7 @@ export {
 } from "./icons";
 export { Link, type LinkProps } from "./Link";
 export { LOADER_LOOP_MS, LOADER_STAGGER_MS, Loader, type LoaderProps } from "./Loader";
-export { Mark, MarkPairs, useMarkPair, type MarkKind, type MarkPairsProps, type MarkPlacement, type MarkProps } from "./Mark";
+export { Mark, MarkPairs, useActivePair, useMarkPair, type MarkKind, type MarkPairsProps, type MarkPlacement, type MarkProps } from "./Mark";
 export { pastelFor, type Pastel } from "./pastel";
 export { MarkPager, type MarkPagerProps, type MarkPagerStep } from "./MarkPager";
 export { NavBar, type NavBarProps } from "./NavBar";
