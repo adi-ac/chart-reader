@@ -1,6 +1,6 @@
 # ChartReader
 
-ChartReader is a web app that reads charts you didn't make. It checks the numbers with you, then explains what the chart shows and what it can't. It runs at "/" (`src/app/page.tsx`, deployed at adi-chartreader.vercel.app).
+ChartReader gives a plain-language reading of any chart: what it shows and what it can't, with every claim pinned to the chart and a Walkthrough to step through it. When something on the chart is unclear, it asks before it explains. It runs at "/" (`src/app/page.tsx`, deployed at adi-chartreader.vercel.app).
 
 ## Code
 
