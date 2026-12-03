@@ -61,10 +61,10 @@ ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle 
 
 - **Geometry, on an 80 grid:** each shape is 13.6 wide; the heights rise 13.6 (the circle), 20.4 and 30.6; the bars are 3.4 apart; the circle sits 2.8 from the middle bar, optically matched, and overshoots by 2% (r 6.94); the group is centered on the tile.
 - **Colors** (2026-12-03), all the primary's hue, 249:
-  - **The tile:** ChartReader's blue at L 0.55, as a top-to-bottom gradient, L 0.55 ± 0.08 with the light end on top: `#4d8ecb` (oklch 0.630 0.114 249) to `#195e98` (oklch 0.471 0.115 249).
-  - **The circle and the middle bar:** `#84b3e2` (oklch 0.751 0.085 249).
-  - **The tall bar:** `#e8f3ff` (oklch 0.959 0.020 250).
-  - **Why so light:** the tile was `#09426f`, but Safari put a white plate behind that favicon in a dark tab bar, since it was too dark against it. Don't darken it again.
+  - **The tile:** ChartReader's blue as a top-to-bottom gradient, the light end on top: `#2869a4` (oklch 0.509 0.114 249, L 0.51) to `#195e98` (oklch 0.471 0.115 249).
+  - **The circle and the middle bar:** `#72a0ce` (oklch 0.691 0.084 249).
+  - **The tall bar:** `#e5f2ff` (oklch 0.955 0.022 248).
+  - **Why this light:** the first tile was `#09426f` (L 0.370), and Safari put a white plate behind that favicon in a dark tab bar, since it was too dark against it (1.59:1 against #1f1f1f). This tile averages 2.62:1. Don't take it back toward that dark.
 - **Corners:** 60% corner smoothing (squircle-like), the tile at r 15 and the bars at r 3.4.
 - Don't redraw it, recolor it or put it on another tile: use the files in `design/brand/`. `scripts/icons.mjs` makes `favicon.ico` and `apple-icon.png` from them. The reasons are in `docs/decisions/reading.md`, "ChartReader's mark".
 
