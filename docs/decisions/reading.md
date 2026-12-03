@@ -1750,3 +1750,25 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **Under reduced motion:** one jump.
 - **After a read:** the loading screen has already put the page at the top, so it comes back there with the message, with nothing to animate.
 
+### 2026-12-03: Option: the paste screen's top gap on desktops (workbench, still on the branch)
+
+- **The option:** Top gap (workbench, `topgap=`), from 1024px only. It's the paste screen's padding between the header row and the illustration.
+  - **The values:** today's 48px (`page-start`, which is `block` from 1024px) is first and the default; then 32px (`spacing-8`), 24px (`spacing-6`), 16px (`spacing-4`) and 12px (`spacing-3`). All existing steps, so no new token.
+  - **How:** a `side:pt-*` class on the screen's first block (`PasteFlow.tsx`, CANDIDATE), so tablets and phones keep `page-start` (24px) and can't change.
+- **The bar's edge:** the header row has no fill or line, so what reads as its bottom edge is the switchers' pills, at 52px (36px pills centered in the 44px row, which ends at 56). The illustration's drawing starts at its box's top edge.
+
+**The visible gap** at 1440 and 1024, the same in light and dark: from the pills' bottom (and from the header row's) to the illustration's top.
+
+| Option | From the pills | From the row | Illustration's top | Drop box starts | Samples start (first tiles) |
+| --- | --- | --- | --- | --- | --- |
+| 48px (today) | 52 | 48 | 104 | 469 | 768 (812) |
+| 32px | 36 | 32 | 88 | 453 | 752 (796) |
+| 24px | 28 | 24 | 80 | 445 | 744 (788) |
+| 16px | 20 | 16 | 72 | 437 | 736 (780) |
+| 12px | 16 | 12 | 68 | 433 | 732 (776) |
+
+- **The page positions** are at 1440 × 900. At 1024 everything is 11px higher from the heading down, since the lede wraps differently.
+- **Nothing else moves** except by the change in gap: the heading, the drop box and the samples move up by exactly that much, in light and dark. At 768 and 390 every option measures the same as today.
+- **Fit in 1440 × 900:** with every option the drop box is fully in view, and the samples' first row begins above the fold, partly visible.
+- **The workbench only:** its floating sample picker sits at the top center, over the gap, so with the smaller gaps the illustration comes up close under it (at 16px the picker ends about 12px above the drawing). "/" has no picker.
+
