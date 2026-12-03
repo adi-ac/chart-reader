@@ -1800,7 +1800,7 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **Nothing else moves** except by the change in gap.
 - **At 768 and 390** all four measure the same as today.
 
-**The sample-set picker moved to the bottom left** (workbench only; `picker.css`, `panel.css`). It covered the top gap Adi is judging. Its look and behavior are unchanged.
+**The sample-set picker moved to the bottom left** (workbench only; now `sets.css`, `panel.css`). It covered the top gap Adi is judging. Its look and behavior are unchanged.
 
 - **From 768px:** 16px from the left and the bottom, the panel's own distance from the right and the bottom.
 - **While the Walkthrough is on screen:** its pager bar is held at the bottom (63px), so the picker sits 16px above it (80px up). At the page's end the bar rests on the panel's room, which grows to 136px then, so the picker is clear of the bar there too.
@@ -1816,6 +1816,8 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 **Exception:** on a short phone (360 × 640) it covers the drop box's bottom edge until you scroll.
 
 **Unchanged:** on tablets (640 to 767px) the panel's bar sits over the Walkthrough's pinned pager, as it did before the picker moved.
+
+**The set switcher, rewritten** (2026-12-03, workbench only; `sets.css`, `Harness.tsx`). The picker came from a course skill, so it was rewritten from scratch before the repo went public, with no course material in the repo or its history. Same place, height and keys (1 to 4, the arrows, R); a plain dark bar with the current set filled, and "Again" in place of ↻. The panel's chrome matches it.
 
 ### 2026-12-03: The paste screen's top gap is 36px from 1024px (decided)
 

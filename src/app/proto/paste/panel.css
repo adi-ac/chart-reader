@@ -1,0 +1,255 @@
+/*
+ * PROTOTYPE (2026-11-23): the control panel, restored from /proto/questions (commit a79534d) for /proto/paste. Harness chrome, the same posture as
+ * the set switcher (sets.css): dark, system font, no project tokens. Raw values are the
+ * chrome's own, so each carries a lint allowance. Each prototype's colors come from its own
+ * options.ts. Delete with src/app/proto.
+ */
+.proto-panel {
+  position: fixed;
+  right: 16px; /* design-lint-allow: harness chrome */
+  bottom: 16px; /* design-lint-allow: harness chrome */
+  z-index: 2147483647;
+  width: 340px; /* design-lint-allow: harness chrome */
+  padding: 10px 12px 12px; /* design-lint-allow: harness chrome */
+  border-radius: 14px; /* design-lint-allow: harness chrome */
+  background: rgb(28, 28, 30); /* design-lint-allow: harness chrome */
+  border: 1px solid rgba(255, 255, 255, 0.14); /* design-lint-allow: harness chrome */
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); /* design-lint-allow: harness chrome */
+  color: rgba(255, 255, 255, 0.92); /* design-lint-allow: harness chrome */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px; /* design-lint-allow: harness chrome */
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+.proto-panel button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.proto-panel button:focus-visible,
+.proto-panel input:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5); /* design-lint-allow: harness chrome */
+  outline-offset: 2px; /* design-lint-allow: harness chrome */
+}
+.proto-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* design-lint-allow: harness chrome */
+  margin-bottom: 8px; /* design-lint-allow: harness chrome */
+}
+.proto-panel-toggle {
+  background: transparent;
+  font-weight: 600;
+  padding: 4px 0; /* design-lint-allow: harness chrome */
+  pointer-events: none;
+}
+.proto-panel-toggle::after {
+  content: "";
+}
+.proto-panel-seg {
+  display: flex;
+  margin-left: auto;
+  padding: 2px; /* design-lint-allow: harness chrome */
+  border-radius: 999px; /* design-lint-allow: harness chrome */
+  background: rgba(255, 255, 255, 0.08); /* design-lint-allow: harness chrome */
+}
+.proto-panel-seg button,
+.proto-panel-copy {
+  height: 26px; /* design-lint-allow: harness chrome */
+  padding: 0 10px; /* design-lint-allow: harness chrome */
+  border-radius: 999px; /* design-lint-allow: harness chrome */
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6); /* design-lint-allow: harness chrome */
+}
+.proto-panel-seg button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16); /* design-lint-allow: harness chrome */
+  color: #fff; /* design-lint-allow: harness chrome */
+}
+.proto-panel-copy {
+  background: rgba(255, 255, 255, 0.08); /* design-lint-allow: harness chrome */
+  color: #fff; /* design-lint-allow: harness chrome */
+}
+.proto-panel-row {
+  display: grid;
+  gap: 2px; /* design-lint-allow: harness chrome */
+  padding: 6px 0; /* design-lint-allow: harness chrome */
+  border-top: 1px solid rgba(255, 255, 255, 0.08); /* design-lint-allow: harness chrome */
+}
+.proto-panel-row label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px; /* design-lint-allow: harness chrome */
+}
+.proto-panel-row output {
+  color: rgba(255, 255, 255, 0.7); /* design-lint-allow: harness chrome */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.proto-panel-row input {
+  width: 100%;
+  accent-color: #fff; /* design-lint-allow: harness chrome */
+}
+.proto-panel-flag {
+  min-height: 1.35em;
+  color: rgba(255, 255, 255, 0.45); /* design-lint-allow: harness chrome */
+}
+.proto-panel-flag[data-level="edge"] {
+  color: rgba(255, 214, 120, 0.95); /* design-lint-allow: harness chrome */
+}
+.proto-panel-flag[data-level="lost"] {
+  color: rgba(255, 150, 140, 0.95); /* design-lint-allow: harness chrome */
+}
+.proto-panel-contrast {
+  padding-top: 6px; /* design-lint-allow: harness chrome */
+  border-top: 1px solid rgba(255, 255, 255, 0.08); /* design-lint-allow: harness chrome */
+  font-variant-numeric: tabular-nums;
+}
+.proto-panel-contrast + .proto-panel-contrast {
+  border-top: 0;
+  padding-top: 2px; /* design-lint-allow: harness chrome */
+}
+.proto-panel-contrast[data-fail] {
+  color: rgba(255, 150, 140, 0.95); /* design-lint-allow: harness chrome */
+}
+
+/* Phones: a bar at the bottom; its title opens the controls. */
+@media (width < 48rem) {
+  .proto-panel {
+    left: 8px; /* design-lint-allow: harness chrome */
+    right: 8px; /* design-lint-allow: harness chrome */
+    bottom: 8px; /* design-lint-allow: harness chrome */
+    width: auto;
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+  .proto-panel-head {
+    margin-bottom: 0;
+  }
+  .proto-panel[data-open] .proto-panel-head {
+    margin-bottom: 8px; /* design-lint-allow: harness chrome */
+  }
+  .proto-panel-toggle {
+    pointer-events: auto;
+  }
+  .proto-panel-toggle::after {
+    content: " ▴";
+  }
+  .proto-panel[data-open] .proto-panel-toggle::after {
+    content: " ▾";
+  }
+  .proto-panel:not([data-open]) .proto-panel-body {
+    display: none;
+  }
+}
+
+/* Room under the action bar, so it can scroll clear of the panel. */
+.proto-panel-room {
+  flex: none;
+  height: 72px; /* design-lint-allow: harness chrome, clears the closed panel */
+}
+/* Only while the panel is open: closed, it's a pill the 72px already clears. (The loaders are a
+ * fixed layer centered on the viewport, 2026-11-26, so the room no longer moves them.) */
+/* While the Walkthrough is on screen from 768px, the set switcher sits above its pager bar (sets.css),
+ * 80px up; at the page's end the bar rests on this room, so the room clears the switcher too. */
+@media (width >= 48rem) {
+  :root:has(nav[aria-label="Marks"]) .proto-panel-room:not([data-open]) {
+    height: 136px; /* design-lint-allow: harness chrome, the switcher's 80px up + 36px + 20px */
+  }
+}
+/* Under 768px the set switcher sits on the closed bar (sets.css), so the page's end clears both. */
+@media (width < 48rem) {
+  .proto-panel-room {
+    height: 120px; /* design-lint-allow: harness chrome, clears the bar and the switcher on it */
+  }
+}
+@media (width >= 48rem) {
+  .proto-panel-room[data-open] {
+    height: 380px; /* design-lint-allow: harness chrome, clears the open panel */
+  }
+}
+
+.proto-panel-line {
+  color: rgba(255, 255, 255, 0.7); /* design-lint-allow: harness chrome */
+  font-variant-numeric: tabular-nums;
+}
+.proto-panel-line[data-level="edge"] {
+  color: rgba(255, 214, 120, 0.95); /* design-lint-allow: harness chrome */
+}
+.proto-panel-line[data-level="fail"] {
+  color: rgba(255, 150, 140, 0.95); /* design-lint-allow: harness chrome */
+}
+
+.proto-panel-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.proto-panel-switch input {
+  width: 16px; /* design-lint-allow: harness chrome */
+  height: 16px; /* design-lint-allow: harness chrome */
+  accent-color: rgba(255, 255, 255, 0.92); /* design-lint-allow: harness chrome */
+}
+
+/* /proto/paste additions: labelled rows of segmented buttons, and sample chips. */
+.proto-panel-rowhead {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.7); /* design-lint-allow: harness chrome */
+}
+.proto-panel-seg-wide {
+  margin-left: 0;
+  flex-wrap: wrap;
+  border-radius: 14px; /* design-lint-allow: harness chrome */
+}
+.proto-panel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px; /* design-lint-allow: harness chrome */
+  padding-top: 2px; /* design-lint-allow: harness chrome */
+}
+.proto-panel-chips button {
+  height: 26px; /* design-lint-allow: harness chrome */
+  padding: 0 10px; /* design-lint-allow: harness chrome */
+  border-radius: 999px; /* design-lint-allow: harness chrome */
+  background: rgba(255, 255, 255, 0.08); /* design-lint-allow: harness chrome */
+  color: #fff; /* design-lint-allow: harness chrome */
+}
+.proto-panel-chips button:hover,
+.proto-panel-seg button:hover {
+  background: rgba(255, 255, 255, 0.14); /* design-lint-allow: harness chrome */
+}
+
+/* /proto/paste: the panel opens from its title at every width, so it never covers the page
+   being judged until it's wanted. */
+.proto-panel-toggle {
+  pointer-events: auto;
+}
+.proto-panel-toggle::after {
+  content: " ▴";
+}
+.proto-panel[data-open] .proto-panel-toggle::after {
+  content: " ▾";
+}
+.proto-panel:not([data-open]) {
+  width: auto;
+}
+.proto-panel:not([data-open]) .proto-panel-head {
+  margin-bottom: 0;
+}
+.proto-panel:not([data-open]) .proto-panel-body {
+  display: none;
+}
+
+/* The real read's note sits at the foot of the loader's layer, 32px up (ReadProgress); here it
+   also clears the panel, closed, at the bottom (the same room as .proto-panel-room). */
+:root:has(.proto-panel) [data-read-note] {
+  margin-bottom: 72px; /* design-lint-allow: harness chrome, clears the closed panel */
+}
+@media (width < 48rem) {
+  :root:has(.proto-panel) [data-read-note] {
+    margin-bottom: 120px; /* design-lint-allow: harness chrome, clears the bar and the switcher on it */
+  }
+}
