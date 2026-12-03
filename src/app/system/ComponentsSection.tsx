@@ -9,6 +9,8 @@ import {
   Button,
   FloatingPill,
   IconButton,
+  Tooltip,
+  TooltipGroup,
   MoonIcon,
   PlayIcon,
   ReadingIcon,
@@ -234,6 +236,44 @@ export function ComponentsSection() {
         <Cell label="Two loops, 3.3s, run before the reading; under reduced motion the bars hold still">
           <Loader>Putting your reading together</Loader>
         </Cell>
+      </Block>
+
+      <Block id="tooltip" title="Tooltip" count="closed, open, live">
+        <Row>
+          {(["light", "dark"] as const).map((theme) => (
+            <div key={theme} data-theme={theme} className="flex flex-col items-start gap-2 rounded-chart bg-page p-4 pb-12">
+              <FloatingPill role="group" aria-label={`View, ${theme}`}>
+                <TooltipGroup>
+                  <Tooltip label="Reading">
+                    <IconButton icon={<ReadingIcon />} label="Reading" pressed />
+                  </Tooltip>
+                  <Tooltip label="Walkthrough" open>
+                    <IconButton icon={<PlayIcon />} label="Walkthrough" tabIndex={-1} />
+                  </Tooltip>
+                </TooltipGroup>
+              </FloatingPill>
+            </div>
+          ))}
+          <Cell label="live: hover (450ms, then at once between them) or tab to a button; Escape hides it">
+            <div className="pb-8">
+              <FloatingPill role="group" aria-label="View, live">
+                <TooltipGroup>
+                  <Tooltip label="Reading">
+                    <IconButton icon={<ReadingIcon />} label="Reading" pressed />
+                  </Tooltip>
+                  <Tooltip label="Walkthrough">
+                    <IconButton icon={<PlayIcon />} label="Walkthrough" />
+                  </Tooltip>
+                </TooltipGroup>
+              </FloatingPill>
+            </div>
+          </Cell>
+          <Cell label="closed: nothing shows">
+            <Tooltip label="Light theme" open={false}>
+              <IconButton icon={<SunIcon />} label="Light theme" tabIndex={-1} />
+            </Tooltip>
+          </Cell>
+        </Row>
       </Block>
 
       <Block id="icon-button" title="IconButton" count="unselected or selected">

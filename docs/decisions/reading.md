@@ -1834,3 +1834,46 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **At 768 and 390:** as before (the illustration at 80, the drop box at 423 and 434).
 - **`/system`** lists `spacing-9` in the scale and `paste-start` among the roles, read from `globals.css`.
 
+### 2026-12-03: Tooltips on the view switch (on the branch)
+
+**Adi wants to see** the view switch's two options, Reading and Walkthrough, named on desktop. There was no tooltip: the old one, a dark label, was removed in 3d49d1b, and the theme switch has none. So there's a new `Tooltip` in `src/components/ui`, built to DESIGN.md (`pills.md`, "Tooltip"), not a one-off in the switch.
+
+**Look:** the floating pill's own tokens, a pill with a 1px edge and no shadow:
+
+- `bg-surface`, `ring-1 ring-nav-edge`, `rounded-nav`;
+- `text-caption` in `text-ink`, `px-2.5 py-1`;
+- `mt-2` under the button, which is 4px under the switch's pill.
+
+It's centered on its button, so it never covers the other one. It's kept 8px (`spacing-2`) inside the viewport if it would cross an edge.
+
+**Behavior** (emil-interaction-details):
+
+| Question | What it does |
+| --- | --- |
+| Intent | the first hover waits 450ms, mouse with a fine, hovering pointer only; a tap's emulated mouse events are ignored |
+| Repetition | moving to the other option while one is open, or within 300ms of it closing, opens it at once with no fade (one `TooltipGroup` for the switch) |
+| Paths | it closes at once on leave: a label, not content to move into |
+| Patience | Escape hides it; pressing the button hides it |
+
+- **Keyboard focus** (`:focus-visible`) shows it.
+- **Fade:** 150ms ease-out in, none under reduced motion.
+- **Screen readers:** the label is `aria-hidden` and the buttons keep their names, so each option is heard once ("button Reading, pressed", "button Walkthrough").
+
+**Workbench:** "Switch tooltips" (`tips=off`), On by default as on "/", Off to compare.
+
+**Checked** on a production build, on the reading page:
+
+- **At 1440 and 1024, light and dark:**
+  - the first hover opened after 453–468ms with a 150ms fade;
+  - moving to the other option opened it within 30ms with no fade, and closed the first;
+  - leaving closed it within 30ms;
+  - 400ms later the next hover waited again;
+  - Tab showed it, and Escape hid it;
+  - it sits 1170–1270 × 56–83 at 1440 (824–924 at 1024), inside the viewport and clear of the other button;
+  - the accessibility tree has just the two named buttons.
+- **On touch,** a tap showed nothing.
+- **Under reduced motion** there's no transition.
+- **With `tips=off`** there's no tooltip element.
+- **On "/"** it shows on hover.
+- **`/system`** shows it held open on the switch in light and dark, a live one, and the closed state.
+
