@@ -53,3 +53,17 @@ test("Inverted (a candidate): the ink as the fill, the page color as the text, S
   for (const token of ["rounded-tag", "bg-tooltip-inverted", "text-page", "shadow-tooltip-soft", "text-caption", "mt-2"]) assert.ok(inverted.includes(token), token);
   for (const token of ["ring-1", "text-ink", "bg-surface"]) assert.ok(!inverted.includes(token), token);
 });
+
+test("weight (a candidate): caption by default, or a caption role 25, 50 or 75 heavier", () => {
+  const cls = (weight?: "385" | "410" | "435") =>
+    renderToStaticMarkup(
+      <Tooltip label="Walkthrough" open variant="inverted" weight={weight}>
+        <IconButton icon={<PlayIcon />} label="Walkthrough" />
+      </Tooltip>,
+    ).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1].split(" ");
+  assert.ok(cls().includes("text-caption"));
+  for (const w of ["385", "410", "435"] as const) {
+    assert.ok(cls(w).includes(`text-caption-${w}`), w);
+    assert.ok(!cls(w).includes("text-caption"), `${w}: one type role`);
+  }
+});

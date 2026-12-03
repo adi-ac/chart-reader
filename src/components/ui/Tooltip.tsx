@@ -67,6 +67,11 @@ const LOOK: Record<TooltipVariant, string> = {
   inverted: "rounded-tag bg-tooltip-inverted text-page shadow-tooltip-soft",
 };
 
+// CANDIDATE (2026-12-03, Adi to pick): the text's weight. "360" is caption's own; the others are
+// caption roles 25, 50 and 75 heavier (text-caption-385, -410, -435 in globals.css).
+export type TooltipWeight = "360" | "385" | "410" | "435";
+const TYPE: Record<TooltipWeight, string> = { "360": "text-caption", "385": "text-caption-385", "410": "text-caption-410", "435": "text-caption-435" };
+
 export type TooltipProps = {
   // The words, the same as the control's accessible name.
   label: string;
@@ -75,9 +80,10 @@ export type TooltipProps = {
   // Held open, for /system's examples.
   open?: boolean;
   variant?: TooltipVariant;
+  weight?: TooltipWeight;
 };
 
-export function Tooltip({ label, children, open: held, variant = "pill" }: TooltipProps) {
+export function Tooltip({ label, children, open: held, variant = "pill", weight = "360" }: TooltipProps) {
   const id = useId();
   const own = useGroupState();
   const group = useContext(GroupContext) ?? own;
@@ -127,7 +133,7 @@ export function Tooltip({ label, children, open: held, variant = "pill" }: Toolt
     const over = r.right - (window.innerWidth - margin);
     const under = margin - r.left;
     setShift(over > 0 ? -over : under > 0 ? under : 0);
-  }, [open, label]);
+  }, [open, label, weight]);
 
   const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -157,7 +163,8 @@ export function Tooltip({ label, children, open: held, variant = "pill" }: Toolt
         data-open={open || undefined}
         style={shift ? { marginLeft: shift } : undefined}
         className={cx(
-          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 text-caption",
+          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1",
+          TYPE[weight],
           LOOK[variant],
           open ? "visible opacity-100" : "invisible opacity-0",
           open && !instant && !held && "transition-opacity duration-150 ease-out motion-reduce:transition-none",
