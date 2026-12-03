@@ -1,0 +1,105 @@
+/* Workbench chrome (/proto/paste): the sample-set switcher. Not part of ChartReader and not a
+   design decision, so it uses no project tokens; each raw value carries a lint allowance.
+   Delete with src/app/proto. Written for this repo (2026-12-03). */
+.wb-sets {
+  position: fixed;
+  /* design-lint-allow: harness chrome, the panel's inset */
+  left: 16px;
+  /* design-lint-allow: harness chrome, the panel's inset */
+  bottom: 16px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: stretch;
+  /* design-lint-allow: harness chrome, 36px tall: the panel's room heights count on it */
+  height: 36px;
+  /* design-lint-allow: harness chrome */
+  padding: 3px;
+  box-sizing: border-box;
+  /* design-lint-allow: harness chrome */
+  border-radius: 8px;
+  /* design-lint-allow: harness chrome, matches the panel */
+  background: rgb(28, 28, 30);
+  /* design-lint-allow: harness chrome, matches the panel */
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: system-ui, sans-serif;
+  /* design-lint-allow: harness chrome */
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+}
+
+.wb-sets button {
+  display: flex;
+  align-items: center;
+  /* design-lint-allow: harness chrome */
+  padding: 0 10px;
+  border: 0;
+  /* design-lint-allow: harness chrome */
+  border-radius: 5px;
+  background: none;
+  /* design-lint-allow: harness chrome */
+  color: rgba(255, 255, 255, 0.6);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wb-sets button:hover {
+  /* design-lint-allow: harness chrome */
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.wb-sets button[aria-pressed="true"] {
+  /* design-lint-allow: harness chrome */
+  background: rgba(255, 255, 255, 0.16);
+  /* design-lint-allow: harness chrome */
+  color: rgb(255, 255, 255);
+}
+
+.wb-sets button:focus-visible {
+  /* design-lint-allow: harness chrome, as the panel's */
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+
+/* The start-over button, set apart from the sets by a hairline. */
+.wb-sets .wb-sets-again {
+  /* design-lint-allow: harness chrome */
+  margin-left: 3px;
+  /* design-lint-allow: harness chrome */
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  /* design-lint-allow: harness chrome */
+  border-radius: 0 5px 5px 0;
+}
+
+/* While the Walkthrough is on screen from 768px its pager bar is held at the bottom (63px tall),
+ * so the switcher sits 16px above it rather than over Back. */
+@media (width >= 48rem) {
+  :root:has(nav[aria-label="Marks"]) .wb-sets {
+    /* design-lint-allow: harness chrome, 16px above the Walkthrough's pager bar */
+    bottom: 80px;
+  }
+}
+
+/* Under 768px the panel is a bar across the bottom (panel.css), so the switcher sits on it: 8px in
+ * from the left, as the bar is, and 8px above the closed bar. While the bar is open, it steps
+ * aside. */
+@media (width < 48rem) {
+  .wb-sets {
+    /* design-lint-allow: harness chrome, the bar's inset */
+    left: 8px;
+    /* design-lint-allow: harness chrome, 8px above the closed bar (8 + 48 + 8) */
+    bottom: 64px;
+  }
+  :root:has(.proto-panel[data-open]) .wb-sets {
+    display: none;
+  }
+}
+
+/* Four sets on one line need less padding on narrow phones. */
+@media (width < 25rem) {
+  .wb-sets button {
+    /* design-lint-allow: harness chrome */
+    padding: 0 7px;
+  }
+}
