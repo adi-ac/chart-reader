@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import { NavBar } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ViewToggle } from "@/components/app/ViewToggle";
-import { type WalkthroughLayout, setWalkthroughLayout, useReadingView } from "@/components/app/readingView";
 import { DEFAULT_SETTINGS, type Freeze, PasteFlow, type PasteNote, type Sample, type Settings, sampleFile } from "@/components/app/PasteFlow";
 import { READ_ESTIMATE_MS } from "@/lib/paste/countdown";
 import { type Verdict, judgeClipboard, judgeFile } from "@/lib/paste/intake";
@@ -100,20 +99,6 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
-// The Walkthrough's desktop layout, from 1024px (Adi, 2026-12-03; readingView.ts).
-const WLAYOUT: Option<WalkthroughLayout>[] = [
-  { value: "center", label: "Centered" },
-  { value: "top", label: "Top" },
-  { value: "side", label: "Side by side" },
-  { value: "beside", label: "Claim beside chart" },
-];
-const WLAYOUT_NOTE: Record<WalkthroughLayout, string> = {
-  center: "Today's: the header, chart and claim in one column, centered between the header row and the bar.",
-  top: "Today's column, from the top: it starts under the header row where the reading does.",
-  side: "The reading's two columns: the header and the claim on the left, the chart on the right, where the reading has it.",
-  beside: "The header on top, then the chart on the left with the claim beside it.",
-};
-
 function Seg<T extends string | number>({
   label,
   options,
@@ -167,7 +152,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
-  const { walkthroughLayout } = useReadingView();
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -181,7 +165,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
-    setWalkthroughLayout(pick(WLAYOUT, p.get("wlayout"), "center"));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -268,16 +251,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="The read takes" options={READ} value={settings.readMs} onChange={(v) => set("readMs", "read", v)} />
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
-          <Seg
-            label="Walkthrough on desktop"
-            options={WLAYOUT}
-            value={walkthroughLayout}
-            onChange={(v) => {
-              setWalkthroughLayout(v);
-              setParam("wlayout", v);
-            }}
-            readout={`${WLAYOUT_NOTE[walkthroughLayout]} Desktop only (1024 pixels and wider); phones and tablets are the same in all four.`}
-          />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
               <span>Paste a sample</span>

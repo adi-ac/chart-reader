@@ -13,8 +13,9 @@
 // - the current claim's note, under "What it shows · Claim 2 of 8", with its tag, range and status
 //   as the reading shows them. No actions;
 // - MarkPager in a bar: Back, a marker per claim, Next. From 640px it's held at the bottom of the
-//   viewport. From 1024px the header, chart and note are centered between the header row and the
-//   bar; on tablets (640–1023px) they start at the top, as the reading does (Adi, 2026-12-03).
+//   viewport. At every width the header, chart and note start at the top, page-start under the
+//   header row, as the reading does (tablets and desktops: Adi, 2026-12-03; desktops were centered
+//   between the header row and the bar until then).
 //   Under 640px (Adi, 2026-12-02) it's in the page's flow at the end, after the note, like the
 //   reading's action bar, so you scroll down to it; phones keep the content at the top. At every
 //   width the note's room is the reading's longest note, so nothing moves as you step: on a phone,
@@ -26,13 +27,6 @@
 //   reading's instead (Adi, 2026-12-03), so switching views moves nothing: the header and the
 //   section header untrimmed, block between them and the chart, and the reading's caption room
 //   and section gap under it.
-// Desktop layout options (Adi, 2026-12-03, a workbench option, readingView.ts): from 1024px, "center"
-// (the default, above), "top" (the same column from the top, page-start under the header row, as
-// the reading starts), "side" (the reading's two columns: the header and the claim on the left, the
-// chart on the right, where the reading has them, so switching views moves neither) and "beside"
-// (the header on top in the left column's width, then the chart on the left with the claim beside
-// it, from its top). The two-column ones use the reading's content column. Under 1024px every
-// option is the layout above, and the bar is the same in all four.
 // The left and right arrow keys step too, wherever focus is but in a field (they're not character
 // keys, and nothing else on this page uses them). A screen reader hears each new note (aria-live).
 import type { StaticImageData } from "next/image";
@@ -41,7 +35,6 @@ import { ChartBand, ChartFigure, ChartMark, MarkPager, MarkPairs, NoteText, Read
 import type { ReadingScreen } from "@/lib/reading/screen";
 import { cx } from "@/components/ui/cx";
 import { Meta } from "./ReadingView";
-import { useReadingView } from "./readingView";
 
 export type WalkthroughProps = {
   reading: ReadingScreen<StaticImageData>;
@@ -76,49 +69,26 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
   }, [setIndex]);
 
   const select = useCallback((id: string) => go(claims.findIndex((c) => c.id === id)), [go, claims]);
-  const { walkthroughLayout: layout } = useReadingView();
-  const twoColumns = layout === "side" || layout === "beside";
   if (!current) return null;
 
   return (
     <main className="flex w-full flex-1 flex-col">
-      {/* From 1024px the content is centered in the room between the header row and the bar; when
-          it's taller than that room, the room grows with it, so it starts at the top and scrolls,
-          never under either bar. Phones and tablets start at the top, page-start under the header
-          row, as the reading does (tablets: Adi, 2026-12-03). */}
-      <div
-        className={cx(
-          "flex flex-1 flex-col px-gutter pt-page-start pb-block sm:pb-page-start",
-          layout === "center" && "side:justify-center",
-          // The two-column layouts take the reading's content column, gutter inside it.
-          twoColumns && "side:px-0",
-        )}
-      >
+      {/* The content starts at the top, page-start under the header row, as the reading does, at
+          every width (Adi, 2026-12-03: desktops were centered between the header row and the bar,
+          and Top was picked on the workbench over Centered, Side by side and Claim beside chart).
+          It scrolls when it's taller than the room, never under either bar. */}
+      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block sm:pb-page-start">
         {/* The text column: on tablets (640–1023px) the reading's own, the content column inside
             the gutter (max-w-page), so switching views doesn't re-wrap the text (Adi, 2026-12-03);
             560px on phones, where that's the full width anyway, and 618px from 1024px. */}
-        <div
-          className={cx(
-            "mx-auto w-full max-w-chart sm:max-w-page",
-            twoColumns ? "side:grid side:grid-cols-2 side:items-start side:gap-x-column side:px-gutter" : "side:max-w-question",
-            // "side": the chart spans both rows on the right; the header's row is only as tall as
-            // the header, so the claim starts block under it (grid-rows-head).
-            layout === "side" && "side:grid-rows-head",
-          )}
-        >
+        <div className="mx-auto w-full max-w-chart sm:max-w-page side:max-w-question">
           <ReadingHeader trim="not-tablet" layout="side" overline={reading.overline} headline={reading.headline} subheading={reading.subheading ?? undefined} />
           <MarkPairs active={current.id} onSelect={select}>
             {/* The subheading's baseline → the chart: block (48px, Adi, 2026-12-02), the same as
                 the chart → "What it shows"'s capitals. On tablets the header isn't trimmed, as in
                 the reading, so it's the reading's block from its line box. The chart keeps its size on tablets: 560px
                 (max-w-chart), centered in the wider text column; from 1024px the column's 618px. */}
-            <div
-              className={cx(
-                "mx-auto mt-block w-full max-w-chart side:max-w-none",
-                layout === "side" && "side:col-start-2 side:row-span-2 side:row-start-1 side:mt-0",
-                layout === "beside" && "side:col-start-1 side:row-start-2",
-              )}
-            >
+            <div className="mx-auto mt-block w-full max-w-chart side:max-w-none">
               <ChartFigure layout="side" image={reading.image} imageTone={imageTone} alt={reading.alt}>
                 <ChartBand id={current.id} kind="claim" areas={current.areas} />
                 {claims.map((c) => (
@@ -138,16 +108,7 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
                 load) and nothing moves as you step, phones included (Adi, 2026-12-02). On tablets
                 it spans the text column, as the header does, with no list marker (Adi,
                 2026-12-03). */}
-            <section
-              aria-live="polite"
-              aria-labelledby="walkthrough-note"
-              className={cx(
-                "mt-block grid sm:mt-section side:mt-block",
-                layout === "side" && "side:col-start-1 side:row-start-2",
-                // "beside": from the chart's top, beside it.
-                layout === "beside" && "side:col-start-2 side:row-start-2",
-              )}
-            >
+            <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid sm:mt-section side:mt-block">
               {claims.map((c, i) => {
                 const isCurrent = i === index;
                 return (
