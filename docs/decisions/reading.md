@@ -1419,3 +1419,159 @@ Adi approved merging the branch into main. Three things decided with it:
 - **Phones' Back and Next are filled, arrow-only buttons** (Adi signs off by approving this merge): primary 38px squares (`Button size="icon-compact"`), named "Back" and "Next", with the 44px touch circle, pulled 4px into the gutter. From 640px they keep their words. It's the second single-icon action after the questions page's Back (`DESIGN.md`, "Choosing between look-alikes").
 - **The phone note area stays reserved at the longest note's height** (Adi's decision), so Back and Next don't move as you step while scrolled to the bottom, though it leaves an empty band under a short note on Pew watchdog (up to 195px at 390, 223px at 320) and BLS productivity (150px, 176px).
 
+### 2026-12-02: The site's icons and share metadata (on the branch)
+
+Adi's icon and share card. Favicon and touch icon only: no web manifest or Android icons (Adi's choice).
+
+- **The icon** was Phosphor's "presentation-chart" in the dark primary colors for a day; it's replaced by Adi's own mark (below, "ChartReader's mark"), and Phosphor's icon and its credit are gone with it. Phosphor isn't used anywhere else.
+- **Share metadata** (`layout.tsx`):
+  - Open Graph: title "ChartReader", the description, `siteName`, type `website`, url "/".
+  - The Twitter card is `summary_large_image`.
+  - The image is Adi's `opengraph-image.jpg` (1200 × 630), with its alt text in `opengraph-image.alt.txt`: "ChartReader reading a BLS labor productivity chart: a headline and subheading beside the chart with numbered marks, and the reading's claims and limits below."
+  - Next 16 gives the Twitter card the same image (`twitter:image`, with its alt, type and size), so there's no separate `twitter-image`.
+  - `page.tsx` no longer sets its own Open Graph and Twitter card (it had a `summary` card), so the layout's apply.
+  - **Checked** in the built `<head>`: `og:image` is `https://adi-chartreader.vercel.app/opengraph-image.jpg?…` (absolute, from `metadataBase`), 1200 × 630, `image/jpeg`, with `og:image:alt`, and there are `twitter:card` `summary_large_image` and `twitter:image`.
+- **Theme color** (`viewport` in `layout.tsx`): the page's color by the device's setting, light #fcfcfc (`oklch(0.99 0 0)`) and dark #131313 (`oklch(0.185 0 0)`), as two `theme-color` tags with `prefers-color-scheme` media. The in-app theme switch can't reach them.
+- **robots.txt** (`robots.ts`): allows "/", and disallows `/proto`, `/system`, `/test-screen` and `/test-questions`, which are noindex already. No sitemap for one page.
+- **`/system`** has an Icons section: the icon at 16, 32 and 48 and the favicon at 16 and 32 on light and dark, the touch icon at 180, and the share image with its alt text.
+
+### 2026-12-03: ChartReader's mark, "Even rise" (on the branch)
+
+Adi's own mark replaces the Phosphor icon as the site's icon. The sources are his, in `design/brand/`:
+
+- `chartreader-mark.svg`: the favicon, the tile with smoothed corners. `src/app/icon.svg` is this file, byte for byte.
+- `chartreader-mark-square.svg`: the same mark on a full-bleed square tile, the source for the touch icon (iOS rounds it).
+
+**The mark, on an 80 grid** (checked against the files):
+
+- **Shapes:** a circle, a middle bar and a tall bar, rising left to right on one baseline (y 55.3).
+- **Width:** each is 13.6 wide.
+- **Heights:** 13.6 (the circle), 20.4 and 30.6.
+- **Gaps:** the bars are 3.4 apart (x 32.9–46.5, then 49.9–63.5). The circle sits 2.8 from the middle bar, optically matched, measured from its nominal 13.6 size.
+- **Overshoot:** the circle is 2% larger than nominal (r 6.94 for 6.8), so it reads as tall as a 13.6 bar.
+- **Centering:** the group runs 16.5–63.5 nominal, centered on the tile's 40, and spans y 24.7–55.3, centered at 40.
+- **Colors** (all hue 249, the primary's):
+  - the tile `#09426f`, oklch(0.370 0.095 249);
+  - the circle and the middle bar `#578bbd`, oklch(0.621 0.094 249);
+  - the tall bar `#bfdbf8`, oklch(0.880 0.050 249).
+- **Corners:** 60% corner smoothing, the tile at r 15 and the bars at r 3.4, drawn as paths (arcs joined by curves), not `rx`.
+- **One version for both themes:** Adi chose not to switch it by color scheme.
+
+**The files:**
+
+- `scripts/icons.mjs` now reads the two `design/brand` files. Chromium draws each size from the SVG: `favicon.ico` at 16, 32 and 48px from the mark, and `apple-icon.png`, 180 × 180, opaque RGB, from the square.
+- **Checked:** a fresh, separate render of the sources pixel-matches every one of them, with a maximum channel difference of 0.
+
+**Seen** at 16, 32 and 48 on mock light and dark tab bars (at 1× and 2×), and at 180, rounded as iOS would and square:
+
+- **Nothing looks off.** At every size the circle and two rising bars read as a chart.
+- **At 16px on a 1× screen** it still reads, with two things to know:
+  - the circle is a dot of about 3px, and the shapes' edges are soft, because they fall between pixels (a 13.6 width is 2.7px);
+  - the circle and the middle bar are 2.9:1 against the tile and the tall bar 7.3:1, so the tall bar leads, as drawn.
+- **At 2×, 32 and 48** it's crisp.
+- **On a dark tab bar** the tile (#09426f) stands clear of the strip, where the Phosphor icon's navy tile almost vanished.
+- **At 180** the mark sits centered.
+
+### 2026-12-03: The mark's tile, lighter for Safari (on the branch)
+
+- **Why:** Safari put a white plate behind the dark-mode favicon: the `#09426f` tile (oklch 0.370) was too dark against its tab bar, only 1.59:1 against a #1f1f1f bar. The earlier check ("On a dark tab bar the tile stands clear of the strip") was a mock Chrome tab bar; Safari judges it for itself.
+- **Adi's pick** (`design/brand/`, 090abbd), all hue 249; geometry and the 60% corner smoothing unchanged:
+  - **The tile:** ChartReader's blue at L 0.55, as a top-to-bottom gradient, L 0.55 ± 0.08 with the light end on top: `#4d8ecb`, oklch(0.630 0.114 249), to `#195e98`, oklch(0.471 0.115 249). It's a `linearGradient` in both files.
+  - **The circle and the middle bar:** `#84b3e2`, oklch(0.751 0.085 249).
+  - **The tall bar:** `#e8f3ff`, oklch(0.959 0.020 250).
+- **The files:** `src/app/icon.svg` is `chartreader-mark.svg`, byte for byte. `favicon.ico` (16, 32, 48) and `apple-icon.png` (180, opaque RGB, from the square) were made again with `scripts/icons.mjs`.
+- **Checked:**
+  - **Pixels:** all four match a fresh render with a maximum channel difference of 0.
+  - **The gradient is drawn, not flattened:** down the touch icon's left edge the tile runs from `#4c8dca` at the top through `#3376b1` to `#195e98` at the bottom, 110 distinct colors.
+- **Against a dark tab bar (#1f1f1f):**
+  - the tile's average, `#3476b2`, oklch(0.552 0.115 249), is **3.44:1**, up from 1.59:1;
+  - its top is 4.75:1 and its bottom 2.43:1.
+- **The trade:** on the lighter tile the mark's own shapes stand out less than they did on the dark one.
+  - The circle and the middle bar are 2.1–2.5:1 against the tile behind them (2.9:1 before).
+  - The tall bar is 3.8–4.9:1 (7.3:1 before).
+- **Seen** at 16, 32 and 48 on mock light and dark tab bars (1× and 2×), and at 180, rounded as iOS would and square:
+  - **Nothing looks off.** The tile now stands clearly apart from a dark bar and still reads on a light one.
+  - **At 16px on a 1× screen** the circle and the middle bar are softer than before, and the near-white tall bar leads. The rising shape still reads.
+  - **At 2×, 32 and 48** it's crisp, and at 180 it's centered with the gradient visible.
+- **Not checked:** Safari itself, which isn't available here. Whether it still draws a plate is for Adi to confirm on his Mac.
+
+### 2026-12-03: The mark's gradient, its top darkened (on the branch)
+
+**Adi's pick** (`design/brand/`, d6824ac). Geometry and the 60% corner smoothing are unchanged.
+
+- **The tile** is a gradient from top to bottom:
+  - top: `#2869a4`, oklch(0.509 0.114 249), L 0.51 (it was `#4d8ecb`, L 0.630);
+  - bottom: `#195e98`, oklch(0.471 0.115 249), L 0.471, unchanged.
+- **The circle and the middle bar:** `#72a0ce`, oklch(0.691 0.084 249) (were `#84b3e2`).
+- **The tall bar:** `#e5f2ff`, oklch(0.955 0.022 248) (was `#e8f3ff`).
+
+**The files.** `src/app/icon.svg` is `chartreader-mark.svg`, byte for byte. `favicon.ico` (16, 32, 48) and `apple-icon.png` (180, opaque RGB, from the square) were made again with `scripts/icons.mjs`.
+
+**Checked.**
+
+- **Pixels:** all four match a fresh render with a maximum channel difference of 0.
+- **The gradient is drawn,** not flattened: 34 distinct colors down the touch icon's left edge, from `#2869a4` through `#20639e` to `#195e98`. It's a gentle ramp now that the ends are close.
+
+**Contrast**, WCAG ratios:
+
+| | Ratio | Before |
+| --- | --- | --- |
+| The tile's average, `#20639e`, oklch(0.488 0.115 249), against #1f1f1f | **2.62:1** | 3.44:1 |
+| Its top against #1f1f1f | 2.86:1 | |
+| Its bottom against #1f1f1f | 2.43:1 | |
+| The first tile, `#09426f`, against #1f1f1f (Safari put a plate behind it) | 1.59:1 | |
+| The circle and the middle bar against the tile behind them | 2.26–2.36:1 (2.29:1 against the average) | 2.1–2.5:1 |
+| The tall bar against the tile behind it | 5.30–5.71:1 (5.53:1 against the average) | 3.8–4.9:1 |
+
+**Seen** at 16, 32 and 48 on mock light and dark tab bars (1× and 2×), and at 180, rounded as iOS would and square:
+
+- **Nothing looks off.** The tile still stands apart from a dark bar, and the tall bar reads more strongly than in the last version.
+- **The gradient** is barely visible below 48px (a flat blue there) and shows at 180.
+- **At 16px on a 1× screen** the circle and the middle bar stay soft, as before.
+
+**Not checked: Safari.** The average sits between the first tile, which got the plate (1.59:1), and the last, which Adi didn't report a plate for (3.44:1), so whether Safari plates this one is for Adi to confirm on his Mac.
+
+### 2026-12-03: The mark's gradient top at L 0.57, Adi's final pick
+
+**Adi's final pick** (`design/brand/`, 75437c1), over L 0.63 and L 0.51 above: he approved it with the merge into main ("Merge it"). Geometry and the 60% corner smoothing are unchanged.
+
+- **The tile** is a gradient from top to bottom:
+  - top: `#3b7bb7`, oklch(0.569 0.114 249), L 0.57 (it was `#2869a4`, L 0.509);
+  - bottom: `#195e98`, oklch(0.471 0.115 249), unchanged.
+- **The circle and the middle bar:** `#7ba9d8`, oklch(0.720 0.085 250) (were `#72a0ce`).
+- **The tall bar:** `#e5f2ff`, oklch(0.955 0.022 248), unchanged.
+
+**The files.** `src/app/icon.svg` is `chartreader-mark.svg`, byte for byte. `favicon.ico` (16, 32, 48) and `apple-icon.png` (180, opaque RGB, from the square) were made again with `scripts/icons.mjs`.
+
+**Checked.**
+
+- **Pixels:** all four match a fresh render with a maximum channel difference of 0.
+- **The gradient is drawn:** 77 distinct colors down the touch icon's left edge, `#3a7ab6` → `#2a6ca7` → `#195e98`.
+
+**Contrast**, WCAG ratios:
+
+| | L 0.57 (this) | L 0.51 | L 0.63 |
+| --- | --- | --- | --- |
+| The tile's average against #1f1f1f | **2.99:1** (`#2a6ca8`, oklch 0.519 0.116 249) | 2.62:1 | 3.44:1 |
+| Its top against #1f1f1f | 3.69:1 | 2.86:1 | 4.75:1 |
+| Its bottom against #1f1f1f | 2.43:1 | 2.43:1 | 2.43:1 |
+| The circle and the middle bar against the tile behind them | 2.18–2.44:1 (2.23:1 against the average) | 2.26–2.36:1 | 2.1–2.5:1 |
+| The tall bar against the tile behind it | 4.45–5.30:1 (4.85:1 against the average) | 5.30–5.71:1 | 3.8–4.9:1 |
+
+The first `#09426f` tile, which Safari put a plate behind, was 1.59:1.
+
+**Seen** at 16, 32 and 48 on mock light and dark tab bars (1× and 2×), and at 180, rounded as iOS would and square:
+
+- **Nothing looks off.** The tile stands apart from both bars.
+- **The gradient** shows at 48 and 180 and is faint at 16 and 32.
+- **At 16px on a 1× screen** the circle and the middle bar stay soft and the tall bar leads, as in the earlier versions.
+
+**Not checked: Safari.** Whether it plates this tile is for Adi to confirm on his Mac.
+
+**Merged into main** with Adi's approval ("Merge it"):
+
+- the mark at top L 0.57, as `icon.svg`, `favicon.ico` and `apple-icon.png`;
+- the share image and its metadata;
+- the theme color;
+- `robots.txt`.
+
