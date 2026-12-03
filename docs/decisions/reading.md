@@ -710,7 +710,7 @@ Adi's decisions: real reads are open to anyone, **5 per visitor per day** and a 
 - **Duration:** about 6,000 output tokens over two calls, plus each call's time to first token. Estimated at 1.5 to 3 minutes (roughly 40 to 80 tokens a second), a retried read twice that. **Measured once (2026-11-28):** the first real read, on the preview from a browser (BLS productivity's PNG through Choose file), took 50.5 s in `/api/read` and cost $0.20 (the workspace's usage), and gave a full reading (9 claims, 5 limits). That fits Hobby's 300 s with room to spare, even for a retried read; one read isn't a distribution, so a slow chart or a slow hour could still be longer. The route sets `maxDuration` to 300 s, the most Vercel's Hobby plan allows with Fluid compute (Pro allows up to 800 s); the read stops at 280 s and answers `timeout`. Not streamed to the page: the page waits with the Loader, whose words move on every 20 s and hold on the last. If real reads often time out on Hobby, the options are Pro with a longer `maxDuration`, or a lower effort.
 - **Results:** a reading goes through the existing flow (the questions, then the reading screen; a different answer still shows "needs a re-read"), with the pasted image on `ChartFigure`, which now takes a runtime image (`ChartImageSource`: `src`, `width`, `height`; a `blob:` or `data:` URL isn't optimized). A failure path goes to the drop box message already built (`failure.ts`, kind `read`).
 - **When there's no reading** (`live.ts`, shown as a file message; Adi's wording, 2026-11-28, where it changed the proposal):
-  - daily limit: "You’ve used today’s 5 chart reads. You can read another after {time}, or try a sample below."
+  - daily limit: "You’ve used today’s 5 chart reads. You can read another after {time}, or try a sample below." (Replaced 2026-12-03 by Adi's wording, below.)
   - monthly cap: "ChartReader has reached this month’s reading limit, so new charts can’t be read until {December 1}. You can still try a sample below." (the first of next month, in the reader's locale)
   - time-out: "Reading this chart took too long. Please try again, or upload a simpler chart."
   - the read gave no usable reading (a refusal, cut off, broke the contract twice): "ChartReader couldn’t finish reading this chart. Please try again, or upload a clearer chart."
@@ -1699,4 +1699,27 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **The markers** are on one row and don't scroll at any tablet width, as before.
 - **Centering:** the markers' middle is within 1px of the bar's, at every step. The 1px is "Back" and "Next" being slightly different widths, and it's the same on desktops.
 - **Phones** (390) and **desktops** (1024, 1440) measure the same before and after.
+
+### 2026-12-03: The daily limit's message, in Adi's words (on the branch)
+
+**The message** a visitor sees when they've used today's reads (`liveMessage`, `src/lib/paste/live.ts`), exactly:
+
+> You’ve reached today’s limit of 5 reads. ChartReader is free, but every read costs a little to run, so a daily limit keeps it free for everyone. You can read another chart after {time}, or try a sample below.
+
+- **The 5** is `DAILY_READS` (`src/lib/read/live/limits.ts`), the limit the server enforces, not a copy. That module imports only a type, so the client can use it.
+- **{time}** is the same reset time as before (the server's `retryAt`), in the same format ("3:08 PM").
+- **Apostrophes are curly**, as elsewhere.
+- **Only this message changed.** The monthly cap's and the others are as they were.
+
+**The workbench's Failures set** has a seventh tile, **Daily limit**:
+
+- It's the BLS productivity chart, marked `refusal: "daily_limit"`.
+- It runs the loader, then comes back with this message, as a real refused read does (a refused file's width), its reset time four hours on.
+- It's a stand-in: the daily limit is the server refusing a read, not a reading, so there was no stored answer to show.
+
+**Checked** on a production build:
+
+- **Wrapping:** 3 lines at 1440 and 768, 620px wide (`max-w-lede`), and 5 lines at 390, in light and dark.
+- **The page stays put:** 18 cases per theme, at 1440, 768 and 390, from the top and partway down, by drop, file picker and paste. Nothing on screen moved.
+  - scrollY is unchanged except at 390 scrolled past the drop box: there it grows by the message's height (143px), so what's on screen stays still.
 

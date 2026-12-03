@@ -146,6 +146,7 @@ const failures: Sample[] = [
   { id: "fail-unreadable", name: "Can’t read at all", note: "hand-written", image: unreadablePhotoImage, reading: failed(unreadablePhotoRead), tokens: tokens(unreadablePhotoRead), credit: STAND_IN },
   { id: "fail-multi", name: "Four charts", note: "crop to one", image: multiChartImage, reading: failed(multiChartRead), tokens: tokens(multiChartRead), credit: "Statista, CC BY-ND" },
   { id: "fail-polar", name: "Polar area", note: "not supported", image: polarAreaImage, reading: failed(polarAreaRead), tokens: tokens(polarAreaRead), credit: "Statista and YouGov, CC BY-ND" },
+  { id: "fail-daily", name: "Daily limit", note: "5 reads used", image: productivityImage, reading: stored(productivityRead), refusal: "daily_limit", credit: BLS },
   { id: "fail-not-chart", name: "Not a chart", note: "not supported", image: notAChartImage, reading: failed(notAChartRead), tokens: tokens(notAChartRead), credit: "An illustration drawn for ChartReader" },
 ];
 

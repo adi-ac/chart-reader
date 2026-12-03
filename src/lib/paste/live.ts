@@ -5,6 +5,7 @@
 //
 import type { Reading } from "@/lib/reading/contract";
 import type { ReadResult } from "@/lib/read/live/handler";
+import { DAILY_READS } from "@/lib/read/live/limits";
 
 /** Whether the server reads for real. Any failure to ask counts as off. */
 export async function readsAreReal(): Promise<boolean> {
@@ -72,7 +73,8 @@ const nextMonth = (now: number) => {
 export function liveMessage(r: Exclude<LiveRead, { ok: true }>, now = Date.now()): string {
   switch (r.code) {
     case "daily_limit":
-      return `You’ve used today’s 5 chart reads. You can read another after ${time(r.retryAt ?? now)}, or try a sample below.`;
+      // Adi's wording (2026-12-03): why there's a limit, then when it lifts.
+      return `You’ve reached today’s limit of ${DAILY_READS} reads. ChartReader is free, but every read costs a little to run, so a daily limit keeps it free for everyone. You can read another chart after ${time(r.retryAt ?? now)}, or try a sample below.`;
     case "monthly_cap":
       return `ChartReader has reached this month’s reading limit, so new charts can’t be read until ${nextMonth(now)}. You can still try a sample below.`;
     case "timeout":
