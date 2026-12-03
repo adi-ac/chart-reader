@@ -131,7 +131,10 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
           at the end, under the note, never over it. Under 640px it's in the flow, after the note
           (Adi, 2026-12-02). */}
       <div className="mt-auto bg-page px-gutter pt-3 pb-pager-end hairline-above sm:sticky sm:bottom-0">
-        <div className="mx-auto w-full max-w-chart side:max-w-question">
+        {/* As wide as the text column: 560px on phones, the reading's content column on tablets
+            (max-w-page, so Back and Next sit on its edges, 24px in from the window's; Adi,
+            2026-12-03) and 618px from 1024px. */}
+        <div className="mx-auto w-full max-w-chart sm:max-w-page side:max-w-question">
           <MarkPager
             aria-label="Marks"
             steps={claims.map((c) => ({ id: c.id, kind: "claim" as const }))}

@@ -1679,3 +1679,24 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **The pager** didn't move over every step.
 - **At the scroll's end** the note sits at least 24px above the bar.
 
+### 2026-12-03: On tablets, Back and Next on the text column's edges (on the branch)
+
+**Adi's change, 640 to 1023px only.**
+
+- **The change:** the pager bar's inner column is the text column, the reading's `max-w-page` inside the gutter (`sm:max-w-page`). So Back's left edge is the column's left edge and Next's right edge is its right edge, 24px in from the window's.
+- **The markers** stay centered between them, on one row.
+- **Unchanged:** the buttons' style (primary, no fill when disabled) and size (`action`, 38px); the bar's hairline, background and safe area; phones (Back and Next pulled 4px into the gutter, a scrolling row at nine claims) and desktops (618px).
+
+**Measured** on a production build at 640, 768, 834 and 1023, light and dark, with seven claims (BLS earnings and CPI) and nine (BLS CPI categories, and a real read):
+
+| Width | Back's left | Next's right | The text column | Before |
+| --- | --- | --- | --- | --- |
+| 640 | 24 | 616 | 24 to 616 | 40 to 600 |
+| 768 | 24 | 744 | 24 to 744 | 104 to 664 |
+| 834 | 24 | 810 | 24 to 810 | 137 to 697 |
+| 1023 | 24 | 999 | 24 to 999 | 231.5 to 791.5 |
+
+- **The markers** are on one row and don't scroll at any tablet width, as before.
+- **Centering:** the markers' middle is within 1px of the bar's, at every step. The 1px is "Back" and "Next" being slightly different widths, and it's the same on desktops.
+- **Phones** (390) and **desktops** (1024, 1440) measure the same before and after.
+
