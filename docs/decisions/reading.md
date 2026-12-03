@@ -1921,9 +1921,13 @@ Adi settled the view switch's tooltip on the workbench: **Inverted**, from Pill,
 
 Adi compared four desktop layouts on the workbench: Centered (today's), Top (the same column from the top), Side by side (the reading's two columns, the header and claim left, the chart right) and Claim beside chart (the header on top, the claim beside the chart). He picked **Top**: from 1024px the header, chart and claim start page-start (48px) under the header row, where the reading starts, instead of being centered between the header row and the bar. Nothing else changed: the 618px column, the gaps, the claim's reserved height and the bar. Phones and tablets already started at the top. The option and its control are gone.
 
-### 2026-12-03: The reading gets the Walkthrough's bands (on the branch)
+### 2026-12-03: The reading gets the Walkthrough's bands (decided)
 
 Adi asked for the Walkthrough's overlays, and their transitions, on the reading too. While a pair is active (a mark or a note hovered, focused or pinned), the reading's chart now shows that note's band (ChartBand): a claim's areas in its pair's hue with the 1.33px edge, or a marked limit's area with its 45° lines, as in the Walkthrough. Moving from one pair to the next is the Walkthrough's Clean overlap. What's new is from nothing and back: with `fade`, the band fades in from nothing (200ms) and fades out to nothing when no pair is active (180ms), ease-out, from where it is; reduced motion 120ms. The Walkthrough keeps its band there at once on entering, as before. A whole-chart limit (no mark) isn't a pair, so it shows no band, as before.
 
 - **The dashed range outlines:** a workbench option, "Reading: dashed range outlines" (`outlines=`). **Off**, the default: as in the Walkthrough, the band alone shows a claim's span, since the two together draw two nested boxes on the same spot. **On**: the outlines stay at rest, as the reading had them, with the band over them while a pair is active. Download reading as image never drew the outlines, so it's unchanged either way.
 - The code: ReadingMarks (the reading's marks and band), `useActivePair` (Mark.tsx), and ChartBand's `fade`.
+
+### 2026-12-03: The reading's dashed range outlines are off (decided)
+
+Adi picked **Off**: the reading no longer draws the dashed outlines round each claim's span. As in the Walkthrough, the band shows what the active pair is about, and the chart shows only the marks at rest. The workbench option is gone. ChartMark's range variant stays in the design system, unused by the app.
