@@ -3,6 +3,7 @@
 // from it. Swatches and bars show the real tokens through var(--…) in a style; the light and dark
 // panels set data-theme on themselves, which the color tokens follow (globals.css), so both
 // themes show side by side whatever the page's own theme.
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Overline, SectionHeader } from "@/components/ui";
 import { NEED, contrast, tokens as colorTokens, type Result } from "@/lib/color/palette";
@@ -311,3 +312,65 @@ export function SurfacesSection() {
     </div>
   );
 }
+
+// ---- Icons ----
+
+export const iconsIntro =
+  "The site's icon and share image, as the browser and a share card get them. The icon is Adi's mark, Even rise (design/brand): a circle and two bars rising on one baseline, on a tile with 60% corner smoothing for tabs and a full-bleed square for iOS, which rounds it itself. One version for light and dark tabs.";
+
+// The sizes a tab and a home screen show, drawn from the files Next serves (src/app). next/image
+// with unoptimized: they're shown as they are, not resized by the image service.
+const TAB_SIZES = [16, 32, 48] as const;
+
+function IconTile({ src, size, label }: { src: string; size: number; label: string }) {
+  return (
+    <li className="flex flex-col items-start gap-2">
+      <Image src={src} width={size} height={size} alt="" unoptimized />
+      <span className="text-caption text-ink-muted">{label}</span>
+    </li>
+  );
+}
+
+export function IconsSection() {
+  return (
+    <div className="flex flex-col gap-block">
+      <Sub id="icons-tab" title="In a tab" count="icon.svg, favicon.ico">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {(["light", "dark"] as const).map((theme) => (
+            <div key={theme} data-theme={theme} className="flex flex-col gap-4 rounded-chart bg-page p-4">
+              <Overline>{theme}</Overline>
+              <ul className="flex flex-wrap items-end gap-6">
+                {TAB_SIZES.map((s) => (
+                  <IconTile key={`svg-${s}`} src="/icon.svg" size={s} label={`icon.svg, ${s}`} />
+                ))}
+                {TAB_SIZES.slice(0, 2).map((s) => (
+                  <IconTile key={`ico-${s}`} src="/favicon.ico" size={s} label={`favicon.ico, ${s}`} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <Note>
+          Sizes in CSS pixels. On an 80 grid: the tile ChartReader&apos;s blue, a top-to-bottom gradient from #3b7bb7 (oklch 0.569 0.114 249)
+          to #195e98 (oklch 0.471 0.115 249), corner radius 15 with 60% smoothing; a circle and the middle bar #7ba9d8 (oklch 0.720 0.085 250);
+          the tall bar #e5f2ff (oklch 0.955 0.022 248). Lighter than the first #09426f tile, which Safari put a plate behind in a dark tab bar
+          (2026-12-03). Each shape is 13.6 wide; the heights rise
+          13.6, 20.4, 30.6; the bars are 3.4 apart (radius 3.4, 60% smoothing), the circle 2.8 from the middle bar, optically matched, with 2%
+          overshoot; the group is centered on the tile.
+        </Note>
+      </Sub>
+      <Sub id="icons-touch" title="On a home screen" count="apple-icon.png, 180 × 180">
+        <ul className="flex flex-wrap items-end gap-6">
+          <IconTile src="/apple-icon.png" size={180} label="apple-icon.png, full bleed: iOS rounds it" />
+        </ul>
+      </Sub>
+      <Sub id="icons-share" title="Share image" count="opengraph-image.jpg, 1200 × 630">
+        <Image src="/opengraph-image.jpg" width={1200} height={630} alt={SHARE_ALT} unoptimized className="h-auto w-full max-w-chart rounded-chart" />
+        <Note>Alt text: {SHARE_ALT}</Note>
+      </Sub>
+    </div>
+  );
+}
+
+const SHARE_ALT =
+  "ChartReader reading a BLS labor productivity chart: a headline and subheading beside the chart with numbered marks, and the reading's claims and limits below.";

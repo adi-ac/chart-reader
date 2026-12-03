@@ -3,8 +3,8 @@
 // links, then one section each, its source named beside its title. ChartReader's sections:
 // Principles (DESIGN.md), Color (palette.ts: every token light and dark, and every contrast
 // pair), Type, Space and Surfaces (globals.css), Statuses and marks (where Triage Desk has its
-// trust signals) and Components (src/components/ui: every component in every variant and
-// state). Everything is the app's own tokens and components; the token sections read the
+// trust signals), Components (src/components/ui: every component in every variant and
+// state) and Icons (the site's icon, touch icon and share image, from src/app). Everything is the app's own tokens and components; the token sections read the
 // source at build time (source.ts). The header row is the real NavBar with the theme switch.
 // Not linked from the app, and noindex.
 import type { Metadata } from "next";
@@ -14,11 +14,13 @@ import { Link, NavBar } from "@/components/ui";
 import { ComponentsSection, StatusSection } from "./ComponentsSection";
 import {
   ColorSection,
+  IconsSection,
   PrinciplesSection,
   SpaceSection,
   SurfacesSection,
   TypeSection,
   colorIntro,
+  iconsIntro,
   spaceIntro,
   surfacesIntro,
   typeIntro,
@@ -39,6 +41,7 @@ const SECTIONS: Section[] = [
   { id: "surfaces", title: "Surfaces", files: "globals.css", intro: surfacesIntro, Body: SurfacesSection },
   { id: "statuses", title: "Statuses and marks", files: "src/components/ui", Body: StatusSection },
   { id: "components", title: "Components", files: "src/components/ui", Body: ComponentsSection },
+  { id: "icons", title: "Icons", files: "src/app: icon.svg, favicon.ico, apple-icon.png, opengraph-image.jpg", intro: iconsIntro, Body: IconsSection },
 ];
 
 export default function SystemPage() {

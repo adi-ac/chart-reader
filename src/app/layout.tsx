@@ -1,14 +1,37 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { applyThemeScript } from "@/components/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
+const DESCRIPTION = "Reads charts you didn’t make: checks the numbers with you, then explains what the chart shows and what it can’t.";
+
 // The app's address (Adi, 2026-11-28), so Open Graph and canonical URLs are absolute. A page's own
 // title reads "<page> · ChartReader"; "/" is just "ChartReader".
+//
+// The site's icons and share card (Adi, 2026-12-02; docs/decisions/reading.md, "The site's icons
+// and share metadata") are files beside this one, which Next turns into tags: icon.svg,
+// favicon.ico and apple-icon.png (scripts/icons.mjs draws the last two from the first), and
+// Adi's share image, opengraph-image.jpg (1200 × 630), with its alt text in
+// opengraph-image.alt.txt. Next uses the same image for the Twitter card (twitter:image), so
+// there's no twitter-image file.
 export const metadata: Metadata = {
   metadataBase: new URL("https://adi-chartreader.vercel.app"),
   title: { default: "ChartReader", template: "%s · ChartReader" },
-  description: "Reads charts you didn’t make: checks the numbers with you, then explains what the chart shows and what it can’t.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", url: "/", siteName: "ChartReader", title: "ChartReader", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "ChartReader", description: DESCRIPTION },
+};
+
+// The browser's bar color: the page's own, light (#fcfcfc, oklch(0.99 0 0)) or dark (#131313,
+// oklch(0.185 0 0)), by the device's setting. The theme switch's choice can't reach it: the meta
+// tags follow prefers-color-scheme.
+export const viewport: Viewport = {
+  themeColor: [
+    // design-lint-allow: theme-color takes a color, not a token: color-page in light mode
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
+    // design-lint-allow: theme-color takes a color, not a token: color-page in dark mode
+    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

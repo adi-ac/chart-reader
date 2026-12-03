@@ -18,8 +18,7 @@ export const metadata: Metadata = {
   title: { absolute: "ChartReader" },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: "/", siteName: "ChartReader", title: "ChartReader", description: DESCRIPTION },
-  twitter: { card: "summary", title: "ChartReader", description: DESCRIPTION },
+  // Open Graph and the Twitter card are the layout's (layout.tsx), with Adi's share image.
 };
 
 export default function Home() {
