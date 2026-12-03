@@ -137,7 +137,9 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
           )}
         />
       </span>
-      {label}
+      {/* A "1" is nudged right by --mark-one-nudge (globals.css): its ink sits left of its
+          outline's centre. The nudge is a translate, so the mark's size and layout don't change. */}
+      {label === "1" ? <span className="translate-x-(--mark-one-nudge)">{label}</span> : label}
     </span>
   );
 }
