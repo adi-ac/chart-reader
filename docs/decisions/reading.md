@@ -1723,3 +1723,30 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **The page stays put:** 18 cases per theme, at 1440, 768 and 390, from the top and partway down, by drop, file picker and paste. Nothing on screen moved.
   - scrollY is unchanged except at 390 scrolled past the drop box: there it grows by the message's height (143px), so what's on screen stays still.
 
+### 2026-12-03: A message out of view takes the page to the top (on the branch)
+
+**Adi's note.** When a message appears in the drop box (any of them: a refused file, not supported, can't read, crop, the daily limit, the monthly cap, a failed or timed-out read, reads off), where the page goes depends on where the visitor is:
+
+- **The message would be out of view above the viewport.** The visitor has scrolled past the drop box, so the page scrolls all the way to the top (scrollY 0) and they see the drop box and its message.
+  - It's smooth, or a jump under reduced motion.
+  - "Out of view" is the message's own box after it renders: its bottom edge above the top of the viewport (below the header row when that's pinned; it isn't, it scrolls away), at the scroll position that keeps what's on screen still.
+- **Any part of it is on screen:** as before (2026-12-02). The page stays where it was, and scrollY shifts by the message's height only when it lands above what's on screen, so nothing on screen moves.
+- **Unchanged:** focus moves to the message only back from a read, with `preventScroll`, and its `role="alert"` is heard once.
+- **Where:** paste, drop and the file picker, and after a read returns (`PasteFlow.tsx`, one layout effect for all of them).
+
+**Checked** on a production build: every message type (15), at 1440, 768 and 390, from the top, partway (the message lands about 150px below the top of the screen) and past the drop box (250px below where it lands), in light and dark, input rotating through drop, picker and paste. 270 cases. Every message arrived with `role="alert"` and was on screen afterwards.
+
+| Width | Top | Partway | Past the drop box |
+| --- | --- | --- | --- |
+| 1440 | 0 → 0 | 521 → 521 | 632 → 632* |
+| 768 | 0 → 0 | 475 → 475 | 872 → 0 |
+| 390 | 0 → 0 | 485 → 485 | 885 → 0 |
+
+\* At 1440 the page can scroll only 632px, which isn't far enough to put the message out of view, so it lands on screen and the page stays put, as it should.
+
+**Motion:**
+
+- **A refused file, past the drop box at 390:** the page glides to 0 over about 0.5s (24 intermediate positions).
+- **Under reduced motion:** one jump.
+- **After a read:** the loading screen has already put the page at the top, so it comes back there with the message, with nothing to animate.
+
