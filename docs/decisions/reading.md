@@ -1817,3 +1817,20 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 
 **Unchanged:** on tablets (640 to 767px) the panel's bar sits over the Walkthrough's pinned pager, as it did before the picker moved.
 
+### 2026-12-03: The paste screen's top gap is 36px from 1024px (decided)
+
+**Adi picked 36px** for the Top gap, from the workbench's 48, 44, 40 and 36. The header row → the paste screen's illustration is now 36px from 1024px.
+
+- **New spacing step:** `--spacing-9: 2.25rem` (36px). The steps went 32 → 48 with nothing between, and borrowing the `pill-height` size token for a gap would have tied two unrelated things.
+- **New role:** `--spacing-paste-start`, used as `pt-paste-start` on the paste screen's first block (`PasteFlow.tsx`). It's `page-start` (24px) under 1024px, and `spacing-9` from 1024px (`@variant side`, beside `page-start`'s own switch).
+- **Unchanged:** `page-start` itself and every other screen (the questions page, the reading, the Walkthrough, `/system`) keep their 48px from 1024px. Tablets and phones keep 24px.
+- **Removed:** the Top gap control and its `topgap=` parameter, with the options' code and the workbench's calc stand-ins.
+- **Kept:** the workbench's picker stays at the bottom left (above).
+
+**Checked** on a production build:
+
+- **At 1440 and 1024, light and dark:** the visible gap from the switchers' pills to the illustration is 40px (36 + the pills' 4px inset in the 44px row).
+- **At 1440 × 900:** the illustration starts at 92, the drop box at 457 and the samples at 756 (the first tiles at 800).
+- **At 768 and 390:** as before (the illustration at 80, the drop box at 423 and 434).
+- **`/system`** lists `spacing-9` in the scale and `paste-start` among the roles, read from `globals.css`.
+

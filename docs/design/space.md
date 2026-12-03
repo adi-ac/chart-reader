@@ -44,7 +44,7 @@ All are applied inside components. A screen rarely needs one.
 
 ## Spacing
 
-Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `8` (32px), `12` (48px), `16` (64px).
+Steps use Tailwind's numbering (one unit is 4px), but only these exist: `0`, `1` (4px), `1.5` (6px), `2` (8px), `2.5` (10px), `3` (12px), `3.5` (14px), `4` (16px), `4.5` (18px), `5` (20px), `6` (24px), `8` (32px), `9` (36px, since 2026-12-03, for `paste-start`), `12` (48px), `16` (64px).
 
 In a screen, use the roles. Bare steps are for small gaps inside a group, such as between an icon and its words.
 
@@ -66,6 +66,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `control-x` | 14px | a primary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
 | `page-start` | 24px, 48px from 1024px | the header row → the page's first content (`pt-page-start` on `main`). It switches at `side` (2026-11-18; 48px from 640px before) |
+| `paste-start` | 24px (`page-start`), 36px from 1024px (`spacing-9`) | the header row → the paste screen's illustration (`pt-paste-start`), a little higher than the other screens from 1024px (Adi, 2026-12-03). Only the paste screen uses it; every other screen keeps `page-start` |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons |
 | `highlight` | 10px | how far the active note's band reaches past its text |
