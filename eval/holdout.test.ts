@@ -93,7 +93,7 @@ test("a holdout must_state goes to the judge as the pass condition, and nowhere 
 });
 
 test("the link-1 eval still never plans a holdout chart", () => {
-  assert.ok(loadEvalCharts().every((c) => c.group !== "holdout" && !c.file.includes("holdout")));
+  assert.ok(loadEvalCharts({ requireImages: false }).every((c) => c.group !== "holdout" && !c.file.includes("holdout")));
 });
 
 test("holdout scoring: wrong path and contradicted traps fail, unlisted traps don't", () => {

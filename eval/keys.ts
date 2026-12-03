@@ -144,9 +144,11 @@ export function verifyKeyHash(): string {
 
 /**
  * The charts the eval runs: the 13 link-1 charts and the 4 not-supported ones.
- * The key's holdout section is never read.
+ * The key's holdout section is never read. A run needs every image; the offline tests and the
+ * re-scorer need only the keys, so they pass `requireImages: false` (the public repo leaves out
+ * the two edited test charts, test-set/README.md).
  */
-export function loadEvalCharts(): EvalChart[] {
+export function loadEvalCharts({ requireImages = true }: { requireImages?: boolean } = {}): EvalChart[] {
   verifyKeyHash();
   const json = JSON.parse(readFileSync(KEY_FILE, "utf8")) as {
     charts: KeyChart[];
@@ -174,7 +176,7 @@ export function loadEvalCharts(): EvalChart[] {
     if (c.file.includes("holdout")) {
       throw new Error(`Refusing to run a holdout chart: ${c.file}`);
     }
-    if (!existsSync(path.join(TEST_SET_DIR, c.file))) {
+    if (requireImages && !existsSync(path.join(TEST_SET_DIR, c.file))) {
       throw new Error(`Missing test image: ${c.file}`);
     }
   }

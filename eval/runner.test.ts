@@ -15,7 +15,7 @@ import { chartReading } from "./fixtures";
 import { loadEvalCharts } from "./keys";
 import { RefusedToStart, runEval } from "./runner";
 
-const charts = loadEvalCharts();
+const charts = loadEvalCharts({ requireImages: false });
 const loadImage = () => ({ data: Buffer.from("not really an image"), mediaType: "image/png" as const });
 
 const usage = (output: number): TokenUsage => ({
