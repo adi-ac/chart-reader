@@ -57,10 +57,14 @@ Does it do something on this page?                   → Button
 
 ## The mark
 
-ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle and two bars rising on one baseline, on a dark blue tile. It's the site's icon (`src/app/icon.svg`, the same file as `chartreader-mark.svg`), favicon and touch icon (`chartreader-mark-square.svg`, full bleed; iOS rounds it). One version for light and dark: it doesn't switch by color scheme (Adi's choice).
+ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle and two bars rising on one baseline, on a blue tile. It's the site's icon (`src/app/icon.svg`, the same file as `chartreader-mark.svg`), favicon and touch icon (`chartreader-mark-square.svg`, full bleed; iOS rounds it). One version for light and dark: it doesn't switch by color scheme (Adi's choice).
 
 - **Geometry, on an 80 grid:** each shape is 13.6 wide; the heights rise 13.6 (the circle), 20.4 and 30.6; the bars are 3.4 apart; the circle sits 2.8 from the middle bar, optically matched, and overshoots by 2% (r 6.94); the group is centered on the tile.
-- **Colors:** the tile `#09426f` (oklch 0.370 0.095 249), the circle and middle bar `#578bbd` (oklch 0.621 0.094 249), the tall bar `#bfdbf8` (oklch 0.880 0.050 249): the primary's hue, 249.
+- **Colors** (2026-12-03), all the primary's hue, 249:
+  - **The tile:** ChartReader's blue at L 0.55, as a top-to-bottom gradient, L 0.55 ± 0.08 with the light end on top: `#4d8ecb` (oklch 0.630 0.114 249) to `#195e98` (oklch 0.471 0.115 249).
+  - **The circle and the middle bar:** `#84b3e2` (oklch 0.751 0.085 249).
+  - **The tall bar:** `#e8f3ff` (oklch 0.959 0.020 250).
+  - **Why so light:** the tile was `#09426f`, but Safari put a white plate behind that favicon in a dark tab bar, since it was too dark against it. Don't darken it again.
 - **Corners:** 60% corner smoothing (squircle-like), the tile at r 15 and the bars at r 3.4.
 - Don't redraw it, recolor it or put it on another tile: use the files in `design/brand/`. `scripts/icons.mjs` makes `favicon.ico` and `apple-icon.png` from them. The reasons are in `docs/decisions/reading.md`, "ChartReader's mark".
 

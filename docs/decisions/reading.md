@@ -1472,3 +1472,26 @@ Adi's own mark replaces the Phosphor icon as the site's icon. The sources are hi
 - **On a dark tab bar** the tile (#09426f) stands clear of the strip, where the Phosphor icon's navy tile almost vanished.
 - **At 180** the mark sits centered.
 
+### 2026-12-03: The mark's tile, lighter for Safari (on the branch)
+
+- **Why:** Safari put a white plate behind the dark-mode favicon: the `#09426f` tile (oklch 0.370) was too dark against its tab bar, only 1.59:1 against a #1f1f1f bar. The earlier check ("On a dark tab bar the tile stands clear of the strip") was a mock Chrome tab bar; Safari judges it for itself.
+- **Adi's pick** (`design/brand/`, 090abbd), all hue 249; geometry and the 60% corner smoothing unchanged:
+  - **The tile:** ChartReader's blue at L 0.55, as a top-to-bottom gradient, L 0.55 ± 0.08 with the light end on top: `#4d8ecb`, oklch(0.630 0.114 249), to `#195e98`, oklch(0.471 0.115 249). It's a `linearGradient` in both files.
+  - **The circle and the middle bar:** `#84b3e2`, oklch(0.751 0.085 249).
+  - **The tall bar:** `#e8f3ff`, oklch(0.959 0.020 250).
+- **The files:** `src/app/icon.svg` is `chartreader-mark.svg`, byte for byte. `favicon.ico` (16, 32, 48) and `apple-icon.png` (180, opaque RGB, from the square) were made again with `scripts/icons.mjs`.
+- **Checked:**
+  - **Pixels:** all four match a fresh render with a maximum channel difference of 0.
+  - **The gradient is drawn, not flattened:** down the touch icon's left edge the tile runs from `#4c8dca` at the top through `#3376b1` to `#195e98` at the bottom, 110 distinct colors.
+- **Against a dark tab bar (#1f1f1f):**
+  - the tile's average, `#3476b2`, oklch(0.552 0.115 249), is **3.44:1**, up from 1.59:1;
+  - its top is 4.75:1 and its bottom 2.43:1.
+- **The trade:** on the lighter tile the mark's own shapes stand out less than they did on the dark one.
+  - The circle and the middle bar are 2.1–2.5:1 against the tile behind them (2.9:1 before).
+  - The tall bar is 3.8–4.9:1 (7.3:1 before).
+- **Seen** at 16, 32 and 48 on mock light and dark tab bars (1× and 2×), and at 180, rounded as iOS would and square:
+  - **Nothing looks off.** The tile now stands clearly apart from a dark bar and still reads on a light one.
+  - **At 16px on a 1× screen** the circle and the middle bar are softer than before, and the near-white tall bar leads. The rising shape still reads.
+  - **At 2×, 32 and 48** it's crisp, and at 180 it's centered with the gradient visible.
+- **Not checked:** Safari itself, which isn't available here. Whether it still draws a plate is for Adi to confirm on his Mac.
+
