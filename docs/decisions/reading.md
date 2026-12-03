@@ -1575,3 +1575,37 @@ The first `#09426f` tile, which Safari put a plate behind, was 1.59:1.
 - the theme color;
 - `robots.txt`.
 
+### 2026-12-03: On tablets, the Walkthrough's text column is the reading's (on the branch)
+
+**Adi's change.** On tablets, 640px up to where the reading goes to its desktop layout (`side`, 1024px), the Walkthrough's text is as wide as the reading's at the same width, so switching views doesn't re-wrap it or move its left edge. That covers the overline, the headline, the subheading, and the note's column with its label row.
+
+**How**, with the reading's own tokens, no new values:
+
+- **The text column:** `max-w-page` inside `px-gutter` on tablets (`sm:max-w-page`). It stays `max-w-chart` on phones, where both views are already the full width inside the gutter, and `max-w-question` from 1024px.
+- **The header:** the Walkthrough now uses `layout="side"`, as the reading does. The default `stacked` layout capped the subheading at 620px (`max-w-lede`), which would still have re-wrapped it at 768. On phones and desktops the column is narrower than either cap, so nothing changes there.
+- **The chart keeps its size:** 560px (`max-w-chart`), centered in the wider column. From 1024px it's the column's 618px as before (`side:max-w-none`).
+- **From 900 to 1023px** the reading's notes are two columns, so the note takes the left one, as wide as "What it shows" there. That's NoteColumns' own grid: `reading:grid-cols-2`, `gap-x-column`.
+- **Unchanged:** the 48px gaps from the trimmed text, vertical centering, the sticky bar and its pager (still 560px wide on tablets), and the reserved note height. The note height re-measures itself: it's a grid cell sized by the longest note at the new width.
+
+**Measured** on a production build: the text column's left edge + width, in px.
+
+| Width | Reading | Walkthrough, before | Walkthrough, now |
+| --- | --- | --- | --- |
+| 390 | 16 + 358 | 16 + 358 | 16 + 358 (unchanged) |
+| 640 | 24 + 592 | 40 + 560 | 24 + 592 |
+| 768 | 24 + 720 | 104 + 560 | 24 + 720 |
+| 834 | 24 + 786 | 137 + 560 | 24 + 786 |
+| 900 (header / note) | 24 + 852 / 24 + 402 | 170 + 560 | 24 + 852 / 24 + 402 |
+| 1000 (header / note) | 24 + 952 / 24 + 452 | 220 + 560 | 24 + 952 / 24 + 452 |
+| 1024 | 24 + 464, beside the chart | 203 + 618 | 203 + 618 (unchanged: desktop) |
+| 1440 | 94 + 602, beside the chart | 411 + 618 | 411 + 618 (unchanged) |
+
+- **Matrix:** 640, 768 and 834, light and dark, the nine samples and a real read (mocked; nothing spent).
+- **Identical in both views:** the header, the headline and the subheading, the label row and the note's column, in left edge, width and line count.
+- **Gaps:** both 48px.
+- **Pager:** it didn't move over every step.
+- **The chart is unchanged:** 560 × 400 (560 × 420 for the real read) at 40, 104 and 137px from the left, as before.
+- **At 1024px and up** the views differ, as before. That's the desktop layout, which stays as it is.
+
+**Still different: the claim's text itself.** In the reading a note sits beside its 26px list marker, so its text starts 40px in. At 768 it's 64 + 680 against the Walkthrough's 24 + 720, and the same at every width (phones 56 + 318 against 16 + 358). So a claim's sentence can still wrap differently between the views. Indenting the Walkthrough's note by the marker's column would match it; that's for Adi to decide.
+
