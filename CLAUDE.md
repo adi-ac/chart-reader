@@ -17,7 +17,7 @@ ChartReader is a web app that reads charts you didn't make. It checks the number
 
 ## Skills
 
-- Project skills live in `.claude/skills/`. Invoke them by name, for example `/emil-typography`.
+- The design-engineering skills (from Emil Kowalski's course) are licensed course material, so they aren't in this repo. Use them from Adi's Claude account, or from a local `.claude/skills/`, which git ignores. Invoke them by name, for example `/emil-typography`.
 - Use one or two skills per run, not more. Pick the ones that fit the task.
 
 ## Design

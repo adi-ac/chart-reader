@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# licensed course skills, kept out of the repo (CLAUDE.md, "Skills")
+/.claude/skills/

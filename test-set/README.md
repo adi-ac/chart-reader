@@ -11,5 +11,5 @@ Real charts for testing link 1 in PRODUCT.md: does the read catch the traps?
 ## Sources and licences
 
 - Statista charts are CC BY-ND (statista.com). They can be shown unmodified with credit.
-- `cropped-legend_0273.jpg` and `blurry-photo_0330_simulated.jpg` are edited copies. Use them for private testing only and don't publish them. Their originals are the `*-source_*` files.
+- `cropped-legend_0273.jpg` and `blurry-photo_0330_simulated.jpg` are edited copies, for private testing only, so they aren't in this public repo. Statista's licence doesn't allow sharing edited versions. Their originals are the `*-source_*` files, and the edits are described in `answer-keys.json`. A full eval run needs the two files back in this folder; the stored runs in `eval/results/` include them.
 - `log-scale-*` charts are from Our World in Data, CC BY.
