@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavBar } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ViewToggle } from "@/components/app/ViewToggle";
+import { setReadingOutlines, useReadingView } from "@/components/app/readingView";
 import { DEFAULT_SETTINGS, type Freeze, PasteFlow, type PasteNote, type Sample, type Settings, sampleFile } from "@/components/app/PasteFlow";
 import { READ_ESTIMATE_MS } from "@/lib/paste/countdown";
 import { type Verdict, judgeClipboard, judgeFile } from "@/lib/paste/intake";
@@ -99,6 +100,12 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
+// The reading's dashed range outlines, now that it has the Walkthrough's bands (Adi, 2026-12-03).
+const OUTLINES: Option<"off" | "on">[] = [
+  { value: "off", label: "Off" },
+  { value: "on", label: "On" },
+];
+
 function Seg<T extends string | number>({
   label,
   options,
@@ -152,6 +159,7 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
+  const { readingOutlines } = useReadingView();
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -165,6 +173,7 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
+    setReadingOutlines(pick(OUTLINES, p.get("outlines"), "off") === "on");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -251,6 +260,20 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="The read takes" options={READ} value={settings.readMs} onChange={(v) => set("readMs", "read", v)} />
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
+          <Seg
+            label="Reading: dashed range outlines"
+            options={OUTLINES}
+            value={readingOutlines ? "on" : "off"}
+            onChange={(v) => {
+              setReadingOutlines(v === "on");
+              setParam("outlines", v);
+            }}
+            readout={
+              readingOutlines
+                ? "On: the reading keeps its dashed outlines round each claim's span, as before, with the band over them while a pair is active."
+                : "Off: as in the Walkthrough, the band alone shows what the active pair is about."
+            }
+          />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
               <span>Paste a sample</span>

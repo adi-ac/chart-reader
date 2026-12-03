@@ -178,6 +178,12 @@ export function MarkPairs({ children, active, onSelect }: MarkPairsProps) {
   return <PairContext.Provider value={value}>{children}</PairContext.Provider>;
 }
 
+// The pair that's active now (hovered, focused or pinned; the Walkthrough's current one), or
+// null: what the reading's ChartBand shows (2026-12-03).
+export function useActivePair(): string | null {
+  return useContext(PairContext)?.active ?? null;
+}
+
 // One mark's place in its pair: whether it's active or pinned, the id of its note's text
 // (NoteText sets it; ChartMark points aria-describedby at it), and the handlers a mark's
 // button (or a note) spreads to connect it. The other marks don't change while a pair is

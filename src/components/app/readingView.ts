@@ -8,11 +8,15 @@
 // at 48px (Adi, 2026-12-02), as were Back/Next primary, the band's 4px radius and 1.33px edge, 28px
 // markers 12px apart, a row that scrolls when it doesn't fit, the Notes icon, Clean overlap between
 // claims and an icon-only view switch.
+//
+// Open (Adi, 2026-12-03): the reading has the Walkthrough's bands now, shown while a pair is active
+// (ReadingMarks). Its dashed range outlines are a workbench option (outlines=): off, the default,
+// as in the Walkthrough, or on, as the reading had them.
 import { useSyncExternalStore } from "react";
 export type ReadingViewKind = "reading" | "walkthrough";
 
-type State = { shown: boolean; view: ReadingViewKind };
-let state: State = { shown: false, view: "reading" };
+type State = { shown: boolean; view: ReadingViewKind; readingOutlines: boolean };
+let state: State = { shown: false, view: "reading", readingOutlines: false };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -22,10 +26,12 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-const server: State = { shown: false, view: "reading" };
+const server: State = { shown: false, view: "reading", readingOutlines: false };
 
 export const useReadingView = () => useSyncExternalStore(subscribe, () => state, () => server);
 export const chooseView = (view: ReadingViewKind) => set({ view });
+/** The workbench's option for the reading's dashed range outlines (outlines=). */
+export const setReadingOutlines = (readingOutlines: boolean) => set({ readingOutlines });
 /** The reading calls this when it appears (true) and when it goes (false). Either way the view
  *  goes back to the default, so the next reading opens as the reading. */
 export const showReading = (shown: boolean) => set({ shown, view: "reading" });
