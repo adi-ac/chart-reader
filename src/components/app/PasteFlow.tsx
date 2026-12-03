@@ -97,8 +97,14 @@ export type Settings = {
   // simulated real read of that many seconds, through the real read's loader and countdown, to
   // preview a read that ends early, on time and late without paying for one.
   wait: "quick" | "today" | "40" | "60" | "90";
+  // CANDIDATE (2026-12-03, Adi to pick): the paste screen's top gap from 1024px, the header row →
+  // the illustration. "48" is today's (page-start, block from 1024px); the rest are spacing steps.
+  topGap: TopGap;
 };
-export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick" };
+export type TopGap = "48" | "32" | "24" | "16" | "12";
+// The paste screen's top padding from 1024px (side:); under 1024px it's page-start, unchanged.
+const TOP_GAP: Record<TopGap, string | undefined> = { "48": undefined, "32": "side:pt-8", "24": "side:pt-6", "16": "side:pt-4", "12": "side:pt-3" };
+export const DEFAULT_SETTINGS: Settings = { readMs: 4500, freeze: "live", touch: "auto", wait: "quick", topGap: "48" };
 // The drop box's heading → its formats line: 8px, spacing-2 (Adi, 2026-12-02; was 4px).
 const DROP_LINE_GAP = "mt-2";
 
@@ -483,6 +489,7 @@ export function PasteFlow({
     message: messageShown,
     touch,
     logos,
+    topGap: settings.topGap,
     samples,
     onFile: (file) => take(judgeFile(file)),
     onSample: (s) => void sampleFile(s).then((file) => take({ ok: true, file }, s.id)),
@@ -497,6 +504,8 @@ type ScreenProps = {
   // Forced by the workbench; else the pointer decides, in CSS (ByPointer).
   touch: boolean;
   logos: boolean;
+  // The top gap from 1024px (Settings.topGap).
+  topGap: TopGap;
   samples: Sample[];
   onSample: (s: Sample) => void;
   onFile: (f: File) => void;
@@ -648,7 +657,7 @@ function Samples(p: ScreenProps) {
 
   return (
     <main className="flex w-full flex-col">
-      <div className="mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section">
+      <div className={cx("mx-auto flex w-full max-w-page flex-col items-center px-gutter pt-page-start pb-section", TOP_GAP[p.topGap])}>
         {/* The illustration and the heading. The grid is as wide as the heading: the
             illustration's box is w-0 min-w-full, so it adds nothing to that width and then fills
             it, and the illustration is 67% of it, centered. */}
