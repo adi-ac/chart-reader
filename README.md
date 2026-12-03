@@ -1,6 +1,6 @@
 # ChartReader
 
-Plain-language readings of any chart, with every claim pinned to the chart.
+AI chart reader with plain-language explanations: what it shows, what it leaves out, and where on the chart each claim comes from.
 
 **Live demo:** [adi-chartreader.vercel.app](https://adi-chartreader.vercel.app)
 
