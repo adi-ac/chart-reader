@@ -59,6 +59,10 @@ export type Sample = {
   reading: Reading;
   // In the Samples grid, with its source's credit (test-set/README.md requires one).
   credit?: string;
+  // The workbench's Failures set (2026-12-03): the server refuses the read instead, as a real read
+  // past its daily limit is refused, so it comes back with that message (live.ts). Its reading is
+  // never shown.
+  refusal?: "daily_limit";
   // The workbench's "Wait" (2026-11-28): the output tokens of the read that made this reading, per
   // call, so it can be played at a real read's pace (timing.ts). Left out, the eval's medians.
   tokens?: ReadTokens;
@@ -303,7 +307,10 @@ export function PasteFlow({
 
       // A failure path (can't read reliably, crop to a single chart, not supported) comes back to
       // the paste screen as the drop box's rejection, with no image (Adi, 2026-11-27).
-      const failed = failureMessage(chart.reading);
+      // A refusal stand-in (the workbench's daily limit) comes back with the live read's message,
+      // as a refused file's: its reset time is four hours on.
+      const refused = sample.refusal ? liveMessage({ ok: false, code: sample.refusal, retryAt: Date.now() + 4 * 3600_000 }) : null;
+      const failed = refused ?? failureMessage(chart.reading);
       const loaderMs = quick ? settings.readMs : settings.wait === "today" ? readDuration(chart.reading, sample.tokens) : Number(settings.wait) * 1000;
       // The Loader's words: spread over a quick read; at a real read's pace otherwise.
       const stepMs = quick ? loaderMs / STEPS.length : LIVE_STEP_MS;
@@ -313,7 +320,7 @@ export function PasteFlow({
       at(loaderMs + out, () => {
         if (failed) {
           setStage({ kind: "empty" });
-          setMessage({ text: failed, kind: "read" });
+          setMessage({ text: failed, kind: refused ? "file" : "read" });
         } else setStage({ kind: "questions", chart });
       });
     },
