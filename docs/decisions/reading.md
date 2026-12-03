@@ -1609,3 +1609,40 @@ The first `#09426f` tile, which Safari put a plate behind, was 1.59:1.
 
 **Still different: the claim's text itself.** In the reading a note sits beside its 26px list marker, so its text starts 40px in. At 768 it's 64 + 680 against the Walkthrough's 24 + 720, and the same at every width (phones 56 + 318 against 16 + 358). So a claim's sentence can still wrap differently between the views. Indenting the Walkthrough's note by the marker's column would match it; that's for Adi to decide.
 
+### 2026-12-03: On tablets, the claim fills the width and the Walkthrough starts at the top (on the branch)
+
+Adi's answer, and one more tablet change (640 to 1023px). Phones and desktops are unchanged.
+
+- **The claim fills the width.** The note spans the full text column, as the header does: the "What it shows · Claim n of m" row, its rule, the claim's text and its tag row. That's 24 + 592 at 640, 24 + 720 at 768, 24 + 786 at 834 and 24 + 975 at 1023.
+  - There's no list marker and no indent: Adi's answer to the question above.
+  - The reading's left notes column from 900px is no longer used.
+  - The reserved note height is the grid cell, so it sizes itself to the longest note at the new width.
+- **Top-aligned, not centered,** on tablets. The content starts `page-start` (24px) under the header row, as the reading does, so the overline is 80px from the top in both views.
+  - The vertical centering is now from 1024px only (`side:justify-center`); phones were already top-aligned.
+  - The sticky bar and its pager are unchanged, and the content never sits under either bar.
+- **Unchanged:** the chart, 560px and centered, and the 48px gaps.
+
+**Measured** on a production build at 640, 768, 834 and 1023, light and dark, the nine samples and a real read (mocked; nothing spent):
+
+- **Text column:** the header is the same left edge and width in both views.
+- **The note** is 24 + 592, 24 + 720, 24 + 786 and 24 + 975, the header's width.
+- **The overline's top** is 80px in both views.
+- **Gaps:** 48 / 48.
+- **The pager** didn't move over every step.
+- **At the scroll's end** the note sits 24px or more above the bar.
+- **The chart** is unchanged: 560 wide, at 40, 104, 137 and 231.5px from the left.
+
+**Centering, in tall windows,** measured as the space above the header against the space below the note:
+
+| Width | Above | Below |
+| --- | --- | --- |
+| 768 | 24 | 303 (top-aligned) |
+| 1024 | 118 | 118 (centered, as before) |
+| 1440 | 115 | 115 (centered, as before) |
+| 390 | 24 | 48 (as before) |
+
+**Two test artifacts, not changes:**
+
+- At 640 the workbench's floating sample picker covers part of the view switch, so a scripted click scrolls the page 20px to reach it. Clicked through the DOM, the page stays at 0. `/` has no picker.
+- On the workbench the bar sits above the panel's own 72px of room at the scroll's end.
+
