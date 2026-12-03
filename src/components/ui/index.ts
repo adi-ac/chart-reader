@@ -15,7 +15,7 @@ export { ChartBand, type BandArea, type ChartBandProps } from "./ChartBand";
 export { ChartSpotlight, type ChartSpotlightProps, type SpotlightRegion } from "./ChartSpotlight";
 export { FloatingPill, type FloatingPillProps } from "./FloatingPill";
 export { IconButton, type IconButtonProps } from "./IconButton";
-export { Tooltip, TooltipGroup, type TooltipProps } from "./Tooltip";
+export { Tooltip, TooltipGroup, type TooltipProps, type TooltipVariant } from "./Tooltip";
 export {
   ArrowLeftIcon,
   ArrowRightIcon,

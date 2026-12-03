@@ -54,6 +54,15 @@ if (typeof window !== "undefined") {
   }, true);
 }
 
+// "pill" (2026-12-03): the floating pill's look. "soft" (CANDIDATE, Adi to compare): 6px corners
+// (radius-tag), no edge; in light mode the white surface over a soft shadow (shadow-tooltip-soft),
+// in dark mode no shadow and a fill a step above the page (surface-soft, L 0.27).
+export type TooltipVariant = "pill" | "soft";
+const LOOK: Record<TooltipVariant, string> = {
+  pill: "rounded-nav bg-surface ring-1 ring-nav-edge",
+  soft: "rounded-tag bg-surface-soft shadow-tooltip-soft",
+};
+
 export type TooltipProps = {
   // The words, the same as the control's accessible name.
   label: string;
@@ -61,9 +70,10 @@ export type TooltipProps = {
   children: ReactNode;
   // Held open, for /system's examples.
   open?: boolean;
+  variant?: TooltipVariant;
 };
 
-export function Tooltip({ label, children, open: held }: TooltipProps) {
+export function Tooltip({ label, children, open: held, variant = "pill" }: TooltipProps) {
   const id = useId();
   const own = useGroupState();
   const group = useContext(GroupContext) ?? own;
@@ -143,7 +153,8 @@ export function Tooltip({ label, children, open: held }: TooltipProps) {
         data-open={open || undefined}
         style={shift ? { marginLeft: shift } : undefined}
         className={cx(
-          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-nav bg-surface px-2.5 py-1 text-caption text-ink ring-1 ring-nav-edge",
+          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 text-caption text-ink",
+          LOOK[variant],
           open ? "visible opacity-100" : "invisible opacity-0",
           open && !instant && !held && "transition-opacity duration-150 ease-out motion-reduce:transition-none",
         )}

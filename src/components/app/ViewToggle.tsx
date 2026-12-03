@@ -6,10 +6,11 @@
 // desktop, show them in a Tooltip under the switch on hover and keyboard focus (Adi, 2026-12-03;
 // the workbench's "Switch tooltips" turns them off to compare). The theme switch has none. It sits
 // immediately left of the theme switch, and only while a reading is on screen (readingView.ts).
-import { FloatingPill, IconButton, PlayIcon, ReadingIcon, Tooltip, TooltipGroup } from "@/components/ui";
+import { FloatingPill, IconButton, PlayIcon, ReadingIcon, Tooltip, TooltipGroup, type TooltipVariant } from "@/components/ui";
 import { type ReadingViewKind, chooseView, useReadingView } from "./readingView";
 
-export function ViewToggle({ tooltips = true }: { tooltips?: boolean }) {
+// tooltipStyle: the workbench's "Tooltip style" (2026-12-03), the pill (default) or Soft.
+export function ViewToggle({ tooltips = true, tooltipStyle = "pill" }: { tooltips?: boolean; tooltipStyle?: TooltipVariant }) {
   const { shown, view } = useReadingView();
   if (!shown) return null;
   const VIEWS: { view: ReadingViewKind; label: string; icon: React.ReactElement }[] = [
@@ -22,7 +23,7 @@ export function ViewToggle({ tooltips = true }: { tooltips?: boolean }) {
         {VIEWS.map((v) => {
           const button = <IconButton key={v.view} icon={v.icon} label={v.label} pressed={v.view === view} onClick={() => chooseView(v.view)} />;
           return tooltips ? (
-            <Tooltip key={v.view} label={v.label}>
+            <Tooltip key={v.view} label={v.label} variant={tooltipStyle}>
               {button}
             </Tooltip>
           ) : (

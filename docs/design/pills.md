@@ -73,6 +73,7 @@ It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` 
 
 - **Look:** a floating pill's: `bg-surface`, a 1px `ring-nav-edge`, `rounded-nav`, no shadow; `text-caption` in `text-ink`, `px-2.5 py-1`. It sits `mt-2` under the control (4px under a FloatingPill), centered on it, so it never covers the control beside it, and it's shifted back inside the viewport, 8px (`spacing-2`) from an edge it would cross.
 - **Timing:** the first opens after 450ms; while one in a `TooltipGroup` is open, or for 300ms after it closes, the next opens at once with no fade. It fades in over 150ms (ease-out) and closes at once. Reduced motion: no fade.
+- **A second style, Soft** (`variant="soft"`, a candidate since 2026-12-03, on the workbench's "Tooltip style"; not decided, and against "nothing is elevated" if picked): `rounded-tag` (6px), no edge; `bg-surface-soft` (white in light mode, L 0.27 in dark, a step above the page) and `shadow-tooltip-soft` (ink at 10%, 2px down, 10px blur; transparent in dark mode). The same type, spacing, placement and timing.
 - **Screen readers:** the label is `aria-hidden`; the control's own accessible name (IconButton's `label`) is the same words, so it's heard once.
 - Wrap the controls of one group in one `TooltipGroup`, so the delay is shared. Give it the same label as the control.
 
