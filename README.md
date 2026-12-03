@@ -42,9 +42,9 @@ A portfolio project about designing AI output that people can check. Paste in a 
 
 ### Walkthrough
 
-- **A second view** of the same reading, picked with the switch in the header. On desktop, a tooltip names each option.
+- **A second view** of the same reading on phones and tablets, picked with the switch in the header. On a desktop the reading has room for the chart and every note at once, so it shows the reading alone.
 - **One claim at a time.** The chart highlights the evidence for the current claim, and the claim sits under the chart.
-- **Step through** with Back and Next, a marker for each claim, the left and right arrow keys, or by clicking a mark on the chart.
+- **Step through** with Back and Next, a marker for each claim, the left and right arrow keys, or by tapping a mark on the chart.
 
 ### When it can't give a reading
 
