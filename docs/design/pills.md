@@ -66,3 +66,28 @@ It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` 
 <FloatingPill><Button>Download reading as image</Button></FloatingPill>
 <FloatingPill><StatusChip kind="confirmed" /></FloatingPill>
 ```
+
+## Tooltip
+
+`Tooltip` (and `TooltipGroup`) shows an icon button's name under it, on desktop: on hover with a fine pointer that can hover, and on keyboard focus. Escape, leaving, or pressing the control hides it. Touch devices get none. Only the view switch's Reading and Walkthrough use it (Adi, 2026-12-03); the theme switch has none.
+
+- **Colors, inverted against the page** (`tooltip-inverted` as the fill, `text-page` as the text):
+  - light mode: the ink as the fill, `oklch(0.21 0 0)`, #181818, with the page's light color (#fcfcfc) as text: 17.3:1;
+  - dark mode: a soft light gray, `oklch(0.86 0 0)`, #d1d1d1, a little dimmer than dark mode's ink so it isn't a white flash, with the dark page's color (#131313) as text: 12.2:1.
+- **Shape:** 6px corners (`rounded-tag`), no edge.
+- **Shadow, light mode only:** `shadow-tooltip`, `0 2px 10px` in `tooltip-shadow` (ink at 10%). Its color is transparent in dark mode, so there's none there. It's the one floating element with a shadow: DESIGN.md's exception to "nothing is elevated".
+- **Type:** `text-tooltip`: 13px at 1.45 (caption's size and line height), weight 450, tracking −0.010em (caption is 360 and +0.005em).
+- **Spacing and place:** `px-2.5 py-1`. It sits `mt-2` under the control (4px under a FloatingPill), centered on it, so it never covers the control beside it, and it's shifted back inside the viewport, 8px (`spacing-2`) from an edge it would cross.
+- **Timing:** the first opens after 450ms; while one in a `TooltipGroup` is open, or for 300ms after it closes, the next opens at once with no fade. It fades in over 150ms (ease-out) and closes at once. Reduced motion: no fade.
+- **Screen readers:** the label is `aria-hidden`; the control's own accessible name (IconButton's `label`) is the same words, so it's heard once.
+- Wrap the controls of one group in one `TooltipGroup`, so the delay is shared. Give it the same label as the control.
+
+```tsx
+<FloatingPill role="group" aria-label="View">
+  <TooltipGroup>
+    <Tooltip label="Reading"><IconButton icon={<ReadingIcon />} label="Reading" … /></Tooltip>
+    <Tooltip label="Walkthrough"><IconButton icon={<PlayIcon />} label="Walkthrough" … /></Tooltip>
+  </TooltipGroup>
+</FloatingPill>
+```
+

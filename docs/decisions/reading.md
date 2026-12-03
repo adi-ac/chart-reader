@@ -1834,3 +1834,83 @@ Adi's change, 640 to 1023px only. Switching views now moves nothing vertically e
 - **At 768 and 390:** as before (the illustration at 80, the drop box at 423 and 434).
 - **`/system`** lists `spacing-9` in the scale and `paste-start` among the roles, read from `globals.css`.
 
+### 2026-12-03: Tooltips on the view switch (on the branch)
+
+**Adi wants to see** the view switch's two options, Reading and Walkthrough, named on desktop. There was no tooltip: the old one, a dark label, was removed in 3d49d1b, and the theme switch has none. So there's a new `Tooltip` in `src/components/ui`, built to DESIGN.md (`pills.md`, "Tooltip"), not a one-off in the switch.
+
+**Look:** the floating pill's own tokens, a pill with a 1px edge and no shadow:
+
+- `bg-surface`, `ring-1 ring-nav-edge`, `rounded-nav`;
+- `text-caption` in `text-ink`, `px-2.5 py-1`;
+- `mt-2` under the button, which is 4px under the switch's pill.
+
+It's centered on its button, so it never covers the other one. It's kept 8px (`spacing-2`) inside the viewport if it would cross an edge.
+
+**Behavior**:
+
+| Question | What it does |
+| --- | --- |
+| Intent | the first hover waits 450ms, mouse with a fine, hovering pointer only; a tap's emulated mouse events are ignored |
+| Repetition | moving to the other option while one is open, or within 300ms of it closing, opens it at once with no fade (one `TooltipGroup` for the switch) |
+| Paths | it closes at once on leave: a label, not content to move into |
+| Patience | Escape hides it; pressing the button hides it |
+
+- **Keyboard focus** (`:focus-visible`) shows it.
+- **Fade:** 150ms ease-out in, none under reduced motion.
+- **Screen readers:** the label is `aria-hidden` and the buttons keep their names, so each option is heard once ("button Reading, pressed", "button Walkthrough").
+
+**Workbench:** "Switch tooltips" (`tips=off`), On by default as on "/", Off to compare.
+
+**Checked** on a production build, on the reading page:
+
+- **At 1440 and 1024, light and dark:**
+  - the first hover opened after 453–468ms with a 150ms fade;
+  - moving to the other option opened it within 30ms with no fade, and closed the first;
+  - leaving closed it within 30ms;
+  - 400ms later the next hover waited again;
+  - Tab showed it, and Escape hid it;
+  - it sits 1170–1270 × 56–83 at 1440 (824–924 at 1024), inside the viewport and clear of the other button;
+  - the accessibility tree has just the two named buttons.
+- **On touch,** a tap showed nothing.
+- **Under reduced motion** there's no transition.
+- **With `tips=off`** there's no tooltip element.
+- **On "/"** it shows on hover.
+- **`/system`** shows it held open on the switch in light and dark, a live one, and the closed state.
+
+### 2026-12-03: The tooltip, decided
+
+Adi settled the view switch's tooltip on the workbench: **Inverted**, from Pill, Soft and Inverted; **weight 450**, from 360 and 385 to 550; **tracking −0.010em**, from +0.005 to −0.025em. Behavior and placement are as built ("Tooltips on the view switch", above).
+
+**The look** (`Tooltip.tsx`, `pills.md`):
+
+- **Light mode:** the ink as the fill, `oklch(0.21 0 0)`, #181818, with the page's light color (#fcfcfc) as text, 17.3:1, over a soft shadow.
+- **Dark mode:** a soft light gray, `oklch(0.86 0 0)`, #d1d1d1, a little dimmer than dark mode's ink (0.945) so it isn't a white flash, with the dark page's color (#131313) as text, 12.2:1, and no shadow.
+- **Shape:** 6px corners (`rounded-tag`), no stroke.
+- **Type:** a new role, `text-tooltip`: caption's 13px at 1.45, weight 450, tracking −0.010em. Caption is 360 and +0.005em; light text on a dark fill reads lighter than its weight, and the short label holds up better a little heavier and tighter.
+- **Unchanged:** `px-2.5 py-1`, `mt-2` under the button, the 450ms first delay, the 300ms skip, the 150ms fade, `aria-hidden`.
+
+**The exception to "nothing is elevated"** (DESIGN.md, principle 3):
+
+- **The tooltip is the one floating element with a shadow, and only in light mode:** `shadow-tooltip`, `0 2px 10px` in `tooltip-shadow`, the ink at 10%.
+- **Why it's allowed here:** a tooltip floats over whatever is under it, the page or a chart, for a moment; the shadow lifts the dark label off it.
+- **Dark mode:** the shadow's color is transparent, and the light fill already stands out (12.2:1 on the page, 13.3:1 on a dark chart).
+
+**Tokens:**
+
+- **Kept:**
+  - `tooltip-inverted` (palette.ts): ink in light, L 0.86 in dark.
+  - `tooltip-shadow`, the shadow's color, renamed from `shadow-soft`: ink at 10%, transparent in dark.
+  - `--shadow-tooltip`, renamed from `--shadow-tooltip-soft`.
+  - The new type role `text-tooltip`.
+- **Removed:**
+  - `surface-soft` (only Soft used it) and the candidate type roles `text-caption-450` and `text-caption-450-track-*`.
+  - The Tooltip's `variant` and `tracking` props, and the Pill and Soft looks.
+  - The workbench's "Switch tooltips", "Tooltip style" and "Tooltip tracking" controls and their `tips=`, `tipstyle=` and `tiptrack=` parameters. The tooltips are always on.
+
+**The palette's contrast pairs:** the page color on `tooltip-inverted` (text), and `tooltip-inverted` on the page.
+
+**Over charts:**
+
+- **In dark mode** it's 13.3:1 on a dark chart (#060606) and 1.53:1 on a white one (a pasted chart).
+- **In light mode** it's 17.8:1 on a white chart but only 1.14:1 on a near-black one, which light mode only shows for a dark chart someone pastes. The tooltip sits under the header row, above the page's content, so it doesn't normally overlap a chart.
+

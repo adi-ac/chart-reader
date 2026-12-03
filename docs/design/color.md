@@ -38,6 +38,8 @@ Most of these are used only inside the components listed. A screen normally need
 | `control-edge` | a text input's edge (3:1), through `TextInput` | dividers, outlines around groups |
 | `nav-edge` | a floating pill's 1px ring (`ring-1 ring-nav-edge` in FloatingPill), its only edge: black at 5%, white at 10% in dark mode (16%, then 12%, until 2026-11-20), at least 1.2:1 against the dark page | anything else |
 | `focus` | the global focus ring | anything else |
+| `tooltip-inverted` | a Tooltip's fill, with `page` as its text (Tooltip sets both): the ink in light mode (#181818), a soft light gray in dark mode (`oklch(0.86 0 0)`, #d1d1d1). Inverted against the page, so it reads over anything (2026-12-03) | anything else |
+| `tooltip-shadow` | the color of a Tooltip's shadow (`shadow-tooltip`): ink at 10% in light mode, transparent in dark mode (2026-12-03) | any other shadow: nothing else is elevated |
 
 ### Controls
 

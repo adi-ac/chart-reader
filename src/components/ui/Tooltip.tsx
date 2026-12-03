@@ -1,0 +1,158 @@
+"use client";
+// Tooltip: a small label under a control, for an icon button whose name isn't otherwise visible
+// (2026-12-03, Adi: the view switch's Reading and Walkthrough). Inverted against the page: the ink
+// as the fill with the page color as the text in light mode, a soft light gray with the dark page
+// color in dark mode (tooltip-inverted); 6px corners (radius-tag), no edge, and in light mode a
+// soft shadow (shadow-tooltip), the one floating thing with one. The label is text-tooltip:
+// caption's size at weight 450 and -0.01em.
+//
+//   <TooltipGroup>
+//     <Tooltip label="Reading"><IconButton label="Reading" … /></Tooltip>
+//     <Tooltip label="Walkthrough"><IconButton label="Walkthrough" … /></Tooltip>
+//   </TooltipGroup>
+//
+// - Mouse and keyboard only. It opens on hover with a fine pointer that can hover (not touch,
+//   and not the mouse events a tap emulates), and on keyboard focus (:focus-visible). Escape
+//   hides it; so does pressing the control, or leaving it.
+// - Timing: the first one waits 450ms; once one in a TooltipGroup is
+//   open, or for 300ms after it closes, the next opens at once, with no fade. It fades in over
+//   150ms (ease-out) and closes at once. Reduced motion: no fade.
+// - It sits under the control, centered on it, 8px down (mt-2: 4px under a FloatingPill), so it
+//   never covers the control beside it, and it's shifted back inside the viewport, 8px from its
+//   edge, if it would run past one.
+// - It's aria-hidden: the label is the control's accessible name already (IconButton's label),
+//   so a screen reader hears it once, not twice.
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cx } from "./cx";
+
+const OPEN_DELAY_MS = 450;
+const SKIP_MS = 300;
+// After a touch, browsers send emulated mouse events; ignore hover for this long after one.
+const AFTER_TOUCH_MS = 50;
+
+type Group = {
+  openId: string | null;
+  setOpenId: (update: (current: string | null) => string | null) => void;
+  // When the last tooltip in the group closed, for the skip window.
+  lastClosed: { current: number };
+};
+const GroupContext = createContext<Group | null>(null);
+
+function useGroupState(): Group {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const lastClosed = useRef(0);
+  return useMemo(() => ({ openId, setOpenId, lastClosed }), [openId]);
+}
+
+/** Tooltips that share one delay: after the first opens, the rest open at once. */
+export function TooltipGroup({ children }: { children: ReactNode }) {
+  const group = useGroupState();
+  return <GroupContext.Provider value={group}>{children}</GroupContext.Provider>;
+}
+
+let lastTouch = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "mouse") lastTouch = Date.now();
+  }, true);
+}
+
+export type TooltipProps = {
+  // The words, the same as the control's accessible name.
+  label: string;
+  // The control: one element.
+  children: ReactNode;
+  // Held open, for /system's examples.
+  open?: boolean;
+};
+
+export function Tooltip({ label, children, open: held }: TooltipProps) {
+  const id = useId();
+  const own = useGroupState();
+  const group = useContext(GroupContext) ?? own;
+  const { setOpenId, lastClosed } = group;
+  const open = held ?? group.openId === id;
+  const [instant, setInstant] = useState(false);
+  const timer = useRef(0);
+  const tip = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+
+  const show = useCallback(
+    (now: boolean) => {
+      window.clearTimeout(timer.current);
+      setInstant(now);
+      setOpenId(() => id);
+    },
+    [id, setOpenId],
+  );
+  const hide = useCallback(() => {
+    window.clearTimeout(timer.current);
+    setOpenId((current) => {
+      if (current !== id) return current;
+      lastClosed.current = Date.now();
+      return null;
+    });
+  }, [id, setOpenId, lastClosed]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Escape hides it, wherever focus is.
+  useEffect(() => {
+    if (!open || held) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") hide();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, held, hide]);
+
+  // Keep it inside the viewport, 8px from either edge.
+  useLayoutEffect(() => {
+    const el = tip.current;
+    if (!open || !el) return;
+    const margin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--spacing-2")) * 16 || 8;
+    el.style.marginLeft = "";
+    const r = el.getBoundingClientRect();
+    const over = r.right - (window.innerWidth - margin);
+    const under = margin - r.left;
+    setShift(over > 0 ? -over : under > 0 ? under : 0);
+  }, [open, label]);
+
+  const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  return (
+    <span
+      className="relative inline-flex"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse" || !hovers() || Date.now() - lastTouch < AFTER_TOUCH_MS) return;
+        const skip = group.openId !== null || Date.now() - lastClosed.current < SKIP_MS;
+        if (skip) show(true);
+        else {
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => show(false), OPEN_DELAY_MS);
+        }
+      }}
+      onPointerLeave={hide}
+      onPointerDown={hide}
+      onFocus={(e) => {
+        if (e.target instanceof Element && e.target.matches(":focus-visible")) show(group.openId !== null);
+      }}
+      onBlur={hide}
+    >
+      {children}
+      <span
+        ref={tip}
+        aria-hidden="true"
+        data-open={open || undefined}
+        style={shift ? { marginLeft: shift } : undefined}
+        className={cx(
+          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-tag bg-tooltip-inverted px-2.5 py-1 text-tooltip text-page shadow-tooltip",
+          open ? "visible opacity-100" : "invisible opacity-0",
+          open && !instant && !held && "transition-opacity duration-150 ease-out motion-reduce:transition-none",
+        )}
+      >
+        {label}
+      </span>
+    </span>
+  );
+}

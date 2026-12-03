@@ -31,6 +31,7 @@ Each `text-*` role sets size, line height, tracking and weight together. Tailwin
 | `text-field-label` | 14px / 1.4 / 460 | the label above an input (TextInput sets it) | anything else |
 | `text-button` | 14px / 1.2 / 460 | button labels (Button sets it) | anything else |
 | `text-caption` | 13px / 1.45 / 360 | a note's range, a figure caption, the hint or error under a field | claims, limits, questions |
+| `text-tooltip` | 13px / 1.45 / 450, −0.010em | a Tooltip's label, in `text-page` on the inverted fill (Tooltip sets it; Adi, 2026-12-03): caption's size, a little heavier and tighter for a short light-on-dark label | anything else |
 | `text-note` | 14.5px / 1.75 / 360, −0.001875em | the loader's words, in `ink-muted`, centered: every Loader's status line (Loader sets it), a real read's countdown under it with no gap, and the paragraph at the foot of a real read's loader ("Charts can mislead…"; `ReadProgress` sets both) (2026-11-29, `decisions/type.md`) | anything else |
 | `text-label` | 12px / 1.4 / 460 | tags, status chips, table column headers, an upcoming step's label and every answer line in the Stepper | running text |
 | `text-label-strong` | 12px / 1.4 / 525 | a done or current step's "Question N" in the Stepper (Stepper sets it; 2026-11-22, `decisions/type.md`) | anything else: emphasis in a label is a different role, not a heavier one |
