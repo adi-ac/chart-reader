@@ -43,3 +43,13 @@ test("Soft (a candidate): tag-radius corners, no edge, its own fill and soft sha
   for (const token of ["rounded-tag", "bg-surface-soft", "shadow-tooltip-soft", "text-caption", "text-ink", "mt-2"]) assert.ok(soft.includes(token), token);
   for (const token of ["ring-1", "ring-nav-edge", "rounded-nav", "bg-surface"]) assert.ok(!soft.includes(token), token);
 });
+
+test("Inverted (a candidate): the ink as the fill, the page color as the text, Soft's corners and shadow", () => {
+  const inverted = renderToStaticMarkup(
+    <Tooltip label="Walkthrough" open variant="inverted">
+      <IconButton icon={<PlayIcon />} label="Walkthrough" />
+    </Tooltip>,
+  ).match(/<span aria-hidden="true"[^>]*class="([^"]*)"/)![1].split(" ");
+  for (const token of ["rounded-tag", "bg-tooltip-inverted", "text-page", "shadow-tooltip-soft", "text-caption", "mt-2"]) assert.ok(inverted.includes(token), token);
+  for (const token of ["ring-1", "text-ink", "bg-surface"]) assert.ok(!inverted.includes(token), token);
+});
