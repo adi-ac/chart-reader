@@ -12,7 +12,6 @@ import {
   ActionBar,
   Button,
   ChartFigure,
-  ChartMark,
   MarkPairs,
   NoteColumns,
   NoteItem,
@@ -26,6 +25,7 @@ import {
   Tag,
 } from "@/components/ui";
 import type { ReadingScreen, ScreenClaim, ScreenLimit } from "@/lib/reading/screen";
+import { ReadingMarks } from "./ReadingMarks";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -104,22 +104,8 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
                     </>
                   }
                 >
-                  {claims.map((c) => (
-                    <ChartMark
-                      key={c.id}
-                      id={c.id}
-                      kind="claim"
-                      x={c.mark.x}
-                      y={c.mark.y}
-                      range={c.span}
-                      description={c.markDescription}
-                    />
-                  ))}
-                  {limits.map((l) =>
-                    l.mark ? (
-                      <ChartMark key={l.id} id={l.id} kind="limit" x={l.mark.x} y={l.mark.y} description={l.markDescription} />
-                    ) : null,
-                  )}
+                  {/* The marks, and the band for the active pair (ReadingMarks, 2026-12-03). */}
+                  <ReadingMarks claims={claims} limits={limits} />
                 </ChartFigure>
                 {note}
               </div>
