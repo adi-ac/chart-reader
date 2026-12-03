@@ -235,17 +235,12 @@ export const tokens: Record<string, Spec> = {
   // white at 10% (1.30:1), above the 1.2:1 floor the test holds (2026-11-20; it was 16%, held
   // to 1.5:1; docs/decisions/surfaces.md).
   "nav-edge": { ramp: "neutral", L: 0, alpha: 0.05, dark: PILL_EDGE_DARK, note: "a floating pill's 1px ring, its only edge" },
-  // CANDIDATE (2026-12-03, Adi to compare on /proto/paste, "Tooltip style"): the Soft tooltip, a
-  // second style beside the pill. It has no edge. In light mode it's the white surface over a
-  // soft shadow (shadow-soft: ink at 10%); in dark mode no shadow (transparent), and its fill is
-  // a step above the page instead, L 0.27 against the page's 0.185: 1.24:1, past the 1.2:1 the
-  // pill's ring is held to, and 1.34:1 against a dark chart's #060606.
-  "surface-soft": { ramp: "neutral", L: 1, dark: { L: 0.27 }, note: "the Soft tooltip's fill: white, a step above the page in dark mode (a candidate)" },
-  "shadow-soft": { ramp: "neutral", L: INK_L, alpha: 0.1, dark: { L: 0, alpha: 0 }, note: "the Soft tooltip's shadow: ink at 10%, none in dark mode (a candidate)" },
-  // CANDIDATE (2026-12-03, Adi to compare, "Tooltip style": Inverted): the inverted tooltip's
-  // fill, with the page color as its text. Ink in light mode (near-black); in dark mode a soft
-  // light gray, a little dimmer than dark mode's ink (0.945), so it isn't a white flash.
-  "tooltip-inverted": { ramp: "neutral", L: INK_L, dark: { L: 0.86 }, note: "the Inverted tooltip's fill: ink, a soft light gray in dark mode (a candidate)" },
+  // The tooltip (Adi, 2026-12-03, docs/decisions/reading.md): its fill, with the page color as its
+  // text, and its shadow. Light mode: the ink as the fill (#181818) over a soft shadow (ink at
+  // 10%). Dark mode: a soft light gray, a little dimmer than dark mode's ink (0.945), so it isn't
+  // a white flash (L 0.86, #d1d1d1), with no shadow (transparent).
+  "tooltip-inverted": { ramp: "neutral", L: INK_L, dark: { L: 0.86 }, note: "a tooltip's fill: ink; a soft light gray in dark mode. Its text is page" },
+  "tooltip-shadow": { ramp: "neutral", L: INK_L, alpha: 0.1, dark: { L: 0, alpha: 0 }, note: "a tooltip's shadow: ink at 10%; none in dark mode" },
   "control-edge": { ramp: "neutral", L: 0.62, note: "an input's edge: 3:1, so the field reads as a field" },
   disabled: { ramp: "neutral", L: 0.93, note: "disabled control fill" },
   "on-disabled": { ramp: "neutral", L: 0.62, note: "disabled control label (exempt from contrast)" },
@@ -467,11 +462,7 @@ export const pairs: [string, string, Kind, Mode[]?][] = [
   // background (surface's dark value), and on the page beside it.
   ["line", "surface", "decorative", ["dark"]],
   ["nav-edge", "page", "decorative"],
-  // The Soft tooltip (a candidate): its text, and its fill against the page in dark mode, where
-  // there's no shadow or edge to carry it.
-  ["ink", "surface-soft", "text"],
-  ["surface-soft", "page", "decorative", ["dark"]],
-  // The Inverted tooltip (a candidate): the page color as its text, and its fill on the page.
+  // The tooltip: its text (the page color) on its fill, and its fill on the page.
   ["page", "tooltip-inverted", "text"],
   ["tooltip-inverted", "page", "decorative"],
   ["primary", "page", "decorative"],
