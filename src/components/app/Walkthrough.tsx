@@ -13,7 +13,8 @@
 // - the current claim's note, under "What it shows · Claim 2 of 8", with its tag, range and status
 //   as the reading shows them. No actions;
 // - MarkPager in a bar: Back, a marker per claim, Next. From 640px it's held at the bottom of the
-//   viewport, and the header, chart and note are centered between the header row and the bar.
+//   viewport. From 1024px the header, chart and note are centered between the header row and the
+//   bar; on tablets (640–1023px) they start at the top, as the reading does (Adi, 2026-12-03).
 //   Under 640px (Adi, 2026-12-02) it's in the page's flow at the end, after the note, like the
 //   reading's action bar, so you scroll down to it; phones keep the content at the top. At every
 //   width the note's room is the reading's longest note, so nothing moves as you step: on a phone,
@@ -68,10 +69,11 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
 
   return (
     <main className="flex w-full flex-1 flex-col">
-      {/* From 640px the content is centered in the room between the header row and the bar; when
+      {/* From 1024px the content is centered in the room between the header row and the bar; when
           it's taller than that room, the room grows with it, so it starts at the top and scrolls,
-          never under either bar. */}
-      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block sm:justify-center sm:pb-page-start">
+          never under either bar. Phones and tablets start at the top, page-start under the header
+          row, as the reading does (tablets: Adi, 2026-12-03). */}
+      <div className="flex flex-1 flex-col px-gutter pt-page-start pb-block side:justify-center sm:pb-page-start">
         {/* The text column: on tablets (640–1023px) the reading's own, the content column inside
             the gutter (max-w-page), so switching views doesn't re-wrap the text (Adi, 2026-12-03);
             560px on phones, where that's the full width anyway, and 618px from 1024px. */}
@@ -93,26 +95,23 @@ export function Walkthrough({ reading, imageTone }: WalkthroughProps) {
             {/* The current claim's note, read out when it changes. Every claim's note is laid in
                 the same grid cell and only the current one is visible, so the cell is as tall as
                 the longest note at this width (the grid sizes it, again on every resize and font
-                load) and nothing moves as you step, phones included (Adi, 2026-12-02).
-                From the reading breakpoint (900px) to 1023px the reading's notes are two columns,
-                so the note takes the left one, as wide as "What it shows" there (NoteColumns' own
-                grid: two columns, column apart); from 1024px it's one column again. */}
-            <div className="grid gap-x-column reading:grid-cols-2 side:grid-cols-1">
-              <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid">
-                {claims.map((c, i) => {
-                  const isCurrent = i === index;
-                  return (
-                    <div key={c.id} aria-hidden={isCurrent ? undefined : true} className={cx("col-start-1 row-start-1", !isCurrent && "invisible")}>
-                      <SectionHeader trim id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
-                      <div className="pt-item">
-                        <NoteText pair={isCurrent ? c.id : undefined}>{c.text}</NoteText>
-                        <Meta note={c} />
-                      </div>
+                load) and nothing moves as you step, phones included (Adi, 2026-12-02). On tablets
+                it spans the text column, as the header does, with no list marker (Adi,
+                2026-12-03). */}
+            <section aria-live="polite" aria-labelledby="walkthrough-note" className="mt-block grid">
+              {claims.map((c, i) => {
+                const isCurrent = i === index;
+                return (
+                  <div key={c.id} aria-hidden={isCurrent ? undefined : true} className={cx("col-start-1 row-start-1", !isCurrent && "invisible")}>
+                    <SectionHeader trim id={isCurrent ? "walkthrough-note" : undefined} title="What it shows" count={`Claim ${c.id} of ${claims.length}`} />
+                    <div className="pt-item">
+                      <NoteText pair={isCurrent ? c.id : undefined}>{c.text}</NoteText>
+                      <Meta note={c} />
                     </div>
-                  );
-                })}
-              </section>
-            </div>
+                  </div>
+                );
+              })}
+            </section>
           </MarkPairs>
         </div>
       </div>
