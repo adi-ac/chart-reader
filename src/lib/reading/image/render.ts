@@ -95,6 +95,8 @@ type Tokens = {
   size: Record<keyof typeof SIZE_CLASS, number>;
   radius: { chart: number; limit: number };
   stripe: { width: number; period: number };
+  // The "1"'s optical nudge to the right (--mark-one-nudge), as Mark does it.
+  oneNudge: number;
 };
 
 function readTokens(theme: Theme, tone: Theme): Tokens {
@@ -154,6 +156,7 @@ function readTokens(theme: Theme, tone: Theme): Tokens {
         width: parseFloat(rootStyle.getPropertyValue("--mark-stripe-width")) || 1,
         period: parseFloat(rootStyle.getPropertyValue("--mark-stripe-period")) || 4,
       },
+      oneNudge: parseFloat(rootStyle.getPropertyValue("--mark-one-nudge")) || 0,
     };
   } finally {
     root.remove();
@@ -326,7 +329,8 @@ function mark(ctx: Ctx, t: Tokens, kind: MarkKind, label: string, cx: number, cy
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const m = ctx.measureText(label);
-  ctx.fillText(label, cx, cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  // A "1" moves right by its optical nudge, as in Mark.
+  ctx.fillText(label, cx + (label === "1" ? t.oneNudge : 0), cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
 }
 
 type Note = { kind: MarkKind; id: string; text: string; status: ScreenStatus | null; wholeChart: boolean };
