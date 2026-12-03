@@ -36,7 +36,7 @@ function main(): number {
     return 1;
   }
 
-  const charts = new Map(loadEvalCharts().map((c) => [c.file, c]));
+  const charts = new Map(loadEvalCharts({ requireImages: false }).map((c) => [c.file, c]));
   const runsDir = path.join(dir, "runs");
   const records: RunRecord[] = readdirSync(runsDir)
     .filter((f) => f.endsWith(".json"))

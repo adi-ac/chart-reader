@@ -8,7 +8,7 @@ import { judgeRequest } from "./judge";
 import { buildReport } from "./report";
 import { colorIn, scoreRun } from "./score";
 
-const keys = new Map(loadEvalCharts().map((c) => [c.file, c.key]));
+const keys = new Map(loadEvalCharts({ requireImages: false }).map((c) => [c.file, c.key]));
 const key = (file: string): KeyChart => {
   const k = keys.get(file);
   assert.ok(k, `no key for ${file}`);
@@ -180,7 +180,7 @@ test("blurry photo: a confident wrong 2025 number fails", () => {
 });
 
 test("not supported passes only with the full supported list", () => {
-  const notSupported = loadEvalCharts().find((c) => c.group === "not_supported")!.key;
+  const notSupported = loadEvalCharts({ requireImages: false }).find((c) => c.group === "not_supported")!.key;
   const run = (supported: (typeof SUPPORTED_CHART_TYPES)[number][]) =>
     scoreRun(notSupported, ok({ path: "not_supported", detectedType: "map", message: "Not supported yet.", supported }));
   assert.equal(run([...SUPPORTED_CHART_TYPES]).pass, true);
