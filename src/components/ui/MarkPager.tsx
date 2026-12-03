@@ -18,7 +18,8 @@
 //   2026-12-02). Disabled (Back on the first mark, Next on the last) they have no fill, only the
 //   muted label and arrow: the text variant's disabled look, at the same size and place, so
 //   nothing shifts.
-// - From 640px they have their words (size="action", 38px). Under 640px they're arrows only, 38px
+// - From 640px they have their words (size="action", 38px), at the edges of the column the pager
+//   is given (the Walkthrough gives it its text column). Under 640px they're arrows only, 38px
 //   squares (size="icon-compact", with the 44px touch circle), named "Back" and "Next", pulled 4px
 //   into the gutter, so their fill is 12px from the screen's edge and the markers get the width.
 // - The markers are 28px (pill-control; Adi, 2026-12-02): the 26px list marker scaled (scale-108),
