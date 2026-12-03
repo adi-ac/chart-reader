@@ -66,3 +66,22 @@ It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` 
 <FloatingPill><Button>Download reading as image</Button></FloatingPill>
 <FloatingPill><StatusChip kind="confirmed" /></FloatingPill>
 ```
+
+## Tooltip
+
+`Tooltip` (and `TooltipGroup`) shows an icon button's name under it, on desktop: on hover with a fine pointer that can hover, and on keyboard focus. Escape, leaving, or pressing the control hides it. Touch devices get none. Since 2026-12-03 only the view switch's Reading and Walkthrough use it (the theme switch has none); the workbench's "Switch tooltips" turns them off to compare.
+
+- **Look:** a floating pill's: `bg-surface`, a 1px `ring-nav-edge`, `rounded-nav`, no shadow; `text-caption` in `text-ink`, `px-2.5 py-1`. It sits `mt-2` under the control (4px under a FloatingPill), centered on it, so it never covers the control beside it, and it's shifted back inside the viewport, 8px (`spacing-2`) from an edge it would cross.
+- **Timing:** the first opens after 450ms; while one in a `TooltipGroup` is open, or for 300ms after it closes, the next opens at once with no fade. It fades in over 150ms (ease-out) and closes at once. Reduced motion: no fade.
+- **Screen readers:** the label is `aria-hidden`; the control's own accessible name (IconButton's `label`) is the same words, so it's heard once.
+- Wrap the controls of one group in one `TooltipGroup`, so the delay is shared. Give it the same label as the control.
+
+```tsx
+<FloatingPill role="group" aria-label="View">
+  <TooltipGroup>
+    <Tooltip label="Reading"><IconButton icon={<ReadingIcon />} label="Reading" … /></Tooltip>
+    <Tooltip label="Walkthrough"><IconButton icon={<PlayIcon />} label="Walkthrough" … /></Tooltip>
+  </TooltipGroup>
+</FloatingPill>
+```
+
