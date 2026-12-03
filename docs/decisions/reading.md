@@ -1931,3 +1931,7 @@ Adi asked for the Walkthrough's overlays, and their transitions, on the reading 
 ### 2026-12-03: The reading's dashed range outlines are off (decided)
 
 Adi picked **Off**: the reading no longer draws the dashed outlines round each claim's span. As in the Walkthrough, the band shows what the active pair is about, and the chart shows only the marks at rest. The workbench option is gone. ChartMark's range variant stays in the design system, unused by the app.
+
+### 2026-12-03: The Walkthrough on phones and tablets only
+
+Adi asked to hide the Walkthrough on desktops and keep it on phones and tablets. From 1024px (side) the view switch is hidden (`side:hidden` round ViewToggle's pill) and the view is always the reading: a window widened past 1024px while the Walkthrough is on goes back to the reading, since there'd be no switch to leave it by, and narrowing it again shows the switch with Reading chosen. Under 1024px nothing changed. The Walkthrough's desktop layout (Top, decided today) stays in the code, unused at those widths. The view switch's tooltips only ever showed on a mouse or trackpad, so they now show only on a tablet with one. The README says the Walkthrough is for phones and tablets.
