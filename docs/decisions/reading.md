@@ -1531,9 +1531,9 @@ Adi's own mark replaces the Phosphor icon as the site's icon. The sources are hi
 
 **Not checked: Safari.** The average sits between the first tile, which got the plate (1.59:1), and the last, which Adi didn't report a plate for (3.44:1), so whether Safari plates this one is for Adi to confirm on his Mac.
 
-### 2026-12-03: The mark's gradient top at L 0.57 (on the branch)
+### 2026-12-03: The mark's gradient top at L 0.57, Adi's final pick
 
-**Adi's try** (`design/brand/`, 75437c1). Geometry and the 60% corner smoothing are unchanged.
+**Adi's final pick** (`design/brand/`, 75437c1), over L 0.63 and L 0.51 above: he approved it with the merge into main ("Merge it"). Geometry and the 60% corner smoothing are unchanged.
 
 - **The tile** is a gradient from top to bottom:
   - top: `#3b7bb7`, oklch(0.569 0.114 249), L 0.57 (it was `#2869a4`, L 0.509);
@@ -1567,4 +1567,11 @@ The first `#09426f` tile, which Safari put a plate behind, was 1.59:1.
 - **At 16px on a 1× screen** the circle and the middle bar stay soft and the tall bar leads, as in the earlier versions.
 
 **Not checked: Safari.** Whether it plates this tile is for Adi to confirm on his Mac.
+
+**Merged into main** with Adi's approval ("Merge it"):
+
+- the mark at top L 0.57, as `icon.svg`, `favicon.ico` and `apple-icon.png`;
+- the share image and its metadata;
+- the theme color;
+- `robots.txt`.
 
