@@ -1,7 +1,10 @@
 "use client";
 // Tooltip: a small label under a control, for an icon button whose name isn't otherwise visible
-// (2026-12-03, Adi: the view switch's Reading and Walkthrough). The floating pill's own look:
-// the surface color, a 1px edge (nav-edge), no shadow, the pill's radius, text-caption in ink.
+// (2026-12-03, Adi: the view switch's Reading and Walkthrough). Inverted against the page: the ink
+// as the fill with the page color as the text in light mode, a soft light gray with the dark page
+// color in dark mode (tooltip-inverted); 6px corners (radius-tag), no edge, and in light mode a
+// soft shadow (shadow-tooltip), the one floating thing with one. The label is text-tooltip:
+// caption's size at weight 450 and -0.01em.
 //
 //   <TooltipGroup>
 //     <Tooltip label="Reading"><IconButton label="Reading" … /></Tooltip>
@@ -54,33 +57,6 @@ if (typeof window !== "undefined") {
   }, true);
 }
 
-// "pill" (2026-12-03): the floating pill's look. "soft" (CANDIDATE, Adi to compare): 6px corners
-// (radius-tag), no edge; in light mode the white surface over a soft shadow (shadow-tooltip-soft),
-// in dark mode no shadow and a fill a step above the page (surface-soft, L 0.27). "inverted"
-// (CANDIDATE, Adi to compare): Soft's corners and shadow, with the colors turned around: the ink
-// as the fill and the page color as the text in light mode; in dark mode a soft light gray
-// (tooltip-inverted, L 0.86) with the dark page color as text, and no shadow.
-export type TooltipVariant = "pill" | "soft" | "inverted";
-const LOOK: Record<TooltipVariant, string> = {
-  pill: "rounded-nav bg-surface text-ink ring-1 ring-nav-edge",
-  soft: "rounded-tag bg-surface-soft text-ink shadow-tooltip-soft",
-  inverted: "rounded-tag bg-tooltip-inverted text-page shadow-tooltip-soft",
-};
-
-// The text: caption at weight 450 (Adi, 2026-12-03), text-caption-450. CANDIDATE (Adi to pick):
-// its tracking, caption's +0.005em by default or tighter in steps of 0.005em, to -0.025em
-// (text-caption-450-track-* in globals.css).
-export type TooltipTracking = "0.005" | "0" | "-0.005" | "-0.01" | "-0.015" | "-0.02" | "-0.025";
-const TYPE: Record<TooltipTracking, string> = {
-  "0.005": "text-caption-450",
-  "0": "text-caption-450-track-0",
-  "-0.005": "text-caption-450-track-n005",
-  "-0.01": "text-caption-450-track-n010",
-  "-0.015": "text-caption-450-track-n015",
-  "-0.02": "text-caption-450-track-n020",
-  "-0.025": "text-caption-450-track-n025",
-};
-
 export type TooltipProps = {
   // The words, the same as the control's accessible name.
   label: string;
@@ -88,11 +64,9 @@ export type TooltipProps = {
   children: ReactNode;
   // Held open, for /system's examples.
   open?: boolean;
-  variant?: TooltipVariant;
-  tracking?: TooltipTracking;
 };
 
-export function Tooltip({ label, children, open: held, variant = "pill", tracking = "0.005" }: TooltipProps) {
+export function Tooltip({ label, children, open: held }: TooltipProps) {
   const id = useId();
   const own = useGroupState();
   const group = useContext(GroupContext) ?? own;
@@ -142,7 +116,7 @@ export function Tooltip({ label, children, open: held, variant = "pill", trackin
     const over = r.right - (window.innerWidth - margin);
     const under = margin - r.left;
     setShift(over > 0 ? -over : under > 0 ? under : 0);
-  }, [open, label, tracking]);
+  }, [open, label]);
 
   const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -172,9 +146,7 @@ export function Tooltip({ label, children, open: held, variant = "pill", trackin
         data-open={open || undefined}
         style={shift ? { marginLeft: shift } : undefined}
         className={cx(
-          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1",
-          TYPE[tracking],
-          LOOK[variant],
+          "pointer-events-none absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-tag bg-tooltip-inverted px-2.5 py-1 text-tooltip text-page shadow-tooltip",
           open ? "visible opacity-100" : "invisible opacity-0",
           open && !instant && !held && "transition-opacity duration-150 ease-out motion-reduce:transition-none",
         )}

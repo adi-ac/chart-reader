@@ -98,38 +98,13 @@
   --text-caption--line-height: 1.45;
   --text-caption--letter-spacing: 0.005em;
   --text-caption--font-weight: 360;
-  /* The tooltip's text (Adi, 2026-12-03): caption at weight 450, on Stack Sans Text's variable
-     weight axis (200 to 700). Only the Tooltip uses it. */
-  --text-caption-450: 0.8125rem;
-  --text-caption-450--line-height: 1.45;
-  --text-caption-450--letter-spacing: 0.005em;
-  --text-caption-450--font-weight: 450;
-  /* CANDIDATE (2026-12-03, Adi to pick on /proto/paste, "Tooltip tracking"): the same, with the
-     tracking tighter than caption's +0.005em in steps of 0.005em, to -0.025em. */
-  --text-caption-450-track-0: 0.8125rem;
-  --text-caption-450-track-0--line-height: 1.45;
-  --text-caption-450-track-0--letter-spacing: 0em;
-  --text-caption-450-track-0--font-weight: 450;
-  --text-caption-450-track-n005: 0.8125rem;
-  --text-caption-450-track-n005--line-height: 1.45;
-  --text-caption-450-track-n005--letter-spacing: -0.005em;
-  --text-caption-450-track-n005--font-weight: 450;
-  --text-caption-450-track-n010: 0.8125rem;
-  --text-caption-450-track-n010--line-height: 1.45;
-  --text-caption-450-track-n010--letter-spacing: -0.01em;
-  --text-caption-450-track-n010--font-weight: 450;
-  --text-caption-450-track-n015: 0.8125rem;
-  --text-caption-450-track-n015--line-height: 1.45;
-  --text-caption-450-track-n015--letter-spacing: -0.015em;
-  --text-caption-450-track-n015--font-weight: 450;
-  --text-caption-450-track-n020: 0.8125rem;
-  --text-caption-450-track-n020--line-height: 1.45;
-  --text-caption-450-track-n020--letter-spacing: -0.02em;
-  --text-caption-450-track-n020--font-weight: 450;
-  --text-caption-450-track-n025: 0.8125rem;
-  --text-caption-450-track-n025--line-height: 1.45;
-  --text-caption-450-track-n025--letter-spacing: -0.025em;
-  --text-caption-450-track-n025--font-weight: 450;
+  /* tooltip: a Tooltip's label (Adi, 2026-12-03). Caption's size and line height, a little
+     heavier (450, on Stack Sans Text's variable weight axis) and a little tighter (-0.01em, where
+     caption is +0.005em), so the short label holds up as light text on the dark fill. */
+  --text-tooltip: 0.8125rem;
+  --text-tooltip--line-height: 1.45;
+  --text-tooltip--letter-spacing: -0.01em;
+  --text-tooltip--font-weight: 450;
 
   /* note: the loader's words: every Loader's status line, a real read's countdown under it and the
      paragraph at the foot of a real read's loader (READ_NOTE). 14.5px at 1.75 (25.375px), tracking
@@ -202,9 +177,8 @@
   --color-link-hover: oklch(0.44 0.115 249); /* link text, hovered */
   --color-focus: oklch(0.5 0.131 249); /* focus ring */
   --color-nav-edge: oklch(0 0 0 / 0.05); /* a floating pill's 1px ring, its only edge */
-  --color-surface-soft: oklch(1 0 0); /* the Soft tooltip's fill: white, a step above the page in dark mode (a candidate) */
-  --color-shadow-soft: oklch(0.21 0 0 / 0.1); /* the Soft tooltip's shadow: ink at 10%, none in dark mode (a candidate) */
-  --color-tooltip-inverted: oklch(0.21 0 0); /* the Inverted tooltip's fill: ink, a soft light gray in dark mode (a candidate) */
+  --color-tooltip-inverted: oklch(0.21 0 0); /* a tooltip's fill: ink; a soft light gray in dark mode. Its text is page */
+  --color-tooltip-shadow: oklch(0.21 0 0 / 0.1); /* a tooltip's shadow: ink at 10%; none in dark mode */
   --color-control-edge: oklch(0.62 0 0); /* an input's edge: 3:1, so the field reads as a field */
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
@@ -279,9 +253,8 @@
     --color-link-hover: oklch(0.44 0.115 249);
     --color-focus: oklch(0.5 0.131 249);
     --color-nav-edge: oklch(0 0 0 / 0.05);
-    --color-surface-soft: oklch(1 0 0);
-    --color-shadow-soft: oklch(0.21 0 0 / 0.1);
     --color-tooltip-inverted: oklch(0.21 0 0);
+    --color-tooltip-shadow: oklch(0.21 0 0 / 0.1);
     --color-control-edge: oklch(0.62 0 0);
     --color-disabled: oklch(0.93 0 0);
     --color-on-disabled: oklch(0.62 0 0);
@@ -351,9 +324,8 @@
     --color-link-hover: oklch(0.835 0.081 249);
     --color-focus: oklch(0.8 0.1 249);
     --color-nav-edge: oklch(1 0 0 / 0.1);
-    --color-surface-soft: oklch(0.27 0 0);
-    --color-shadow-soft: oklch(0 0 0 / 0);
     --color-tooltip-inverted: oklch(0.86 0 0);
+    --color-tooltip-shadow: oklch(0 0 0 / 0);
     --color-control-edge: oklch(0.69 0 0);
     --color-disabled: oklch(0.255 0 0);
     --color-on-disabled: oklch(0.69 0 0);
@@ -415,9 +387,8 @@
       --color-link-hover: oklch(0.835 0.081 249);
       --color-focus: oklch(0.8 0.1 249);
       --color-nav-edge: oklch(1 0 0 / 0.1);
-      --color-surface-soft: oklch(0.27 0 0);
-      --color-shadow-soft: oklch(0 0 0 / 0);
       --color-tooltip-inverted: oklch(0.86 0 0);
+      --color-tooltip-shadow: oklch(0 0 0 / 0);
       --color-control-edge: oklch(0.69 0 0);
       --color-disabled: oklch(0.255 0 0);
       --color-on-disabled: oklch(0.69 0 0);
@@ -754,13 +725,14 @@
 }
 
 /*
- * CANDIDATE (2026-12-03, Adi to compare on /proto/paste, "Tooltip style"): the Soft tooltip's
- * shadow, the one exception to "nothing is elevated" if Adi picks it. Low opacity, tinted toward
- * the ink (shadow-soft: ink at 10%), a 2px drop and a 10px blur. Its color is transparent in dark
- * mode, so there it draws nothing.
+ * The tooltip's shadow (Adi, 2026-12-03): the one exception to "nothing is elevated". Tooltips
+ * float over whatever is under them, so in light mode a soft shadow lifts the dark label off it:
+ * low opacity and tinted toward the ink (tooltip-shadow: ink at 10%), a 2px drop and a 10px blur.
+ * Its color is transparent in dark mode, where the light gray fill stands out on its own, so
+ * there it draws nothing.
  */
 @theme {
-  --shadow-tooltip-soft: 0 2px 10px var(--color-shadow-soft);
+  --shadow-tooltip: 0 2px 10px var(--color-tooltip-shadow);
 }
 
 /*
