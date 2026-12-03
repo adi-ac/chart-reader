@@ -1916,3 +1916,14 @@ Adi settled the view switch's tooltip on the workbench: **Inverted**, from Pill,
 - **In dark mode** it's 13.3:1 on a dark chart (#060606) and 1.53:1 on a white one (a pasted chart).
 - **In light mode** it's 17.8:1 on a white chart but only 1.14:1 on a near-black one, which light mode only shows for a dark chart someone pastes. The tooltip sits under the header row, above the page's content, so it doesn't normally overlap a chart.
 
+
+### 2026-12-03: Option: the Walkthrough's desktop layout (workbench, on the branch)
+
+Adi asked for a few ways to lay out the Walkthrough on desktop, with the pager's bar kept as it is, one of them today's layout from the top instead of centered. A workbench control, "Walkthrough on desktop" (`wlayout=`), from 1024px only; phones and tablets are the same in all four, and so is the bar:
+
+- **Centered** (`center`, the default and what "/" shows): today's. The questions page's 618px column, centered between the header row and the bar. When it's taller than that room it starts at the top anyway (the BLS sample does at 1440 × 900 and 1280 × 800), so it only looks different from Top on taller windows or shorter readings.
+- **Top** (`top`): the same column, starting page-start (48px) under the header row, where the reading starts.
+- **Side by side** (`side`): the reading's two columns in its content column. The header and the claim on the left, the claim block (48px) under the subheading; the chart on the right, top-aligned. The header and the chart land exactly where the reading has them (checked at 1440 and 1024: same position and width), so switching views moves neither. The BLS sample fits in one screen at 1440 × 900. A new utility, `grid-rows-head` (globals.css), keeps the header's row as tall as the header while the chart spans both rows.
+- **Claim beside chart** (`beside`): the header on top in the left column's width, then the chart on the left and the claim beside it on the right, from the chart's top.
+
+The claim's reserved height (the longest claim) and the band, marks and keys are unchanged in all four.

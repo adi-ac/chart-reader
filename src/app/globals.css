@@ -1095,6 +1095,16 @@
   }
 }
 
+/*
+ * grid-rows-head: a header row as tall as its own content, then a row that takes the rest. For a
+ * grid where one item spans both rows beside the other two (the Walkthrough's "side" layout
+ * option, 2026-12-03): with two auto rows, the spanning item's height would be shared between them
+ * and open a gap under the header; a flexible second row takes it all.
+ */
+@utility grid-rows-head {
+  grid-template-rows: auto 1fr;
+}
+
 @utility text-box-end {
   text-box: trim-end cap alphabetic;
 }
