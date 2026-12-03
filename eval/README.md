@@ -2,7 +2,7 @@
 
 Does the read catch the traps? `PRODUCT.md`, under "Testing link 1", sets the pass bar: zero silent misses across 39 runs, 13 test charts read three times each. The official run is [`results/2026-11-29T23-27-26-201Z/report.md`](results/2026-11-29T23-27-26-201Z/report.md): 39 of 39 passed, with no silent misses.
 
-The test charts, their frozen answer keys and their sources are in [`../test-set/`](../test-set/README.md).
+The test charts, their frozen answer keys and their sources are in [`../test-set/`](../test-set/README.md). Two of the charts are edited copies that can't be published, so they aren't in this repo: a full run needs them back in `test-set/`. The tests and the re-scorer work without them.
 
 ## Running it
 
