@@ -316,7 +316,7 @@ export function SurfacesSection() {
 // ---- Icons ----
 
 export const iconsIntro =
-  "The site's icon and share image, as the browser and a share card get them. Phosphor's presentation-chart (Regular, MIT) in Deep blue: the dark primary fill and label, a tile with rounded corners for tabs and a full-bleed square for iOS, which rounds it itself.";
+  "The site's icon and share image, as the browser and a share card get them. The icon is Adi's mark, Even rise (design/brand): a circle and two bars rising on one baseline, on a tile with 60% corner smoothing for tabs and a full-bleed square for iOS, which rounds it itself. One version for light and dark tabs.";
 
 // The sizes a tab and a home screen show, drawn from the files Next serves (src/app). next/image
 // with unoptimized: they're shown as they are, not resized by the image service.
@@ -351,9 +351,10 @@ export function IconsSection() {
           ))}
         </div>
         <Note>
-          Sizes in CSS pixels. The tile is #0b243b (oklch 0.255 0.053 249, primary in dark mode) and the glyph #9dccfc (oklch 0.83 0.084
-          249, on-primary in dark mode), at 72% of the tile. At 16 the Regular weight&apos;s strokes are about a pixel and read faint: Adi&apos;s
-          choice.
+          Sizes in CSS pixels. On an 80 grid: the tile #09426f (oklch 0.370 0.095 249), corner radius 15 with 60% smoothing; a circle and the
+          middle bar #578bbd (oklch 0.621 0.094 249); the tall bar #bfdbf8 (oklch 0.880 0.050 249). Each shape is 13.6 wide; the heights rise
+          13.6, 20.4, 30.6; the bars are 3.4 apart (radius 3.4, 60% smoothing), the circle 2.8 from the middle bar, optically matched, with 2%
+          overshoot; the group is centered on the tile.
         </Note>
       </Sub>
       <Sub id="icons-touch" title="On a home screen" count="apple-icon.png, 180 × 180">
