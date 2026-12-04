@@ -1961,3 +1961,7 @@ Adi asked for a couple of options that put a little more room between the header
 **Option (workbench, 2026-12-04):** Adi asked to see a version with 32 under the header row and 48 round the drop box. "Paste screen on phones: header gap · drop box gaps" (`phone=`): **36 · 49**, the branch's, and **32 · 48**: `paste-start` 32px (47px to the theme switch's edge) and 48px to the text above and below the drop box (`drop-start` 39px, `samples-start` 43px). Measured at 390 and 360px: 47px, 48.0px above and 47.7 to 48.2px below. Set by `data-phone-paste` on the root; phones only.
 
 **Decided: 32 · 48** (Adi, 2026-12-04), replacing 36 and 49 above. On phones `paste-start` is 32px (`spacing-8`; 47px to the theme switch's bottom edge), `drop-start` 39px and `samples-start` 43px, so both gaps round the drop box are 48px to the text. Tablets keep `page-start` and `block`; from 1024px `paste-start` is 36px. The workbench control is gone.
+
+### 2026-12-04: Tablets get the phones' words on the paste screen
+
+Adi asked for the tablet homepage's supporting text to match the phones'. From 640px a touch screen showed "Take a screenshot of the chart, then choose it below. ChartReader reads it, …"; it now shows the phones' "Add a screenshot or photo of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t." A mouse or trackpad keeps "Copy a chart from Slack, an email or a deck and press ⌘V, or drop a chart in the box below. …".
