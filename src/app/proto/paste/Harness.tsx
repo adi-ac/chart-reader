@@ -99,15 +99,13 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
-// Both gaps round the drop box on phones, to the text (Adi, 2026-12-04; data-drop-gaps, globals.css).
-const DROP_GAPS: Option<"57" | "53" | "49" | "45" | "41" | "37" | "33">[] = [
-  { value: "57", label: "57" },
-  { value: "53", label: "53" },
-  { value: "49", label: "49" },
-  { value: "45", label: "45" },
-  { value: "41", label: "41" },
-  { value: "37", label: "37" },
-  { value: "33", label: "33" },
+// The header row → the illustration on phones (Adi, 2026-12-04; data-paste-start, globals.css).
+const PASTE_START: Option<"24" | "28" | "32" | "36" | "40">[] = [
+  { value: "24", label: "24" },
+  { value: "28", label: "28" },
+  { value: "32", label: "32" },
+  { value: "36", label: "36" },
+  { value: "40", label: "40" },
 ];
 
 function Seg<T extends string | number>({
@@ -163,14 +161,14 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
-  const [dropGaps, setDropGaps] = useState<(typeof DROP_GAPS)[number]["value"]>("57");
-  // A data attribute on the root, which picks the two spacing roles on phones (globals.css).
+  const [pasteStart, setPasteStart] = useState<(typeof PASTE_START)[number]["value"]>("24");
+  // A data attribute on the root, which picks paste-start on phones (globals.css).
   useEffect(() => {
-    document.documentElement.dataset.dropGaps = dropGaps;
+    document.documentElement.dataset.pasteStart = pasteStart;
     return () => {
-      delete document.documentElement.dataset.dropGaps;
+      delete document.documentElement.dataset.pasteStart;
     };
-  }, [dropGaps]);
+  }, [pasteStart]);
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -184,7 +182,7 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
-    setDropGaps(pick(DROP_GAPS, p.get("dropgap"), "57"));
+    setPasteStart(pick(PASTE_START, p.get("pstart"), "24"));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -272,14 +270,14 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
           <Seg
-            label="Gaps round the drop box on phones (px)"
-            options={DROP_GAPS}
-            value={dropGaps}
+            label="Header row → illustration on phones (px)"
+            options={PASTE_START}
+            value={pasteStart}
             onChange={(v) => {
-              setDropGaps(v);
-              setParam("dropgap", v);
+              setPasteStart(v);
+              setParam("pstart", v);
             }}
-            readout={`The lede's last line → the drop box, and the drop box → "Try a sample", both ${dropGaps} to the text${dropGaps === "57" ? " (this branch's)" : ""}. Phones only; from 640 wide both stay as they are.`}
+            readout={`${pasteStart === "24" ? "Today's: page-start, 24" : pasteStart} under the header row on the paste screen. Phones only; from 640 wide it stays as it is.`}
           />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
