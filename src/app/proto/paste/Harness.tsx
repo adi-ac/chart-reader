@@ -99,6 +99,12 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
+// Two versions of the paste screen's spacing on phones (Adi, 2026-12-04; data-phone-paste, globals.css).
+const PHONE_PASTE: Option<"a" | "b">[] = [
+  { value: "a", label: "36 · 49" },
+  { value: "b", label: "32 · 48" },
+];
+
 function Seg<T extends string | number>({
   label,
   options,
@@ -152,6 +158,14 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
+  const [phonePaste, setPhonePaste] = useState<(typeof PHONE_PASTE)[number]["value"]>("a");
+  // A data attribute on the root, which picks the phone spacing roles (globals.css).
+  useEffect(() => {
+    document.documentElement.dataset.phonePaste = phonePaste;
+    return () => {
+      delete document.documentElement.dataset.phonePaste;
+    };
+  }, [phonePaste]);
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -165,6 +179,7 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
+    setPhonePaste(pick(PHONE_PASTE, p.get("phone"), "a"));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -251,6 +266,20 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="The read takes" options={READ} value={settings.readMs} onChange={(v) => set("readMs", "read", v)} />
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
+          <Seg
+            label="Paste screen on phones: header gap · drop box gaps"
+            options={PHONE_PASTE}
+            value={phonePaste}
+            onChange={(v) => {
+              setPhonePaste(v);
+              setParam("phone", v);
+            }}
+            readout={
+              phonePaste === "a"
+                ? "The branch's: 36 under the header row (51 to the theme switch's edge), 49 to the text above and below the drop box."
+                : "32 under the header row (47 to the theme switch's edge), 48 to the text above and below the drop box. Phones only."
+            }
+          />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
               <span>Paste a sample</span>
