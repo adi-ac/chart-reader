@@ -693,7 +693,7 @@ function Samples(p: ScreenProps) {
             if (!(e.target instanceof Element && e.target.closest("button"))) choose();
           }}
           className={cx(
-            "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
+            "mt-drop-start flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
             hot ? "border-solid border-focus bg-primary" : "border-line",
           )}
@@ -747,7 +747,9 @@ function Samples(p: ScreenProps) {
             SOURCES).
             The row is one image to a screen reader, named for all four; each chart's own source
             and licence is in its name too. */}
-        <section aria-labelledby="samples-heading" className="mt-block flex w-full max-w-headline flex-col">
+        {/* Under the drop box by samples-start: block, 4px more on phones, where "Try a sample" then
+            starts as far under the box as the lede ends above it (Adi, 2026-12-04, globals.css). */}
+        <section aria-labelledby="samples-heading" className="mt-samples-start flex w-full max-w-headline flex-col">
           <div className="flex items-center justify-between gap-3 sm:gap-6">
             <Overline as="h2" id="samples-heading">
               Try a sample

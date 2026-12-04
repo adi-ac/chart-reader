@@ -1943,3 +1943,21 @@ Adi saw the "1" in the marks sitting a little left of centre, at rest and active
 A workbench control, "Nudge the 1 in a mark right (px)" (`one=`): None (today), 0.25, 0.4, 0.5. Mark wraps a "1" in a span moved by `--mark-one-nudge` (globals.css; 0 by default, set from a data attribute on the root), a translate, so the mark's size and layout don't change. Ink weight after the nudge, notes marker / chart mark: 0.25 → −0.11 / +0.08px, 0.4 → +0.05 / +0.20px, 0.5 → +0.14 / +0.33px. Download reading as image follows once one is picked.
 
 **Decided: 0.25px** (Adi; 0.4px was merged first, then changed the same day). `--mark-one-nudge` is 0.25px in globals.css, the workbench control is gone, and Download reading as image draws a "1" 0.25px right too (render.ts reads the token off the root). It leaves the "1"'s ink about 0.1px left of centre in a notes marker and 0.1px right in a chart mark.
+
+### 2026-12-04: The paste screen on phones: equal gaps round the drop box
+
+Adi asked for the gap between the drop box and "Try a sample" to match the one between the lede and the drop box, on phones. Measured at 390 and 360px: the lede's last line ended 57px above the box (its baseline; `block` plus the line's lower half-leading), and "Try a sample"'s capitals started 53px under it (`block` plus the overline's own top space, centred on the 18px logos). A new spacing role, `samples-start` (docs/design/space.md), is `block` plus 4px on phones, so the capitals now start 57px under the box (56.7 to 57.2px, against 56.9 to 57.4px above) and the logos 52px. From 640px it's `block`, unchanged.
+
+**Option (workbench, 2026-12-04):** Adi asked for 5 to 8 options that make both gaps a little smaller, on phones. "Gaps round the drop box on phones (px)" (`dropgap=`): 57 (the matched gaps above), then 53, 49, 45, 41, 37 and 33, the gap to the text both above and below the box. A second spacing role, `drop-start` (the lede → the drop box, `block` everywhere for now), moves with `samples-start`; the workbench sets `data-drop-gaps` on the root, which picks both in the phone block of globals.css. Measured at 390 and 360px, the two gaps stay within 0.3px of each other at every step. From 640px nothing changes.
+
+**Decided: 49px** (Adi, 2026-12-04). On phones, `drop-start` is `block` less 8px (40px) and `samples-start` `block` less 4px (44px), so both gaps are 49px to the text (49.0 and 48.7 to 49.2px measured at 390 and 360). The workbench control is gone.
+
+### 2026-12-04: Option: the header row → the paste screen's illustration on phones (workbench)
+
+Adi asked for a couple of options that put a little more room between the header row and the illustration, on phones only. "Header row → illustration on phones (px)" (`pstart=`): 24 (today's, `page-start`), 28, 32, 36 and 40, the space between the header row's box and the illustration's. To what the eye sees, the theme switch's bottom edge to the illustration's top, that's 39px today, then 43, 47, 51 and 55px (the same at 390 and 360). The workbench sets `data-paste-start` on the root, which picks `paste-start` in the phone block of globals.css. From 640px nothing changes.
+
+**Decided: 36** (Adi, 2026-12-04). On phones `paste-start` is `spacing-9`, 36px under the header row (the theme switch's bottom edge 51px above the illustration), as it is from 1024px; tablets keep `page-start`'s 24px. The workbench control is gone.
+
+**Option (workbench, 2026-12-04):** Adi asked to see a version with 32 under the header row and 48 round the drop box. "Paste screen on phones: header gap · drop box gaps" (`phone=`): **36 · 49**, the branch's, and **32 · 48**: `paste-start` 32px (47px to the theme switch's edge) and 48px to the text above and below the drop box (`drop-start` 39px, `samples-start` 43px). Measured at 390 and 360px: 47px, 48.0px above and 47.7 to 48.2px below. Set by `data-phone-paste` on the root; phones only.
+
+**Decided: 32 · 48** (Adi, 2026-12-04), replacing 36 and 49 above. On phones `paste-start` is 32px (`spacing-8`; 47px to the theme switch's bottom edge), `drop-start` 39px and `samples-start` 43px, so both gaps round the drop box are 48px to the text. Tablets keep `page-start` and `block`; from 1024px `paste-start` is 36px. The workbench control is gone.
