@@ -813,6 +813,15 @@
          where it was page-start's 24 (Adi, 2026-12-04, picked from 24, 28, 32, 36 and 40). The
          theme switch's bottom edge is then 51px above the illustration. Tablets keep 24. */
       --spacing-paste-start: var(--spacing-9);
+    }    /* Open (Adi, 2026-12-04): a second version on phones to compare, set by the workbench
+       (data-phone-paste="b" on the root): 32px under the header row (47px to the theme switch's
+       edge), and 48px to the text round the drop box, so drop-start is 39px (the lede's last
+       line ends 9px under its box) and samples-start 43px ("Try a sample"'s capitals start 5px
+       into theirs). */
+    :root[data-phone-paste="b"] {
+      --spacing-paste-start: var(--spacing-8);
+      --spacing-drop-start: calc(var(--spacing-block) - 2 * var(--spacing-1) - 1px);
+      --spacing-samples-start: calc(var(--spacing-block) - var(--spacing-1) - 1px);
     }
   }
 
