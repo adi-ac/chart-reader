@@ -99,15 +99,6 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
-// The header row → the illustration on phones (Adi, 2026-12-04; data-paste-start, globals.css).
-const PASTE_START: Option<"24" | "28" | "32" | "36" | "40">[] = [
-  { value: "24", label: "24" },
-  { value: "28", label: "28" },
-  { value: "32", label: "32" },
-  { value: "36", label: "36" },
-  { value: "40", label: "40" },
-];
-
 function Seg<T extends string | number>({
   label,
   options,
@@ -161,14 +152,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
-  const [pasteStart, setPasteStart] = useState<(typeof PASTE_START)[number]["value"]>("24");
-  // A data attribute on the root, which picks paste-start on phones (globals.css).
-  useEffect(() => {
-    document.documentElement.dataset.pasteStart = pasteStart;
-    return () => {
-      delete document.documentElement.dataset.pasteStart;
-    };
-  }, [pasteStart]);
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -182,7 +165,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
-    setPasteStart(pick(PASTE_START, p.get("pstart"), "24"));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -269,16 +251,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="The read takes" options={READ} value={settings.readMs} onChange={(v) => set("readMs", "read", v)} />
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
-          <Seg
-            label="Header row → illustration on phones (px)"
-            options={PASTE_START}
-            value={pasteStart}
-            onChange={(v) => {
-              setPasteStart(v);
-              setParam("pstart", v);
-            }}
-            readout={`${pasteStart === "24" ? "Today's: page-start, 24" : pasteStart} under the header row on the paste screen. Phones only; from 640 wide it stays as it is.`}
-          />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
               <span>Paste a sample</span>
