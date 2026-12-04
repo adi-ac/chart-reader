@@ -67,6 +67,7 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
 | `page-start` | 24px, 48px from 1024px | the header row → the page's first content (`pt-page-start` on `main`). It switches at `side` (2026-11-18; 48px from 640px before) |
 | `paste-start` | 24px (`page-start`), 36px from 1024px (`spacing-9`) | the header row → the paste screen's illustration (`pt-paste-start`), a little higher than the other screens from 1024px (Adi, 2026-12-03). Only the paste screen uses it; every other screen keeps `page-start` |
+| `samples-start` | 48px (`block`), 52px on phones (`block` + `1`) | the drop box → "Try a sample" on the paste screen (`mt-samples-start`). On a phone the lede ends 57px above the drop box, and the 4px more starts "Try a sample"'s capitals 57px under it, so the two gaps match (Adi, 2026-12-04). Tablets and desktops keep `block` |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons |
 | `highlight` | 10px | how far the active note's band reaches past its text |

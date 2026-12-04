@@ -616,6 +616,7 @@
   --spacing-control-action-x: var(--spacing-4); /* 16px: an action-size button's side padding, every variant */
   --spacing-page-start: var(--spacing-6); /* the header row → the page's first content: 24px, 48px from side (below) */
   --spacing-paste-start: var(--spacing-page-start); /* the header row → the paste screen's illustration: page-start, 36px from side (below; Adi, 2026-12-03) */
+  --spacing-samples-start: var(--spacing-block); /* the drop box → "Try a sample": block, 52px on phones (below; Adi, 2026-12-04) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
   --spacing-bar: var(--spacing-5); /* 20px: the action bar's padding above its buttons, inside its top hairline */
@@ -800,6 +801,12 @@
          indicator: env() is 0 unless the page sets viewport-fit=cover, which it doesn't yet
          (docs/decisions/surfaces.md, 2026-11-18). */
       --spacing-bar-end: calc(var(--spacing-8) + env(safe-area-inset-bottom, 0rem));
+      /* On a phone the paste screen's lede ends 57px above the drop box (its last line's
+         baseline; block plus the line's lower half-leading), and "Try a sample"'s capitals
+         started 53px under the box (block plus the overline's own top space, centred on the
+         taller logos). Adi asked for the two gaps to match (2026-12-04): 4px more, so the
+         capitals start 57px under it and the logos 52px. */
+      --spacing-samples-start: calc(var(--spacing-block) + var(--spacing-1));
     }
   }
 
