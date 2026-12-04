@@ -693,7 +693,7 @@ function Samples(p: ScreenProps) {
             if (!(e.target instanceof Element && e.target.closest("button"))) choose();
           }}
           className={cx(
-            "mt-block flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
+            "mt-drop-start flex w-full max-w-headline cursor-pointer flex-col items-center rounded-input border border-dashed px-6 py-12 text-center",
             "transition-colors duration-150 ease-out motion-reduce:transition-none",
             hot ? "border-solid border-focus bg-primary" : "border-line",
           )}
