@@ -617,6 +617,7 @@
   --spacing-page-start: var(--spacing-6); /* the header row → the page's first content: 24px, 48px from side (below) */
   --spacing-paste-start: var(--spacing-page-start); /* the header row → the paste screen's illustration: page-start, 36px from side (below; Adi, 2026-12-03) */
   --spacing-samples-start: var(--spacing-block); /* the drop box → "Try a sample": block, 52px on phones (below; Adi, 2026-12-04) */
+  --spacing-drop-start: var(--spacing-block); /* the paste screen's lede → the drop box: block (open on phones, below; Adi, 2026-12-04) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
   --spacing-highlight: var(--spacing-2\.5); /* how far an active note's band bleeds past its text */
   --spacing-bar: var(--spacing-5); /* 20px: the action bar's padding above its buttons, inside its top hairline */
@@ -807,6 +808,34 @@
          taller logos). Adi asked for the two gaps to match (2026-12-04): 4px more, so the
          capitals start 57px under it and the logos 52px. */
       --spacing-samples-start: calc(var(--spacing-block) + var(--spacing-1));
+    }
+    /* Open (Adi, 2026-12-04): both gaps round the drop box a little smaller on phones, kept
+       equal. The workbench sets data-drop-gaps on the root to the gap to the text: 57px today,
+       then 4px steps down to 33px. drop-start is that less the lede's 9px (its lower half-leading),
+       samples-start that less the overline's 5px. */
+    :root[data-drop-gaps="53"] {
+      --spacing-drop-start: calc(var(--spacing-block) - var(--spacing-1));
+      --spacing-samples-start: var(--spacing-block);
+    }
+    :root[data-drop-gaps="49"] {
+      --spacing-drop-start: calc(var(--spacing-block) - 2 * var(--spacing-1));
+      --spacing-samples-start: calc(var(--spacing-block) - var(--spacing-1));
+    }
+    :root[data-drop-gaps="45"] {
+      --spacing-drop-start: calc(var(--spacing-block) - 3 * var(--spacing-1));
+      --spacing-samples-start: calc(var(--spacing-block) - 2 * var(--spacing-1));
+    }
+    :root[data-drop-gaps="41"] {
+      --spacing-drop-start: calc(var(--spacing-block) - 4 * var(--spacing-1));
+      --spacing-samples-start: calc(var(--spacing-block) - 3 * var(--spacing-1));
+    }
+    :root[data-drop-gaps="37"] {
+      --spacing-drop-start: calc(var(--spacing-block) - 5 * var(--spacing-1));
+      --spacing-samples-start: calc(var(--spacing-block) - 4 * var(--spacing-1));
+    }
+    :root[data-drop-gaps="33"] {
+      --spacing-drop-start: calc(var(--spacing-block) - 6 * var(--spacing-1));
+      --spacing-samples-start: calc(var(--spacing-block) - 5 * var(--spacing-1));
     }
   }
 
