@@ -66,7 +66,9 @@ In a screen, use the roles. Bare steps are for small gaps inside a group, such a
 | `control-x` | 14px | a primary button's side padding at the default size (Button) |
 | `control-action-x` | 16px | an action-size button's side padding, every variant (Button `size="action"`) |
 | `page-start` | 24px, 48px from 1024px | the header row → the page's first content (`pt-page-start` on `main`). It switches at `side` (2026-11-18; 48px from 640px before) |
-| `paste-start` | 24px (`page-start`), 36px from 1024px (`spacing-9`) | the header row → the paste screen's illustration (`pt-paste-start`), a little higher than the other screens from 1024px (Adi, 2026-12-03). Only the paste screen uses it; every other screen keeps `page-start` |
+| `paste-start` | 32px (`spacing-8`) on phones, 24px (`page-start`) on tablets, 36px (`spacing-9`) from 1024px | the header row → the paste screen's illustration (`pt-paste-start`), a little higher than the other screens from 1024px (Adi, 2026-12-03), and a little lower on phones (Adi, 2026-12-04). Only the paste screen uses it; every other screen keeps `page-start` |
+| `samples-start` | 48px (`block`), 43px on phones | the drop box → "Try a sample" on the paste screen (`mt-samples-start`). On a phone "Try a sample"'s capitals start 48px under the box, as the lede ends 48px above it (Adi, 2026-12-04). Tablets and desktops keep `block` |
+| `drop-start` | 48px (`block`), 39px on phones | the paste screen's lede → the drop box (`mt-drop-start`): on a phone the lede's last line ends 48px above the box, as "Try a sample" starts 48px under it (Adi, 2026-12-04) |
 | `nav-top` | 12px | the header row (NavBar) from the top of the page |
 | `pill-inset` | 4px | a floating pill around its icon buttons |
 | `highlight` | 10px | how far the active note's band reaches past its text |
