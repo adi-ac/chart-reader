@@ -664,7 +664,10 @@ function Samples(p: ScreenProps) {
         </div>
         {/* Phones (under 640px, sm: — the breakpoint of the 38px Choose file and the 18px
             logos, choose-height.css and logo-row.css) have their own words (Adi, 2026-11-26).
-            The other version is display: none (hidden), so a screen reader hears only one. */}
+            The other version is display: none (hidden), so a screen reader hears only one.
+            From 640px a touch screen (a tablet) has the phones' words too (Adi, 2026-12-04, from
+            "Take a screenshot of the chart, then choose it below…"); a mouse or trackpad keeps
+            the paste-and-drop words. */}
         <p className="mt-stack max-w-lede text-center text-lede text-pretty text-ink-muted">
           <span className="sm:hidden">
             Add a screenshot or photo of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.
@@ -673,7 +676,7 @@ function Samples(p: ScreenProps) {
             <ByPointer
               touch={p.touch}
               fine={`Copy a chart from Slack, an email or a deck and press ${keys}, or drop a chart in the box below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t.`}
-              coarse="Take a screenshot of the chart, then choose it below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
+              coarse="Add a screenshot or photo of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t."
             />
           </span>
         </p>
