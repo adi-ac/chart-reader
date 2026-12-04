@@ -1955,3 +1955,5 @@ Adi asked for the gap between the drop box and "Try a sample" to match the one b
 ### 2026-12-04: Option: the header row → the paste screen's illustration on phones (workbench)
 
 Adi asked for a couple of options that put a little more room between the header row and the illustration, on phones only. "Header row → illustration on phones (px)" (`pstart=`): 24 (today's, `page-start`), 28, 32, 36 and 40, the space between the header row's box and the illustration's. To what the eye sees, the theme switch's bottom edge to the illustration's top, that's 39px today, then 43, 47, 51 and 55px (the same at 390 and 360). The workbench sets `data-paste-start` on the root, which picks `paste-start` in the phone block of globals.css. From 640px nothing changes.
+
+**Decided: 36** (Adi, 2026-12-04). On phones `paste-start` is `spacing-9`, 36px under the header row (the theme switch's bottom edge 51px above the illustration), as it is from 1024px; tablets keep `page-start`'s 24px. The workbench control is gone.

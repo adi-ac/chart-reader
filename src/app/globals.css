@@ -597,7 +597,7 @@
   --spacing-5: 1.25rem; /* 20px: the action bar's padding (2026-11-18) */
   --spacing-6: 1.5rem; /* 24px */
   --spacing-8: 2rem; /* 32px: the action bar's padding under its buttons (2026-11-18) */
-  --spacing-9: 2.25rem; /* 36px: the paste screen's top gap from 1024px (paste-start, 2026-12-03) */
+  --spacing-9: 2.25rem; /* 36px: the paste screen's top gap on phones and from 1024px (paste-start, 2026-12-03 and 04) */
   --spacing-12: 3rem; /* 48px */
   --spacing-16: 4rem; /* 64px */
 
@@ -615,7 +615,7 @@
   --spacing-control-x: var(--spacing-3\.5); /* a primary button's side padding; the text button has 10px */
   --spacing-control-action-x: var(--spacing-4); /* 16px: an action-size button's side padding, every variant */
   --spacing-page-start: var(--spacing-6); /* the header row → the page's first content: 24px, 48px from side (below) */
-  --spacing-paste-start: var(--spacing-page-start); /* the header row → the paste screen's illustration: page-start, 36px from side (below; Adi, 2026-12-03) */
+  --spacing-paste-start: var(--spacing-page-start); /* the header row → the paste screen's illustration: page-start (24px) on tablets, 36px on phones and from side (below; Adi, 2026-12-03 and 04) */
   --spacing-samples-start: var(--spacing-block); /* the drop box → "Try a sample": block, 44px on phones (below; Adi, 2026-12-04) */
   --spacing-drop-start: var(--spacing-block); /* the paste screen's lede → the drop box: block, 40px on phones (below; Adi, 2026-12-04) */
   --spacing-nav-top: var(--spacing-3); /* the header row (NavBar) from the top of the page */
@@ -809,21 +809,10 @@
          drop-start is block less 8px (40px), samples-start block less 4px (44px). */
       --spacing-drop-start: calc(var(--spacing-block) - 2 * var(--spacing-1));
       --spacing-samples-start: calc(var(--spacing-block) - var(--spacing-1));
-    }
-    /* Open (Adi, 2026-12-04): the header row → the paste screen's illustration a little more
-       on phones. The workbench sets data-paste-start on the root: page-start (24px) today, then
-       28, 32, 36 and 40px. */
-    :root[data-paste-start="28"] {
-      --spacing-paste-start: calc(var(--spacing-page-start) + var(--spacing-1));
-    }
-    :root[data-paste-start="32"] {
-      --spacing-paste-start: var(--spacing-8);
-    }
-    :root[data-paste-start="36"] {
+      /* The header row → the paste screen's illustration on phones: 36px, as from 1024px,
+         where it was page-start's 24 (Adi, 2026-12-04, picked from 24, 28, 32, 36 and 40). The
+         theme switch's bottom edge is then 51px above the illustration. Tablets keep 24. */
       --spacing-paste-start: var(--spacing-9);
-    }
-    :root[data-paste-start="40"] {
-      --spacing-paste-start: calc(var(--spacing-8) + 2 * var(--spacing-1));
     }
   }
 
