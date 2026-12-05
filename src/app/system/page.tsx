@@ -41,7 +41,7 @@ const SECTIONS: Section[] = [
   { id: "surfaces", title: "Surfaces", files: "globals.css", intro: surfacesIntro, Body: SurfacesSection },
   { id: "statuses", title: "Statuses and marks", files: "src/components/ui", Body: StatusSection },
   { id: "components", title: "Components", files: "src/components/ui", Body: ComponentsSection },
-  { id: "icons", title: "Icons", files: "src/app: icon.svg, favicon.ico, apple-icon.png, opengraph-image.jpg", intro: iconsIntro, Body: IconsSection },
+  { id: "icons", title: "Icons", files: "src/app: icon.svg, favicon.ico, apple-icon.png, opengraph-image.png", intro: iconsIntro, Body: IconsSection },
 ];
 
 export default function SystemPage() {
