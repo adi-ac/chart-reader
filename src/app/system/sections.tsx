@@ -364,8 +364,8 @@ export function IconsSection() {
           <IconTile src="/apple-icon.png" size={180} label="apple-icon.png, full bleed: iOS rounds it" />
         </ul>
       </Sub>
-      <Sub id="icons-share" title="Share image" count="opengraph-image.jpg, 1200 × 630">
-        <Image src="/opengraph-image.jpg" width={1200} height={630} alt={SHARE_ALT} unoptimized className="h-auto w-full max-w-chart rounded-chart" />
+      <Sub id="icons-share" title="Share image" count="opengraph-image.png, 1200 × 630">
+        <Image src="/opengraph-image.png" width={1200} height={630} alt={SHARE_ALT} unoptimized className="h-auto w-full max-w-chart rounded-chart" />
         <Note>Alt text: {SHARE_ALT}</Note>
       </Sub>
     </div>
