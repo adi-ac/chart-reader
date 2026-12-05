@@ -29,7 +29,7 @@ import type { Reading } from "@/lib/reading/contract";
 import type { MarkAvoid } from "@/lib/reading/screen";
 import { type ReadTokens, readDuration } from "@/lib/read/timing";
 import { heicToJpeg } from "@/lib/paste/heic";
-import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure } from "@/lib/paste/intake";
+import { ACCEPT, FORMATS, HEIC_FAILED, PDF, type Verdict, isHeic, judgeClipboard, judgeDrag, judgeFile, judgeFiles, judgeSize, measure, measureTone } from "@/lib/paste/intake";
 import { Illustration } from "./art/Illustration";
 import { SourceLogo, type SourceLogoId } from "./art/SourceLogos";
 import { failureMessage } from "@/lib/paste/failure";
@@ -106,7 +106,8 @@ const DROP_LINE_GAP = "mt-2";
 // live: the image was read for real by the API (live.ts), not by a stored reading.
 export type PasteNote = { width: number; height: number; matched: string | null; live?: boolean };
 
-type Chart = { image: StaticImageData; imageDark?: StaticImageData; avoid?: MarkAvoid; reading: Reading };
+// tone: a pasted image's background, light or dark (measureTone), for its chart area's theme.
+type Chart = { image: StaticImageData; imageDark?: StaticImageData; tone?: "light" | "dark"; avoid?: MarkAvoid; reading: Reading };
 type Stage =
   | { kind: "empty" }
   // chart is null while a HEIC is made into a JPEG (heic.ts), under the same loader.
@@ -231,6 +232,7 @@ export function PasteFlow({
       const src = URL.createObjectURL(file);
       urls.current.push(src);
       const size = await measure(src);
+      const tone = await measureTone(src);
       const tooBig = judgeSize(size);
       if (tooBig) {
         setStage({ kind: "empty" });
@@ -279,7 +281,7 @@ export function PasteFlow({
             if (failed) {
               setStage({ kind: "empty" });
               setMessage({ text: failed, kind: "read" });
-            } else setStage({ kind: "questions", chart: { image: { src, ...size }, reading: answer.reading } });
+            } else setStage({ kind: "questions", chart: { image: { src, ...size }, tone, reading: answer.reading } });
           });
           return;
         }
@@ -297,7 +299,7 @@ export function PasteFlow({
         setMessage({ text: liveMessage({ ok: false, code: "off" }), kind: "file" });
         return;
       }
-      const chart: Chart = { image: { src, ...size }, imageDark: sample.imageDark, avoid: sample.avoid, reading: sample.reading };
+      const chart: Chart = { image: { src, ...size }, imageDark: sample.imageDark, tone, avoid: sample.avoid, reading: sample.reading };
       // The workbench's Wait: a quick read over the panel's length, or a real read's length (its
       // stored tokens' time, or a set 40, 60 or 90 s), through the real read's loader: its steps'
       // pace and the countdown. "/" always reads a sample quickly, with no countdown.
@@ -471,6 +473,7 @@ export function PasteFlow({
           reading={r}
           image={img}
           imageDark={shown.chart.imageDark}
+          tone={shown.chart.tone}
           avoid={shown.chart.avoid}
           onAnother={another}
         />

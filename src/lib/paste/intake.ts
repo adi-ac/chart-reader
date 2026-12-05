@@ -114,6 +114,44 @@ export function judgeDrag(data: DataTransfer | null): "image" | "not-image" | "u
   return types.some((t) => READABLE.includes(t) || HEIC_TYPES.includes(t)) ? "image" : "not-image";
 }
 
+/**
+ * Whether a chart image has a light or a dark background (2026-12-05): the median brightness of
+ * a ring round its edges, where a chart's background shows, drawn small on a canvas. Dark when
+ * that's under 18% luminance (about L 0.56). The reading's chart area then takes that theme, so its
+ * marks and band read against the chart's own background (ChartFigure). Light if it can't tell.
+ */
+export async function measureTone(src: string): Promise<"light" | "dark"> {
+  try {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const w = 64;
+    const h = Math.max(1, Math.round((w * (img.naturalHeight || 1)) / (img.naturalWidth || 1)));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return "light";
+    ctx.drawImage(img, 0, 0, w, h);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    const lin = (c: number) => (c <= 10 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+    const ring = Math.max(1, Math.round(w * 0.05));
+    const ys: number[] = [];
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        if (x >= ring && x < w - ring && y >= ring && y < h - ring) continue;
+        const i = (y * w + x) * 4;
+        if (data[i + 3] < 128) continue; // transparent: the page shows there, not the chart
+        ys.push(0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2]));
+      }
+    if (!ys.length) return "light";
+    ys.sort((a, b) => a - b);
+    return ys[Math.floor(ys.length / 2)] < 0.18 ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
 /** An image file's pixel size, decoded before it's shown, so it never draws at the wrong size. */
 export async function measure(src: string): Promise<{ width: number; height: number }> {
   const img = new Image();
