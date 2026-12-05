@@ -73,7 +73,7 @@ It has one layout. The nav's `bar` layout, its `layout` prop and its `as="nav"` 
 
 - **Colors, inverted against the page** (`tooltip-inverted` as the fill, `text-page` as the text):
   - light mode: the ink as the fill, `oklch(0.21 0 0)`, #181818, with the page's light color (#fcfcfc) as text: 17.3:1;
-  - dark mode: a soft light gray, `oklch(0.86 0 0)`, #d1d1d1, a little dimmer than dark mode's ink so it isn't a white flash, with the dark page's color (#131313) as text: 12.2:1.
+  - dark mode: a soft light gray, `oklch(0.86 0 0)`, #d1d1d1, a little dimmer than dark mode's ink so it isn't a white flash, with the dark page's color as text: #0A0A0A since 2026-12-05 (#131313 before), 12.9:1.
 - **Shape:** 6px corners (`rounded-tag`), no edge.
 - **Shadow, light mode only:** `shadow-tooltip`, `0 2px 10px` in `tooltip-shadow` (ink at 10%). Its color is transparent in dark mode, so there's none there. It's the one floating element with a shadow: DESIGN.md's exception to "nothing is elevated".
 - **Type:** `text-tooltip`: 13px at 1.45 (caption's size and line height), weight 450, tracking −0.010em (caption is 360 and +0.005em).

@@ -311,7 +311,7 @@
   }
   [data-theme="dark"] {
     color-scheme: dark;
-    --color-page: oklch(0.185 0 0);
+    --color-page: oklch(0.145 0 0);
     --color-surface: oklch(0.12 0 0);
     --color-ink: oklch(0.945 0 0);
     --color-logo-soft: oklch(0.754 0 0);
@@ -374,7 +374,7 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --color-page: oklch(0.185 0 0);
+      --color-page: oklch(0.145 0 0);
       --color-surface: oklch(0.12 0 0);
       --color-ink: oklch(0.945 0 0);
       --color-logo-soft: oklch(0.754 0 0);
@@ -547,45 +547,6 @@
 }
 /* END color tokens */
 
-/*
- * Open (Adi, 2026-12-05): a darker page in dark mode, a workbench option (data-page-dark on the
- * root, set by /proto/paste). In dark mode the floating pills and the charts' dark versions are
- * L 0.12 (#060606) and the page L 0.185 (#131313): 0.065 apart, where light mode's page and its
- * white pills and charts are 0.01 apart, so in dark mode they stand out more. The pills and charts
- * stay; the page darkens. Outside the generated block until one is picked, then palette.ts.
- */
-[data-theme="dark"][data-page-dark="0.175"] {
-  --color-page: oklch(0.175 0 0); /* #101010 */
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-page-dark="0.175"] {
-    --color-page: oklch(0.175 0 0);
-  }
-}
-[data-theme="dark"][data-page-dark="0.165"] {
-  --color-page: oklch(0.165 0 0); /* #0E0E0E */
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-page-dark="0.165"] {
-    --color-page: oklch(0.165 0 0);
-  }
-}
-[data-theme="dark"][data-page-dark="0.155"] {
-  --color-page: oklch(0.155 0 0); /* #0C0C0C */
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-page-dark="0.155"] {
-    --color-page: oklch(0.155 0 0);
-  }
-}
-[data-theme="dark"][data-page-dark="0.145"] {
-  --color-page: oklch(0.145 0 0); /* #0A0A0A */
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-page-dark="0.145"] {
-    --color-page: oklch(0.145 0 0);
-  }
-}
 
 /*
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
@@ -1011,7 +972,7 @@
  * are the dark fill (surface's dark value, the chart's own background), the light numeral and
  * the light edge at 60%, instead of white; a range outline's lines and its active edge follow.
  * And its own edge, the inset chart-edge outline, takes line (the hairline gray, "Firm"), so the
- * chart's #060606 reads against the #131313 page. ChartFigure sets it for imageTone="dark"; the
+ * chart's #060606 reads against the #0A0A0A page (#131313 until 2026-12-05). ChartFigure sets it for imageTone="dark"; the
  * prototype's grid sets it on a tile's dark version. A light chart keeps white marks and its faint
  * dark edge in either mode.
  */
