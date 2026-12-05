@@ -22,15 +22,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "ChartReader", description: DESCRIPTION },
 };
 
-// The browser's bar color: the page's own, light (#fcfcfc, oklch(0.99 0 0)) or dark (#131313,
-// oklch(0.185 0 0)), by the device's setting. The theme switch's choice can't reach it: the meta
+// The browser's bar color: the page's own, light (#fcfcfc, oklch(0.99 0 0)) or dark (#0a0a0a,
+// oklch(0.145 0 0), since 2026-12-05), by the device's setting. The theme switch's choice can't reach it: the meta
 // tags follow prefers-color-scheme.
 export const viewport: Viewport = {
   themeColor: [
     // design-lint-allow: theme-color takes a color, not a token: color-page in light mode
     { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
     // design-lint-allow: theme-color takes a color, not a token: color-page in dark mode
-    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
