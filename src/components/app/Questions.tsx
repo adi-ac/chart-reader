@@ -82,6 +82,7 @@ export function Questions({
   reading,
   image: lightImage,
   imageDark,
+  tone,
   avoid,
   onAnother,
 }: {
@@ -93,11 +94,15 @@ export function Questions({
   avoid?: MarkAvoid;
   // A Recreated chart's dark version: the same size and layout, so every region still lines up.
   imageDark?: StaticImageData;
+  // The image's own background, light or dark (measureTone), when it has no dark version.
+  tone?: "light" | "dark";
 }) {
   const dark = useDark();
   const image = dark && imageDark ? imageDark : lightImage;
-  // The dark version's marks rest on its dark fill (dark-chart, 2026-11-26).
-  const imageTone = dark && imageDark ? "dark" : "light";
+  // The chart area's theme (ChartFigure, 2026-12-05): a Recreated chart's dark version is dark
+  // (its marks rest on the dark fill, dark-chart, 2026-11-26); otherwise the image's own tone,
+  // whatever the page's theme, so a light chart keeps light marks and bands in dark mode.
+  const imageTone = dark && imageDark ? "dark" : (tone ?? "light");
   const questions = toQuestionScreens(reading);
   const reduced = useReducedMotion();
   const [answers, setAnswers] = useState<Record<string, Answer>>({});

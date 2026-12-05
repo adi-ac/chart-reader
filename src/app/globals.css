@@ -993,9 +993,10 @@
  * (mark-pair-N, the active mark's pastel) and --band-edge (mark-pair-N-edge), blended into the
  * chart so its bars and lines show through unchanged in shape:
  * - on a light chart, multiplied: on the chart's white the band is exactly the pastel;
- * - in dark mode on a light chart (a real read has no dark version), the dark pastel would darken
- *   the chart, so it takes the edge hue, L 0.82, multiplied;
  * - on a dark chart (dark-chart), the dark pastel, screened: it lifts the chart's near-black.
+ * The chart area takes the image's own theme (ChartFigure, 2026-12-05), so a light chart's band is
+ * the light pastel in dark mode too. (Until then, in dark mode on a light chart the band took the
+ * edge hue, L 0.82, multiplied, which hid what was under it.)
  * A limit's lines (chart-band-hatch) are chart-edge, the chart's own faint edge: #181818 at 12% on a
  * light chart in both modes, and line, the hairline gray, on a dark chart (dark-chart).
  */
@@ -1012,26 +1013,11 @@
   --band-fill: var(--band);
   --band-line: var(--band-edge);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .chart-band-hues {
-    --band-fill: var(--band-edge);
-    --band-line: var(--band);
-  }
-}
-:root[data-theme="dark"] .chart-band-hues {
-  --band-fill: var(--band-edge);
-  --band-line: var(--band);
-}
-.dark-chart .chart-band-hues.chart-band-hues {
-  --band-fill: var(--band);
-  --band-line: var(--band-edge);
-}
 .chart-band-fill {
   fill: var(--band-fill);
 }
-/* The band's edge (a workbench option, 2026-12-02): the pair's edge hue (L 0.45) on a light chart,
-   L 0.82 screened on a dark one; in dark mode on a light chart, where the fill already takes the
-   edge hue, the dark pastel (L 0.36), multiplied. */
+/* The band's edge (2026-12-02): the pair's edge hue, L 0.45 on a light chart, L 0.82 screened on a
+   dark one. */
 .chart-band-edge {
   fill: none;
   stroke: var(--band-line);
