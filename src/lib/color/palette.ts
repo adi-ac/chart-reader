@@ -71,11 +71,14 @@ const MARK_EDGE_ALPHA = 0.6;
 // from the /test-screen review (docs/decisions/surfaces.md): 1.28:1 on the chart's white.
 const CHART_EDGE_ALPHA = 0.12;
 // The page: L 0.99, #FCFCFC (2026-11-20, /proto/page-butter; it was 0.985, #FAFAFA, then
-// 0.993, #FDFDFD, the same day). Light mode only: dark mode keeps the page the remap gave
-// 0.985, pinned below.
+// 0.993, #FDFDFD, the same day). Dark mode: L 0.145, #0A0A0A (Adi, 2026-12-05, picked on
+// /proto/paste from 0.185, 0.175, 0.165, 0.155 and 0.145): it was 0.185, #131313, the remap
+// of 0.985, 0.065 above the floating pills and the charts' dark versions (0.12), where light
+// mode's page is 0.01 below its white pills and charts, so in dark mode they stood out more.
+// The pills and charts kept their 0.12; the page came down to 0.025 above them.
 const PAGE_L = 0.99;
-const pageDark = { L: remap(0.985) };
-// In dark mode floating pills sit below the page (L 0.12 against 0.185), so the sky-wash
+const pageDark = { L: 0.145 };
+// In dark mode floating pills sit below the page (L 0.12 against 0.145), so the sky-wash
 // selected button reads against them; their edge ring carries them against the page.
 // Chosen 2026-11-17 (option B, docs/decisions/color.md).
 const SURFACE_DARK_L = 0.12;

@@ -311,7 +311,7 @@
   }
   [data-theme="dark"] {
     color-scheme: dark;
-    --color-page: oklch(0.185 0 0);
+    --color-page: oklch(0.145 0 0);
     --color-surface: oklch(0.12 0 0);
     --color-ink: oklch(0.945 0 0);
     --color-logo-soft: oklch(0.754 0 0);
@@ -374,7 +374,7 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --color-page: oklch(0.185 0 0);
+      --color-page: oklch(0.145 0 0);
       --color-surface: oklch(0.12 0 0);
       --color-ink: oklch(0.945 0 0);
       --color-logo-soft: oklch(0.754 0 0);
@@ -546,6 +546,7 @@
   }
 }
 /* END color tokens */
+
 
 /*
  * Surfaces and spacing. Decided 2026-11-17; the record is docs/decisions/surfaces.md.
@@ -971,7 +972,7 @@
  * are the dark fill (surface's dark value, the chart's own background), the light numeral and
  * the light edge at 60%, instead of white; a range outline's lines and its active edge follow.
  * And its own edge, the inset chart-edge outline, takes line (the hairline gray, "Firm"), so the
- * chart's #060606 reads against the #131313 page. ChartFigure sets it for imageTone="dark"; the
+ * chart's #060606 reads against the #0A0A0A page (#131313 until 2026-12-05). ChartFigure sets it for imageTone="dark"; the
  * prototype's grid sets it on a tile's dark version. A light chart keeps white marks and its faint
  * dark edge in either mode.
  */
