@@ -99,15 +99,6 @@ const TOUCH: Option<Settings["touch"]>[] = [
   { value: "on", label: "Phone" },
 ];
 
-// The page's lightness in dark mode (Adi, 2026-12-05; data-page-dark, globals.css).
-const PAGE_DARK: Option<"0.185" | "0.175" | "0.165" | "0.155" | "0.145">[] = [
-  { value: "0.185", label: "0.185" },
-  { value: "0.175", label: "0.175" },
-  { value: "0.165", label: "0.165" },
-  { value: "0.155", label: "0.155" },
-  { value: "0.145", label: "0.145" },
-];
-
 function Seg<T extends string | number>({
   label,
   options,
@@ -161,14 +152,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
   const grid = sets[sampleSet];
   const samples = [ferry, ...grid];
   const pasteRef = useRef<((v: Verdict, sampleId?: string) => void) | null>(null);
-  const [pageDark, setPageDark] = useState<(typeof PAGE_DARK)[number]["value"]>("0.185");
-  // A data attribute on the root, which picks the dark page (globals.css).
-  useEffect(() => {
-    document.documentElement.dataset.pageDark = pageDark;
-    return () => {
-      delete document.documentElement.dataset.pageDark;
-    };
-  }, [pageDark]);
 
   // From the URL after mount: ?v= picks the direction; the panel's picks are kept too.
   useEffect(() => {
@@ -182,7 +165,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
       touch: pick(TOUCH, p.get("touch"), DEFAULTS.touch),
       wait: pick(WAIT, p.get("wait"), DEFAULTS.wait),
     });
-    setPageDark(pick(PAGE_DARK, p.get("pagedark"), "0.185"));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -269,16 +251,6 @@ export function Harness({ ferry, sets }: { ferry: Sample; sets: Record<SampleSet
           <Seg label="The read takes" options={READ} value={settings.readMs} onChange={(v) => set("readMs", "read", v)} />
           <Seg label="Hold the screen at" options={FREEZE} value={settings.freeze} onChange={(v) => set("freeze", "show", v)} />
           <Seg label="Pointer" options={TOUCH} value={settings.touch} onChange={(v) => set("touch", "touch", v)} />
-          <Seg
-            label="Page in dark mode (L)"
-            options={PAGE_DARK}
-            value={pageDark}
-            onChange={(v) => {
-              setPageDark(v);
-              setParam("pagedark", v);
-            }}
-            readout={`Lightness ${pageDark}${pageDark === "0.185" ? ", today's" : ""}. The theme switch and the charts' dark versions stay at 0.12. Dark mode only.`}
-          />
           <div className="proto-panel-row">
             <div className="proto-panel-rowhead">
               <span>Paste a sample</span>
