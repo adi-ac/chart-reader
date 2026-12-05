@@ -11,7 +11,7 @@ const DESCRIPTION = "Reads charts you didn’t make: checks the numbers with you
 // The site's icons and share card (Adi, 2026-12-02; docs/decisions/reading.md, "The site's icons
 // and share metadata") are files beside this one, which Next turns into tags: icon.svg,
 // favicon.ico and apple-icon.png (scripts/icons.mjs draws the last two from the first), and
-// Adi's share image, opengraph-image.jpg (1200 × 630), with its alt text in
+// Adi's share image, opengraph-image.png (1200 × 630, sRGB; a P3 JPG until 2026-12-05), with its alt text in
 // opengraph-image.alt.txt. Next uses the same image for the Twitter card (twitter:image), so
 // there's no twitter-image file.
 export const metadata: Metadata = {

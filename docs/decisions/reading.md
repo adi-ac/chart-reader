@@ -1965,3 +1965,7 @@ Adi asked for a couple of options that put a little more room between the header
 ### 2026-12-04: Tablets get the phones' words on the paste screen
 
 Adi asked for the tablet homepage's supporting text to match the phones'. From 640px a touch screen showed "Take a screenshot of the chart, then choose it below. ChartReader reads it, …"; it now shows the phones' "Add a screenshot or photo of a chart below. ChartReader reads it, asks about anything it can’t read clearly, then explains what it shows and what it can’t." A mouse or trackpad keeps "Copy a chart from Slack, an email or a deck and press ⌘V, or drop a chart in the box below. …".
+
+### 2026-12-05: The share and README images are sRGB
+
+Adi converted his share and README images from Display P3 to sRGB in Photoshop. The share image is now `src/app/opengraph-image.png`, his file as he exported it (581 KB, tagged sRGB), in place of `opengraph-image.jpg`, which was tagged Display P3; `/system` and layout.tsx's note follow. `docs/images/chartreader-reading.jpg` is his screenshot at 1800 wide with its sRGB profile embedded. The earlier README conversions had dropped the images' P3 profile, so their colors were read as sRGB (more saturated than he made them).
