@@ -745,6 +745,14 @@
  */
 
 @layer base {
+  /* The hand on every button with a mouse or trackpad (Adi, 2026-12-06): Tailwind's base resets
+     buttons to the arrow. Not on a disabled one (not-allowed, Button and IconButton), and a
+     loading Button keeps its progress cursor (cursor-progress, a utility, wins over base). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   :root {
     /* The headline (the display role) on phones, reset from 640px (sm). On a phone its size
        runs on its own curve, 22px at 360px (and below) to 24px at 640px; from 640px it runs
