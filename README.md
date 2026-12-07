@@ -6,7 +6,7 @@ AI chart reader with plain-language explanations: what it shows, what it leaves 
 
 A portfolio project about designing AI output that people can check. Paste in a chart and ChartReader explains what it shows and what it can't tell you. Every claim is numbered and tied to the spot on the chart it comes from, and labeled as read straight off the chart, calculated, or interpretation. Misleading axes, missing units and other traps are called out, not glossed over. If something can't be read clearly, it asks you before it explains.
 
-![The ChartReader reading in dark mode: the chart type and time range, a headline about labor productivity and a line of context, and the Bureau of Labor Statistics chart with numbered marks. Below, What it shows begins with claim 1, beside What it can't tell you.](docs/images/chartreader-reading.jpg)
+![The ChartReader reading in dark mode: the chart type and time range, a headline about labor productivity and a line of context, and the Bureau of Labor Statistics chart with numbered marks. Claim 1 is highlighted on the chart and in What it shows, beside What it can't tell you.](docs/images/chartreader-reading.jpg)
 
 ## What you get from it
 
