@@ -1,1 +1,1 @@
-ChartReader reading a BLS labor productivity chart in dark mode: a headline and subheading beside the chart and its numbered marks, with the first claim and limit below.
+ChartReader reading a BLS labor productivity chart in dark mode: a headline and subheading beside the chart, with claim 1 highlighted on the chart and in the claims below.
