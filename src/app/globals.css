@@ -757,13 +757,13 @@
     /* The headline (the display role) on phones, reset from 640px (sm). On a phone its size
        runs on its own curve, 22px at 360px (and below) to 24px at 640px; from 640px it runs
        on, from the same 24px, to 28px at 1280px and above, so nothing jumps at 640. Line
-       height 1.42 on phones, 1.40 from 640px (2026-12-07; until then 1.40 and 1.38).
+       height 1.43 on phones, 1.41 from 640px (2026-12-07; until then 1.40 and 1.38).
        docs/decisions/type.md, 2026-11-18. */
     --display-size: clamp(1.375rem, 1.21429rem + 0.71429vw, 1.5rem);
-    --display-leading: 1.42;
+    --display-leading: 1.43;
     @variant sm {
       --display-size: clamp(1.5rem, 1.25rem + 0.625vw, 1.75rem);
-      --display-leading: 1.4;
+      --display-leading: 1.41;
     }
 
     /* The one line: under section headers and list items, and on top of the action bar.
