@@ -773,7 +773,3 @@ Decided by Adi on `/proto/paste`, from the panel's "Status type" (Today: `text-u
 - **No gap between the status line and the countdown** (was 4px, `mt-1`). At 1.75 each line box adds about 5.4px above and below the text, so the lines' ink sits 11.4px apart, as far as `text-ui` lines 4px apart did (11.1px at 390, 9.6px at 1440).
 - **The workbench's candidates are gone:** Loader's `words` prop (it existed only for the switch, so the Loader now sets `text-note` directly), both panel rows, `?statustype=`, `?statusgap=` and the 2px candidate token `--spacing-0.5`.
 
-
-## 2026-12-07: the headline's line height, +0.06
-
-Adi asked for a marginally taller line height on the headline only, and picked +0.06 of four steps (+0.02 to +0.08) on `/proto/paste`'s panel. `--display-leading` is now **1.46 under 640px** (32.1px at the phone's 22px; was 1.40, 30.8px) and **1.44 from 640px** (40.3px at 28px; was 1.38, 38.6px). Size, weight, tracking and wrapping don't change, and no other role does. Both headlines follow: the paste screen's and the reading's (`ReadingHeader`). The workbench control is removed. Why: Adi gave no reason.
