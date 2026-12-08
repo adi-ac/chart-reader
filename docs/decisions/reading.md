@@ -1981,3 +1981,7 @@ Adi, in dark mode, read a chart with a light background: its marks rested white 
 **How the tone is known.** A Recreated sample's dark version is dark, and is shown in dark mode, as before. Any other image is measured when it's pasted (`measureTone`, `src/lib/paste/intake.ts`): it's drawn 64px wide on a canvas, and the median luminance of a ring round its edges (5% of the width, where a chart's background shows; transparent pixels skipped) decides it: dark under 0.18 (about L 0.56), otherwise light. If it can't tell, light. The nine Real samples all measure 1.0, light.
 
 The dark-mode band rules that swapped the fill to the edge hue on a light chart are gone, since a light chart's band is now always in light mode. "Download reading as image" is unchanged: always light.
+
+### 2026-12-08: A click anywhere on a note pins its pair
+
+Adi asked that on desktop a click on a note's text, not only on its marker, pins the pair, with the hand cursor over the whole note. Until now only a tap did that (a mouse click on the text was left for selecting). Now a click or tap anywhere on a note pins or unpins its pair, as its marker does, and the note shows the hand. The marker and the meta row's link keep their own clicks. A drag that selects some of the note's text doesn't pin, so copying still works. A "Whole chart" limit still does nothing. The caption under the chart now reads "Hover on a mark or note to connect them. Click to pin the pair." (was "Hover or focus a mark or a note to connect them. Click it to pin the pair."). The touch caption is unchanged.

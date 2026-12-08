@@ -3,7 +3,8 @@
 // named exports so server components can render them. The claims ("What it shows") or
 // limits ("What it can't tell you"). Each item has
 // its mark, the note's text, a meta row and the hairline under it (but the last in its list). Hovering or focusing an item activates its mark
-// pair; the band behind it and both marks light up together. A limit with no chart mark
+// pair; the band behind it and both marks light up together. Clicking or tapping anywhere on it
+// pins the pair, as its marker does. A limit with no chart mark
 // (wholeChart) takes none of that: its striped marker is plain text. Wrap in <MarkPairs> with the
 // ChartFigure so the chart mark follows.
 //
@@ -74,12 +75,18 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
   const onBlur = (e: FocusEvent<HTMLLIElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) pair.focusProps.onBlur();
   };
-  // On touch there's no hover, so a tap on the note's text pins its pair, as a tap on its
-  // marker does. A mouse click on the text doesn't (it may be selecting), and taps on the
-  // marker or the meta link do their own thing.
+  // A click or tap anywhere on the note pins its pair, as one on its marker does (Adi,
+  // 2026-12-08; until then only a tap did, and a mouse click on the text didn't). Not when a
+  // mouse drag has just selected some of the note's text: that's copying, not pinning. The
+  // marker and the meta link do their own thing.
   const pointer = useRef<string>("");
   const onClick = (e: MouseEvent<HTMLLIElement>) => {
-    if (pointer.current === "touch" && !(e.target as Element).closest("button, a")) pair.togglePin();
+    if ((e.target as Element).closest("button, a")) return;
+    if (pointer.current !== "touch") {
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && e.currentTarget.contains(selection.anchorNode)) return;
+    }
+    pair.togglePin();
   };
   // Nothing on the chart to connect, so nothing here responds: no hover, focus, pin or band.
   if (wholeChart)
@@ -106,8 +113,9 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
       {...pair.hoverProps}
       className={cx(
         row,
-        // A tap on the note or its marker looks exactly like a click: no tap highlight.
-        "tap-highlight-none",
+        // A tap on the note or its marker looks exactly like a click: no tap highlight. The
+        // whole note pins, so it takes the hand, as its marker does (2026-12-08).
+        "cursor-pointer tap-highlight-none",
         // The band bleeds past the text without moving the hairlines.
         "before:absolute before:-inset-x-highlight before:inset-y-1 before:-z-10 before:rounded-highlight before:bg-highlight before:opacity-0",
         "before:transition-opacity before:duration-150 before:ease-out motion-reduce:before:transition-none data-active:before:opacity-100",

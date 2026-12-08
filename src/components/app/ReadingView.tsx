@@ -96,7 +96,7 @@ export function ReadingView({ reading, note, headerRef, imageTone, actions }: Re
                     <>
                       {/* Each pointer gets its own instructions: a phone can't hover, a mouse can't tap. */}
                       <span className="pointer-coarse:hidden">
-                        Hover or focus a mark or a note to connect them. Click it to pin the pair.
+                        Hover on a mark or note to connect them. Click to pin the pair.
                       </span>
                       <span className="hidden pointer-coarse:inline">
                         Tap a mark or a note to connect them. Tap it again to let go.
