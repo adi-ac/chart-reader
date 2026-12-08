@@ -52,7 +52,7 @@ main              the full width; holds the content column, then the action bar
             <ReadingHeader layout="side" overline="Dual-axis bar chart · 2019 to mid-2025" headline="…" subheading="…" />
           </div>
           <div className="min-w-0">
-            <ChartFigure layout="side" image={chart} alt="…" caption="Hover or focus a mark or a note to connect them. Click it to pin the pair.">
+            <ChartFigure layout="side" image={chart} alt="…" caption="Hover on a mark or note to connect them. Click on the mark to pin the pair.">
               <ChartMark id="1" kind="claim" x={0.157} y={0.255} description="Claim 1: 2019, about 24,000 riders a day" />
               <ChartMark id="2" kind="claim" x={0.3214} y={0.475} range={{ x: 0.225, y: 0.2975, width: 0.55, height: 0.565 }} description="Claim 2: 2020 to 2024, riders nearly tripled" />
             </ChartFigure>
