@@ -23,7 +23,7 @@
 import { type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext, useId, useMemo, useReducer } from "react";
 import { type Pastel } from "./pastel";
 import { cx } from "./cx";
-import { type PairEvent, activePair, initialPairState, pairReducer } from "./pairState";
+import { type PairEvent, activePair, highlightedNote, initialPairState, pairReducer } from "./pairState";
 
 export type MarkKind = "claim" | "limit";
 export type MarkPlacement = "chart" | "list";
@@ -146,6 +146,7 @@ export function Mark({ kind, placement, label, pastel, active = false, wholeChar
 
 type PairContextValue = {
   active: string | null;
+  highlighted: string | null;
   pinned: string | null;
   send: (event: PairEvent) => void;
   // Prefixes the ids of the notes' text, so a chart mark can point at its note.
@@ -171,11 +172,12 @@ export function MarkPairs({ children, active, onSelect }: MarkPairsProps) {
   const idPrefix = useId();
   const controlled = active !== undefined;
   const value = useMemo(() => {
-    if (!controlled) return { active: activePair(state), pinned: state.pinned, send: dispatch, idPrefix };
+    if (!controlled)
+      return { active: activePair(state), highlighted: highlightedNote(state), pinned: state.pinned, send: dispatch, idPrefix };
     const send = (event: PairEvent) => {
       if (event.type === "toggle") onSelect?.(event.id);
     };
-    return { active: active ?? null, pinned: active ?? null, send, idPrefix };
+    return { active: active ?? null, highlighted: active ?? null, pinned: active ?? null, send, idPrefix };
   }, [controlled, active, onSelect, state, idPrefix]);
   return <PairContext.Provider value={value}>{children}</PairContext.Provider>;
 }
@@ -194,6 +196,9 @@ export function useMarkPair(id: string) {
   const ctx = useContext(PairContext);
   return {
     active: ctx?.active === id,
+    // Whether a note's row shows its highlight band (highlightedNote): hover wins here, so a
+    // hovered note shows its band even while another pair is pinned.
+    highlighted: ctx?.highlighted === id,
     pinned: ctx?.pinned === id,
     textId: ctx ? `${ctx.idPrefix}note-${id}` : undefined,
     // Hover is a mouse or pen pointer over it. Touch has no hover: a touch pointer enters

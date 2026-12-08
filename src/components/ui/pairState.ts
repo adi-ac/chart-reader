@@ -37,3 +37,9 @@ export function pairReducer(state: PairState, event: PairEvent): PairState {
 
 // The pair that's lit: the pinned one, or else the hovered one.
 export const activePair = (s: PairState) => s.pinned ?? s.hover;
+
+// The note whose row shows the highlight band: the hovered one, or else the pinned one. So while a
+// pair is pinned, hovering another note still gives that note its band (its row only: its
+// marker and chart mark stay at rest), and the pinned note's band goes until the pointer
+// leaves (Adi, 2026-12-08).
+export const highlightedNote = (s: PairState) => s.hover ?? s.pinned;

@@ -2,7 +2,7 @@
 // Run: npm run test:ui
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type PairEvent, type PairState, activePair, initialPairState, pairReducer } from "./pairState";
+import { type PairEvent, type PairState, activePair, highlightedNote, initialPairState, pairReducer } from "./pairState";
 
 const run = (events: PairEvent[], from: PairState = initialPairState) => events.reduce(pairReducer, from);
 const enter = (id: string): PairEvent => ({ type: "enter", id });
@@ -96,4 +96,11 @@ test("pinning another pair moves the pin", () => {
 test("unpinning one pair leaves another pair's hover alone", () => {
   const s = run([toggle("1"), enter("A"), toggle("1")]);
   assert.deepEqual(s, { hover: "A", pinned: null });
+});
+
+test("while a pair is pinned, a hovered note still takes its row's band", () => {
+  const s = run([enter("1"), toggle("1"), leave("1"), enter("A")]);
+  assert.equal(highlightedNote(s), "A", "the hovered note's band");
+  assert.equal(activePair(s), "1", "the pinned pair's marks");
+  assert.equal(highlightedNote(pairReducer(s, leave("A"))), "1", "back to the pinned note's band");
 });

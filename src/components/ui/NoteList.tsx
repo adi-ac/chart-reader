@@ -103,7 +103,9 @@ export function NoteItem({ id, description, wholeChart, children }: NoteItemProp
     );
   return (
     <li
-      data-active={pair.active || undefined}
+      // The row's band follows hover first (pair.highlighted); its marker follows the pin first
+      // (pair.active), as its chart mark does (2026-12-08).
+      data-active={pair.highlighted || undefined}
       onFocus={pair.focusProps.onFocus}
       onBlur={onBlur}
       onPointerDown={(e) => {

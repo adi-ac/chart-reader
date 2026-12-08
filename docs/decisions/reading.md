@@ -1989,3 +1989,5 @@ Adi asked that on desktop a click on a note's text, not only on its marker, pins
 ### 2026-12-08: A pin holds over hover
 
 Adi: while a claim is pinned, hovering another note or mark shouldn't override the pin. Until now the lit pair was the hovered one, or else the pinned one, so hovering another pair lit it instead and the pin came back on leaving. Now it's the pinned one, or else the hovered one (`activePair`, `pairState.ts`): while a pair is pinned, hovering or focusing another changes nothing, and a click or tap on it moves the pin there. Clicking the pinned pair again unpins it, and the hovered pair lights as before. Keyboard focus on another mark shows its focus ring but doesn't light it while a pin holds.
+
+The notes' rows keep their hover band (Adi, the same day): hovering another note while a pair is pinned gives that note its background band, and the pinned note's band goes until the pointer leaves. Only the row: the hovered note's marker, its chart mark and the chart's band stay with the pin. So a row's band follows hover first (`highlightedNote`), and the marks follow the pin first (`activePair`).
