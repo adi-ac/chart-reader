@@ -31,10 +31,15 @@ test("mouse: hovering lights a pair, leaving clears it", () => {
   assert.equal(activePair(run([enter("1"), leave("1")])), null);
 });
 
-test("hovering another pair lights it over the pinned one, and leaving returns to the pin", () => {
+test("hovering another pair doesn't light it over the pinned one", () => {
   const s = run([enter("1"), toggle("1"), leave("1"), enter("A")]);
-  assert.equal(activePair(s), "A");
+  assert.equal(activePair(s), "1");
   assert.equal(activePair(pairReducer(s, leave("A"))), "1");
+});
+
+test("with nothing pinned, hovering lights the hovered pair again once the pin is let go", () => {
+  const s = run([enter("1"), toggle("1"), enter("A"), toggle("1")]);
+  assert.equal(activePair(s), "A");
 });
 
 test("touch: tapping a mark pins and lights it", () => {
@@ -61,10 +66,12 @@ test("touch: tapping the same note's text again unpins it and clears it", () => 
   assert.equal(activePair(s), null);
 });
 
-test("mouse: clicking into a note's text while a mark has focus keeps the hovered note lit", () => {
-  // The pointer entered the note, then the mousedown blurred the focused mark.
-  const s = run([enter("1"), toggle("1"), enter("C"), leave("1")]);
+test("mouse: clicking a note's text while a mark is pinned and focused moves the pin to the note", () => {
+  // The pointer entered the note, the mousedown blurred the focused mark, and the click pinned
+  // the note (2026-12-08).
+  const s = run([enter("1"), toggle("1"), enter("C"), leave("1"), toggle("C")]);
   assert.equal(activePair(s), "C");
+  assert.equal(s.pinned, "C");
 });
 
 test("a late blur from the old pair doesn't clear the new one", () => {

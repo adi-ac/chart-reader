@@ -2,7 +2,8 @@
 // MarkPairs (Mark.tsx) runs it; ChartMark and NoteItem send it events.
 //
 // A pair is lit by hover or focus ("enter"), and pinned by a click or tap ("toggle"). The
-// lit pair is the hovered one, or else the pinned one.
+// lit pair is the pinned one, or else the hovered one: while a pair is pinned, hovering or
+// focusing another doesn't light it over the pin (Adi, 2026-12-08; until then hover won).
 //
 // Two rules make taps behave on touch, where the browser sends mouse-enter, focus and blur
 // events around every tap:
@@ -34,5 +35,5 @@ export function pairReducer(state: PairState, event: PairEvent): PairState {
   }
 }
 
-// The pair that's lit: the hovered one, or else the pinned one.
-export const activePair = (s: PairState) => s.hover ?? s.pinned;
+// The pair that's lit: the pinned one, or else the hovered one.
+export const activePair = (s: PairState) => s.pinned ?? s.hover;

@@ -1985,3 +1985,7 @@ The dark-mode band rules that swapped the fill to the edge hue on a light chart 
 ### 2026-12-08: A click anywhere on a note pins its pair
 
 Adi asked that on desktop a click on a note's text, not only on its marker, pins the pair, with the hand cursor over the whole note. Until now only a tap did that (a mouse click on the text was left for selecting). Now a click or tap anywhere on a note pins or unpins its pair, as its marker does, and the note shows the hand. The marker and the meta row's link keep their own clicks. A drag that selects some of the note's text doesn't pin, so copying still works. A "Whole chart" limit still does nothing. The caption under the chart now reads "Hover on a mark or note to connect them. Click to pin the pair." (was "Hover or focus a mark or a note to connect them. Click it to pin the pair."). The touch caption is unchanged.
+
+### 2026-12-08: A pin holds over hover
+
+Adi: while a claim is pinned, hovering another note or mark shouldn't override the pin. Until now the lit pair was the hovered one, or else the pinned one, so hovering another pair lit it instead and the pin came back on leaving. Now it's the pinned one, or else the hovered one (`activePair`, `pairState.ts`): while a pair is pinned, hovering or focusing another changes nothing, and a click or tap on it moves the pin there. Clicking the pinned pair again unpins it, and the hovered pair lights as before. Keyboard focus on another mark shows its focus ring but doesn't light it while a pin holds.
