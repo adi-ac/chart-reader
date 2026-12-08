@@ -8,7 +8,7 @@ A reading ties each note to a spot on the chart through a mark pair: a mark on t
 
 ```tsx
 <MarkPairs>
-  <ChartFigure image={chart} alt="…" caption="Hover or focus a mark or a note to connect them. Click it to pin the pair.">
+  <ChartFigure image={chart} alt="…" caption="Hover on a mark or note to connect them. Click on the mark to pin the pair.">
     <ChartMark id="1" kind="claim" x={0.157} y={0.255} description="Claim 1: 2019, about 24,000 riders a day" />
     <ChartMark id="A" kind="limit" x={0.5179} y={0.53} description="Limit A: two axes share one plot" />
   </ChartFigure>
@@ -41,7 +41,7 @@ Besides ChartMark, a ChartFigure takes one other child: **ChartSpotlight**, the 
 
 **MarkPager** (2026-12-02, the same prototype) steps through a reading's marks: Back at the left, Next at the right, and between them one list marker per mark, active on the current one (`aria-current="step"`), the claims in one row (and any limits in a second; the Walkthrough passes claims only). Back and Next are primary; disabled, they take the text variant's look, no fill and a muted label, at the same size, so nothing shifts. From 640px they have their words (`size="action"`); under 640px they're arrows only, 38px squares (`size="icon-compact"`) pulled 4px into the gutter. The markers are 28px, the 26px list marker scaled (`scale-108`), 12px apart at every width (`gap-3`); each is 36px tall on a phone and 44px on a touch screen from 640px. A row that doesn't fit scrolls sideways with no scrollbar, keeping the current marker and a neighbour each side in view, with a fade at an edge that hides markers (`pager-scroll`). All Adi's picks, 2026-12-02.
 
-The caption is how to use the marks, so it renders as a paragraph, not a `figcaption`: a `figcaption` would become the figure's accessible name, and a screen reader would announce the figure as its instructions. Write it for each pointer when the words differ: the reading shows "Hover or focus a mark or a note to connect them. Click it to pin the pair." with `pointer-coarse:hidden`, and "Tap a mark or a note to connect them. Tap it again to let go." with `hidden pointer-coarse:inline`.
+The caption is how to use the marks, so it renders as a paragraph, not a `figcaption`: a `figcaption` would become the figure's accessible name, and a screen reader would announce the figure as its instructions. Write it for each pointer when the words differ: the reading shows "Hover on a mark or note to connect them. Click on the mark to pin the pair." (2026-12-08) with `pointer-coarse:hidden`, and "Tap a mark or a note to connect them. Tap it again to let go." with `hidden pointer-coarse:inline`.
 
 | ChartFigure prop | Type | Notes |
 | --- | --- | --- |

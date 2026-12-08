@@ -8,10 +8,10 @@
 //
 // The caption is how to use the marks, not the chart's name, so it's a plain paragraph
 // rather than a figcaption: a screen reader names the figure by the image's alt, not by
-// "Hover or focus a mark…".
+// "Hover on a mark…".
 //
 //   <MarkPairs>
-//     <ChartFigure image={chart} alt="…" caption="Hover or focus a mark…">
+//     <ChartFigure image={chart} alt="…" caption="Hover on a mark…">
 //       <ChartMark id="1" kind="claim" x={0.12} y={0.37} description="Claim 1: 2019 peak" />
 //       <ChartMark id="2" kind="claim" x={0.44} y={0.7} range={{ x: 0.225, y: 0.3, width: 0.55, height: 0.57 }} description="Claim 2: 2020 to 2024" />
 //     </ChartFigure>

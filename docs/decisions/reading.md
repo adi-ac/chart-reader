@@ -1981,3 +1981,7 @@ Adi, in dark mode, read a chart with a light background: its marks rested white 
 **How the tone is known.** A Recreated sample's dark version is dark, and is shown in dark mode, as before. Any other image is measured when it's pasted (`measureTone`, `src/lib/paste/intake.ts`): it's drawn 64px wide on a canvas, and the median luminance of a ring round its edges (5% of the width, where a chart's background shows; transparent pixels skipped) decides it: dark under 0.18 (about L 0.56), otherwise light. If it can't tell, light. The nine Real samples all measure 1.0, light.
 
 The dark-mode band rules that swapped the fill to the edge hue on a light chart are gone, since a light chart's band is now always in light mode. "Download reading as image" is unchanged: always light.
+
+### 2026-12-08: The mouse caption, shorter
+
+The caption under the chart, with a mouse, now reads "Hover on a mark or note to connect them. Click on the mark to pin the pair." (was "Hover or focus a mark or a note to connect them. Click it to pin the pair."). Adi's words. The touch caption and the behavior don't change: a click pins only on a mark or a list marker.
