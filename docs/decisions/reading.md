@@ -1985,3 +1985,7 @@ The dark-mode band rules that swapped the fill to the edge hue on a light chart 
 ### 2026-12-08: The mouse caption, shorter
 
 The caption under the chart, with a mouse, now reads "Hover on a mark or note to connect them. Click on the mark to pin the pair." (was "Hover or focus a mark or a note to connect them. Click it to pin the pair."). Adi's words. The touch caption and the behavior don't change: a click pins only on a mark or a list marker.
+
+### 2026-12-09: The productivity sample's headline, reworded
+
+Adi reworded the BLS productivity sample's headline, picked from options on a prototype: "Labor productivity in the nonfarm business sector has grown an estimated 2% to 3.5% a year over the last three years" (was "…grew about 2% to 3.5% a year from Q3 2023 to Q3 2026, estimated from the bars"). He didn't like how "estimated from the bars" stuck out at the end, or how much height "Q3 2023 to Q3 2026" took. "The last three years" is claim 1's Q3 2023 to Q3 2026, and "an estimated" keeps the rule that estimated values say so. Still three lines at 1440. The subheading doesn't change, and nor does the stored reading that Real samples uses. The edit is in `bls-productivity.edits.json`; the table above keeps the headline as it was on 2026-11-30.
