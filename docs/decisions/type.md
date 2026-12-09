@@ -777,3 +777,7 @@ Decided by Adi on `/proto/paste`, from the panel's "Status type" (Today: `text-u
 ## 2026-12-07: the headline's line height, +0.03
 
 Adi asked for a marginally taller line height on the headline only. On `/proto/paste`'s panel he first picked +0.06 of four steps (+0.02 to +0.08; 1.46 and 1.44, merged), reverted it, and picked +0.02 (1.42 and 1.40, merged). From single steps (+0.02 to +0.05) he then picked **+0.03**. `--display-leading` is now **1.43 under 640px** (31.5px at the phone's 22px; was 1.40, 30.8px) and **1.41 from 640px** (39.5px at 28px; was 1.38, 38.6px). Size, weight, tracking and wrapping don't change, and no other role does. Both headlines follow: the paste screen's and the reading's (`ReadingHeader`). The workbench control is removed. Why: Adi gave no reason.
+
+## 2026-12-09: the headline's letter spacing, -0.001em
+
+Adi asked for marginally looser letter spacing on the headline only, and picked **-0.001em** from single steps of 0.001em (-0.005em, then -0.004em to +0.002em) on `/proto/paste`'s panel. Was -0.005em: -0.11px at the phone's 22px and -0.14px at 28px; now -0.02px and -0.03px, nearly none. Size, line height, weight and wrapping don't change, and no other role does: the wordmark keeps -0.005em. Both headlines follow: the paste screen's and the reading's (`ReadingHeader`). The workbench control isn't on main. Why: Adi gave no reason.
