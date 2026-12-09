@@ -14,6 +14,7 @@ import blsCpiCategoriesRegions from "./bls-cpi-categories.regions.json";
 import blsCpiCategoriesEdits from "./bls-cpi-categories.edits.json";
 import eiaElectricityLossesStored from "../../../samples/eia-electricity-losses.reading.json";
 import eiaElectricityLossesRegions from "./eia-electricity-losses.regions.json";
+import eiaElectricityLossesEdits from "./eia-electricity-losses.edits.json";
 import pewTaxFrustrationsStored from "../../../samples/pew-tax-frustrations.reading.json";
 import pewTaxFrustrationsRegions from "./pew-tax-frustrations.regions.json";
 import pewTaxFrustrationsEdits from "./pew-tax-frustrations.edits.json";
@@ -34,12 +35,13 @@ import { type Edits, type Regions, recreate, textAvoid } from "./recreate";
 // avoid: the chart's own printed text, so its marks keep off the header and, where they can, off
 // other text (screen.ts, placeMarks; draw.py measures it). The headline and subheading are Adi's
 // reworked ones (2026-11-30, the "headline" edits in <name>.edits.json), on "/" since he approved
-// them. EIA has none: its headline is the standard the others were rewritten to.
+// them. EIA had none, its headline being the standard the others were rewritten to, until Adi
+// reworded it (2026-12-09).
 const SOURCES: { id: string; stored: ChartReading; regions: Regions; edits?: Edits }[] = [
   { id: "bls-productivity", stored: blsProductivityStored.reading as ChartReading, regions: blsProductivityRegions, edits: blsProductivityEdits as Edits },
   { id: "bls-earnings-cpi", stored: blsEarningsCpiStored.reading as ChartReading, regions: blsEarningsCpiRegions, edits: blsEarningsCpiEdits as Edits },
   { id: "bls-cpi-categories", stored: blsCpiCategoriesStored.reading as ChartReading, regions: blsCpiCategoriesRegions, edits: blsCpiCategoriesEdits as Edits },
-  { id: "eia-electricity-losses", stored: eiaElectricityLossesStored.reading as ChartReading, regions: eiaElectricityLossesRegions },
+  { id: "eia-electricity-losses", stored: eiaElectricityLossesStored.reading as ChartReading, regions: eiaElectricityLossesRegions, edits: eiaElectricityLossesEdits as Edits },
   { id: "pew-tax-frustrations", stored: pewTaxFrustrationsStored.reading as ChartReading, regions: pewTaxFrustrationsRegions, edits: pewTaxFrustrationsEdits as Edits },
   { id: "pew-news-watchdog", stored: pewNewsWatchdogStored.reading as ChartReading, regions: pewNewsWatchdogRegions, edits: pewNewsWatchdogEdits as Edits },
   { id: "owid-china-income", stored: owidChinaIncomeStored.reading as ChartReading, regions: owidChinaIncomeRegions, edits: owidChinaIncomeEdits as Edits },

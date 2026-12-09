@@ -18,7 +18,8 @@
 //   at 12% on a light chart, the hairline gray on a dark one). A limit with no area covers the
 //   whole chart: only its lines do, since a hue over the whole chart would recolor every series.
 // - Each area is padded 4px, and a point is drawn at least 20px across, so it can be seen. Its
-//   corners are 4px (radius-link) and a 1.33px line in its own hue runs round it (Adi, 2026-12-02).
+//   corners are 4px (radius-link) and a line in its own hue runs round it, an active mark's edge
+//   (Adi, 2026-12-02; 1.5px in light mode, 1.33px in dark from 2026-12-09).
 // - From one mark to the next, "Clean overlap" (Adi, 2026-12-02): the old band fades out where it
 //   is and the new one fades in where it belongs, with no travel. Where they cover the same spot,
 //   the new band is there at full strength, starting in the old band's colour and changing to its
@@ -49,8 +50,8 @@ export type ChartBandProps = {
 
 
 // The band's corners and edge (Adi, 2026-12-02, picked on the workbench): a link focus ring's 4px
-// radius (radius-link), and a 1.33px line round it in its own hue, an active mark's edge
-// (mark-edge-active), so a band on a bar or a thin line can be seen.
+// radius (radius-link), and a line round it in its own hue, an active mark's edge (mark-edge-active:
+// 1.5px in light mode, 1.33px in dark, 2026-12-09), so a band on a bar or a thin line can be seen.
 const CORNERS = "var(--radius-link)";
 const EDGE = "var(--mark-edge-active)";
 
@@ -139,7 +140,7 @@ function Fills({ rects, kind, whole, hatchId }: { rects: Rect[]; kind: MarkKind;
   ));
 }
 
-// A band's 1.33px edge in its own hue.
+// A band's edge in its own hue, an active mark's (mark-edge-active).
 function Edges({ rects, whole }: { rects: Rect[]; whole: boolean }) {
   if (whole) return null;
   return rects.map((r, i) => (

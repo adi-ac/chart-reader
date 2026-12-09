@@ -781,11 +781,14 @@
        pill's edge and the next button. */
     --focus-ring-offset-pill: 0px;
 
-    /* A mark's edge: 1px at rest (stroke-2); 1.33px while its pair is active, hovered, focused
-       or pinned, on every device (2026-11-20, docs/decisions/reading.md). Mark draws it as an
-       SVG stroke centred on the disc's outline, half under the fill, so the stroke is twice the
-       edge. */
-    --mark-edge-active: 1.33px;
+    /* A mark's edge: 1px at rest (stroke-2); while its pair is active, hovered, focused or
+       pinned, on every device (2026-11-20, docs/decisions/reading.md), 1.5px in light mode and
+       1.33px in dark (Adi, 2026-12-09; 1.33px in both until then: light mode's dark edge on a
+       pastel read thinner). It follows the theme where the mark sits, the page's or the chart
+       area's (below, after the base layer's :root). Mark draws it as an SVG stroke centred on
+       the disc's outline, half under the fill, so the stroke is twice the edge. A band's edge
+       (ChartBand) is the same width. */
+    --mark-edge-active: 1.5px;
     --mark-edge-active-stroke: calc(var(--mark-edge-active) * 2);
 
     /* The stripes in a whole-chart limit's list marker (mark-stripes, below): 1px lines,
@@ -1123,4 +1126,25 @@
  */
 @utility chip-pad-y {
   padding-block: calc((var(--spacing-tag) - 1lh) / 2);
+}
+
+/* The active mark's and band's edge per theme (2026-12-09): 1.5px in light mode, 1.33px in dark.
+   Set on every themed element, the page's root and the chart area (ChartFigure, data-theme), so
+   a light chart in dark mode keeps 1.5px. The stroke is redeclared with it: a calc() in a custom
+   property resolves where it's declared. */
+@layer base {
+  [data-theme="light"] {
+    --mark-edge-active: 1.5px;
+    --mark-edge-active-stroke: calc(var(--mark-edge-active) * 2);
+  }
+  [data-theme="dark"] {
+    --mark-edge-active: 1.33px;
+    --mark-edge-active-stroke: calc(var(--mark-edge-active) * 2);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mark-edge-active: 1.33px;
+      --mark-edge-active-stroke: calc(var(--mark-edge-active) * 2);
+    }
+  }
 }

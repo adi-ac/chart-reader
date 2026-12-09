@@ -170,8 +170,8 @@ test("an axis-title edit refuses a reading whose title isn't the original", () =
 });
 
 
-// Adi's headline rules (2026-11-30), on the Recreated headlines (reworked to them by hand; EIA's,
-// unchanged, is the standard): both parts there, two to three lines each at 1440, and every number
+// Adi's headline rules (2026-11-30), on the Recreated headlines (reworked to them by hand; EIA's was
+// the standard, until Adi reworded its headline, 2026-12-09): both parts there, two to three lines each at 1440, and every number
 // already in the reading (headlineFit, src/lib/reading, which real reads are checked with too).
 for (const { id, reading } of RECREATED_READINGS) {
   test(`${id}: the headline and subheading follow the rules`, () => {
@@ -180,10 +180,12 @@ for (const { id, reading } of RECREATED_READINGS) {
   });
 }
 
-test("EIA keeps its headline: it's the standard the others were reworked to", () => {
+test("EIA keeps its subheading: only its headline was reworded (Adi, 2026-12-09)", () => {
   const { reading } = RECREATED_READINGS.find((r) => r.id === "eia-electricity-losses")!;
   const stored = JSON.parse(readFileSync("samples/eia-electricity-losses.reading.json", "utf8")).reading;
-  assert.equal(reading.headline, stored.headline);
+  const rest = (h: string) => h.split(/\.\s+(?=[A-Z0-9])/).slice(1).join(". ");
+  assert.notEqual(reading.headline, stored.headline);
+  assert.equal(rest(reading.headline), rest(stored.headline));
 });
 
 test("a headline edit refuses a reading whose headline isn't the original", () => {
