@@ -1,7 +1,7 @@
 "use client";
 // Mark: the numbered circle (a claim) or lettered rounded square (a limit) that ties a
 // note to a spot on the chart. White at rest (on a dark chart, the dark fill: dark-chart);
-// when active, the pair (the chart mark and its list marker) takes one pastel and a 1.33px edge
+// when active, the pair (the chart mark and its list marker) takes one pastel and an edge of 1.5px in light mode, 1.33px in dark (mark-edge-active),
 // together, the same whether the pair is hovered, focused or pinned (2026-11-20,
 // docs/decisions/reading.md). Both modes take Adi's "Tinted edge" (docs/decisions/color.md): an edge
 // in the pair's own hue. In light mode (2026-11-30) the pastel is light and flat, with a #181818
@@ -85,7 +85,8 @@ const gradients: Record<Pastel, string> = {
 // changes shape or fill, in three layers (2026-11-20, docs/decisions/reading.md):
 // - the disc itself: only the active chart mark's 1.15× scale. No clipping, no edge.
 // - the edge: an SVG rect the disc's size and shape, stroked at twice the edge's width and
-//   centred on the disc's outline, so its outer half is the edge: 1px at rest, 1.33px active. An SVG stroke stays a true
+//   centred on the disc's outline, so its outer half is the edge: 1px at rest, active 1.5px in light mode and 1.33px in dark
+//   (2026-12-09). An SVG stroke stays a true
 //   circle at any width; WebKit drew a 1.33px box-shadow ring squared off, thinner at the
 //   sides than at the diagonals.
 // - the fill, over the edge's inner half: the white or pastel, the stripes, and the gradient

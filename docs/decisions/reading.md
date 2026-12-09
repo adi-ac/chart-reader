@@ -1989,3 +1989,22 @@ The caption under the chart, with a mouse, now reads "Hover on a mark or note to
 ### 2026-12-09: The productivity sample's headline, reworded
 
 Adi reworded the BLS productivity sample's headline, picked from options on a prototype: "Labor productivity in the nonfarm business sector has grown an estimated 2% to 3.5% a year over the last three years" (was "…grew about 2% to 3.5% a year from Q3 2023 to Q3 2026, estimated from the bars"). He didn't like how "estimated from the bars" stuck out at the end, or how much height "Q3 2023 to Q3 2026" took. "The last three years" is claim 1's Q3 2023 to Q3 2026, and "an estimated" keeps the rule that estimated values say so. Still three lines at 1440. The subheading doesn't change, and nor does the stored reading that Real samples uses. The edit is in `bls-productivity.edits.json`; the table above keeps the headline as it was on 2026-11-30.
+
+### 2026-12-09: Eight sample headlines, and a thicker active edge in light mode
+
+**Headlines.** Adi picked headlines for the eight samples other than BLS productivity from eight options each on a headline tuner (the first option was the headline then on main). Only the headline changed; each subheading is unchanged. In `<name>.edits.json`; EIA, which had no edits, now has one.
+
+| Sample | Option | Headline |
+|---|---|---|
+| bls-earnings-cpi | 8 | Hourly earnings rose about 0.3% a month in August and September 2026, but prices rose faster, so real earnings fell |
+| bls-cpi-categories | 2 | Consumer prices overall rose an estimated 22% in the five years to October 2026, led by public transportation at about 40% |
+| eia-electricity-losses | 6 | In 2025 the U.S. electrical system lost an estimated 19 quads of energy, more than the 14 quads it sold to end users |
+| pew-tax-frustrations | 2 | 61% of U.S. adults say it bothers them a lot that some wealthy people don't pay their fair share of taxes |
+| pew-news-watchdog | 1 | unchanged |
+| owid-china-income | 7 | China's 2025 GNI per person of $14,230 fell just short of the $14,375 needed to count as high income |
+| owid-poverty-lines | 6 | The share of people in poverty fell between 2000 and 2024 at all eight lines shown, from $1 to $50 a day |
+| owid-tobacco-use | 6 | Tobacco use was higher among men than women in 164 of 167 countries in 2024, by WHO estimates |
+
+Every fact is in the sample's claims; values read off the chart say "about" or "estimated". Each is two or three lines at 1440.
+
+**The active edge.** In light mode an active mark's dark edge on its pastel read thinner than dark mode's light edge on a dark pastel. Adi picked **1.5px** in light mode from 1.33px (then), 1.5, 1.67, 1.75 and 2px, and asked for the band's edge (the line round a hover or tap band) to match. `--mark-edge-active` is now 1.5px in light mode and stays 1.33px in dark. It follows the theme of where it sits, the page's or the chart area's, so a light chart's marks and band get 1.5px in dark mode too, and a list marker follows the page. At rest the edge is still 1px.
