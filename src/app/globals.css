@@ -39,11 +39,12 @@
      that the base layer sets for phones on :root and resets at sm (640px), below:
        size         phones 22px at 360px up to 24px at 640px; from 640px 24px up to 28px at
                     1280px and above
-       line height  1.40 under 640px, 1.38 from 640px
-     Tracking is -0.005em at every width. docs/decisions/type.md, 2026-11-18. */
+       line height  1.43 under 640px, 1.41 from 640px (2026-12-07)
+     Tracking is -0.001em at every width (2026-12-09, was -0.005em). docs/decisions/type.md,
+     2026-11-18. */
   --text-display: var(--display-size);
   --text-display--line-height: var(--display-leading);
-  --text-display--letter-spacing: -0.005em;
+  --text-display--letter-spacing: -0.001em;
   --text-display--font-weight: 500;
 
   /* heading: headline-face titles inside the page, such as a chart's title. */
@@ -138,7 +139,7 @@
   --text-numeral--font-weight: 600;
 
   /* wordmark: "ChartReader" in the header row (NavBar), in the headline face. 19px
-     (2026-11-17, was 15). Tracking −0.005em (2026-11-19), the headline's. */
+     (2026-11-17, was 15). Tracking −0.005em (2026-11-19), the headline's until 2026-12-09. */
   --text-wordmark: 1.1875rem;
   --text-wordmark--line-height: 1.2;
   --text-wordmark--letter-spacing: -0.005em; /* 2026-11-19, was -0.0075em */
