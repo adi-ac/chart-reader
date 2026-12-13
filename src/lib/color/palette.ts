@@ -259,7 +259,10 @@ export const tokens: Record<string, Spec> = {
     dark: { L: ON_DISABLED_QUIET.dark },
     note: "disabled control with no fill: a text button, an icon button (exempt from contrast)",
   },
-  highlight: { ramp: "neutral", L: 0.965, note: "the band behind a note while its mark pair is active" },
+  // In light mode it takes the page's tint (Adi, 2026-12-13): #F3F3F4, oklch(0.965 0.001 286),
+  // the same 0.001 of chroma on the page's hue as #FCFCFD (the paper ramp at 0.3 of its share).
+  // It was #F3F3F3, oklch(0.965 0 0). Dark mode stays neutral at 0.209.
+  highlight: { ramp: "paper", L: 0.965, k: 0.3, dark: { ramp: "neutral", L: 0.209 }, note: "the band behind a note while its mark pair is active" },
   // Quiet controls (text buttons, unselected icon buttons) take these fills on hover and
   // press. Translucent, so one value reads on the page and on a floating pill alike.
   "fill-hover": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.1 }, note: "a quiet control, hovered" },

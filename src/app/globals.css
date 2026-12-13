@@ -184,7 +184,7 @@
   --color-disabled: oklch(0.93 0 0); /* disabled control fill */
   --color-on-disabled: oklch(0.62 0 0); /* disabled control label (exempt from contrast) */
   --color-on-disabled-quiet: oklch(0.8 0 0); /* disabled control with no fill: a text button, an icon button (exempt from contrast) */
-  --color-highlight: oklch(0.965 0 0); /* the band behind a note while its mark pair is active */
+  --color-highlight: oklch(0.965 0.001 286); /* the band behind a note while its mark pair is active */
   --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
   --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
   --color-primary: oklch(0.94 0.022 249); /* primary button fill (pale blue) */
@@ -260,7 +260,7 @@
     --color-disabled: oklch(0.93 0 0);
     --color-on-disabled: oklch(0.62 0 0);
     --color-on-disabled-quiet: oklch(0.8 0 0);
-    --color-highlight: oklch(0.965 0 0);
+    --color-highlight: oklch(0.965 0.001 286);
     --color-fill-hover: oklch(0 0 0 / 0.06);
     --color-fill-pressed: oklch(0 0 0 / 0.1);
     --color-primary: oklch(0.94 0.022 249);
