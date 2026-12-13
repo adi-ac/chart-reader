@@ -13,7 +13,10 @@ export type Mode = "light" | "dark";
 
 // Ramps: one fixed hue each, with chroma as a share of that hue's ceiling.
 export const ramps = {
-  neutral: { H: 90, share: 0 }, // #FCFCFC page, near-black ink: no hue
+  neutral: { H: 90, share: 0 }, // near-black ink, the dark page: no hue
+  // The light page's faint cool tint (Adi, 2026-12-13): #FCFCFD, oklch(0.991 0.001 286). A
+  // quarter of the ceiling is 0.001 at L 0.991. Only the page uses it, in light mode.
+  paper: { H: 286, share: 0.25 },
   sky: { H: 249, share: 0.95 }, // actions, links, focus, the open question
   mint: { H: 155, share: 0.8 }, // Confirmed
   butter: { H: 90, share: 0.9 }, // Unconfirmed, in both modes (98, then 95, until 2026-11-20: warmer)
@@ -76,8 +79,11 @@ const CHART_EDGE_ALPHA = 0.12;
 // of 0.985, 0.065 above the floating pills and the charts' dark versions (0.12), where light
 // mode's page is 0.01 below its white pills and charts, so in dark mode they stood out more.
 // The pills and charts kept their 0.12; the page came down to 0.025 above them.
-const PAGE_L = 0.99;
-const pageDark = { L: 0.145 };
+// Then #FCFCFD (Adi, 2026-12-13, picked on /proto/paste from #F8FAFC, #F9FAFB, #FCFCFD, #FDFCFD
+// and #F9FBFB, after the chart's own white): L 0.991 with a faint cool tint (the paper ramp),
+// in light mode only. Dark mode stays neutral at 0.145.
+const PAGE_L = 0.991;
+const pageDark = { ramp: "neutral" as const, L: 0.145 };
 // In dark mode floating pills sit below the page (L 0.12 against 0.145), so the sky-wash
 // selected button reads against them; their edge ring carries them against the page.
 // Chosen 2026-11-17 (option B, docs/decisions/color.md).
@@ -207,7 +213,7 @@ const ERROR_L = 0.5;
 
 // Role tokens. Names become Tailwind utilities: bg-page, text-ink, border-line …
 export const tokens: Record<string, Spec> = {
-  page: { ramp: "neutral", L: PAGE_L, dark: pageDark, note: "page background (#FCFCFC)" },
+  page: { ramp: "paper", L: PAGE_L, dark: pageDark, note: "page background (#FCFCFD in light)" },
   surface: { ramp: "neutral", L: 1, dark: surfaceDark, note: "raised surface: floating pills (grouped controls, such as the theme switch)" },
   ink: { ramp: "neutral", L: INK_L, note: "text" },
   // A source logo's darker part in the paste screen's credit row: Our World in Data's bar, under
@@ -253,7 +259,10 @@ export const tokens: Record<string, Spec> = {
     dark: { L: ON_DISABLED_QUIET.dark },
     note: "disabled control with no fill: a text button, an icon button (exempt from contrast)",
   },
-  highlight: { ramp: "neutral", L: 0.965, note: "the band behind a note while its mark pair is active" },
+  // In light mode it takes the page's tint (Adi, 2026-12-13): #F3F3F4, oklch(0.965 0.001 286),
+  // the same 0.001 of chroma on the page's hue as #FCFCFD (the paper ramp at 0.3 of its share).
+  // It was #F3F3F3, oklch(0.965 0 0). Dark mode stays neutral at 0.209.
+  highlight: { ramp: "paper", L: 0.965, k: 0.3, dark: { ramp: "neutral", L: 0.209 }, note: "the band behind a note while its mark pair is active" },
   // Quiet controls (text buttons, unselected icon buttons) take these fills on hover and
   // press. Translucent, so one value reads on the page and on a floating pill alike.
   "fill-hover": { ramp: "neutral", L: 0, alpha: 0.06, dark: { L: 1, alpha: 0.1 }, note: "a quiet control, hovered" },

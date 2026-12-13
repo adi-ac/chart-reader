@@ -31,9 +31,9 @@ Most of these are used only inside the components listed. A screen normally need
 
 | Token | For | Never for |
 | --- | --- | --- |
-| `page` | the page background, `#FCFCFC` in light mode (L 0.99; `#FAFAFA` until 2026-11-20), already set on `body`. The white surfaces on it (the chart image, the theme pill, the list markers) are only 1.03:1 from it, so their edges carry them | setting again on a section |
+| `page` | the page background, `#FCFCFD` in light mode (`oklch(0.991 0.001 286)`, a faint cool tint, since 2026-12-13; `#FCFCFC`, L 0.99, from 2026-11-20; `#FAFAFA` before), already set on `body`. The white surfaces on it (the chart image, the theme pill, the list markers) are only 1.03:1 from it, so their edges carry them | setting again on a section |
 | `surface` | floating pills, through `FloatingPill`. In dark mode it sits below the page. | cards, panels, popovers, a "raised" section |
-| `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
+| `highlight` | the band behind a note while its mark pair is active, through `NoteItem`. `#F3F3F4` in light mode, with the page's faint cool tint (`oklch(0.965 0.001 286)`, 2026-12-13; `#F3F3F3` before), neutral L 0.209 in dark | a container or a selected-row fill |
 | `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |
 | `control-edge` | a text input's edge (3:1), through `TextInput` | dividers, outlines around groups |
 | `nav-edge` | a floating pill's 1px ring (`ring-1 ring-nav-edge` in FloatingPill), its only edge: black at 5%, white at 10% in dark mode (16%, then 12%, until 2026-11-20), at least 1.2:1 against the dark page | anything else |

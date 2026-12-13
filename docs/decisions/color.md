@@ -4,7 +4,7 @@ Decided 2026-11-17 by Adi, after seven directions on `/proto/color`. The prototy
 
 ## What we chose: Harbor 3
 
-- **A flat, neutral page.** The page is `#FCFCFC` (`oklch(0.99 0 0)`; `#FAFAFA` until 2026-11-20, then briefly `#FDFDFD`) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
+- **A flat, near-neutral page.** The page is `#FCFCFD` in light mode (`oklch(0.991 0.001 286)`, 2026-12-13; before that `#FCFCFC`, `oklch(0.99 0 0)`, from 2026-11-20, and `#FAFAFA` until then, then briefly `#FDFDFD`) with near-black ink and no visible elevation: no card fills, borders or shadows around sections. Space and a hairline under each section header do the separating. In Adi's words, Harbor was "clean, because nothing has visible elevation", and Harbor 3 keeps that.
 - **One accent hue, sky 249°.** It comes from the marketing site's `#0099FF` and is used for primary and secondary buttons, links, focus and the open question. Nothing else in the interface is blue.
 - **States are pastel pills.** Each has near-black words and an icon in the state's hue:
   - **Confirmed:** mint 155°, with a solid mint check circle (lime 129° until 2026-11-17; see below).
@@ -1047,3 +1047,13 @@ Adi noticed that in dark mode the theme switch and the chart stand out from the 
 "Page in dark mode (L)" on /proto/paste (`pagedark=`): 0.185 (today's, #131313), 0.175 (#101010), 0.165 (#0E0E0E), 0.155 (#0C0C0C) and 0.145 (#0A0A0A), set by `data-page-dark` on the root and hand-written rules after the generated block in globals.css. Only `page` changes, so everything drawn on the page darkens with it, the browser bar color (layout.tsx's #131313) follows once one is picked, and the pick then moves into palette.ts (`pageDark`).
 
 **Decided: 0.145, #0A0A0A** (Adi, 2026-12-05). `pageDark` in palette.ts is L 0.145, regenerated into globals.css; the workbench control and its hand-written rules are gone. The browser bar's dark color (layout.tsx) is #0a0a0a to match. The pills and the charts' dark versions keep L 0.12, now 0.025 below the page instead of 0.065. Every contrast pair in the color tests still passes, and the ones on the page rise a little (dark mode's text is light, so a darker page only widens the gap): the pill's ring stays above its 1.2:1 floor, the tooltip's text (the page color on its light gray) is 12.9:1, and EIA's logo 8.50:1 → 9.02:1. Older contrast figures in these records that name the dark page were measured on #131313.
+
+## 2026-12-13: the light page takes a faint cool tint, #FCFCFD
+
+**Chosen:** the light page is **`#FCFCFD`**, `oklch(0.991 0.001 286)`. It was `#FCFCFC`, `oklch(0.99 0 0)`, with no hue. Dark mode doesn't change: `oklch(0.145 0 0)`.
+
+**Compared** on `/proto/paste` (Adi): the chart's own background as the page in both modes (white in light, L 0.12 in dark), and in light mode only `#F8FAFC`, `#F9FAFB`, `#FCFCFD`, `#FDFCFD` and `#F9FBFB`. `#FCFCFC` was the page then.
+
+**How it's made:** a new ramp, `paper` (hue 286, a quarter of the ceiling, which is 0.001 at L 0.991), used only by `page` in light mode; dark mode's page names the `neutral` ramp. Everything drawn in the page color follows it: the body, the illustration's white parts and the source logos' cut-outs (`var(--color-page)`), the tooltip's text, "Download reading as image", and the browser's bar color in light mode (`#fcfcfd`, `layout.tsx`). The white surfaces on it (the chart, the theme pill, the list markers) are still within 1.03:1 of it, and their edges still hold (the page test).
+
+**The note's hover band follows (Adi, the same day).** `highlight`, the band behind a note while its pair is hovered, focused or pinned, takes the page's tint in light mode: **`#F3F3F4`**, `oklch(0.965 0.001 286)`. It was `#F3F3F3`, `oklch(0.965 0 0)`. Same lightness, the page's hue and its 0.001 of chroma (the `paper` ramp at 0.3 of its share, since a quarter at L 0.965 would be 0.004, visibly bluer than the page). Dark mode stays neutral at 0.209. The text on it keeps its contrast (the contrast test).
