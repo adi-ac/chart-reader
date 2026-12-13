@@ -31,7 +31,7 @@ Most of these are used only inside the components listed. A screen normally need
 
 | Token | For | Never for |
 | --- | --- | --- |
-| `page` | the page background, `#FCFCFC` in light mode (L 0.99; `#FAFAFA` until 2026-11-20), already set on `body`. The white surfaces on it (the chart image, the theme pill, the list markers) are only 1.03:1 from it, so their edges carry them | setting again on a section |
+| `page` | the page background, `#FCFCFD` in light mode (`oklch(0.991 0.001 286)`, a faint cool tint, since 2026-12-13; `#FCFCFC`, L 0.99, from 2026-11-20; `#FAFAFA` before), already set on `body`. The white surfaces on it (the chart image, the theme pill, the list markers) are only 1.03:1 from it, so their edges carry them | setting again on a section |
 | `surface` | floating pills, through `FloatingPill`. In dark mode it sits below the page. | cards, panels, popovers, a "raised" section |
 | `highlight` | the band behind a note while its mark pair is active, through `NoteItem` | a container or a selected-row fill |
 | `line` | the hairline (through the `hairline` utility) and a Tag's outline | the only edge of a control: it's 1.29:1, decorative |

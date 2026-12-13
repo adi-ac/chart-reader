@@ -226,13 +226,15 @@ test("in dark mode each mark pastel's gradient stops are its L +/- 0.02, same hu
   }
 });
 
-// The light page is #FCFCFC (L 0.99, 2026-11-20), so the white surfaces on it (the chart image,
+// The light page is #FCFCFD (L 0.991 with a faint cool tint, 2026-12-13; #FCFCFC, L 0.99, from
+// 2026-11-20), so the white surfaces on it (the chart image,
 // the theme pill, the list markers) are within 1.03:1 of it and their edges carry them: the
 // pill's 5% ring, the chart's 12% edge on its white, and the markers' 60% edge.
-test("light mode: the page is #FCFCFC, and the edges of the white surfaces on it hold", () => {
+test("light mode: the page is #FCFCFD, and the edges of the white surfaces on it hold", () => {
   const page = value("page", "light");
-  assert.equal(page.srgb, "oklch(0.99 0 0)");
-  assert.deepEqual(page.rgb.map((c) => Math.round(c * 255)), [252, 252, 252]);
+  assert.equal(page.srgb, "oklch(0.991 0.001 286)");
+  assert.deepEqual(page.rgb.map((c) => Math.round(c * 255)), [252, 252, 253]);
+  assert.equal(value("page", "dark").srgb, "oklch(0.145 0 0)");
   const p = page.rgb;
   const on = (n: string, base: number[]) => {
     const t = value(n, "light");
