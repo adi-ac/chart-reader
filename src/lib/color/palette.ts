@@ -126,12 +126,15 @@ type Spec = {
 
 const surfaceDark = { L: SURFACE_DARK_L };
 
-// The washes' lightness in light mode: primary and the four status chips at rest, and the
-// primary hover. Chosen 2026-11-19 on /proto/fills (docs/decisions/color.md): the rest
-// went from 0.93 to 0.94 and the hover from 0.90 to 0.915; pressed stays at 0.87. Light mode
-// only: dark mode keeps the values the remap gave the old lightness, pinned here.
+// The washes' lightness in light mode: the four status chips at rest (and, until 2026-12-14,
+// primary). Chosen 2026-11-19 on /proto/fills (docs/decisions/color.md): the rest went from
+// 0.93 to 0.94 and the primary hover from 0.90 to 0.915. Light mode only: dark mode keeps the
+// values the remap gave the old lightness, pinned here.
 const WASH_L = 0.94;
-const WASH_HOVER_L = 0.915;
+// The primary button's own, lighter than the washes since 2026-12-14 (tokens, below).
+const PRIMARY_L = 0.96;
+const PRIMARY_HOVER_L = 0.935;
+const PRIMARY_ACTIVE_L = 0.89;
 const washDark = { L: remap(0.93) };
 // Confirmed and Unconfirmed fills: half their hue's share in light mode, not the washes' 0.8,
 // because at 0.8 they read too intense beside the Waiting chip, whose sky ceiling is far lower
@@ -270,9 +273,14 @@ export const tokens: Record<string, Spec> = {
 
   // The primary button's (2026-11-29: was secondary, renamed when the old deep-sky primary, which
   // nothing in the app used, was removed; the values are unchanged).
-  primary: { ramp: "sky", L: WASH_L, k: TINT, dark: washDark, note: "primary button fill (pale blue)" },
-  "primary-hover": { ramp: "sky", L: WASH_HOVER_L, k: TINT, dark: washHoverDark, note: "primary button, hovered" },
-  "primary-active": { ramp: "sky", L: 0.87, k: TINT, note: "primary button, pressed" },
+  // Lighter in light mode (Adi, 2026-12-14, two sliders on /proto/paste: on the page and in the
+  // white pills, both picked L 0.96): rest 0.96 (was 0.94), hover 0.935 (0.915), pressed 0.89
+  // (0.87), the same steps apart. Their chroma holds near the old 0.022, 0.032 and 0.05: rest at
+  // the sky ceiling (0.020 at L 0.96, the most sRGB has), hover and pressed at k 1.035 and 0.94.
+  // Dark mode is pinned to what it was.
+  primary: { ramp: "sky", L: PRIMARY_L, k: 1 / 0.95, dark: { ...washDark, k: TINT }, note: "primary button fill (pale blue)" },
+  "primary-hover": { ramp: "sky", L: PRIMARY_HOVER_L, k: 1.035, dark: { ...washHoverDark, k: TINT }, note: "primary button, hovered" },
+  "primary-active": { ramp: "sky", L: PRIMARY_ACTIVE_L, k: 0.94, dark: { L: remap(0.87), k: TINT }, note: "primary button, pressed" },
   "on-primary": { ramp: "sky", L: 0.45, note: "primary button label" },
 
   confirmed: { ramp: "mint", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Confirmed: chip fill" },

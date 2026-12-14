@@ -187,9 +187,9 @@
   --color-highlight: oklch(0.965 0.001 286); /* the band behind a note while its mark pair is active */
   --color-fill-hover: oklch(0 0 0 / 0.06); /* a quiet control, hovered */
   --color-fill-pressed: oklch(0 0 0 / 0.1); /* a quiet control, pressed */
-  --color-primary: oklch(0.94 0.022 249); /* primary button fill (pale blue) */
-  --color-primary-hover: oklch(0.915 0.032 249); /* primary button, hovered */
-  --color-primary-active: oklch(0.87 0.05 249); /* primary button, pressed */
+  --color-primary: oklch(0.96 0.019 249); /* primary button fill (pale blue) */
+  --color-primary-hover: oklch(0.935 0.032 249); /* primary button, hovered */
+  --color-primary-active: oklch(0.89 0.05 249); /* primary button, pressed */
   --color-on-primary: oklch(0.45 0.117 249); /* primary button label */
   --color-confirmed: oklch(0.94 0.038 155); /* Confirmed: chip fill */
   --color-on-confirmed: oklch(0.21 0 0); /* Confirmed: chip text */
@@ -263,9 +263,9 @@
     --color-highlight: oklch(0.965 0.001 286);
     --color-fill-hover: oklch(0 0 0 / 0.06);
     --color-fill-pressed: oklch(0 0 0 / 0.1);
-    --color-primary: oklch(0.94 0.022 249);
-    --color-primary-hover: oklch(0.915 0.032 249);
-    --color-primary-active: oklch(0.87 0.05 249);
+    --color-primary: oklch(0.96 0.019 249);
+    --color-primary-hover: oklch(0.935 0.032 249);
+    --color-primary-active: oklch(0.89 0.05 249);
     --color-on-primary: oklch(0.45 0.117 249);
     --color-confirmed: oklch(0.94 0.038 155);
     --color-on-confirmed: oklch(0.21 0 0);
@@ -443,9 +443,9 @@
       --color-link: oklch(0.5 0.169 249);
       --color-link-hover: oklch(0.44 0.149 249);
       --color-focus: oklch(0.5 0.169 249);
-      --color-primary: oklch(0.94 0.025 249);
-      --color-primary-hover: oklch(0.915 0.035 249);
-      --color-primary-active: oklch(0.87 0.055 249);
+      --color-primary: oklch(0.96 0.021 249);
+      --color-primary-hover: oklch(0.935 0.035 249);
+      --color-primary-active: oklch(0.89 0.054 249);
       --color-on-primary: oklch(0.45 0.152 249);
       --color-confirmed: oklch(0.94 0.043 155);
       --color-confirmed-icon: oklch(0.475 0.13 155);
@@ -770,6 +770,8 @@
     /* The one line: under section headers and list items, and on top of the action bar.
        0.5px on dense screens. */
     --line-hairline: 1px;
+    --line-hairline-drawn: 1px; /* hairline-above's drawn line, before it's scaled */
+    --line-hairline-scale: 1; /* the hairline over 1px, for hairline-above's drawn line */
 
     /* Focus: one treatment for every control. Marks sit further out so the ring clears
        their #181818 active edge; on the chart the gap is filled with --color-mark. */
@@ -806,6 +808,7 @@
   @media (min-resolution: 2dppx) {
     :root {
       --line-hairline: 0.5px;
+      --line-hairline-scale: 0.5;
     }
   }
 
@@ -952,7 +955,24 @@
   border-block-end: var(--line-hairline) solid var(--color-line);
 }
 @utility hairline-above {
-  border-block-start: var(--line-hairline) solid var(--color-line);
+  /* Drawn, not bordered (2026-12-14): on iOS Safari the action bar's half-pixel border vanished
+     on one reading (BLS productivity), where the bar's top fell between screen pixels. The border
+     stays, transparent, so the layout doesn't move by a hair; over it, a 1px line scaled to the
+     hairline's width, which the browser blends across the pixels it straddles instead of
+     dropping. Position relative only for that line (a sticky bar's own position wins). */
+  position: relative;
+  border-block-start: var(--line-hairline) solid transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--line-hairline) * -1);
+    height: var(--line-hairline-drawn);
+    background: var(--color-line);
+    transform: scaleY(var(--line-hairline-scale));
+    transform-origin: top;
+    pointer-events: none;
+  }
 }
 /*
  * chart-edge: the chart image's faint edge (2026-11-18, docs/decisions/surfaces.md). An outline
