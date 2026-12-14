@@ -45,7 +45,8 @@ Most of these are used only inside the components listed. A screen normally need
 
 | Token | For | Never for |
 | --- | --- | --- |
-| `primary`, `primary-hover`, `primary-active`, `on-primary` | the primary Button, a pressed IconButton, the Stepper's lines, the Loader and the drop box's drag-over fill. Named `secondary*` until 2026-11-29; the old deep-sky `primary*` went with the old primary Button (`decisions/color.md`) | backgrounds, tinted sections |
+| `primary`, `primary-hover`, `primary-active`, `on-primary` | the primary Button, a pressed IconButton, the Stepper's lines, the Loader's bars (`on-primary`) and the drop box's drag-over fill. Named `secondary*` until 2026-11-29; the old deep-sky `primary*` went with the old primary Button (`decisions/color.md`) | backgrounds, tinted sections |
+| `loader-track` | the Loader's four tracks: in light mode the primary fill as it was until 2026-12-14 (L 0.94, `oklch(0.94 0.022 249)`), in dark mode the primary fill (2026-12-14) | anything but the Loader |
 | `fill-hover`, `fill-pressed` | quiet controls (text Button, unpressed IconButton) while hovered and pressed | a resting fill, a row or panel background |
 | `disabled`, `on-disabled` | disabled filled controls only (a primary Button, a TextInput): they're exempt from contrast | "muted" text: use `ink-muted` |
 | `on-disabled-quiet` | a disabled control with no fill: a text Button (Skip, Back's arrow) and an IconButton. Light L 0.80 (1.82:1 on the page), dark L 0.42 (2.20:1). Fainter than `on-disabled` (0.62, 0.69), which sat too close to `ink-muted` (0.52, 0.784), the color those controls have when enabled, so a disabled arrow read as clickable (2026-11-22, `decisions/color.md`). Button and IconButton set it | a filled control's label: its gray fill already says "disabled" |

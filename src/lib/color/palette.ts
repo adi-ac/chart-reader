@@ -281,6 +281,10 @@ export const tokens: Record<string, Spec> = {
   primary: { ramp: "sky", L: PRIMARY_L, k: 1 / 0.95, dark: { ...washDark, k: TINT }, note: "primary button fill (pale blue)" },
   "primary-hover": { ramp: "sky", L: PRIMARY_HOVER_L, k: 1.035, dark: { ...washHoverDark, k: TINT }, note: "primary button, hovered" },
   "primary-active": { ramp: "sky", L: PRIMARY_ACTIVE_L, k: 0.94, dark: { L: remap(0.87), k: TINT }, note: "primary button, pressed" },
+  // The loading chart's tracks (Loader): the primary fill as it was until 2026-12-14, L 0.94, in
+  // light mode (Adi, 2026-12-14), so the lighter button didn't pale the loader. Dark mode is the
+  // primary fill's, as before.
+  "loader-track": { ramp: "sky", L: WASH_L, k: TINT, dark: { ...washDark, k: TINT }, note: "the loading chart's tracks" },
   "on-primary": { ramp: "sky", L: 0.45, note: "primary button label" },
 
   confirmed: { ramp: "mint", L: WASH_L, k: CHIP_FILL_K, dark: chipFillDark, note: "Confirmed: chip fill" },

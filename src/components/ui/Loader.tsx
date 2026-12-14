@@ -11,7 +11,8 @@
 // are ChartReader's:
 // - An SVG, viewBox 0 0 311 120, h-loader tall (96px), its width from the viewBox (~249px).
 // - Four tracks, 74.6161228 × 119 at y 0, x 0, 78.7946257, 157.589251 and 236.383877, in
-//   primary, the primary button's fill (the pen's #FAFAFA). Four bars on the same x and width,
+//   loader-track: in light mode the primary button's fill as it was until 2026-12-14 (L 0.94),
+//   in dark mode the primary fill (the pen's #FAFAFA). Four bars on the same x and width,
 //   100% tall, in on-primary, its label color (the pen's blue, orange, green and red), each animating y with SMIL: 1.5s,
 //   values Y; 0; Y; Y; Y, keyTimes 0; .25; .5; .75; 1, keySplines .75 .06 .38 .99 on each,
 //   begins 0, 0.1, 0.2 and 0.3s, resting Y 74.618705, 37, 57.3021583 and 97.3093525. Each bar
@@ -84,7 +85,7 @@ export function Loader({ children, ref }: LoaderProps) {
     <div ref={ref} tabIndex={-1} className="focus-target flex flex-col items-center gap-4">
       <svg ref={svg} aria-hidden="true" viewBox="0 0 311 120" className="block h-loader w-auto">
         {X.map((x, i) => (
-          <rect key={`track-${i}`} x={x} y={0} width={W} height={119} className="fill-primary" />
+          <rect key={`track-${i}`} x={x} y={0} width={W} height={119} className="fill-loader-track" />
         ))}
         {X.map((x, i) => (
           <rect key={`bar-${i}`} x={x} y={BARS[i].y} width={W} height="100%" className="fill-on-primary">

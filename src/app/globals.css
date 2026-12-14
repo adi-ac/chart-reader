@@ -190,6 +190,7 @@
   --color-primary: oklch(0.96 0.019 249); /* primary button fill (pale blue) */
   --color-primary-hover: oklch(0.935 0.032 249); /* primary button, hovered */
   --color-primary-active: oklch(0.89 0.05 249); /* primary button, pressed */
+  --color-loader-track: oklch(0.94 0.022 249); /* the loading chart's tracks */
   --color-on-primary: oklch(0.45 0.117 249); /* primary button label */
   --color-confirmed: oklch(0.94 0.038 155); /* Confirmed: chip fill */
   --color-on-confirmed: oklch(0.21 0 0); /* Confirmed: chip text */
@@ -266,6 +267,7 @@
     --color-primary: oklch(0.96 0.019 249);
     --color-primary-hover: oklch(0.935 0.032 249);
     --color-primary-active: oklch(0.89 0.05 249);
+    --color-loader-track: oklch(0.94 0.022 249);
     --color-on-primary: oklch(0.45 0.117 249);
     --color-confirmed: oklch(0.94 0.038 155);
     --color-on-confirmed: oklch(0.21 0 0);
@@ -337,6 +339,7 @@
     --color-primary: oklch(0.255 0.053 249);
     --color-primary-hover: oklch(0.3 0.062 249);
     --color-primary-active: oklch(0.33 0.069 249);
+    --color-loader-track: oklch(0.255 0.053 249);
     --color-on-primary: oklch(0.83 0.084 249);
     --color-confirmed: oklch(0.255 0.04 155);
     --color-on-confirmed: oklch(0.945 0 0);
@@ -400,6 +403,7 @@
       --color-primary: oklch(0.255 0.053 249);
       --color-primary-hover: oklch(0.3 0.062 249);
       --color-primary-active: oklch(0.33 0.069 249);
+      --color-loader-track: oklch(0.255 0.053 249);
       --color-on-primary: oklch(0.83 0.084 249);
       --color-confirmed: oklch(0.255 0.04 155);
       --color-on-confirmed: oklch(0.945 0 0);
@@ -446,6 +450,7 @@
       --color-primary: oklch(0.96 0.021 249);
       --color-primary-hover: oklch(0.935 0.035 249);
       --color-primary-active: oklch(0.89 0.054 249);
+      --color-loader-track: oklch(0.94 0.025 249);
       --color-on-primary: oklch(0.45 0.152 249);
       --color-confirmed: oklch(0.94 0.043 155);
       --color-confirmed-icon: oklch(0.475 0.13 155);
@@ -481,6 +486,7 @@
       --color-primary: oklch(0.255 0.069 249);
       --color-primary-hover: oklch(0.3 0.081 249);
       --color-primary-active: oklch(0.33 0.089 249);
+      --color-loader-track: oklch(0.255 0.069 249);
       --color-on-primary: oklch(0.83 0.091 249);
       --color-confirmed: oklch(0.255 0.055 155);
       --color-confirmed-icon: oklch(0.83 0.227 155);
@@ -517,6 +523,7 @@
       --color-primary: oklch(0.255 0.069 249);
       --color-primary-hover: oklch(0.3 0.081 249);
       --color-primary-active: oklch(0.33 0.089 249);
+      --color-loader-track: oklch(0.255 0.069 249);
       --color-on-primary: oklch(0.83 0.091 249);
       --color-confirmed: oklch(0.255 0.055 155);
       --color-confirmed-icon: oklch(0.83 0.227 155);
