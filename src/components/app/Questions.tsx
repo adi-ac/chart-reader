@@ -5,6 +5,7 @@
 // height }, a blob URL); the whole page fades in from the reading step (300ms, ease-fade), as the
 // reading does after the loader; and "Read another chart" goes back to the paste screen.
 // Everything else (focus, keys, the handoff into the reading) is QuestionsFlow's.
+import { useLoaderBox } from "./useLoaderBox";
 import type { StaticImageData } from "next/image";
 import { type KeyboardEvent, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -202,12 +203,14 @@ export function Questions({
     buttons[(at + step + buttons.length) % buttons.length]?.focus();
   };
 
+  const loaderBox = useLoaderBox();
   let main;
   if (phase === "loader" || phase === "loader-leaving") {
     // The Loader, alone, centered on the viewport's height, as the read's is (Flow.tsx, Adi,
-    // 2026-11-26): a fixed layer h-dvh tall that takes no pointer events.
+    // 2026-11-26): a fixed layer h-dvh tall that takes no pointer events. On a phone, between the
+    // header and the bottom of what's visible (useLoaderBox, 2026-12-15).
     main = (
-      <main className="pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter">
+      <main className="pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter" style={loaderBox}>
         <div className={cx(fadeOut, phase === "loader-leaving" && "opacity-0")}>
           <div className={fadeIn}>
             <Loader ref={loaderRef}>{LOADER_WORDS}</Loader>

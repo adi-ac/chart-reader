@@ -20,6 +20,7 @@
 // A drop works anywhere in the window. Focus: on load, the page's heading (no ring), so a
 // screen reader reads the invitation; during the read, the progress (a status); then the
 // questions page takes it.
+import { useLoaderBox } from "./useLoaderBox";
 import type { StaticImageData } from "next/image";
 import NextImage from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -622,6 +623,7 @@ function DropMessage({ message }: { message: DropMessageProps | null }) {
 
 function Samples(p: ScreenProps) {
   const keys = usePasteKeys();
+  const loaderBox = useLoaderBox();
   const input = useRef<HTMLInputElement>(null);
 
   const reading = p.stage.kind === "reading" ? p.stage : null;
@@ -630,7 +632,9 @@ function Samples(p: ScreenProps) {
     // 2026-11-26), placed as the Loader after the last answer is (Questions.tsx). A fixed layer
     // the height of the dynamic viewport (h-dvh, so a phone's browser bars don't shift it), not
     // the space under the header, so the header row above and the panel's bar below don't pull it
-    // off center; it takes no pointer events, so the header stays usable.
+    // off center; it takes no pointer events, so the header stays usable. On a phone a sample's
+    // read sits between the header and the bottom of what's visible (useLoaderBox, Adi,
+    // 2026-12-15); a real read keeps its own layout (ReadProgress).
     return (
       <main
         className={cx(
@@ -638,6 +642,7 @@ function Samples(p: ScreenProps) {
           "pointer-events-none fixed inset-x-0 top-0 flex h-dvh flex-col items-center justify-center px-gutter",
           reading.leaving && "opacity-0",
         )}
+        style={reading.countdown ? undefined : loaderBox}
       >
         <div className={cx(fadeIn, "h-full w-full")}>
           <Progress stage={reading} />
