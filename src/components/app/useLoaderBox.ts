@@ -11,7 +11,9 @@
 //
 // The toolbar can't be measured, so on an iPhone in Safari 26 or later its top is taken as 142pt
 // above the screen's foot (measured on Adi's phone); any other phone's browser ends the page at
-// its own bars, so the bottom is the window's. From 640px nothing changes: the Loader stays on
+// its own bars, so the bottom is the window's. Both ends hold still while the page scrolls back
+// to the top and Safari's toolbar grows: the header's foot is taken on the page, and the
+// toolbar's top from the screen. From 640px nothing changes: the Loader stays on
 // the viewport's middle (h-dvh), as since 2026-11-26.
 import { type CSSProperties, useLayoutEffect, useState } from "react";
 
@@ -32,7 +34,12 @@ export function useLoaderBox(): CSSProperties | undefined {
     const phone = window.matchMedia(PHONE);
     const update = () => {
       if (!phone.matches) return setBox(undefined);
-      const top = Math.round(document.querySelector("header")?.getBoundingClientRect().bottom ?? 0);
+      // The header's foot on the page, not in the window: a sample is often tapped with the page
+      // scrolled down, and the page only returns to the top as the Loader appears, so the
+      // header's place in the window would put the Loader high for a moment, then move it
+      // (Adi's screen recording, 2026-12-15).
+      const header = document.querySelector("header")?.getBoundingClientRect();
+      const top = Math.round(header ? header.bottom + window.scrollY : 0);
       const bottom = visibleBottom();
       setBox(bottom - top > 0 ? { top, height: bottom - top } : undefined);
     };
