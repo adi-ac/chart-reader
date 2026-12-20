@@ -8,7 +8,7 @@ A portfolio project about designing AI output that people can check. Paste in a 
 
 ![The ChartReader reading in dark mode: the chart type and time range, a headline about labor productivity and a line of context, and the Bureau of Labor Statistics chart with numbered marks. Claim 1 is highlighted on the chart and in What it shows, beside What it can't tell you.](docs/images/chartreader-reading.jpg)
 
-## What you get from it
+## The essentials
 
 - **The point of the chart, in one sentence.** A headline states the main finding, with a line of context under it.
 - **Numbers you can repeat.** Each claim points to the bars, points or range it's based on. You can say the number in a meeting and show where it came from.
@@ -54,7 +54,7 @@ ChartReader would rather say it can't read a chart than give a confident reading
 - **More than one chart** in the image: a request to crop to a single chart.
 - **A chart type it doesn't read:** it names what it sees and lists the six it reads: line, bar, area, donut, histogram and scatter.
 
-### Throughout
+### Across the app
 
 - Light, dark or system theme.
 - Built for phones, tablets and desktops.
