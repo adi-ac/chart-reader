@@ -316,7 +316,7 @@ export function SurfacesSection() {
 // ---- Icons ----
 
 export const iconsIntro =
-  "The site's icon and share image, as the browser and a share card get them. The icon is Adi's mark, Even rise (design/brand): a circle and two bars rising on one baseline, on a tile with 60% corner smoothing for tabs. On an iOS home screen it's his lit 1024px app icon, with its corners filled, since iOS rounds it itself. One version for light and dark tabs.";
+  "The site's icon and share image, as the browser and a share card get them. The icon is Adi's mark, Even rise (design/brand): a circle and two bars rising on one baseline, on a tile with 60% corner smoothing for tabs. On an iOS home screen it's his lit app icon (1024 × 1024), with its corners filled, since iOS rounds it itself. One version for light and dark tabs.";
 
 // The sizes a tab and a home screen show, drawn from the files Next serves (src/app). next/image
 // with unoptimized: they're shown as they are, not resized by the image service.
