@@ -2016,3 +2016,11 @@ On iOS Safari a sample's Loader sat about 50pt above the screen's middle (Adi's 
 On a phone (under 640px), the Loader's fixed layer now runs from the header row's foot (from its tokens, nav-top + nav-height) to the bottom of what's visible (`useLoaderBox`): on an iPhone in Safari 26 or later, the toolbar's top, taken as 142pt above the screen's foot (a page can't measure the toolbar; measured on Adi's phone); in any other phone browser, the window's foot. It applies to a sample's read (PasteFlow) and to "Putting your reading together" after the questions (Questions). A real read keeps its own layout (the Loader between the header and the note, ReadProgress). From 640px nothing changes: the Loader stays on the viewport's middle, as since 2026-11-26.
 
 Nothing in it is measured from the page, so it can't move while the page settles. Adi's screen recordings showed it moving twice: first because the header's place in the window was measured while the page was still scrolled down (the Loader showed under the header for two frames, then dropped), then, with that fixed, by about 9pt as Safari's toolbar grew back (three frames). Now the top comes from the header's tokens and the iPhone's bottom from the screen's height, read once.
+
+### 2026-12-21: The touch icon is Adi's lit 1024px app icon
+
+Adi made a 1024px app icon: the same mark, "Even rise", with a lit rim, soft shadows and a top-to-bottom gradient on each shape. It's `design/brand/app-icon.png`, byte for byte, and `src/app/apple-icon.png` is made from it at 180 × 180 (`scripts/apple-icon.py`, which `scripts/icons.mjs` runs). Until now the touch icon came from the flat `chartreader-mark-square.svg`, which stays in `design/brand/`.
+
+**The corners.** The file has transparent rounded corners, and iOS paints a touch icon's transparency black before rounding it. They're filled with the tile's own color at each height, read from its plain sides and fitted, from `rgb(33 109 174)` at the top to `rgb(24 94 152)` at the foot, so the fill follows the gradient. The result is opaque RGB.
+
+**The tab icons don't change:** `icon.svg` and `favicon.ico` stay the flat mark.
