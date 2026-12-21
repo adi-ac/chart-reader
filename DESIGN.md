@@ -58,7 +58,7 @@ Does it do something on this page?                   → Button
 
 ## The mark
 
-ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle and two bars rising on one baseline, on a blue tile. It's the site's icon (`src/app/icon.svg`, the same file as `chartreader-mark.svg`), favicon and touch icon (`chartreader-mark-square.svg`, full bleed; iOS rounds it). One version for light and dark: it doesn't switch by color scheme (Adi's choice).
+ChartReader's mark is Adi's "Even rise" (2026-12-03, `design/brand/`): a circle and two bars rising on one baseline, on a blue tile. It's the site's icon (`src/app/icon.svg`, the same file as `chartreader-mark.svg`) and favicon. The touch icon is his lit 1024px app icon (`app-icon.png`, 2026-12-21), its transparent corners filled with the tile's own gradient, since iOS rounds it itself. `chartreader-mark-square.svg` is the flat mark, full bleed, for a platform that rounds a vector. One version for light and dark: it doesn't switch by color scheme (Adi's choice).
 
 - **Geometry, on an 80 grid:** each shape is 13.6 wide; the heights rise 13.6 (the circle), 20.4 and 30.6; the bars are 3.4 apart; the circle sits 2.8 from the middle bar, optically matched, and overshoots by 2% (r 6.94); the group is centered on the tile.
 - **Colors** (2026-12-03), all the primary's hue, 249:

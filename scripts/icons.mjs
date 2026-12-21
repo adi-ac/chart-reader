@@ -1,13 +1,12 @@
 // The site's icons from Adi's mark, "Even rise" (2026-12-03; docs/decisions/reading.md, "ChartReader's
 // mark"), in design/brand: favicon.ico at 16, 32 and 48px from chartreader-mark.svg (the same file
-// as src/app/icon.svg), and apple-icon.png at 180 × 180 from chartreader-mark-square.svg, the mark
-// on a full-bleed tile (iOS rounds it). Chromium draws each size from the SVG, so the small sizes
-// are rasterized at their own size, not scaled down.
+// as src/app/icon.svg). Chromium draws each size from the SVG, so the small sizes are rasterized at
+// their own size, not scaled down. apple-icon.png, 180 × 180, is made from his 1024px app icon
+// (app-icon.png, 2026-12-21) by scripts/apple-icon.py, which this runs last.
 //
 //   node scripts/icons.mjs
 //
-// Needs Playwright's Chromium (preinstalled here) and Pillow (python3), which drops the touch
-// icon's alpha channel so it has no transparency at all.
+// Needs Playwright's Chromium (preinstalled here), and Pillow and numpy (python3) for the touch icon.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,7 +17,6 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const APP = new URL("../src/app/", import.meta.url);
 const BRAND = new URL("../design/brand/", import.meta.url);
 const svg = readFileSync(new URL("chartreader-mark.svg", BRAND), "utf8");
-const square = readFileSync(new URL("chartreader-mark-square.svg", BRAND), "utf8");
 
 async function render(page, source, size) {
   await page.setViewportSize({ width: size, height: size });
@@ -56,9 +54,6 @@ const sizes = [16, 32, 48];
 const entries = [];
 for (const size of sizes) entries.push({ size, png: await render(page, svg, size) });
 writeFileSync(new URL("favicon.ico", APP), ico(entries));
-const apple = new URL("apple-icon.png", APP);
-writeFileSync(apple, await render(page, square, 180));
 await browser.close();
-// No alpha channel: the tile is full bleed, so this only drops the channel, not any pixels.
-execFileSync("python3", ["-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1], optimize=True)", apple.pathname]);
-console.log(`favicon.ico (${sizes.join(", ")}px) and apple-icon.png (180px) from design/brand`);
+console.log(`favicon.ico (${sizes.join(", ")}px) from design/brand/chartreader-mark.svg`);
+execFileSync("python3", [new URL("apple-icon.py", import.meta.url).pathname], { stdio: "inherit" });
